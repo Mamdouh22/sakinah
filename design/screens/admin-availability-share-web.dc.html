@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مشاركة المواعيد</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../../prototype-reference/sakina.css">
+<script src="../../prototype-reference/sakina-store.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&family=Noto+Sans:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+
+
+
+
+
+body{margin:0;background:var(--sk-canvas,#FAF8F5);color:var(--sk-ink,#1C2520);font-family:'Noto Sans Arabic','Noto Sans',system-ui,sans-serif;line-height:1.5}
+a{color:var(--sk-primary,#3F5E4D)}
+.material-symbols-outlined{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:20px;line-height:1;direction:ltr;display:inline-block;white-space:nowrap;-webkit-font-smoothing:antialiased}
+.side a{display:flex;align-items:center;gap:12px;height:44px;padding:0 14px;border-radius:14px;color:var(--sk-ink-2,#4A5550);text-decoration:none;font-size:15px}
+.side a.on{background:#fff;color:var(--sk-deep,#284636);font-weight:600;border:1px solid var(--sk-border,#E5E0D8)}
+.muted{color:var(--sk-ink-2,#4A5550)}
+.card{background:#fff;border:1px solid var(--sk-border,#E5E0D8);border-radius:24px}
+.seg{display:inline-flex;background:var(--sk-sand,#F4EFEB);border-radius:9999px;padding:4px;gap:2px}
+.seg button{height:34px;padding:0 16px;border:0;border-radius:9999px;background:transparent;color:var(--sk-ink-2,#4A5550);font:inherit;font-size:14px;cursor:pointer}
+.seg button.on{background:#fff;color:var(--sk-deep,#284636);font-weight:600;box-shadow:0 1px 3px rgba(40,70,54,.12)}
+.nav{width:38px;height:38px;border-radius:9999px;border:1px solid var(--sk-border,#E5E0D8);background:#fff;color:var(--sk-ink-2,#4A5550);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:9999px;border:0;background:var(--sk-primary,#3F5E4D);color:var(--sk-canvas,#FAF8F5);font:inherit;font-weight:600;font-size:14px;text-decoration:none;cursor:pointer}
+.btn-ghost{background:#fff;color:var(--sk-primary,#3F5E4D);border:1.5px solid var(--sk-primary,#3F5E4D)}
+.lbl{font-size:12px;color:var(--sk-ink-3,#6B7770);display:block;margin-bottom:4px}
+.sel{height:38px;border-radius:12px;border:1px solid #D9D5CD;background:#fff;padding:0 10px;font:inherit;font-size:13px;color:var(--sk-ink-2,#4A5550)}
+.num{width:64px;height:38px;border-radius:12px;border:1.5px solid var(--sk-primary,#3F5E4D);background:#fff;text-align:center;font:inherit;font-size:16px;font-weight:600;color:var(--sk-deep,#284636)}
+.btn-soft{background:var(--sk-sand,#F4EFEB);color:var(--sk-deep,#284636)}
+.lnk{font-size:13px;font-weight:600;text-decoration:none;display:inline-flex;gap:4px;align-items:center}
+.shr{display:grid;grid-template-columns:360px minmax(0,1fr);gap:24px;align-items:start}
+.opt-t{font-size:13px;font-weight:600;color:var(--sk-deep,#284636);margin:0 0 8px;display:block}
+.rd3{position:absolute;opacity:0;pointer-events:none}
+.pillrow{display:flex;gap:8px;flex-wrap:wrap}
+.pill3{height:36px;padding:0 14px;border-radius:9999px;background:var(--sk-sand,#F4EFEB);color:var(--sk-ink-2,#4A5550);font-size:13px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.rd3:checked+.pill3{background:var(--sk-primary,#3F5E4D);color:#fff;font-weight:600}
+.tg{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid #F0EDE9;font-size:14px;cursor:pointer}
+.tgk{width:40px;height:24px;border-radius:9999px;background:#B7B2A8;position:relative;flex-shrink:0}.tgk::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:18px;height:18px;border-radius:9999px;background:#fff;transition:.15s}
+.rd3:checked+.tgk{background:var(--sk-primary,#3F5E4D)}.rd3:checked+.tgk::after{inset-inline-start:19px}
+.sw3{width:36px;height:36px;border-radius:9999px;display:inline-block;cursor:pointer;border:2px solid var(--sk-border,#E5E0D8);box-sizing:border-box}
+.rd3:checked+.sw3{outline:2px solid var(--sk-primary,#3F5E4D);outline-offset:2px}
+.shr{--bg:var(--sk-deep,#284636);--fg:var(--sk-canvas,#FAF8F5);--ch:var(--sk-mint,#E7EFEA);--chf:var(--sk-deep,#284636);--mu:#BFD0C6;--cta:var(--sk-canvas,#FAF8F5);--ctaf:var(--sk-deep,#284636)}
+.shr:has(#th-sand:checked){--bg:var(--sk-sand,#F4EFEB);--fg:var(--sk-deep,#284636);--ch:#fff;--chf:var(--sk-deep,#284636);--mu:var(--sk-ink-2,#4A5550);--cta:var(--sk-primary,#3F5E4D);--ctaf:var(--sk-canvas,#FAF8F5)}
+.shr:has(#th-sage:checked){--bg:var(--sk-sage,#8FA89B);--fg:#14281E;--ch:#fff;--chf:var(--sk-deep,#284636);--mu:var(--sk-deep,#284636);--cta:var(--sk-deep,#284636);--ctaf:var(--sk-canvas,#FAF8F5)}
+.pvbox{background:#EFEAE3;border-radius:28px;padding:28px;display:flex;justify-content:center;align-items:flex-start;gap:24px;min-height:0}
+.card.sc{background:var(--bg);color:var(--fg);border:0;border-radius:26px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 36px rgba(40,70,54,.2)}
+.card-st{width:360px;height:640px;padding:30px 24px 26px;gap:16px}
+.card-sq{width:420px;height:420px;padding:20px 22px 18px;gap:8px}
+.p-sq{display:none}.shr:has(#f-sq:checked) .p-sq{display:flex}.shr:has(#f-sq:checked) .p-story{display:none}
+.c-top{display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:18px}
+.brand .material-symbols-outlined{font-size:22px}
+.c-sub{font-size:12px;color:var(--mu)}
+.c-title h3{margin:2px 0 2px;font-size:28px;font-weight:600;line-height:1.2}
+.card-sq .c-title h3{font-size:22px}
+.nm{font-size:14px;font-weight:600;opacity:.95}
+.rows{display:flex;flex-direction:column;gap:10px;flex:1}
+.card-sq .rows{gap:6px}
+.row{background:rgba(255,255,255,.1);border-radius:18px;padding:12px 14px;display:flex;gap:12px;align-items:center}
+.shr:has(#th-sand:checked) .row,.shr:has(#th-sage:checked) .row{background:rgba(255,255,255,.55)}
+.card-sq .row{padding:8px 12px;border-radius:14px}
+.rd2{width:72px;flex-shrink:0;display:flex;flex-direction:column;line-height:1.3}.rd2 b{font-size:15px}.rd2 span{font-size:12px;color:var(--mu)}
+.chs{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.ch{background:var(--ch);color:var(--chf);height:28px;padding:0 11px;border-radius:9999px;display:inline-flex;align-items:center;font-size:13px;font-weight:600}
+.card-sq .ch{height:24px;font-size:12px;padding:0 9px}
+.full{font-size:13px;color:var(--mu)}
+.c-cta{background:var(--cta);color:var(--ctaf);border-radius:18px;padding:12px 14px;text-align:center}
+.c-cta-t{font-weight:600;font-size:15px}.c-link{font-size:12px;margin-top:2px;opacity:.85}
+.card-sq .c-cta{padding:8px 10px}
+.shr:has(#o-name:not(:checked)) .nm{display:none}
+.shr:has(#o-mode:not(:checked)) .c-mode{display:none}
+.shr:has(#o-link:not(:checked)) .c-cta{display:none}
+.mini{font-size:12px;color:var(--sk-ink-3,#6B7770);text-align:center;margin-top:8px}
+.cap{width:100%;box-sizing:border-box;border:1px solid #D9D5CD;border-radius:14px;padding:10px 12px;font:inherit;font-size:13px;color:var(--sk-ink,#1C2520);background:#fff;resize:none;line-height:1.7}
+</style>
+</helmet>
+<div style="display:grid;grid-template-columns:240px minmax(0,1fr);min-height:1200px">
+<aside class="side" style="background:var(--sk-sand,#F4EFEB);padding:24px 16px;display:flex;flex-direction:column;gap:6px;border-inline-end:1px solid var(--sk-border,#E5E0D8)">
+    <div style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px;color:var(--sk-deep,#284636);padding:0 10px 20px"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D)">spa</span>سكينة</div>
+    <a href="admin-profile-web.dc.html"><span class="material-symbols-outlined">badge</span>ملفي المهني</a>
+    <a href="admin-clients-web.dc.html"><span class="material-symbols-outlined">group</span>العملاء</a>
+    <a href="admin-calendar.dc.html"><span class="material-symbols-outlined">calendar_month</span>التقويم</a>
+    <a href="admin-bookings.dc.html"><span class="material-symbols-outlined">receipt_long</span>الحجوزات والإيصالات</a>
+    <a href="admin-referral-web.dc.html"><span class="material-symbols-outlined">link</span>روابط الإحالة</a>
+    <a href="admin-billing-web.dc.html"><span class="material-symbols-outlined">payments</span>العمولة والفواتير</a>
+    <a href="admin-availability.dc.html" class="on"><span class="material-symbols-outlined">schedule</span>أوقات العمل</a>
+    <a href="admin-settings.dc.html"><span class="material-symbols-outlined">settings</span>الإعدادات والسياسات</a>
+    <a href="Main.dc.html" style="margin-top:auto"><span class="material-symbols-outlined">logout</span>تسجيل الخروج</a>
+  </aside>
+<main style="padding:32px 36px;display:flex;flex-direction:column;gap:20px;min-width:0">
+<!--stmt-banner--><sc-if value="{{bnShow}}" hint-placeholder-val="{{true}}"><div role="status" style="display:flex;gap:12px;align-items:flex-start;border-radius:16px;padding:14px 16px;{{bnStyle}}"><span class="material-symbols-outlined" style="margin-top:2px">{{bnIcon}}</span><div style="flex:1;min-width:0"><strong style="display:block;font-size:15px">{{bnTitle}}</strong><span style="font-size:14px">{{bnText}}</span></div><a href="admin-billing-web.dc.html#statement" style="flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border-radius:9999px;background:var(--sk-deep,#284636);color:var(--sk-canvas,#FAF8F5);font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap">{{bnCta}}</a></div></sc-if><!--/stmt-banner-->
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap"><div><h1 style="margin:0 0 6px;font-size:28px;font-weight:600">مشاركة المواعيد المتاحة</h1><p class="muted" style="margin:0;font-size:15px">صورة جاهزة بمواعيدك المتاحة، تحمّلينها وتنشرينها على أي منصة. تتحدّث من جدولك تلقائياً.</p></div><a href="admin-availability.dc.html" class="btn btn-ghost">رجوع إلى أوقات العمل</a></div>
+<div class="shr"><div class="card" style="padding:22px;display:flex;flex-direction:column;gap:18px">
+ <div><span class="opt-t">صيغة الصورة</span><div class="pillrow"><input type="radio" class="rd3" name="f" id="f-st" checked><label class="pill3" for="f-st"><span class="material-symbols-outlined" style="font-size:18px">smartphone</span>ستوري 9:16</label><input type="radio" class="rd3" name="f" id="f-sq"><label class="pill3" for="f-sq"><span class="material-symbols-outlined" style="font-size:18px">crop_square</span>منشور 1:1</label></div></div>
+ <div><span class="opt-t">الفترة</span><div class="pillrow"><input type="radio" class="rd3" name="p" id="p-w" checked><label class="pill3" for="p-w">المتبقي من هذا الأسبوع</label><input type="radio" class="rd3" name="p" id="p-n"><label class="pill3" for="p-n">الأسبوع القادم</label></div></div>
+ <div><span class="opt-t">اللون</span><div style="display:flex;gap:10px"><input type="radio" class="rd3" name="th" id="th-green" checked><label class="sw3" for="th-green" style="background:var(--sk-deep,#284636)"></label><input type="radio" class="rd3" name="th" id="th-sand"><label class="sw3" for="th-sand" style="background:var(--sk-sand,#F4EFEB)"></label><input type="radio" class="rd3" name="th" id="th-sage"><label class="sw3" for="th-sage" style="background:var(--sk-sage,#8FA89B)"></label></div></div>
+ <div><span class="opt-t">ما يظهر في الصورة</span>
+  <label class="tg"><span>اسم الأخصائية</span><input type="checkbox" class="rd3" id="o-name" checked><span class="tgk"></span></label>
+  <label class="tg"><span>نوع الجلسة والمدة</span><input type="checkbox" class="rd3" id="o-mode" checked><span class="tgk"></span></label>
+  <label class="tg"><span>رابط الحجز</span><input type="checkbox" class="rd3" id="o-link" checked><span class="tgk"></span></label>
+  <div class="mini" style="text-align:start;margin-top:4px">الأوقات المحجوزة لا تظهر أبداً، والمتاح فقط يُعرض.</div></div>
+</div><div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+ <div class="pvbox"><div class="p-story"><div class="card sc card-st"><div class="c-top"><div class="brand"><span class="material-symbols-outlined">spa</span>سكينة</div><div class="c-sub c-mode">جلسات أونلاين · 50 دقيقة</div></div>
+<div class="c-title"><div class="c-name nm">[اسم الأخصائية]</div><h3>المواعيد المتاحة</h3><div class="c-sub">10 – 12 نوفمبر 2026</div></div>
+<div class="rows"><div class="row"><div class="rd2"><b>الثلاثاء</b><span>10 نوفمبر</span></div><div class="chs"><span class="ch">8:00 ص</span><span class="ch">9:00 ص</span><span class="ch">9:00 م</span><span class="ch">11:00 م</span></div></div><div class="row"><div class="rd2"><b>الأربعاء</b><span>11 نوفمبر</span></div><div class="chs"><span class="ch">1:30 م</span></div></div><div class="row"><div class="rd2"><b>الخميس</b><span>12 نوفمبر</span></div><div class="chs"><span class="full">اكتمل الحجز</span></div></div></div>
+<div class="c-cta"><div class="c-cta-t">احجزي موعدك الآن</div><div class="c-link" dir="ltr">sakina.app/@therapist-handle</div></div></div></div><div class="p-sq"><div class="card sc card-sq"><div class="c-top"><div class="brand"><span class="material-symbols-outlined">spa</span>سكينة</div><div class="c-sub c-mode">جلسات أونلاين · 50 دقيقة</div></div>
+<div class="c-title"><div class="c-name nm">[اسم الأخصائية]</div><h3>المواعيد المتاحة</h3><div class="c-sub">10 – 12 نوفمبر 2026</div></div>
+<div class="rows"><div class="row"><div class="rd2"><b>الثلاثاء</b><span>10 نوفمبر</span></div><div class="chs"><span class="ch">8:00 ص</span><span class="ch">9:00 ص</span><span class="ch">9:00 م</span><span class="ch">11:00 م</span></div></div><div class="row"><div class="rd2"><b>الأربعاء</b><span>11 نوفمبر</span></div><div class="chs"><span class="ch">1:30 م</span></div></div><div class="row"><div class="rd2"><b>الخميس</b><span>12 نوفمبر</span></div><div class="chs"><span class="full">اكتمل الحجز</span></div></div></div>
+<div class="c-cta"><div class="c-cta-t">احجزي موعدك الآن</div><div class="c-link" dir="ltr">sakina.app/@therapist-handle</div></div></div></div></div>
+ <div class="card" style="padding:20px 22px;display:flex;flex-direction:column;gap:14px">
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><a href="#" class="btn" onClick="{{png}}"><span class="material-symbols-outlined">download</span>تحميل الصورة (PNG)</a><a href="#" class="btn btn-ghost" onClick="{{cp}}"><span class="material-symbols-outlined">link</span>نسخ رابط الحجز</a><a href="#" class="btn btn-ghost" onClick="{{shr}}"><span class="material-symbols-outlined">ios_share</span>مشاركة</a></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:13px"><span class="muted" style="align-self:center">انشري على:</span><a href="#" class="pill3" style="text-decoration:none" onClick="{{ig}}">إنستجرام ستوري</a><a href="#" class="pill3" style="text-decoration:none" onClick="{{wa}}">واتساب</a><a href="#" class="pill3" style="text-decoration:none" onClick="{{fb}}">فيسبوك</a><a href="#" class="pill3" style="text-decoration:none" onClick="{{li}}">لينكدإن</a></div>
+  <div><span class="opt-t">نص جاهز للنسخ مع الصورة</span><textarea class="cap" rows="3" readonly>المواعيد المتاحة هذا الأسبوع مع [اسم الأخصائية] 🌿
+الثلاثاء 10 نوفمبر: 8 ص، 9 ص، 9 م، 11 م · الأربعاء 11 نوفمبر: 1:30 م
+احجزي من الرابط: sakina.app/@therapist-handle</textarea></div>
+ </div></div></div>
+</main></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1200}}'>
+class Component extends DCLogic {
+renderVals(){ return Object.assign(this.__rv0(), SK.bannerVals()); }
+__rv0(){
+ const L='https://sakina.app/t/therapist-handle', T='احجزي جلستك معي عبر سكينة: '+L, st=(e)=>{if(e&&e.preventDefault)e.preventDefault();};
+ const open=(u)=>{ try{window.open(u,'_blank');}catch(x){} };
+ return {cp:(e)=>{st(e);SK.copy(L,'تم نسخ رابط الحجز');},
+  shr:(e)=>{st(e); if(navigator.share){navigator.share({title:'سكينة',text:T,url:L}).catch(()=>{});} else SK.copy(L,'تم نسخ الرابط للمشاركة');},
+  wa:(e)=>{st(e);open('https://wa.me/?text='+encodeURIComponent(T));},
+  fb:(e)=>{st(e);open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(L));},
+  li:(e)=>{st(e);open('https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(L));},
+  ig:(e)=>{st(e);SK.copy(L,'تم نسخ الرابط، الصقيه في ملصق الرابط بقصتك');},
+  png:(e)=>{st(e); try{ const c=document.createElement('canvas'); c.width=1080;c.height=1350; const g=c.getContext('2d'); g.fillStyle='#F4EFEB';g.fillRect(0,0,1080,1350); g.fillStyle='#3F5E4D'; g.fillRect(90,90,900,1170); g.fillStyle='#FAF8F5'; g.direction='rtl'; g.textAlign='center'; g.font='700 84px sans-serif'; g.fillText('سكينة',540,300); g.font='500 52px sans-serif'; g.fillText('احجزي جلستك معي',540,520); g.font='400 40px sans-serif'; g.fillText('أقرب المواعيد المتاحة',540,620); g.direction='ltr'; g.font='500 44px sans-serif'; g.fillText('sakina.app/t/therapist-handle',540,1100); c.toBlob(b=>SK.download('sakina-booking.png',b)); }catch(x){SK.say('تعذّر إنشاء الصورة');} }};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>دخول لإكمال الحجز · دخول العميلة وإنشاء حساب</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../../prototype-reference/sakina.css">
+<script src="../../prototype-reference/sakina-store.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&family=Noto+Sans:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:var(--sk-canvas,#FAF8F5);color:var(--sk-ink,#1C2520);font-family:'Noto Sans Arabic','Noto Sans',system-ui,sans-serif;line-height:1.6}
+a{color:var(--sk-primary,#3F5E4D)}
+.material-symbols-outlined{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:22px;line-height:1;direction:ltr;display:inline-block;white-space:nowrap;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1200px;margin:0 auto;padding:0 48px}
+.card{background:#fff;border:1px solid var(--sk-border,#E5E0D8);border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:18px}
+.muted{color:var(--sk-ink-2,#4A5550)}
+.lbl{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
+.field{width:100%;box-sizing:border-box;height:52px;border-radius:16px;border:1px solid var(--sk-field,#C2C8C2);background:#fff;padding:0 16px;font:inherit;font-size:16px;color:var(--sk-ink,#1C2520)}
+.hint{font-size:13px;color:var(--sk-ink-2,#4A5550);margin-top:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border-radius:9999px;background:var(--sk-primary,#3F5E4D);color:var(--sk-canvas,#FAF8F5);font-weight:600;font-size:16px;text-decoration:none;border:0;font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div>
+  <header style="border-bottom:1px solid var(--sk-border,#E5E0D8)">
+    <div class="wrap" style="display:flex;align-items:center;justify-content:space-between;height:80px">
+      <a href="Main.dc.html" style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:20px;color:var(--sk-deep,#284636);text-decoration:none"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D)">spa</span>سكينة</a>
+      <div style="display:flex;gap:20px;align-items:center;font-size:15px">
+        <a href="reserve-web.dc.html" style="color:var(--sk-ink-2,#4A5550);text-decoration:none">المتابعة كضيفة بدون حساب</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap" style="padding-top:56px;padding-bottom:72px;display:flex;flex-direction:column;gap:32px">
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <span style="font-size:14px;font-weight:600;color:var(--sk-deep,#284636)">حساب عميلة</span><div style="display:flex;gap:12px;align-items:center;background:var(--sk-mint,#E7EFEA);border-radius:16px;padding:12px 16px;font-size:15px;width:fit-content"><span class="material-symbols-outlined" style="color:var(--sk-deep,#284636)">event_available</span>موعدك محفوظ: الثلاثاء 10 نوفمبر · 10:00 ص مع [اسم الأخصائية]</div>
+      <h1 style="margin:0;font-size:36px;font-weight:600;line-height:1.3">سجّلي دخولك لإكمال حجزك</h1>
+    </div>
+
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start">
+      <section class="card" aria-label="تسجيل الدخول">
+        <h2 style="margin:0;font-size:22px;font-weight:600">تسجيل الدخول</h2>
+        <form style="display:flex;flex-direction:column;gap:16px" onSubmit="{{sub_login}}" novalidate>
+          <div><label class="lbl" for="ident">البريد الإلكتروني أو رقم الموبايل <span style="color:var(--sk-clay-deep,#9A5234)">*</span></label><input id="ident" class="field" type="text" placeholder="name@example.com أو 01XXXXXXXXX" dir="ltr" autocomplete="username" style="text-align:start;{{s_ident}}" value="{{v_ident}}" onInput="{{i_ident}}" onBlur="{{b_ident}}" aria-invalid="{{a_ident}}"><sc-if value="{{e_ident}}" hint-placeholder-val="{{false}}"><div id="err-ident" role="alert" style="font-size:13px;color:var(--sk-bad-fg,#7A2F26);margin-top:6px;width:100%">{{e_ident}}</div></sc-if></div>
+          <div><label class="lbl" for="pw">كلمة المرور <span style="color:var(--sk-clay-deep,#9A5234)">*</span></label><input id="pw" class="field" type="password" dir="ltr" autocomplete="current-password" style="{{s_pw}}" value="{{v_pw}}" onInput="{{i_pw}}" onBlur="{{b_pw}}" aria-invalid="{{a_pw}}"><sc-if value="{{e_pw}}" hint-placeholder-val="{{false}}"><div id="err-pw" role="alert" style="font-size:13px;color:var(--sk-bad-fg,#7A2F26);margin-top:6px;width:100%">{{e_pw}}</div></sc-if></div>
+          <a href="forgot-password-web.dc.html" style="font-size:14px;text-align:end">نسيت كلمة المرور؟</a>
+          <sc-if value="{{fe_login}}" hint-placeholder-val="{{false}}"><div role="alert" style="background:var(--sk-bad-bg,#F4DFDA);color:var(--sk-bad-fg,#7A2F26);border-radius:14px;padding:10px 14px;font-size:14px">{{fe_login}}</div></sc-if><button type="button" class="btn" onClick="{{sub_login}}" style="cursor:pointer;font-family:inherit">دخول</button><a id="go-login" href="reserve-account-web.dc.html" style="position:absolute;width:1px;height:1px;opacity:0" tabindex="-1" aria-hidden="true">متابعة</a>
+        </form>
+      </section>
+
+      <section class="card" aria-label="حساب جديد">
+        <h2 style="margin:0;font-size:22px;font-weight:600">حساب جديد</h2>
+        <form style="display:flex;flex-direction:column;gap:14px" onSubmit="{{sub_reg}}" novalidate>
+          <div><label class="lbl" for="nm">الاسم الكامل <span style="color:var(--sk-clay-deep,#9A5234)">*</span></label><input id="nm" class="field" type="text" placeholder="الاسم كما تحبين أن نخاطبك به" style="{{s_nm}}" value="{{v_nm}}" onInput="{{i_nm}}" onBlur="{{b_nm}}" aria-invalid="{{a_nm}}"><sc-if value="{{e_nm}}" hint-placeholder-val="{{false}}"><div id="err-nm" role="alert" style="font-size:13px;color:var(--sk-bad-fg,#7A2F26);margin-top:6px;width:100%">{{e_nm}}</div></sc-if></div>
+          <div><label class="lbl" for="nem">البريد الإلكتروني <span style="color:var(--sk-clay-deep,#9A5234)">*</span></label><input id="nem" class="field" type="email" placeholder="name@example.com" dir="ltr" autocomplete="email" style="text-align:start;{{s_nem}}" value="{{v_nem}}" onInput="{{i_nem}}" onBlur="{{b_nem}}" aria-invalid="{{a_nem}}"><sc-if value="{{e_nem}}" hint-placeholder-val="{{false}}"><div id="err-nem" role="alert" style="font-size:13px;color:var(--sk-bad-fg,#7A2F26);margin-top:6px;width:100%">{{e_nem}}</div></sc-if><div class="hint">نرسل عليه رابط الجلسة ونتواصل معك عند الحاجة.</div></div>
+          <div><label class="lbl" for="nph">رقم الموبايل <span style="color:var(--sk-clay-deep,#9A5234)">*</span></label><input id="nph" class="field" type="tel" placeholder="01XXXXXXXXX" dir="ltr" autocomplete="tel" style="text-align:start;{{s_nph}}" value="{{v_nph}}" onInput="{{i_nph}}" onBlur="{{b_nph}}" aria-invalid="{{a_nph}}"><sc-if value="{{e_nph}}" hint-placeholder-val="{{false}}"><div id="err-nph" role="alert" style="font-size:13px;color:var(--sk-bad-fg,#7A2F26);margin-top:6px;width:100%">{{e_nph}}</div></sc-if><div class="hint">رقم موبايل مصري يبدأ بـ 01، ويُستخدم لتسجيل الدخول.</div></div>
+          <div><label class="lbl" for="npw">كلمة المرور <span style="color:var(--sk-clay-deep,#9A5234)">*</span></label><input id="npw" class="field" type="password" dir="ltr" autocomplete="new-password" style="{{s_npw}}" value="{{v_npw}}" onInput="{{i_npw}}" onBlur="{{b_npw}}" aria-invalid="{{a_npw}}"><sc-if value="{{e_npw}}" hint-placeholder-val="{{false}}"><div id="err-npw" role="alert" style="font-size:13px;color:var(--sk-bad-fg,#7A2F26);margin-top:6px;width:100%">{{e_npw}}</div></sc-if><div class="hint">8 أحرف على الأقل</div></div>
+          <div><label class="lbl" for="npw2">تأكيد كلمة المرور <span style="color:var(--sk-clay-deep,#9A5234)">*</span></label><input id="npw2" class="field" type="password" dir="ltr" autocomplete="new-password" style="{{s_npw2}}" value="{{v_npw2}}" onInput="{{i_npw2}}" onBlur="{{b_npw2}}" aria-invalid="{{a_npw2}}"><sc-if value="{{e_npw2}}" hint-placeholder-val="{{false}}"><div id="err-npw2" role="alert" style="font-size:13px;color:var(--sk-bad-fg,#7A2F26);margin-top:6px;width:100%">{{e_npw2}}</div></sc-if></div>
+          <label style="display:flex;gap:10px;align-items:flex-start;font-size:14px"><input type="checkbox" style="accent-color:var(--sk-clay-deep,#9A5234);width:20px;height:20px;margin-top:2px;flex-shrink:0" id="terms" checked="{{v_terms}}" onChange="{{i_terms}}" aria-invalid="{{a_terms}}"><span>أوافق على شروط الاستخدام وسياسة الخصوصية.</span></label><sc-if value="{{e_terms}}" hint-placeholder-val="{{false}}"><div id="err-terms" role="alert" style="font-size:13px;color:var(--sk-bad-fg,#7A2F26);margin-top:6px;width:100%">{{e_terms}}</div></sc-if>
+          <sc-if value="{{fe_reg}}" hint-placeholder-val="{{false}}"><div role="alert" style="background:var(--sk-bad-bg,#F4DFDA);color:var(--sk-bad-fg,#7A2F26);border-radius:14px;padding:10px 14px;font-size:14px">{{fe_reg}}</div></sc-if><button type="button" class="btn" onClick="{{sub_reg}}" style="cursor:pointer;font-family:inherit">إنشاء الحساب والمتابعة</button><a id="go-reg" href="reserve-account-web.dc.html" style="position:absolute;width:1px;height:1px;opacity:0" tabindex="-1" aria-hidden="true">متابعة</a>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <footer style="border-top:1px solid var(--sk-border,#E5E0D8);padding:32px 0">
+    <div class="wrap" style="display:flex;justify-content:space-between;font-size:14px;color:var(--sk-ink-2,#4A5550)">
+      <span>سكينة · جلسات علاج نفسي أونلاين</span>
+      <span></span>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={v:{"ident": "", "pw": "", "nm": "", "nem": "", "nph": "", "npw": "", "npw2": "", "terms": false},t:{},sub:{},fe:{},ff:{}};}
+componentDidMount(){ this.off=SK.on(()=>this.forceUpdate()); }
+componentWillUnmount(){ if(this.off)this.off(); }
+renderVals(){
+const V=SK.v, st=this.state, v=st.v, RED="border-color:#9A5234;box-shadow:0 0 0 1px #9A5234";
+const E={"ident":()=>(V.identifier(v.ident)),"pw":()=>(V.required(v.pw,'كلمة المرور')),"nm":()=>(V.name(v.nm)),"nem":()=>(V.email(v.nem)),"nph":()=>(V.phone(v.nph)),"npw":()=>(V.password(v.npw)),"npw2":()=>(v.npw2?V.same(v.npw,v.npw2):'أكدي كلمة المرور.'),"terms":()=>(V.checked(v.terms,'يلزم الموافقة على شروط الاستخدام وسياسة الخصوصية.'))};
+const FM={"ident": "login", "pw": "login", "nm": "reg", "nem": "reg", "nph": "reg", "npw": "reg", "npw2": "reg", "terms": "reg"};
+const err=(k)=>{ const e=E[k](); const sh=st.t[k]||st.sub[FM[k]]||(false); return sh?e:""; };
+const o={};
+Object.keys(E).forEach(k=>{ const e=err(k); o["e_"+k]=e; o["a_"+k]=String(!!e); o["s_"+k]=e?RED:""; o["v_"+k]=v[k]; o["b_"+k]=()=>this.setState({t:Object.assign({},st.t,{[k]:true})}); o["i_"+k]=(ev)=>{ const el=ev.target; const val=el.type==="checkbox"?el.checked:el.type==="file"?(el.files&&el.files[0]?el.files[0].name:""):el.value; let ff=st.ff; if(el.type==="file"){ const fl=el.files&&el.files[0]; const fe=fl?V.file(fl.name,fl.size):""; if(fe){ el.value=""; ff=Object.assign({},st.ff,{[k]:fe}); this.setState({v:Object.assign({},v,{[k]:""}),ff,t:Object.assign({},st.t,{[k]:true})}); return; } ff=Object.assign({},st.ff,{[k]:""}); } this.setState({v:Object.assign({},v,{[k]:val}),ff,fe:Object.assign({},st.fe,{[FM[k]]:""}),t:el.type==="checkbox"?Object.assign({},st.t,{[k]:true}):st.t}); }; });
+Object.keys(o).filter(x=>x.indexOf("e_")===0).forEach(x=>{ const k=x.slice(2); if(st.ff[k]) { o[x]=st.ff[k]; o["a_"+k]="true"; o["s_"+k]=RED; } });
+o["fe_login"]=st.fe["login"]||"";
+o["sub_login"]=(ev)=>{ if(ev&&ev.preventDefault)ev.preventDefault(); this.setState({sub:Object.assign({},st.sub,{["login"]:true})}); const bad=["ident", "pw"].filter(k=>E[k]()||st.ff[k]); if(bad.length){ this.setState({fe:Object.assign({},st.fe,{["login"]:"راجعي الحقول المميّزة أدناه."})}); const el=document.getElementById(bad[0]); if(el&&el.focus)try{el.focus();}catch(x){} return; }   setTimeout(()=>{ const a=document.getElementById("go-login"); if(a&&a.click)a.click(); },300); };
+o["fe_reg"]=st.fe["reg"]||"";
+o["sub_reg"]=(ev)=>{ if(ev&&ev.preventDefault)ev.preventDefault(); this.setState({sub:Object.assign({},st.sub,{["reg"]:true})}); const bad=["nm", "nem", "nph", "npw", "npw2", "terms"].filter(k=>E[k]()||st.ff[k]); if(bad.length){ this.setState({fe:Object.assign({},st.fe,{["reg"]:"راجعي الحقول المميّزة أدناه."})}); const el=document.getElementById(bad[0]); if(el&&el.focus)try{el.focus();}catch(x){} return; }   setTimeout(()=>{ const a=document.getElementById("go-reg"); if(a&&a.click)a.click(); },300); };
+return o; } }
+</script>
+</body>
+</html>

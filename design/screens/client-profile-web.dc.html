@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ملفي وسجل جلساتي</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../../prototype-reference/sakina.css">
+<script src="../../prototype-reference/sakina-store.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&family=Noto+Sans:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:var(--sk-canvas,#FAF8F5);color:var(--sk-ink,#1C2520);font-family:'Noto Sans Arabic','Noto Sans',system-ui,sans-serif;line-height:1.6}
+a{color:var(--sk-primary,#3F5E4D)}
+.material-symbols-outlined{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:20px;line-height:1;direction:ltr;display:inline-block;white-space:nowrap;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1200px;margin:0 auto;padding:0 48px}
+.card{background:#fff;border:1px solid var(--sk-border,#E5E0D8);border-radius:24px;padding:24px}
+.muted{color:var(--sk-ink-2,#4A5550)}
+.st{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:9999px;font-size:12px;font-weight:600;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:9999px;background:var(--sk-primary,#3F5E4D);color:var(--sk-canvas,#FAF8F5);font-weight:600;font-size:15px;text-decoration:none;border:0;font-family:inherit}
+.btn-ghost{background:#fff;color:var(--sk-primary,#3F5E4D);border:1.5px solid var(--sk-primary,#3F5E4D)}
+.menu a{display:flex;align-items:center;gap:12px;height:44px;padding:0 14px;border-radius:14px;color:var(--sk-ink-2,#4A5550);text-decoration:none;font-size:15px}
+.menu a.on{background:var(--sk-mint,#E7EFEA);color:var(--sk-deep,#284636);font-weight:600}
+.menu a:hover{background:var(--sk-sand,#F4EFEB)}
+.side a{display:flex;align-items:center;gap:12px;height:44px;padding:0 14px;border-radius:14px;color:var(--sk-ink-2,#4A5550);text-decoration:none;font-size:15px}.side a.on{background:#fff;color:var(--sk-deep,#284636);font-weight:600;border:1px solid var(--sk-border,#E5E0D8)}</style>
+</helmet>
+<div><div style="display:grid;grid-template-columns:260px minmax(0,1fr);min-height:1200px"><aside class="side" style="background:var(--sk-sand,#F4EFEB);padding:24px 16px;display:flex;flex-direction:column;gap:6px;border-inline-end:1px solid var(--sk-border,#E5E0D8)">
+    <a href="client-profile-web.dc.html" style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:20px;color:var(--sk-deep,#284636);padding:0 10px 16px;height:auto"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D)">spa</span>سكينة</a>
+    <div style="display:flex;gap:12px;align-items:center;padding:0 10px 18px"><div aria-hidden="true" style="width:44px;height:44px;border-radius:9999px;background:var(--sk-sage,#8FA89B);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600">ن</div><div><div style="font-weight:600;font-size:15px">نورهان ح.</div><div dir="ltr" style="font-size:13px;color:var(--sk-primary,#3F5E4D)">@nourhan.h</div></div></div>
+    <a href="client-profile-web.dc.html" class="on"><span class="material-symbols-outlined">home</span>ملفي</a>
+    <a href="therapists-account-web.dc.html"><span class="material-symbols-outlined">add_circle</span>حجز جلسة جديدة</a>
+    <a href="favorites-account-web.dc.html"><span class="material-symbols-outlined">favorite</span>المفضلة</a>
+    <a href="status-account-web.dc.html"><span class="material-symbols-outlined">event_available</span>جلستي القادمة</a>
+    <a href="client-profile-web.dc.html#notes"><span class="material-symbols-outlined">sticky_note_2</span>ملاحظات الأخصائية</a>
+    <a href="client-profile-web.dc.html#history"><span class="material-symbols-outlined">history</span>سجل الحجوزات</a>
+    <a href="account-settings-web.dc.html"><span class="material-symbols-outlined">manage_accounts</span>إعدادات الحساب</a>
+    <a href="Main.dc.html" style="margin-top:auto"><span class="material-symbols-outlined">logout</span>تسجيل الخروج</a>
+  </aside><main style="padding:36px 44px 64px;display:flex;flex-direction:column;gap:24px;min-width:0">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+  <div><div class="muted" style="font-size:15px;margin-bottom:4px">أهلاً بعودتك</div><h1 style="margin:0;font-size:34px;font-weight:600;line-height:1.3">مرحباً، نورهان</h1></div>
+  <a href="therapists-account-web.dc.html" class="btn" style="text-decoration:none;gap:8px"><span class="material-symbols-outlined">add</span>حجز جلسة جديدة</a>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px"><div class="card" style="padding:18px 20px;display:flex;gap:14px;align-items:center"><span style="width:46px;height:46px;border-radius:14px;background:var(--sk-mint,#E7EFEA);display:flex;align-items:center;justify-content:center;flex-shrink:0"><span class="material-symbols-outlined" style="color:var(--sk-deep,#284636);font-size:24px">task_alt</span></span><div><div style="font-size:24px;font-weight:600;line-height:1.2;color:var(--sk-deep,#284636)">{{doneCount}}</div><div class="muted" style="font-size:13px">جلسات مكتملة</div></div></div><div class="card" style="padding:18px 20px;display:flex;gap:14px;align-items:center"><span style="width:46px;height:46px;border-radius:14px;background:var(--sk-review-bg,#F4E3D9);display:flex;align-items:center;justify-content:center;flex-shrink:0"><span class="material-symbols-outlined" style="color:var(--sk-deep,#284636);font-size:24px">event_upcoming</span></span><div><div style="font-size:24px;font-weight:600;line-height:1.2;color:var(--sk-deep,#284636)">{{upCount}}</div><div class="muted" style="font-size:13px">حجز قادم</div></div></div><div class="card" style="padding:18px 20px;display:flex;gap:14px;align-items:center"><span style="width:46px;height:46px;border-radius:14px;background:var(--sk-mint,#E7EFEA);display:flex;align-items:center;justify-content:center;flex-shrink:0"><span class="material-symbols-outlined" style="color:var(--sk-deep,#284636);font-size:24px">sticky_note_2</span></span><div><div style="font-size:24px;font-weight:600;line-height:1.2;color:var(--sk-deep,#284636)">2</div><div class="muted" style="font-size:13px">ملاحظات مشتركة معك</div></div></div></div>
+
+<div style="display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start">
+<div style="display:flex;flex-direction:column;gap:24px;min-width:0">
+
+<sc-if value="{{hasNext}}" hint-placeholder-val="{{true}}"><section style="background:var(--sk-deep,#284636);color:var(--sk-canvas,#FAF8F5);border-radius:28px;padding:28px 32px;display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><span style="font-size:14px;opacity:.85;display:flex;gap:8px;align-items:center"><span class="material-symbols-outlined" style="font-size:20px">event_available</span>جلستك القادمة</span><span class="st" style="{{nextSt}}">{{nextStText}}</span></div>
+  <div><div style="font-size:26px;font-weight:600;line-height:1.3">{{nextDay}}</div><div style="font-size:16px;opacity:.9">{{nextTime}} · مع <a href="therapist-public-account-web.dc.html" style="color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px">[اسم الأخصائية]</a></div></div>
+  <div style="display:flex;gap:18px;font-size:14px;opacity:.85;flex-wrap:wrap"><span style="display:flex;gap:6px;align-items:center"><span class="material-symbols-outlined" style="font-size:18px">videocam</span>أونلاين · زووم</span><span dir="ltr">{{nextCode}}</span></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><a href="{{nextHref}}" class="btn" style="min-height:44px;font-size:15px;text-decoration:none;background:var(--sk-canvas,#FAF8F5);color:var(--sk-deep,#284636)">عرض الحالة</a><a href="slots-account-web.dc.html" class="btn" style="min-height:44px;font-size:15px;text-decoration:none;background:transparent;color:var(--sk-canvas,#FAF8F5);border:1.5px solid rgba(250,248,245,.6)">تغيير الموعد</a></div>
+</section></sc-if><sc-if value="{{noNext}}" hint-placeholder-val="{{false}}"><section class="card" style="display:flex;align-items:center;gap:18px;padding:24px 28px"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D);font-size:32px">event_available</span><div style="flex:1"><div style="font-weight:600;font-size:18px">لا توجد جلسة قادمة</div><div class="muted" style="font-size:14px">احجزي موعداً مع أخصائية من قائمة المواعيد المتاحة.</div></div><a href="therapists-account-web.dc.html" class="btn" style="text-decoration:none">حجز جلسة جديدة</a></section></sc-if>
+
+<section class="card" style="display:flex;align-items:center;gap:18px;background:var(--sk-review-bg,#F4E3D9);border-color:#EBD3C2;padding:20px 24px">
+  <span style="width:48px;height:48px;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0"><span class="material-symbols-outlined" style="color:var(--sk-clay,#C47B5A);font-size:26px">rate_review</span></span>
+  <div style="flex:1"><div style="font-weight:600;font-size:16px">كيف كانت جلستك مع <a href="therapist-public-account-web.dc.html" style="color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px">[اسم الأخصائية]</a>؟</div><div class="muted" style="font-size:14px">جلسة 27 أكتوبر · تقييمك يساعد غيرك في الاختيار، ويصلها بدون اسمك الكامل.</div></div>
+  <a href="review-account-web.dc.html" class="btn" style="min-height:44px;font-size:14px;text-decoration:none;white-space:nowrap">قيّمي الجلسة</a>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:14px">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h2 id="notes" style="margin:0;font-size:18px;font-weight:600">ملاحظات من الأخصائية</h2><span class="muted" style="font-size:13px">مشتركة معك فقط</span></div>
+  <div class="card" style="display:flex;flex-direction:column;gap:8px;border-inline-start:4px solid var(--sk-sage,#8FA89B)">
+    <div style="display:flex;justify-content:space-between;font-size:13px" class="muted"><span>جلسة 27 أكتوبر · <a href="therapist-public-account-web.dc.html" style="color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px">[اسم الأخصائية]</a></span></div>
+    <p style="margin:0;font-size:15px">تدربتِ على تحديد أفكار القلق قبل الاجتماعات. الواجب هذا الأسبوع: تسجيل ثلاث مواقف يومياً.</p>
+  </div>
+  <div class="card" style="display:flex;flex-direction:column;gap:8px;border-inline-start:4px solid var(--sk-sage,#8FA89B)">
+    <div style="display:flex;justify-content:space-between;font-size:13px" class="muted"><span>جلسة 13 أكتوبر · <a href="therapist-public-account-web.dc.html" style="color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px">[اسم الأخصائية]</a></span></div>
+    <p style="margin:0;font-size:15px">مناقشة روتين النوم ومؤشرات التحسن. مراجعة الخطة في الجلسة القادمة.</p>
+  </div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:14px">
+        <h2 id="history" style="margin:0;font-size:18px;font-weight:600">سجل الحجوزات</h2>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr 0.8fr;padding:12px 24px;background:var(--sk-sand,#F4EFEB);font-size:13px;color:var(--sk-ink-2,#4A5550)"><span>الموعد</span><span>النوع</span><span>المرجع</span><span>الحالة</span></div>
+          <sc-for list="{{rows}}" as="r"><div style="display:grid;grid-template-columns:1.4fr 1fr 1fr 0.8fr;padding:16px 24px;border-top:1px solid var(--sk-border,#E5E0D8);align-items:center;font-size:15px"><span>{{r.when}}</span><span>{{r.type}}</span><span dir="ltr"><a href="{{r.href}}" style="font-weight:600;text-decoration:none">{{r.code}}</a></span><span><span class="st" style="{{r.st}}">{{r.stText}}</span></span></div></sc-for><sc-if value="{{noRows}}" hint-placeholder-val="{{false}}"><div style="padding:24px;text-align:center" class="muted">لا توجد حجوزات بعد.</div></sc-if>
+          
+          
+        </div>
+      </section>
+</div>
+
+<aside style="display:flex;flex-direction:column;gap:20px;position:sticky;top:24px">
+  <section class="card" style="display:flex;flex-direction:column;gap:4px;padding:22px 24px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h2 style="margin:0;font-size:17px;font-weight:600">بياناتك</h2><a href="account-settings-web.dc.html" style="font-size:14px;font-weight:600;text-decoration:none;display:inline-flex;gap:4px;align-items:center"><span class="material-symbols-outlined" style="font-size:18px">edit</span>تعديل</a></div>
+    <div style="display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--sk-border,#E5E0D8)"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D);font-size:20px">person</span><div style="flex:1;min-width:0"><div class="muted" style="font-size:12px">الاسم</div><div  style="font-size:15px;font-weight:500;word-break:break-all">نورهان ح.</div></div></div><div style="display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--sk-border,#E5E0D8)"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D);font-size:20px">mail</span><div style="flex:1;min-width:0"><div class="muted" style="font-size:12px">البريد الإلكتروني</div><div dir="ltr" style="font-size:15px;font-weight:500;word-break:break-all">nourhan@example.com</div></div></div><div style="display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--sk-border,#E5E0D8)"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D);font-size:20px">call</span><div style="flex:1;min-width:0"><div class="muted" style="font-size:12px">الموبايل</div><div dir="ltr" style="font-size:15px;font-weight:500;word-break:break-all">01X••••••XX</div></div></div><div style="display:flex;gap:12px;align-items:center;padding:12px 0 0"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D);font-size:20px">calendar_month</span><div><div class="muted" style="font-size:12px">عضوة منذ</div><div style="font-size:15px;font-weight:500">سبتمبر 2026</div></div></div>
+  </section>
+  <section class="card" style="display:flex;flex-direction:column;gap:10px;padding:22px 24px;background:var(--sk-sand,#F4EFEB)">
+    <div style="display:flex;gap:10px;align-items:center;font-weight:600"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D)">mail</span>رابط الجلسة</div>
+    <p class="muted" style="margin:0;font-size:14px">يصلك على بريدك بعد تأكيد الدفع، ويظهر هنا أيضاً.</p>
+  </section>
+</aside>
+</div>
+</main></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1200}}'>
+class Component extends DCLogic {
+componentDidMount(){ this.off=SK.on(()=>this.forceUpdate()); }
+componentWillUnmount(){ if(this.off)this.off(); }
+renderVals(){
+ const S=SK.get(), F=SK.fmt;
+ const ME='nourhan@example.com';
+ const L={awaiting:'بانتظار الدفع',review:'مراجعة الإيصال',confirmed:'مؤكد',rejected:'إيصال مرفوض',expired:'منتهي',cancelled:'ملغي'};
+ const C={awaiting:'background:#ECEAE6;color:#4A5550',review:'background:#F4E3D9;color:#7A3F22',confirmed:'background:#E7EFEA;color:#284636',rejected:'background:#F4DFDA;color:#7A2F26',expired:'background:#ECEAE6;color:#4A5550',cancelled:'background:#ECEAE6;color:#4A5550'};
+ const P={awaiting:'pay-account-web.dc.html',review:'status-account-web.dc.html',confirmed:'status-account-confirmed-web.dc.html',rejected:'status-account-rejected-web.dc.html',expired:'status-account-expired-web.dc.html',cancelled:'status-account-cancelled-web.dc.html'};
+ const mine=S.bookings.filter(b=>String(b.email).toLowerCase()===ME);
+ const when=(b)=>{const sl=SK.slot(b.slot);return sl?(F.dateNum(sl.d)+' '+F.monthName(sl.d)+' · '+F.short(sl.s)):'—';};
+ const live=mine.filter(b=>(b.st==='awaiting'||b.st==='review'||b.st==='confirmed')&&SK.slot(b.slot)&&!SK.isPast(SK.slot(b.slot))).sort((a,b)=>{const x=SK.slot(a.slot),y=SK.slot(b.slot);return (x.d*1440+x.s)-(y.d*1440+y.s);});
+ const nx=live[0]; const sl=nx?SK.slot(nx.slot):null;
+ return {
+  hasNext:!!nx, noNext:!nx,
+  nextDay:sl?F.dayLong(sl.d):'', nextTime:sl?F.range(sl.s,sl.dur):'', nextCode:nx?nx.code:'', nextSt:nx?C[nx.st]:'', nextStText:nx?L[nx.st]:'', nextHref:nx?P[nx.st]:'status-account-web.dc.html',
+  upCount:String(live.length), doneCount:String(mine.filter(b=>b.st==='confirmed'&&SK.slot(b.slot)&&SK.isPast(SK.slot(b.slot))).length),
+  rows:mine.slice().reverse().map(b=>({when:when(b),type:b.type==='couple'?'زوجية':'فردية',code:b.code,href:P[b.st],st:C[b.st],stText:L[b.st]})), noRows:!mine.length
+ };
+}
+}
+</script>
+</body>
+</html>

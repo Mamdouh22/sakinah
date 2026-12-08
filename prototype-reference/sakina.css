@@ -1,0 +1,89 @@
+/* Sakinah design tokens. One file, linked from every screen. Change a value here and all screens follow. */
+:root{
+  /* brand */
+  --sk-primary:#3F5E4D;
+  --sk-deep:#284636;
+  --sk-sage:#8FA89B;
+  --sk-mint:#E7EFEA;
+  /* ground */
+  --sk-canvas:#FAF8F5;
+  --sk-sand:#F4EFEB;
+  --sk-border:#E5E0D8;
+  --sk-field:#C2C8C2;
+  /* text */
+  --sk-ink:#1C2520;
+  --sk-ink-2:#4A5550;
+  --sk-ink-3:#6B7770;
+  /* clay (attention) */
+  --sk-clay:#C47B5A;
+  --sk-clay-deep:#9A5234;
+  --sk-clay-ink:#7A3F22;
+  /* status tints */
+  --sk-review-bg:#F4E3D9;
+  --sk-bad-bg:#F4DFDA;
+  --sk-bad-fg:#7A2F26;
+  --sk-idle-bg:#ECEAE6;
+}
+
+/* ===== Form controls: select + date (shared system) ===== */
+select.field,select.sel,select.ffs,select.sk-select{appearance:none;-webkit-appearance:none;-moz-appearance:none;background-color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9' fill='none'%3E%3Cpath d='M1 1.5l6 6 6-6' stroke='%236B7770' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 16px center;padding-inline:16px 42px;padding-left:42px;padding-right:16px;cursor:pointer;text-overflow:ellipsis}
+select.sel{background-position:left 12px center;padding-left:34px;padding-right:12px}
+select[dir=ltr]{background-position:right 16px center;padding-left:16px;padding-right:42px}
+select.field:hover,select.sel:hover{border-color:var(--sk-sage-deep,#3F5E4D)}
+select.field:focus-visible,select.sel:focus-visible,input.field:focus-visible,input.sel:focus-visible{outline:2px solid var(--sk-sage-deep,#3F5E4D);outline-offset:2px}
+select[aria-invalid=true],input[aria-invalid=true]{border-color:var(--sk-clay-deep,#9A5234)}
+input[type=date].field,input[type=date].sel{appearance:none;-webkit-appearance:none;font-family:inherit;min-width:0;cursor:pointer}
+input[type=date]::-webkit-calendar-picker-indicator{opacity:.55;cursor:pointer;filter:none}
+input[type=date]::-webkit-calendar-picker-indicator:hover{opacity:1}
+option{font-family:inherit;font-size:15px;color:#1C2520;background:#fff}
+
+/* ===== Dropdown: custom closed field + custom open list (matches the Design System) ===== */
+.dd{position:relative;width:100%}
+button.dd-btn{appearance:none;-webkit-appearance:none;display:block;width:100%;text-align:start;background-color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9' fill='none'%3E%3Cpath d='M1 1.5l6 6 6-6' stroke='%236B7770' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 16px center;padding-left:42px;padding-right:16px;cursor:pointer;font:inherit;color:var(--sk-ink,#1C2520);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+button.dd-btn.field{height:52px;border-radius:16px;border:1px solid var(--sk-field,#C2C8C2);font-size:16px}
+button.dd-btn.sel{background-position:left 12px center;padding-left:34px;padding-right:12px}
+button.dd-btn:hover{border-color:var(--sk-primary,#3F5E4D)}
+button.dd-btn:focus-visible{outline:2px solid var(--sk-primary,#3F5E4D);outline-offset:2px}
+button.dd-btn[aria-expanded=true]{border-color:var(--sk-primary,#3F5E4D);box-shadow:0 0 0 1px var(--sk-primary,#3F5E4D)}
+button.dd-btn[aria-invalid=true]{border-color:var(--sk-clay-deep,#9A5234)}
+.dd-list{position:absolute;inset-inline:0;top:calc(100% + 6px);z-index:50;background:#fff;border:1px solid var(--sk-border,#E5E0D8);border-radius:16px;box-shadow:0 8px 24px rgba(40,70,54,.14);padding:6px;max-height:176px;overflow-y:auto}
+.dd-opt{min-height:38px;border-radius:10px;padding:0 12px;display:flex;align-items:center;font-size:15px;color:var(--sk-ink,#1C2520);cursor:pointer;text-align:start}
+.dd-opt:hover{background:var(--sk-sand,#F4EFEB)}
+.dd-opt.dd-on{background:var(--sk-primary,#3F5E4D);color:#fff;font-weight:600}
+
+/* ===== Calendar (Design System): week strip for clients, heat month for the therapist ===== */
+.sk-nav{width:40px;height:40px;border-radius:9999px;border:1px solid var(--sk-border,#E5E0D8);background:#fff;color:var(--sk-ink-2,#4A5550);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-family:inherit;padding:0}
+.sk-nav:hover:not(:disabled){background:var(--sk-sand,#F4EFEB)}
+.sk-nav:disabled{opacity:.4;cursor:default}
+.sk-nav:focus-visible,.sk-wk:focus-visible,.sk-hm:focus-visible{outline:2px solid var(--sk-primary,#3F5E4D);outline-offset:2px}
+.sk-wkrow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.sk-wk{border:1px solid var(--sk-border,#E5E0D8);background:#fff;border-radius:16px;padding:10px 4px;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--sk-ink,#1C2520)}
+.sk-wk small{font-size:12px;color:var(--sk-ink-3,#6B7770)}
+.sk-wk b{font-size:20px;font-weight:600;line-height:1.2}
+.sk-wk em{font-style:normal;font-size:11px;color:var(--sk-deep,#284636);background:var(--sk-mint,#E7EFEA);border-radius:9999px;padding:0 8px;margin-top:4px;white-space:nowrap}
+.sk-wk.full em{background:var(--sk-idle-bg,#ECEAE6);color:var(--sk-ink-2,#4A5550)}
+.sk-wk.today b{color:var(--sk-primary,#3F5E4D)}
+.sk-wk.sel{background:var(--sk-primary,#3F5E4D);border-color:var(--sk-primary,#3F5E4D);color:#fff}
+.sk-wk.sel small{color:#DCE8E1}.sk-wk.sel b{color:#fff}
+.sk-wk.sel em{background:rgba(255,255,255,.2);color:#fff}
+.sk-wk:disabled{background:var(--sk-sand,#F4EFEB);color:#B7B2A8;cursor:not-allowed}
+.sk-wk:disabled small,.sk-wk:disabled b{color:#B7B2A8}
+.sk-dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;font-size:12px;color:var(--sk-ink-3,#6B7770);margin-bottom:4px}
+.sk-grid7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.sk-hm{height:36px;border:0;border-radius:12px;font-family:inherit;font-size:13px;font-weight:500;min-width:0;width:100%;color:var(--sk-ink,#1C2520);cursor:pointer;display:flex;align-items:center;justify-content:center;background:var(--sk-sand,#F4EFEB);padding:0}
+.sk-hm.l1{background:#E7EFEA}.sk-hm.l2{background:#CFE0D6}.sk-hm.l3{background:#B2CDBE}
+.sk-hm.past{opacity:.6}
+.sk-hm.today{box-shadow:inset 0 0 0 1.5px var(--sk-primary,#3F5E4D)}
+.sk-hm.sel{background:var(--sk-primary,#3F5E4D);color:#fff;opacity:1}
+.sk-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--sk-ink-2,#4A5550);margin-top:10px}
+.sk-legend span{display:inline-flex;align-items:center;gap:5px}
+.sk-legend i{width:10px;height:10px;border-radius:4px;display:inline-block}
+.sk-hm.off{background:repeating-linear-gradient(135deg,#ECEAE6 0 4px,#E2DFD9 4px 8px);color:var(--sk-ink-3,#6B7770)}
+.sk-hm.off.sel{background:var(--sk-primary,#3F5E4D);color:#fff}
+/* segmented control and toggle chips */
+.sk-seg{display:inline-flex;background:var(--sk-sand,#F4EFEB);border-radius:9999px;padding:4px;gap:2px}
+.sk-seg button{height:36px;padding:0 16px;border:0;border-radius:9999px;background:transparent;color:var(--sk-ink-2,#4A5550);font-family:inherit;font-size:14px;cursor:pointer}
+.sk-seg button.on{background:#fff;color:var(--sk-deep,#284636);font-weight:600;box-shadow:0 1px 3px rgba(40,70,54,.12)}
+.sk-seg button:focus-visible,.sk-chip:focus-visible{outline:2px solid var(--sk-primary,#3F5E4D);outline-offset:2px}
+.sk-chip{height:40px;padding:0 16px;border-radius:9999px;border:1px solid var(--sk-border,#E5E0D8);background:#fff;color:var(--sk-ink-2,#4A5550);font-family:inherit;font-size:14px;cursor:pointer}
+.sk-chip.on{background:var(--sk-primary,#3F5E4D);border-color:var(--sk-primary,#3F5E4D);color:#fff;font-weight:600}

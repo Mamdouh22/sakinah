@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الإعدادات والسياسات</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../../prototype-reference/sakina.css">
+<script src="../../prototype-reference/sakina-store.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&family=Noto+Sans:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:var(--sk-canvas,#FAF8F5);color:var(--sk-ink,#1C2520);font-family:'Noto Sans Arabic','Noto Sans',system-ui,sans-serif;line-height:1.5}
+a{color:var(--sk-primary,#3F5E4D)}
+.material-symbols-outlined{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:20px;line-height:1;direction:ltr;display:inline-block;white-space:nowrap;-webkit-font-smoothing:antialiased}
+.side a{display:flex;align-items:center;gap:12px;height:44px;padding:0 14px;border-radius:14px;color:var(--sk-ink-2,#4A5550);text-decoration:none;font-size:15px}
+.side a.on{background:#fff;color:var(--sk-deep,#284636);font-weight:600;border:1px solid var(--sk-border,#E5E0D8)}
+.card{background:#fff;border:1px solid var(--sk-border,#E5E0D8);border-radius:20px;padding:24px}
+.field{width:100%;box-sizing:border-box;height:48px;border-radius:14px;border:1px solid var(--sk-field,#C2C8C2);background:#fff;padding:0 14px;font:inherit;font-size:15px;color:var(--sk-ink,#1C2520)}
+.area{width:100%;box-sizing:border-box;border-radius:14px;border:1px solid var(--sk-field,#C2C8C2);background:#fff;padding:12px 14px;font:inherit;font-size:15px;color:var(--sk-ink,#1C2520);min-height:140px;resize:vertical}
+.lbl{font-size:14px;font-weight:500;margin-bottom:6px;display:block}
+.muted{color:var(--sk-ink-2,#4A5550)}
+.tab{height:40px;padding:0 16px;border-radius:9999px;border:1px solid var(--sk-border,#E5E0D8);background:#fff;color:var(--sk-ink-2,#4A5550);font:inherit;font-size:14px;cursor:pointer}
+.tab-on{background:var(--sk-primary,#3F5E4D);border-color:var(--sk-primary,#3F5E4D);color:#fff}
+.btn{min-height:46px;padding:0 22px;border-radius:9999px;border:0;background:var(--sk-primary,#3F5E4D);color:var(--sk-canvas,#FAF8F5);font:inherit;font-weight:600;font-size:15px;cursor:pointer}
+</style>
+</helmet>
+<div style="display:grid;grid-template-columns:240px minmax(0,1fr);min-height:900px">
+  <aside class="side" style="background:var(--sk-sand,#F4EFEB);padding:24px 16px;display:flex;flex-direction:column;gap:6px;border-inline-end:1px solid var(--sk-border,#E5E0D8)">
+    <div style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px;color:var(--sk-deep,#284636);padding:0 10px 20px"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D)">spa</span>سكينة</div>
+    <a href="admin-profile-web.dc.html"><span class="material-symbols-outlined">badge</span>ملفي المهني</a>
+    <a href="admin-clients-web.dc.html"><span class="material-symbols-outlined">group</span>العملاء</a>
+    <a href="admin-calendar.dc.html"><span class="material-symbols-outlined">calendar_month</span>التقويم</a>
+    <a href="admin-bookings.dc.html"><span class="material-symbols-outlined">receipt_long</span>الحجوزات والإيصالات</a>
+    <a href="admin-referral-web.dc.html"><span class="material-symbols-outlined">link</span>روابط الإحالة</a>
+    <a href="admin-billing-web.dc.html"><span class="material-symbols-outlined">payments</span>العمولة والفواتير</a>
+    <a href="admin-availability.dc.html"><span class="material-symbols-outlined">schedule</span>أوقات العمل</a>
+    <a href="admin-settings.dc.html" class="on"><span class="material-symbols-outlined">settings</span>الإعدادات والسياسات</a>
+    <a href="Main.dc.html" style="margin-top:auto"><span class="material-symbols-outlined">logout</span>تسجيل الخروج</a>
+  </aside>
+
+  <main style="padding:32px 36px;display:flex;flex-direction:column;gap:24px;min-width:0;max-width:960px">
+<!--stmt-banner--><sc-if value="{{bnShow}}" hint-placeholder-val="{{true}}"><div role="status" style="display:flex;gap:12px;align-items:flex-start;border-radius:16px;padding:14px 16px;{{bnStyle}}"><span class="material-symbols-outlined" style="margin-top:2px">{{bnIcon}}</span><div style="flex:1;min-width:0"><strong style="display:block;font-size:15px">{{bnTitle}}</strong><span style="font-size:14px">{{bnText}}</span></div><a href="admin-billing-web.dc.html#statement" style="flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border-radius:9999px;background:var(--sk-deep,#284636);color:var(--sk-canvas,#FAF8F5);font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap">{{bnCta}}</a></div></sc-if><!--/stmt-banner-->
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+      <div><h1 style="margin:0 0 6px;font-size:28px;font-weight:600">الإعدادات والسياسات</h1><p class="muted" style="margin:0;font-size:15px">تغييرات السعر والدفع والرابط تظهر للعملاء مباشرة.</p></div>
+      <button type="button" onClick="{{sub_s}}" class="btn">حفظ التعديلات</button><sc-if value="{{ok_s}}" hint-placeholder-val="{{false}}"><span role="status" style="display:inline-flex;gap:6px;align-items:center;font-size:14px;color:var(--sk-deep,#284636)">تم الحفظ</span></sc-if><sc-if value="{{fe_s}}" hint-placeholder-val="{{false}}"><span role="alert" style="font-size:14px;color:var(--sk-bad-fg,#7A2F26)">{{fe_s}}</span></sc-if>
+    </div>
+
+    <section class="card" style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <h2 style="grid-column:1/-1;margin:0;font-size:18px;font-weight:600">السعر وطرق الدفع</h2>
+      <div><label class="lbl" for="price">سعر الجلسة (ج.م)</label><input id="price" class="field" type="number" dir="ltr" style="{{s_price}}" value="{{v_price}}" onInput="{{i_price}}" onBlur="{{b_price}}" aria-invalid="{{a_price}}"><sc-if value="{{e_price}}" hint-placeholder-val="{{false}}"><div id="err-price" role="alert" style="font-size:13px;color:var(--sk-bad-fg,#7A2F26);margin-top:6px;width:100%">{{e_price}}</div></sc-if></div>
+      <div><label class="lbl" for="hold">مهلة رفع الإيصال (ساعة)</label><input id="hold" class="field" type="number" dir="ltr" style="{{s_hold}}" value="{{v_hold}}" onInput="{{i_hold}}" onBlur="{{b_hold}}" aria-invalid="{{a_hold}}"><sc-if value="{{e_hold}}" hint-placeholder-val="{{false}}"><div id="err-hold" role="alert" style="font-size:13px;color:var(--sk-bad-fg,#7A2F26);margin-top:6px;width:100%">{{e_hold}}</div></sc-if></div>
+      <div style="grid-column:1/-1;border-top:1px solid var(--sk-border,#E5E0D8);padding-top:16px;display:flex;flex-direction:column;gap:10px">
+        <label style="display:flex;gap:12px;align-items:flex-start;font-size:15px;cursor:pointer"><input type="checkbox" style="accent-color:var(--sk-primary,#3F5E4D);width:20px;height:20px;margin-top:2px;flex-shrink:0" checked="{{v_sn}}" onChange="{{i_sn}}"><span><strong>قبول الحجز في نفس اليوم</strong><div class="muted" style="font-size:13px;font-weight:400">تظهر مواعيدك القريبة (من ساعتين إلى 14 ساعة) للحجز. يلزم مراجعة الإيصال خلال 60 دقيقة من رفعه، فلا تفعّلها إلا إذا كنت تتابع إشعاراتك.</div></span></label>
+        <div style="display:flex;gap:10px;align-items:flex-start;background:var(--sk-sand,#F4EFEB);border-radius:14px;padding:12px 14px;font-size:13px"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D);font-size:18px">schedule</span><span>في الحجز العادي تُراجَع الإيصالات قبل الجلسة بـ 12 ساعة. تجاوز المهلة يُصعِّد الحجز لإدارة سكينة، ووصول الجلسة بلا تأكيد يلزمك باسترداد كامل.</span></div>
+      </div>
+      <div><label class="lbl" for="insta">عنوان إنستاباي</label><input id="insta" class="field" type="text" placeholder="[InstaPay handle]" dir="ltr" style="{{s_insta}}" value="{{v_insta}}" onInput="{{i_insta}}" onBlur="{{b_insta}}" aria-invalid="{{a_insta}}"><sc-if value="{{e_insta}}" hint-placeholder-val="{{false}}"><div id="err-insta" role="alert" style="font-size:13px;color:var(--sk-bad-fg,#7A2F26);margin-top:6px;width:100%">{{e_insta}}</div></sc-if></div>
+      <div><label class="lbl" for="voda">رقم فودافون كاش</label><input id="voda" class="field" type="tel" placeholder="01XXXXXXXXX" dir="ltr" style="{{s_voda}}" value="{{v_voda}}" onInput="{{i_voda}}" onBlur="{{b_voda}}" aria-invalid="{{a_voda}}"><sc-if value="{{e_voda}}" hint-placeholder-val="{{false}}"><div id="err-voda" role="alert" style="font-size:13px;color:var(--sk-bad-fg,#7A2F26);margin-top:6px;width:100%">{{e_voda}}</div></sc-if></div>
+    </section>
+
+    <section class="card" style="display:flex;flex-direction:column;gap:20px">
+      <h2 style="margin:0;font-size:18px;font-weight:600">الجلسة والتكامل</h2>
+      <div><label class="lbl" for="zoom">رابط زووم الموحد</label><input id="zoom" class="field" type="url" placeholder="https://zoom.us/j/..." dir="ltr" style="{{s_zoom}}" value="{{v_zoom}}" onInput="{{i_zoom}}" onBlur="{{b_zoom}}" aria-invalid="{{a_zoom}}"><sc-if value="{{e_zoom}}" hint-placeholder-val="{{false}}"><div id="err-zoom" role="alert" style="font-size:13px;color:var(--sk-bad-fg,#7A2F26);margin-top:6px;width:100%">{{e_zoom}}</div></sc-if><div class="muted" style="font-size:13px;margin-top:6px">يُرسل للعميلة بعد تأكيد الدفع فقط.</div></div>
+    </section>
+
+    <section class="card" style="display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div><h2 style="margin:0 0 4px;font-size:18px;font-weight:600">سياسة الإلغاء والاسترداد</h2><p class="muted" style="margin:0;font-size:14px">تظهر في صفحة الحجز ويُطلب الإقرار بها. إن ترك النص الإنجليزي فارغاً يُعرض العربي.</p></div>
+      </div>
+      <div role="tablist" aria-label="لغة السياسة" style="display:flex;gap:8px">
+        <button type="button" role="tab" aria-selected="{{arOn}}" class="{{arCls}}" onClick="{{setAr}}">العربية</button>
+        <button type="button" role="tab" aria-selected="{{enOn}}" class="{{enCls}}" onClick="{{setEn}}">English</button>
+      </div>
+      <sc-if value="{{isAr}}" hint-placeholder-val="{{true}}"><div style="display:contents"><label class="lbl" for="pol-ar" style="margin:0">نص السياسة بالعربية</label>
+      <textarea id="pol" class="area" dir="rtl" style="{{s_pol}}" value="{{v_pol}}" onInput="{{i_pol}}" onBlur="{{b_pol}}" aria-invalid="{{a_pol}}"></textarea><sc-if value="{{e_pol}}" hint-placeholder-val="{{false}}"><div id="err-pol" role="alert" style="font-size:13px;color:var(--sk-bad-fg,#7A2F26);margin-top:6px;width:100%">{{e_pol}}</div></sc-if>
+      </div></sc-if>
+      <sc-if value="{{isEn}}" hint-placeholder-val="{{false}}"><label class="lbl" for="pol-en" style="margin:0">Policy text in English (optional)</label><textarea id="pol-en" class="area" dir="ltr" value="{{enV}}" onInput="{{enIn}}" placeholder="Leave empty to show the Arabic text."></textarea></sc-if>
+      <div class="muted" style="font-size:13px">آخر تحديث: الأحد 8 نوفمبر 2026 · 10:00 ص (القاهرة)</div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":880}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={v:{"sn": false, "price": "250", "hold": "24", "insta": "", "voda": "", "zoom": "", "pol": "[نص سياسة الإلغاء والاسترداد يكتبه المعالج هنا]"},t:{},sub:{},fe:{},ff:{},ok:{}};}
+componentDidMount(){ this.off=SK.on(()=>this.forceUpdate()); }
+componentWillUnmount(){ if(this.off)this.off(); }
+renderVals(){ return Object.assign(this.__rv0(), SK.bannerVals()); }
+__rv0(){ return Object.assign({},this.renderValsW3(),(()=>{const st=this.st2||(this.st2={en:false,txt:""}); return {isAr:!st.en,isEn:st.en,arOn:String(!st.en),enOn:String(st.en),arCls:"tab"+(st.en?"":" tab-on"),enCls:"tab"+(st.en?" tab-on":""),setAr:()=>{st.en=false;this.forceUpdate();},setEn:()=>{st.en=true;this.forceUpdate();},enV:st.txt,enIn:(e)=>{st.txt=e.target.value;}};})()); }
+renderValsW3(){
+const V=SK.v, st=this.state, v=st.v, RED="border-color:#9A5234;box-shadow:0 0 0 1px #9A5234";
+const E={"price":()=>(V.num(v.price,'سعر الجلسة',50,5000,true)),"hold":()=>(V.num(v.hold,'مدة حجز الموعد (بالساعات)',1,72,true)),"insta":()=>((v.insta&&!/^[A-Za-z0-9._@-]{3,40}$/.test(String(v.insta).trim()))?'معرّف إنستاباي غير صالح (٣–٤٠ حرفاً لاتينياً).':((!v.insta&&!v.voda)?'أدخلي وسيلة دفع واحدة على الأقل (إنستاباي أو فودافون كاش).':'')),"voda":()=>(v.voda?V.phone(v.voda):''),"zoom":()=>(v.zoom?V.url(v.zoom):''),"pol":()=>(V.text(v.pol,'نص السياسة',20,1000))};
+const FM={"price": "s", "hold": "s", "insta": "s", "voda": "s", "zoom": "s", "pol": "s"};
+const err=(k)=>{ const e=E[k](); const sh=st.t[k]||st.sub[FM[k]]||(false); return sh?e:""; };
+const o={}; const OK=st.ok||{};
+Object.keys(E).forEach(k=>{ const e=err(k); o["e_"+k]=e; o["a_"+k]=String(!!e); o["s_"+k]=e?RED:""; o["v_"+k]=v[k]; o["b_"+k]=()=>this.setState({t:Object.assign({},st.t,{[k]:true})}); o["i_"+k]=(ev)=>{ const el=ev.target; const val=el.type==="checkbox"?el.checked:el.type==="file"?(el.files&&el.files[0]?el.files[0].name:""):el.value; let ff=st.ff; if(el.type==="file"){ const fl=el.files&&el.files[0]; const fe=fl?V.file(fl.name,fl.size):""; if(fe){ el.value=""; ff=Object.assign({},st.ff,{[k]:fe}); this.setState({v:Object.assign({},v,{[k]:""}),ff,t:Object.assign({},st.t,{[k]:true})}); return; } ff=Object.assign({},st.ff,{[k]:""}); } this.setState({ok:{},v:Object.assign({},v,{[k]:val}),ff,fe:Object.assign({},st.fe,{[FM[k]]:""}),t:el.type==="checkbox"?Object.assign({},st.t,{[k]:true}):st.t}); }; });
+Object.keys(o).filter(x=>x.indexOf("e_")===0).forEach(x=>{ const k=x.slice(2); if(st.ff[k]) { o[x]=st.ff[k]; o["a_"+k]="true"; o["s_"+k]=RED; } });
+o["fe_s"]=st.fe["s"]||""; o["ok_s"]=!!OK["s"];
+o["sub_s"]=(ev)=>{ if(ev&&ev.preventDefault)ev.preventDefault(); this.setState({sub:Object.assign({},st.sub,{["s"]:true})}); const bad=["price", "hold", "insta", "voda", "zoom", "pol"].filter(k=>E[k]()||st.ff[k]); if(bad.length){ this.setState({fe:Object.assign({},st.fe,{["s"]:"راجعي الحقول المميّزة أدناه."})}); const el=document.getElementById(bad[0]); if(el&&el.focus)try{el.focus();}catch(x){} return; }  this.setState({ok:{s:true}}); setTimeout(()=>{ const a=document.getElementById("go-s"); if(a&&a.click)a.click(); },300); };
+o["v_sn"]=v.sn; o["i_sn"]=(ev)=>this.setState({ok:{},v:Object.assign({},v,{sn:!!ev.target.checked})});
+return o; } }
+</script>
+</body>
+</html>

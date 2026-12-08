@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>اشتراكات ومستحقات المعالجين</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../../prototype-reference/sakina.css">
+<script src="../../prototype-reference/sakina-store.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&family=Noto+Sans:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:var(--sk-canvas,#FAF8F5);color:var(--sk-ink,#1C2520);font-family:'Noto Sans Arabic','Noto Sans',system-ui,sans-serif;line-height:1.6}
+a{color:var(--sk-primary,#3F5E4D)}
+.material-symbols-outlined{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:22px;line-height:1;direction:ltr;display:inline-block;white-space:nowrap;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1200px;margin:0 auto;padding:0 48px}
+.muted{color:var(--sk-ink-2,#4A5550)}
+.card{background:#fff;border:1px solid var(--sk-border,#E5E0D8);border-radius:24px;padding:28px}
+.lbl{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
+.field{width:100%;box-sizing:border-box;height:52px;border-radius:16px;border:1px solid var(--sk-field,#C2C8C2);background:#fff;padding:0 16px;font:inherit;font-size:16px;color:var(--sk-ink,#1C2520)}
+.hint{font-size:13px;color:var(--sk-ink-2,#4A5550);margin-top:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 28px;border-radius:9999px;background:var(--sk-primary,#3F5E4D);color:var(--sk-canvas,#FAF8F5);font-weight:600;font-size:16px;text-decoration:none;border:0;font-family:inherit;cursor:pointer}
+.btn-ghost{background:#fff;color:var(--sk-primary,#3F5E4D);border:1.5px solid var(--sk-primary,#3F5E4D)}
+.pill{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:9999px;font-size:14px;font-weight:600}
+.step{display:flex;gap:16px;align-items:flex-start;padding-bottom:24px}
+.dot{width:36px;height:36px;border-radius:9999px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1.5px solid var(--sk-field,#C2C8C2);background:#fff;color:var(--sk-ink-3,#6B7770)}
+.dot-done{background:var(--sk-sage,#8FA89B);border-color:var(--sk-sage,#8FA89B);color:#fff}
+.dot-now{background:var(--sk-primary,#3F5E4D);border-color:var(--sk-primary,#3F5E4D);color:#fff}
+.dot-bad{background:var(--sk-clay,#C47B5A);border-color:var(--sk-clay,#C47B5A);color:#fff}
+.chip{display:inline-flex;align-items:center;height:32px;padding:0 14px;border-radius:9999px;border:1px solid var(--sk-field,#C2C8C2);background:#fff;color:var(--sk-ink-2,#4A5550);font-size:13px;text-decoration:none}
+.chip.on{background:var(--sk-primary,#3F5E4D);border-color:var(--sk-primary,#3F5E4D);color:#fff}
+.side a{display:flex;align-items:center;gap:12px;height:44px;padding:0 14px;border-radius:14px;color:var(--sk-ink-2,#4A5550);text-decoration:none;font-size:15px}
+.side a.on{background:#fff;color:var(--sk-deep,#284636);font-weight:600;border:1px solid var(--sk-border,#E5E0D8)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid var(--sk-border,#E5E0D8);font-size:15px}
+.pst{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:9999px;font-size:12px;font-weight:600;white-space:nowrap}
+.qrow{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:14px 16px;border-radius:16px;border:1px solid var(--sk-border,#E5E0D8);background:#fff;width:100%;text-align:start;font:inherit;cursor:pointer}
+.qrow.on{border:1.5px solid var(--sk-primary,#3F5E4D)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:start;font-weight:500;color:var(--sk-ink-2,#4A5550);padding:12px 16px;border-bottom:1px solid var(--sk-border,#E5E0D8);background:var(--sk-sand,#F4EFEB)}
+td{padding:13px 16px;border-bottom:1px solid var(--sk-border,#E5E0D8);vertical-align:middle}
+</style>
+</helmet>
+<div>
+<div style="background:var(--sk-deep,#284636);color:var(--sk-canvas,#FAF8F5);padding:10px 0;font-size:14px;text-align:center">واجهة داخلية لفريق سكينة · غير ظاهرة للمعالجين أو العملاء</div>
+<header style="border-bottom:1px solid var(--sk-border,#E5E0D8)"><div class="wrap" style="display:flex;align-items:center;justify-content:space-between;height:80px"><a href="Main.dc.html" style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:20px;color:var(--sk-deep,#284636);text-decoration:none"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D)">spa</span>سكينة</a><div style="display:flex;gap:20px;align-items:center;font-size:14px"><a href="admin-applications-web.dc.html" style="color:var(--sk-ink-2,#4A5550);text-decoration:none">طلبات الانضمام</a><span style="font-weight:600;color:var(--sk-deep,#284636)">الاشتراكات والمستحقات</span></div></div></header>
+
+<div class="wrap" style="padding-top:36px;padding-bottom:64px;display:flex;flex-direction:column;gap:28px">
+
+  <div>
+    <h1 style="margin:0 0 6px;font-size:26px;font-weight:600">الاشتراكات والمستحقات</h1>
+    <p class="muted" style="margin:0;font-size:15px;max-width:720px">هنا تؤكَّد إيصالات الاشتراك الشهري فقط. اختيار الخطة قرار المعالج نفسه ولا يحتاج موافقة؛ الدور هنا هو التحقق من وصول المبلغ.</p>
+  </div>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{false}}"><div class="note" role="status" style="display:flex;gap:10px;align-items:center;background:var(--sk-mint,#E7EFEA);color:var(--sk-deep,#284636);border-radius:14px;padding:12px 16px;font-size:14px"><span class="material-symbols-outlined">check_circle</span><span>{{toast}}</span></div></sc-if>
+
+  <div style="display:grid;grid-template-columns:340px minmax(0,1fr);gap:28px;align-items:start">
+
+    <aside style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:17px;font-weight:600">بانتظار التأكيد</h2><span class="pst" style="background:var(--sk-review-bg,#F4E3D9);color:var(--sk-clay-ink,#7A3F22)">{{nPending}}</span></div>
+      <sc-if value="{{hasReq}}" hint-placeholder-val="{{true}}">
+        <div class="qrow on"><div><strong>{{proName}}</strong><div class="muted" style="font-size:13px">{{proRole}} · اشتراك شهري</div></div><span class="pst" style="background:var(--sk-review-bg,#F4E3D9);color:var(--sk-clay-ink,#7A3F22)">{{subAmount}}</span></div>
+      </sc-if>
+      <sc-if value="{{noReq}}" hint-placeholder-val="{{false}}">
+        <div style="background:var(--sk-sand,#F4EFEB);border-radius:16px;padding:20px;font-size:14px" class="muted">لا توجد إيصالات اشتراك بانتظار التأكيد.</div>
+      </sc-if>
+      <p class="muted" style="margin:6px 0 0;font-size:13px">الطابور يعرض طلبات الاشتراك التي رُفع لها إيصال. لا يظهر فيه المعالجون على الدفع لكل جلسة.</p>
+    </aside>
+
+    <section class="card" style="display:flex;flex-direction:column;gap:20px">
+      <sc-if value="{{hasReq}}" hint-placeholder-val="{{true}}">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
+          <div>
+            <h2 style="margin:0;font-size:22px;font-weight:600">{{proName}}</h2>
+            <div class="muted" style="font-size:14px">{{proRole}} · {{proLicence}}</div>
+          </div>
+          <span class="pst" style="background:var(--sk-review-bg,#F4E3D9);color:var(--sk-clay-ink,#7A3F22)">{{subState}}</span>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px">
+          <div class="row"><span class="muted">الخطة المطلوبة</span><strong>الاشتراك الشهري</strong></div>
+          <div class="row"><span class="muted">المبلغ</span><strong dir="ltr">{{subAmount}}</strong></div>
+          <div class="row"><span class="muted">تاريخ الطلب</span><strong>{{reqAt}}</strong></div>
+          <div class="row"><span class="muted">الخطة الحالية</span><strong>الدفع لكل جلسة · 15%</strong></div>
+          <div class="row"><span class="muted">عمولة مستحقة حتى الآن</span><strong dir="ltr">{{accrued}}</strong></div>
+          <div class="row"><span class="muted">جلسات مؤكدة هذا الشهر</span><strong>{{nSessions}}</strong></div>
+        </div>
+
+        <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">
+          <div style="flex:1;min-width:240px;border:1px solid var(--sk-border,#E5E0D8);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px">
+            <div style="height:150px;border-radius:12px;background:var(--sk-sand,#F4EFEB);border:1px dashed var(--sk-sage,#8FA89B);display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px" class="muted"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D)">receipt_long</span>عارض الإيصال</div>
+            <strong style="font-size:14px" dir="ltr">{{receipt}}</strong>
+            <span class="muted" style="font-size:12px">تحقق من المبلغ والتاريخ واسم المحوِّل قبل التأكيد.</span>
+          </div>
+          <div style="flex:1;min-width:240px;display:flex;flex-direction:column;gap:12px">
+            <button type="button" class="btn" style="width:100%;cursor:pointer" onClick="{{confirm}}">تأكيد وصول المبلغ</button>
+            <div>
+              <label class="muted" style="font-size:14px;display:block;margin-bottom:6px" for="rj">سبب الرفض (يظهر للمعالج)</label>
+              <textarea id="rj" style="min-height:76px;box-sizing:border-box;border-radius:14px;border:1px solid var(--sk-field,#C2C8C2);background:#fff;padding:12px 14px;font:inherit;font-size:15px;width:100%;resize:vertical" placeholder="مثال: المبلغ المحوَّل 800 جنيه بدلاً من 999" value="{{reason}}" onInput="{{onReason}}"></textarea>
+            </div>
+            <button type="button" class="btn btn-ghost" style="width:100%;cursor:pointer;color:var(--sk-clay-ink,#7A3F22);border-color:var(--sk-clay,#C47B5A)" onClick="{{reject}}">رفض الإيصال</button>
+            <sc-if value="{{err}}" hint-placeholder-val="{{false}}"><p role="alert" style="margin:0;font-size:13px;color:var(--sk-bad-fg,#7A2F26);background:var(--sk-bad-bg,#F4DFDA);border-radius:12px;padding:10px 12px">{{err}}</p></sc-if>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;align-items:flex-start;background:var(--sk-sand,#F4EFEB);border-radius:14px;padding:12px 14px;font-size:14px"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D)">info</span><span>عند التأكيد يبدأ الاشتراك من بداية الشهر التالي، وتبقى العمولة المستحقة عن الجلسات المؤكدة قبل ذلك كما هي. الرفض يعيد الطلب للمعالج ليرفع إيصالاً صحيحاً.</span></div>
+      </sc-if>
+
+      <sc-if value="{{noReq}}" hint-placeholder-val="{{false}}">
+        <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-start;padding:24px 0">
+          <span class="material-symbols-outlined" style="font-size:36px;color:var(--sk-sage,#8FA89B)">inbox</span>
+          <strong style="font-size:17px">لا شيء بانتظار التأكيد</strong>
+          <span class="muted" style="font-size:14px">عندما يطلب معالج التحويل للاشتراك ويرفع إيصاله، يظهر هنا.</span>
+        </div>
+      </sc-if>
+    </section>
+  </div>
+
+  <section class="card" style="padding:0;overflow:hidden">
+    <div style="padding:20px 24px 14px;display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap"><h2 style="margin:0;font-size:18px;font-weight:600">كل المعالجين</h2><span class="muted" style="font-size:13px">الصفوف أدناه بيانات تجريبية ما عدا الصف الأول</span></div>
+    <table>
+      <thead><tr><th>المعالج</th><th>الدور</th><th>الخطة</th><th>مستحق الآن</th><th>الحالة</th></tr></thead>
+      <tbody>
+        <tr><td><strong>{{proName}}</strong></td><td>{{proRole}}</td><td>{{planName}}</td><td dir="ltr">{{accrued}}</td><td><span class="pst" style="{{planTint}}">{{planState}}</span></td></tr>
+        <tr><td><strong>هبة سمير</strong></td><td>أخصائي نفسي</td><td>الاشتراك الشهري</td><td dir="ltr">0 جنيه</td><td><span class="pst" style="background:#E7EFEA;color:#284636">مفعّل</span></td></tr>
+        <tr><td><strong>د. كريم فؤاد</strong></td><td>طبيب نفسي</td><td>الدفع لكل جلسة</td><td dir="ltr">720 جنيه</td><td><span class="pst" style="background:#F4DFDA;color:#7A2F26">فاتورة متأخرة 9 أيام</span></td></tr>
+        <tr><td><strong>ياسمين فؤاد</strong></td><td>أخصائي نفسي</td><td>الدفع لكل جلسة</td><td dir="ltr">135 جنيه</td><td><span class="pst" style="background:#ECEAE6;color:#4A5550">منتظم</span></td></tr>
+      </tbody>
+    </table>
+    <div style="padding:14px 24px;background:var(--sk-sand,#F4EFEB);font-size:13px" class="muted">دور «طبيب نفسي» موجود في نموذج البيانات من الآن، ولا يُفعَّل للتسجيل في أول إصدار.</div>
+  </section>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1320}}'>
+class Component extends DCLogic {
+constructor(p){ super(p); this.state={reason:'',err:'',toast:''}; }
+componentDidMount(){ this.off=SK.on(()=>this.forceUpdate()); }
+componentWillUnmount(){ if(this.off)this.off(); if(this.tt)clearTimeout(this.tt); }
+say(t){ this.setState({toast:t,err:''}); if(this.tt)clearTimeout(this.tt); this.tt=setTimeout(()=>this.setState({toast:''}),7000); }
+renderVals(){
+ const S=SK.get(), B=S.billing, sub=B.sub, c=SK.commission(), st=this.state, R=SK.role();
+ const waiting = sub.st==='pending_confirmation';
+ return {
+  toast:st.toast, err:st.err, reason:st.reason,
+  nPending: waiting?1:0, hasReq: waiting, noReq: !waiting,
+  proName: '[اسم المعالج]', proRole: R.label, proLicence: R.licence,
+  subAmount: SK.egp(B.subPrice), subState: SK.SUB_LABEL[sub.st],
+  reqAt: sub.requestedAt||'—', receipt: sub.receipt||'—',
+  accrued: c.accruedText, nSessions: c.count,
+  planName: B.plan==='subscription'?'الاشتراك الشهري':'الدفع لكل جلسة',
+  planState: B.plan==='subscription'?'مفعّل':SK.SUB_LABEL[sub.st],
+  planTint: B.plan==='subscription'?'background:#E7EFEA;color:#284636':'background:#ECEAE6;color:#4A5550',
+  onReason:(e)=>this.setState({reason:e.target.value,err:''}),
+  confirm:()=>{ const r=SK.subConfirm(); if(!r.ok){this.setState({err:r.error});return;}
+    this.say('تم تأكيد الاشتراك. يبدأ من '+r.from+' وأُبلغ المعالج.'); },
+  reject:()=>{ const r=SK.subReject(st.reason); if(!r.ok){this.setState({err:r.error});return;}
+    this.setState({reason:''}); this.say('رُفض الإيصال وأُرسل السبب للمعالج.'); }
+ };
+}
+}
+</script>
+</body>
+</html>

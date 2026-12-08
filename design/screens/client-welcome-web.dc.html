@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تم إنشاء حسابك</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../../prototype-reference/sakina.css">
+<script src="../../prototype-reference/sakina-store.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&family=Noto+Sans:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:var(--sk-canvas,#FAF8F5);color:var(--sk-ink,#1C2520);font-family:'Noto Sans Arabic','Noto Sans',system-ui,sans-serif;line-height:1.6}
+a{color:var(--sk-primary,#3F5E4D)}
+.material-symbols-outlined{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:22px;line-height:1;direction:ltr;display:inline-block;white-space:nowrap;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1200px;margin:0 auto;padding:0 48px}
+.muted{color:var(--sk-ink-2,#4A5550)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border-radius:9999px;background:var(--sk-primary,#3F5E4D);color:var(--sk-canvas,#FAF8F5);font-weight:600;font-size:16px;text-decoration:none}
+.btn-ghost{background:#fff;color:var(--sk-primary,#3F5E4D);border:1.5px solid var(--sk-primary,#3F5E4D)}
+</style>
+</helmet>
+<div>
+  <header style="border-bottom:1px solid var(--sk-border,#E5E0D8)">
+    <div class="wrap" style="display:flex;align-items:center;justify-content:space-between;height:80px">
+      <a href="Main.dc.html" style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:20px;color:var(--sk-deep,#284636);text-decoration:none"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D)">spa</span>سكينة</a>
+    </div>
+  </header>
+
+  <div class="wrap" style="padding-top:72px;padding-bottom:88px;display:flex;justify-content:center">
+    <section style="width:100%;max-width:620px;background:#fff;border:1px solid var(--sk-border,#E5E0D8);border-radius:28px;padding:48px;display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center">
+      <span style="width:72px;height:72px;border-radius:9999px;background:var(--sk-mint,#E7EFEA);display:flex;align-items:center;justify-content:center"><span class="material-symbols-outlined" style="font-size:36px;color:var(--sk-deep,#284636)">check_circle</span></span>
+      <h1 style="margin:0;font-size:32px;font-weight:600;line-height:1.3">تم إنشاء حسابك</h1>
+      <p class="muted" style="margin:0;font-size:17px">أهلاً بك في سكينة. نستخدم بريدك الإلكتروني لإرسال رابط الجلسة والتواصل معك عند الحاجة.</p>
+      <div style="display:flex;gap:12px;align-items:center;background:var(--sk-sand,#F4EFEB);border-radius:16px;padding:14px 18px;font-size:15px;width:100%;box-sizing:border-box;justify-content:center"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D)">mail</span><span>أرسلنا رسالة تأكيد إلى <strong dir="ltr">nourhan@example.com</strong></span></div>
+      <button type="button" onClick="{{resend}}" style="font:inherit;font-size:14px;color:var(--sk-primary,#3F5E4D);background:none;border:0;text-decoration:underline;cursor:pointer">لم تصلك الرسالة؟ إعادة الإرسال</button>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:8px">
+        <a href="therapists-account-web.dc.html" class="btn">ابحثي عن أخصائية</a>
+        <a href="client-profile-web.dc.html" class="btn btn-ghost">الذهاب إلى ملفي</a>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":700}}'>
+class Component extends DCLogic {
+renderVals(){ return {resend:()=>SK.say("أعدنا إرسال الرسالة. تحققي من البريد ومجلد الرسائل غير المرغوبة.")}; }
+}
+</script>
+</body>
+</html>

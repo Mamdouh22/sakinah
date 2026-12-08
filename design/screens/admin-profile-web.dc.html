@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ملفي المهني</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../../prototype-reference/sakina.css">
+<script src="../../prototype-reference/sakina-store.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&family=Noto+Sans:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:var(--sk-canvas,#FAF8F5);color:var(--sk-ink,#1C2520);font-family:'Noto Sans Arabic','Noto Sans',system-ui,sans-serif;line-height:1.5}
+a{color:var(--sk-primary,#3F5E4D)}
+.material-symbols-outlined{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:20px;line-height:1;direction:ltr;display:inline-block;white-space:nowrap;-webkit-font-smoothing:antialiased}
+.side a{display:flex;align-items:center;gap:12px;height:44px;padding:0 14px;border-radius:14px;color:var(--sk-ink-2,#4A5550);text-decoration:none;font-size:15px}
+.side a.on{background:#fff;color:var(--sk-deep,#284636);font-weight:600;border:1px solid var(--sk-border,#E5E0D8)}
+.card{background:#fff;border:1px solid var(--sk-border,#E5E0D8);border-radius:20px;padding:24px}
+.muted{color:var(--sk-ink-2,#4A5550)}
+.btn{min-height:44px;padding:0 18px;border-radius:9999px;border:0;background:var(--sk-primary,#3F5E4D);color:var(--sk-canvas,#FAF8F5);font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.btn-ghost{background:#fff;color:var(--sk-primary,#3F5E4D);border:1.5px solid var(--sk-primary,#3F5E4D)}
+.field{height:46px;box-sizing:border-box;border-radius:14px;border:1px solid var(--sk-field,#C2C8C2);background:#fff;padding:0 14px;font:inherit;font-size:15px;width:100%}
+.pho .im{display:none;background-size:cover;background-position:center}
+.pho:has(#ph-yes:checked) .im{display:block}.pho:has(#ph-yes:checked) .ini{display:none}
+.pho .on{display:none}.pho:has(#ph-yes:checked) .on{display:flex}.pho:has(#ph-yes:checked) .off{display:none}
+.pho .rd{position:absolute;opacity:0;pointer-events:none}
+.pho .bt{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:9999px;font-size:14px;font-weight:600;cursor:pointer;border:1.5px solid var(--sk-primary,#3F5E4D);color:var(--sk-primary,#3F5E4D);background:#fff}
+.pho .bt.pr{background:var(--sk-primary,#3F5E4D);color:var(--sk-canvas,#FAF8F5)}
+.pho .bt.dg{border-color:var(--sk-clay,#C47B5A);color:var(--sk-clay-ink,#7A3F22)}
+</style>
+</helmet>
+<div style="display:grid;grid-template-columns:240px minmax(0,1fr);min-height:1000px">
+  <aside class="side" style="background:var(--sk-sand,#F4EFEB);padding:24px 16px;display:flex;flex-direction:column;gap:6px;border-inline-end:1px solid var(--sk-border,#E5E0D8)">
+    <div style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px;color:var(--sk-deep,#284636);padding:0 10px 20px"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D)">spa</span>سكينة</div>
+    <a href="admin-profile-web.dc.html" class="on"><span class="material-symbols-outlined">badge</span>ملفي المهني</a>
+    <a href="admin-clients-web.dc.html"><span class="material-symbols-outlined">group</span>العملاء</a>
+    <a href="admin-calendar.dc.html"><span class="material-symbols-outlined">calendar_month</span>التقويم</a>
+    <a href="admin-bookings.dc.html"><span class="material-symbols-outlined">receipt_long</span>الحجوزات والإيصالات</a>
+    <a href="admin-referral-web.dc.html"><span class="material-symbols-outlined">link</span>روابط الإحالة</a>
+    <a href="admin-billing-web.dc.html"><span class="material-symbols-outlined">payments</span>العمولة والفواتير</a>
+    <a href="admin-availability.dc.html"><span class="material-symbols-outlined">schedule</span>أوقات العمل</a>
+    <a href="admin-settings.dc.html"><span class="material-symbols-outlined">settings</span>الإعدادات والسياسات</a>
+    <a href="Main.dc.html" style="margin-top:auto"><span class="material-symbols-outlined">logout</span>تسجيل الخروج</a>
+  </aside>
+
+  <main style="padding:32px 36px;display:flex;flex-direction:column;gap:24px;min-width:0">
+<!--stmt-banner--><sc-if value="{{bnShow}}" hint-placeholder-val="{{true}}"><div role="status" style="display:flex;gap:12px;align-items:flex-start;border-radius:16px;padding:14px 16px;{{bnStyle}}"><span class="material-symbols-outlined" style="margin-top:2px">{{bnIcon}}</span><div style="flex:1;min-width:0"><strong style="display:block;font-size:15px">{{bnTitle}}</strong><span style="font-size:14px">{{bnText}}</span></div><a href="admin-billing-web.dc.html#statement" style="flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border-radius:9999px;background:var(--sk-deep,#284636);color:var(--sk-canvas,#FAF8F5);font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap">{{bnCta}}</a></div></sc-if><!--/stmt-banner-->
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+      <div><h1 style="margin:0 0 6px;font-size:28px;font-weight:600">ملفي المهني</h1><p class="muted" style="margin:0;font-size:15px">هذا ما يراه العملاء في صفحتك العامة. التقييمات تظهر بعد جلسات مكتملة فقط.</p></div>
+      <div style="display:flex;gap:10px"><a href="therapist-public-web.dc.html" class="btn btn-ghost" style="text-decoration:none;display:inline-flex;align-items:center">معاينة الصفحة العامة</a><button type="button" onClick="{{sub_p}}" class="btn">حفظ التعديلات</button><sc-if value="{{ok_p}}" hint-placeholder-val="{{false}}"><span role="status" style="display:inline-flex;gap:6px;align-items:center;font-size:14px;color:var(--sk-deep,#284636)">تم الحفظ</span></sc-if><sc-if value="{{fe_p}}" hint-placeholder-val="{{false}}"><span role="alert" style="font-size:14px;color:var(--sk-bad-fg,#7A2F26)">{{fe_p}}</span></sc-if></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start">
+      <section class="card" style="display:flex;flex-direction:column;gap:16px">
+        <h2 style="margin:0;font-size:18px;font-weight:600">المعلومات العامة</h2>
+        <section class="pho" style="display:flex;flex-direction:column;gap:14px;border:1px solid var(--sk-border,#E5E0D8);border-radius:16px;padding:16px;background:var(--sk-canvas,#FAF8F5)">
+          <input type="radio" class="rd" name="ph" id="ph-no" checked><input type="radio" class="rd" name="ph" id="ph-yes">
+          <div style="display:flex;gap:16px;align-items:center">
+            <div style="position:relative;width:96px;height:96px;border-radius:28px;overflow:hidden;background:var(--sk-sage,#8FA89B);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:32px;flex-shrink:0"><span class="ini">أ</span><div class="im" style="position:absolute;inset:0;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23DCE6DF%22/%3E%3Cstop offset=%221%22 stop-color=%22%23A9BFB2%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22200%22 height=%22200%22 fill=%22url%28%23g%29%22/%3E%3Ccircle cx=%22100%22 cy=%2278%22 r=%2234%22 fill=%22%23F1E3D6%22/%3E%3Cpath d=%22M62 70c0-26 16-42 40-42s38 14 38 40c-8-14-20-20-38-20s-30 8-40 22z%22 fill=%22%235A4636%22/%3E%3Cpath d=%22M30 200c4-44 32-66 70-66s66 22 70 66z%22 fill=%22%233F5E4D%22/%3E%3Cpath d=%22M84 134l16 20 16-20z%22 fill=%22%23F1E3D6%22/%3E%3C/svg%3E&quot;)"></div></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:8px;min-width:0">
+              <div style="font-weight:600;font-size:15px">الصورة الشخصية</div>
+              <div class="off muted" style="font-size:13px">لم تُرفع صورة بعد. يظهر الحرف الأول من اسمك.</div>
+              <div class="on muted" style="font-size:13px;align-items:center;gap:6px"><span class="material-symbols-outlined" style="font-size:16px;color:var(--sk-primary,#3F5E4D)">check_circle</span><span dir="ltr">profile.jpg · 1.2 MB</span></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="bt pr off" for="ph-yes"><span class="material-symbols-outlined" style="font-size:18px">upload</span>رفع صورة</label><label class="bt on" for="ph-yes"><span class="material-symbols-outlined" style="font-size:18px">swap_horiz</span>تغيير الصورة</label><label class="bt dg on" for="ph-no"><span class="material-symbols-outlined" style="font-size:18px">delete</span>حذف</label></div>
+            </div>
+          </div>
+          <div class="muted" style="font-size:12px;display:flex;gap:6px;align-items:flex-start"><span class="material-symbols-outlined" style="font-size:16px;color:var(--sk-primary,#3F5E4D)">info</span><span>صورة واضحة لوجهك بخلفية هادئة. JPG أو PNG حتى 5 MB، وبحجم 800×800 على الأقل. تُقصّ تلقائياً بشكل مربع.</span></div>
+          <div style="display:flex;gap:14px;align-items:center;border-top:1px solid var(--sk-border,#E5E0D8);padding-top:12px;font-size:12px" class="muted"><span>كيف تظهر للعملاء:</span><div style="position:relative;width:44px;height:44px;border-radius:12px;overflow:hidden;background:var(--sk-sage,#8FA89B);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;flex-shrink:0"><span class="ini">أ</span><div class="im" style="position:absolute;inset:0;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23DCE6DF%22/%3E%3Cstop offset=%221%22 stop-color=%22%23A9BFB2%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22200%22 height=%22200%22 fill=%22url%28%23g%29%22/%3E%3Ccircle cx=%22100%22 cy=%2278%22 r=%2234%22 fill=%22%23F1E3D6%22/%3E%3Cpath d=%22M62 70c0-26 16-42 40-42s38 14 38 40c-8-14-20-20-38-20s-30 8-40 22z%22 fill=%22%235A4636%22/%3E%3Cpath d=%22M30 200c4-44 32-66 70-66s66 22 70 66z%22 fill=%22%233F5E4D%22/%3E%3Cpath d=%22M84 134l16 20 16-20z%22 fill=%22%23F1E3D6%22/%3E%3C/svg%3E&quot;)"></div></div><span>في الدليل</span><div style="position:relative;width:30px;height:30px;border-radius:15px;overflow:hidden;background:var(--sk-sage,#8FA89B);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:10px;flex-shrink:0"><span class="ini">أ</span><div class="im" style="position:absolute;inset:0;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23DCE6DF%22/%3E%3Cstop offset=%221%22 stop-color=%22%23A9BFB2%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22200%22 height=%22200%22 fill=%22url%28%23g%29%22/%3E%3Ccircle cx=%22100%22 cy=%2278%22 r=%2234%22 fill=%22%23F1E3D6%22/%3E%3Cpath d=%22M62 70c0-26 16-42 40-42s38 14 38 40c-8-14-20-20-38-20s-30 8-40 22z%22 fill=%22%235A4636%22/%3E%3Cpath d=%22M30 200c4-44 32-66 70-66s66 22 70 66z%22 fill=%22%233F5E4D%22/%3E%3Cpath d=%22M84 134l16 20 16-20z%22 fill=%22%23F1E3D6%22/%3E%3C/svg%3E&quot;)"></div></div><span>في الحجز</span></div>
+        </section>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:14px">الاسم المعروض<input class="field" type="text" style="{{s_dn}}" value="{{v_dn}}" onInput="{{i_dn}}" onBlur="{{b_dn}}" aria-invalid="{{a_dn}}"><sc-if value="{{e_dn}}" hint-placeholder-val="{{false}}"><div id="err-dn" role="alert" style="font-size:13px;color:var(--sk-bad-fg,#7A2F26);margin-top:6px;width:100%">{{e_dn}}</div></sc-if></label>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:14px">المعرّف الفريد (Handle)<input class="field" type="text" dir="ltr" style="{{s_hd}}" value="{{v_hd}}" onInput="{{i_hd}}" onBlur="{{b_hd}}" aria-invalid="{{a_hd}}"><sc-if value="{{e_hd}}" hint-placeholder-val="{{false}}"><div id="err-hd" role="alert" style="font-size:13px;color:var(--sk-bad-fg,#7A2F26);margin-top:6px;width:100%">{{e_hd}}</div></sc-if></label>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;background:var(--sk-mint,#E7EFEA);border-radius:14px;padding:12px 14px;font-size:14px"><span class="material-symbols-outlined" style="color:var(--sk-deep,#284636)">check_circle</span><span style="flex:1">المعرّف متاح ولا يتكرر عند أي أخصائية أخرى</span></div>
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:14px">نبذة مهنية<textarea rows="4" style="border-radius:14px;border:1px solid var(--sk-field,#C2C8C2);padding:12px 14px;font:inherit;font-size:15px;{{s_bio}}" value="{{v_bio}}" onInput="{{i_bio}}" onBlur="{{b_bio}}" aria-invalid="{{a_bio}}"></textarea><sc-if value="{{e_bio}}" hint-placeholder-val="{{false}}"><div id="err-bio" role="alert" style="font-size:13px;color:var(--sk-bad-fg,#7A2F26);margin-top:6px;width:100%">{{e_bio}}</div></sc-if></label>
+        <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--sk-border,#E5E0D8);padding-top:14px;font-size:14px"><span>إظهار الملف في الدليل العام</span><input type="checkbox" checked style="accent-color:var(--sk-primary,#3F5E4D);width:20px;height:20px"></div>
+      </section>
+
+      <section class="card" style="display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:18px;font-weight:600">المسيرة المهنية</h2><button type="button" class="btn btn-ghost" style="min-height:36px;font-size:13px;padding:0 14px" onClick="{{addCred}}">إضافة</button></div>
+        <div style="display:flex;flex-direction:column;gap:12px;font-size:15px">
+          <sc-for list="{{creds}}" as="c">
+            <div style="border:1px solid var(--sk-border,#E5E0D8);border-radius:14px;padding:12px 14px">
+              <sc-if value="{{c.view}}" hint-placeholder-val="{{true}}"><div style="display:flex;justify-content:space-between;align-items:center"><div><strong>{{c.a}}</strong><div class="muted" style="font-size:13px">{{c.b}}</div></div><span style="display:flex;gap:4px"><button type="button" aria-label="تعديل" onClick="{{c.edit}}" style="border:0;background:transparent;color:var(--sk-ink-2,#4A5550);cursor:pointer"><span class="material-symbols-outlined">edit</span></button><button type="button" aria-label="حذف" onClick="{{c.del}}" style="border:0;background:transparent;color:var(--sk-ink-2,#4A5550);cursor:pointer"><span class="material-symbols-outlined">delete</span></button></span></div></sc-if>
+              <sc-if value="{{c.editing}}" hint-placeholder-val="{{false}}"><div style="display:flex;flex-direction:column;gap:8px"><input aria-label="العنوان" value="{{c.a}}" onInput="{{c.setA}}" style="height:44px;box-sizing:border-box;border-radius:14px;border:1px solid var(--sk-field,#C2C8C2);background:#fff;padding:0 14px;font:inherit;font-size:15px;min-width:0;width:100%"><input aria-label="التفاصيل" value="{{c.b}}" onInput="{{c.setB}}" style="height:44px;box-sizing:border-box;border-radius:14px;border:1px solid var(--sk-field,#C2C8C2);background:#fff;padding:0 14px;font:inherit;font-size:15px;min-width:0;width:100%"><div style="display:flex;gap:8px"><button type="button" class="btn" style="min-height:36px;font-size:13px;padding:0 14px" onClick="{{c.save}}">حفظ</button><button type="button" class="btn btn-ghost" style="min-height:36px;font-size:13px;padding:0 14px" onClick="{{c.cancel}}">إلغاء</button></div></div></sc-if>
+            </div>
+          </sc-for>
+          <sc-if value="{{noCreds}}" hint-placeholder-val="{{false}}"><div class="muted" style="font-size:14px">لا توجد عناصر. اضغطي «إضافة».</div></sc-if>
+        </div>
+      </section>
+    </div>
+
+    <section class="card" style="display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px"><h2 style="margin:0;font-size:18px;font-weight:600">التقييمات</h2><div class="muted" style="font-size:14px">4.9 من 5 · 38 تقييماً · {{pendingText}}</div></div>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px">
+        <sc-for list="{{revs}}" as="r"><div style="border:1px solid var(--sk-border,#E5E0D8);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;font-size:14px"><strong>{{r.n}}</strong><span class="muted">{{r.stars}} · جلسة موثّقة</span></div><p style="margin:0;font-size:15px">{{r.txt}}</p><div style="display:flex;gap:8px;align-items:center"><button type="button" class="{{r.showCls}}" style="min-height:36px;font-size:13px;padding:0 14px" aria-pressed="{{r.showOn}}" onClick="{{r.show}}">إظهار</button><button type="button" class="{{r.hideCls}}" style="min-height:36px;font-size:13px;padding:0 14px" aria-pressed="{{r.hideOn}}" onClick="{{r.hide}}">إخفاء</button><span class="muted" style="font-size:13px">{{r.state}}</span></div></div></sc-for>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1000}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={v:{"dn": "[اسم الأخصائية]", "hd": "@therapist-handle", "bio": "[نبذة قصيرة عن الخبرة والمنهج العلاجي]"},t:{},sub:{},fe:{},ff:{},ok:{}};}
+componentDidMount(){ this.off=SK.on(()=>this.forceUpdate()); }
+componentWillUnmount(){ if(this.off)this.off(); }
+renderVals(){ return Object.assign(this.__rv0(), SK.bannerVals()); }
+__rv0(){ return Object.assign({},this.renderValsW1(),(()=>{
+const st=this.state2||(this.state2={creds:[{id:1,a:'[الدرجة العلمية]',b:'[الجامعة] · [السنة]'},{id:2,a:'[المسمى الوظيفي]',b:'[جهة العمل] · [الفترة]'},{id:3,a:'[الترخيص أو العضوية]',b:'[الجهة المانحة]'}],edit:null,draft:null,revs:[{n:'م. ع.',stars:'★★★★★',txt:'[نص تقييم]',v:null},{n:'س. ك.',stars:'★★★★☆',txt:'[نص تقييم]',v:null}]});
+const up=()=>this.forceUpdate();
+const creds=st.creds.map(c=>{ const ed=st.edit===c.id; return {a:ed?st.draft.a:c.a,b:ed?st.draft.b:c.b,view:!ed,editing:ed,
+ edit:()=>{st.edit=c.id;st.draft={a:c.a,b:c.b};up();},
+ del:()=>{st.creds=st.creds.filter(x=>x.id!==c.id);SK.say('تم حذف العنصر');up();},
+ setA:(e)=>{st.draft.a=e.target.value;},setB:(e)=>{st.draft.b=e.target.value;},
+ save:()=>{ if(!String(st.draft.a).trim()){SK.say('اكتبي العنوان أولاً');return;} c.a=st.draft.a.trim();c.b=st.draft.b.trim();st.edit=null;SK.say('تم حفظ التعديل');up(); },
+ cancel:()=>{ if(!c.a&&!c.b)st.creds=st.creds.filter(x=>x.id!==c.id); st.edit=null;up(); }}; });
+const revs=st.revs.map(r=>({n:r.n,stars:r.stars,txt:r.txt,showOn:String(r.v===true),hideOn:String(r.v===false),showCls:r.v===true?'btn':'btn btn-ghost',hideCls:r.v===false?'btn':'btn btn-ghost',
+ state:r.v===true?'ظاهر للعملاء':r.v===false?'مخفي':'بانتظار قرارك',
+ show:()=>{r.v=true;SK.say('سيظهر التقييم في صفحتك العامة');up();},hide:()=>{r.v=false;SK.say('تم إخفاء التقييم');up();}}));
+const pend=st.revs.filter(r=>r.v===null).length;
+return {creds,noCreds:!creds.length,revs,pendingText:pend?pend+' بانتظار الموافقة':'لا توجد تقييمات معلّقة',
+ addCred:()=>{ const id=Date.now(); st.creds.push({id,a:'',b:''}); st.edit=id; st.draft={a:'',b:''}; up(); }};
+})()); }
+renderValsW1(){
+const V=SK.v, st=this.state, v=st.v, RED="border-color:#9A5234;box-shadow:0 0 0 1px #9A5234";
+const E={"dn":()=>(V.text(v.dn,'الاسم المعروض',2,60)),"hd":()=>(/^@[A-Za-z0-9._-]{3,30}$/.test(String(v.hd||'').trim())?'':'المعرّف يبدأ بـ @ ثم ٣–٣٠ حرفاً لاتينياً أو أرقاماً.'),"bio":()=>(V.text(v.bio,'النبذة',20,600))};
+const FM={"dn": "p", "hd": "p", "bio": "p"};
+const err=(k)=>{ const e=E[k](); const sh=st.t[k]||st.sub[FM[k]]||(false); return sh?e:""; };
+const o={}; const OK=st.ok||{};
+Object.keys(E).forEach(k=>{ const e=err(k); o["e_"+k]=e; o["a_"+k]=String(!!e); o["s_"+k]=e?RED:""; o["v_"+k]=v[k]; o["b_"+k]=()=>this.setState({t:Object.assign({},st.t,{[k]:true})}); o["i_"+k]=(ev)=>{ const el=ev.target; const val=el.type==="checkbox"?el.checked:el.type==="file"?(el.files&&el.files[0]?el.files[0].name:""):el.value; let ff=st.ff; if(el.type==="file"){ const fl=el.files&&el.files[0]; const fe=fl?V.file(fl.name,fl.size):""; if(fe){ el.value=""; ff=Object.assign({},st.ff,{[k]:fe}); this.setState({v:Object.assign({},v,{[k]:""}),ff,t:Object.assign({},st.t,{[k]:true})}); return; } ff=Object.assign({},st.ff,{[k]:""}); } this.setState({ok:{},v:Object.assign({},v,{[k]:val}),ff,fe:Object.assign({},st.fe,{[FM[k]]:""}),t:el.type==="checkbox"?Object.assign({},st.t,{[k]:true}):st.t}); }; });
+Object.keys(o).filter(x=>x.indexOf("e_")===0).forEach(x=>{ const k=x.slice(2); if(st.ff[k]) { o[x]=st.ff[k]; o["a_"+k]="true"; o["s_"+k]=RED; } });
+o["fe_p"]=st.fe["p"]||""; o["ok_p"]=!!OK["p"];
+o["sub_p"]=(ev)=>{ if(ev&&ev.preventDefault)ev.preventDefault(); this.setState({sub:Object.assign({},st.sub,{["p"]:true})}); const bad=["dn", "hd", "bio"].filter(k=>E[k]()||st.ff[k]); if(bad.length){ this.setState({fe:Object.assign({},st.fe,{["p"]:"راجعي الحقول المميّزة أدناه."})}); const el=document.getElementById(bad[0]); if(el&&el.focus)try{el.focus();}catch(x){} return; }  this.setState({ok:{p:true}}); setTimeout(()=>{ const a=document.getElementById("go-p"); if(a&&a.click)a.click(); },300); };
+return o; } }
+</script>
+</body>
+</html>

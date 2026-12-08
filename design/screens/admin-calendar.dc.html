@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>التقويم</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../../prototype-reference/sakina.css">
+<script src="../../prototype-reference/sakina-store.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&family=Noto+Sans:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+
+
+
+
+body{margin:0;background:var(--sk-canvas,#FAF8F5);color:var(--sk-ink,#1C2520);font-family:'Noto Sans Arabic','Noto Sans',system-ui,sans-serif;line-height:1.5}
+a{color:var(--sk-primary,#3F5E4D)}
+.material-symbols-outlined{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:20px;line-height:1;direction:ltr;display:inline-block;white-space:nowrap;-webkit-font-smoothing:antialiased}
+.side a{display:flex;align-items:center;gap:12px;height:44px;padding:0 14px;border-radius:14px;color:var(--sk-ink-2,#4A5550);text-decoration:none;font-size:15px}
+.side a.on{background:#fff;color:var(--sk-deep,#284636);font-weight:600;border:1px solid var(--sk-border,#E5E0D8)}
+.muted{color:var(--sk-ink-2,#4A5550)}
+.card{background:#fff;border:1px solid var(--sk-border,#E5E0D8);border-radius:24px}
+.seg{display:inline-flex;background:var(--sk-sand,#F4EFEB);border-radius:9999px;padding:4px;gap:2px}
+.seg button{height:34px;padding:0 16px;border:0;border-radius:9999px;background:transparent;color:var(--sk-ink-2,#4A5550);font:inherit;font-size:14px;cursor:pointer}
+.seg a{height:34px;padding:0 16px;border-radius:9999px;color:var(--sk-ink-2,#4A5550);font-size:14px;text-decoration:none;display:inline-flex;align-items:center}
+.seg button.on{background:#fff;color:var(--sk-deep,#284636);font-weight:600;box-shadow:0 1px 3px rgba(40,70,54,.12)}
+.nav{width:38px;height:38px;border-radius:9999px;border:1px solid var(--sk-border,#E5E0D8);background:#fff;color:var(--sk-ink-2,#4A5550);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:9999px;border:0;background:var(--sk-primary,#3F5E4D);color:var(--sk-canvas,#FAF8F5);font:inherit;font-weight:600;font-size:14px;text-decoration:none;cursor:pointer}
+.btn-ghost{background:#fff;color:var(--sk-primary,#3F5E4D);border:1.5px solid var(--sk-primary,#3F5E4D)}
+.lbl{font-size:12px;color:var(--sk-ink-3,#6B7770);display:block;margin-bottom:4px}
+.sel{height:38px;border-radius:12px;border:1px solid #D9D5CD;background:#fff;padding:0 10px;font:inherit;font-size:13px;color:var(--sk-ink-2,#4A5550)}
+.num{width:64px;height:38px;border-radius:12px;border:1.5px solid var(--sk-primary,#3F5E4D);background:#fff;text-align:center;font:inherit;font-size:16px;font-weight:600;color:var(--sk-deep,#284636)}
+.btn-soft{background:var(--sk-sand,#F4EFEB);color:var(--sk-deep,#284636)}
+.lnk{font-size:13px;font-weight:600;text-decoration:none;display:inline-flex;gap:4px;align-items:center}
+.b{position:absolute;left:3px;right:3px;border-radius:10px;padding:2px 8px;font-size:11.5px;overflow:hidden;box-sizing:border-box;text-decoration:none;z-index:2;display:flex;flex-direction:column;justify-content:center;line-height:1.25}
+.b strong{font-size:12px}.b>*{white-space:nowrap;overflow:hidden;text-align:center}
+.b.a{background:var(--sk-mint,#E7EFEA);border:1.5px dashed #9DB7A8;color:var(--sk-deep,#284636)}.b.a:hover{background:#DCE9E1}
+.b.c{background:var(--sk-primary,#3F5E4D);color:#fff}.b.r{background:var(--sk-review-bg,#F4E3D9);border-inline-start:4px solid var(--sk-clay,#C47B5A);color:var(--sk-clay-ink,#7A3F22)}
+.b.k{background:repeating-linear-gradient(135deg,#F1EFEA,#F1EFEA 6px,#E9E6E0 6px,#E9E6E0 12px);color:#8A8F89;align-items:center}
+.hs{display:block;border-bottom:0;position:relative}.hs:hover{background:var(--sk-sand,#F4EFEB)}.hs:hover::after{content:"+";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--sk-sage,#8FA89B);font-size:18px}
+.ag{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:18px;background:#F8F6F2}.dot{width:10px;height:10px;border-radius:9999px;display:inline-block}.nav{width:38px;height:38px;border-radius:9999px;border:1px solid var(--sk-border,#E5E0D8);background:#fff;color:var(--sk-ink-2,#4A5550);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.seg{display:inline-flex;background:var(--sk-sand,#F4EFEB);border-radius:9999px;padding:4px;gap:2px}.seg button{height:34px;padding:0 16px;border:0;border-radius:9999px;background:transparent;color:var(--sk-ink-2,#4A5550);font:inherit;font-size:14px;cursor:pointer}.seg a{height:34px;padding:0 16px;border-radius:9999px;color:var(--sk-ink-2,#4A5550);font-size:14px;text-decoration:none;display:inline-flex;align-items:center}
+.seg button.on{background:#fff;color:var(--sk-deep,#284636);font-weight:600;box-shadow:0 1px 3px rgba(40,70,54,.12)}
+</style>
+</helmet>
+<div style="display:grid;grid-template-columns:240px minmax(0,1fr);min-height:1000px">
+<aside class="side" style="background:var(--sk-sand,#F4EFEB);padding:24px 16px;display:flex;flex-direction:column;gap:6px;border-inline-end:1px solid var(--sk-border,#E5E0D8)">
+    <div style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px;color:var(--sk-deep,#284636);padding:0 10px 20px"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D)">spa</span>سكينة</div>
+    <a href="admin-profile-web.dc.html"><span class="material-symbols-outlined">badge</span>ملفي المهني</a>
+    <a href="admin-clients-web.dc.html"><span class="material-symbols-outlined">group</span>العملاء</a>
+    <a href="admin-calendar.dc.html" class="on"><span class="material-symbols-outlined">calendar_month</span>التقويم</a>
+    <a href="admin-bookings.dc.html"><span class="material-symbols-outlined">receipt_long</span>الحجوزات والإيصالات</a>
+    <a href="admin-referral-web.dc.html"><span class="material-symbols-outlined">link</span>روابط الإحالة</a>
+    <a href="admin-billing-web.dc.html"><span class="material-symbols-outlined">payments</span>العمولة والفواتير</a>
+    <a href="admin-availability.dc.html"><span class="material-symbols-outlined">schedule</span>أوقات العمل</a>
+    <a href="admin-settings.dc.html"><span class="material-symbols-outlined">settings</span>الإعدادات والسياسات</a>
+    <a href="Main.dc.html" style="margin-top:auto"><span class="material-symbols-outlined">logout</span>تسجيل الخروج</a>
+  </aside>
+<main style="padding:32px 36px;display:flex;flex-direction:column;gap:22px;min-width:0">
+<!--stmt-banner--><sc-if value="{{bnShow}}" hint-placeholder-val="{{true}}"><div role="status" style="display:flex;gap:12px;align-items:flex-start;border-radius:16px;padding:14px 16px;{{bnStyle}}"><span class="material-symbols-outlined" style="margin-top:2px">{{bnIcon}}</span><div style="flex:1;min-width:0"><strong style="display:block;font-size:15px">{{bnTitle}}</strong><span style="font-size:14px">{{bnText}}</span></div><a href="admin-billing-web.dc.html#statement" style="flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border-radius:9999px;background:var(--sk-deep,#284636);color:var(--sk-canvas,#FAF8F5);font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap">{{bnCta}}</a></div></sc-if><!--/stmt-banner-->
+<div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+  <div><h1 style="margin:0 0 4px;font-size:28px;font-weight:600">التقويم</h1><p class="muted" style="margin:0;font-size:14px">كل الأوقات بتوقيت القاهرة (UTC+02:00)</p></div>
+  <div style="display:flex;gap:10px;align-items:center">
+    <button type="button" class="nav" aria-label="الأسبوع السابق" onClick="{{prevWk}}"><span class="material-symbols-outlined">chevron_right</span></button>
+    <strong style="font-size:17px;min-width:190px;text-align:center">{{weekText}}</strong>
+    <button type="button" class="nav" aria-label="الأسبوع التالي" onClick="{{nextWk}}"><span class="material-symbols-outlined">chevron_left</span></button>
+    <button type="button" class="btn btn-ghost" style="min-height:38px;padding:0 16px" onClick="{{goToday}}">اليوم</button>
+  </div>
+  <div class="seg" role="tablist" aria-label="طريقة العرض"><button type="button" class="on">أسبوع</button><a href="admin-bookings.dc.html">قائمة الحجوزات</a></div>
+</div>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:22px;align-items:start">
+<section class="card" style="overflow:hidden;padding:0 6px 10px">
+  <div style="display:grid;grid-template-columns:52px repeat({{ncols}},minmax(0,1fr))"><div style="border-bottom:1px solid var(--sk-border,#E5E0D8)"></div>
+    <sc-for list="{{days}}" as="dy" hint-placeholder-count="5"><button type="button" onClick="{{dy.pick}}" aria-label="{{dy.aria}}" style="text-align:center;padding:8px 4px;border:0;border-bottom:1px solid var(--sk-border,#E5E0D8);border-inline-start:1px solid #F0EDE9;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;font-size:14px;color:var(--sk-ink-2,#4A5550);cursor:pointer;{{dy.bg}}"><strong>{{dy.name}}</strong><span style="font-size:22px;font-weight:600;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:9999px;line-height:1;{{dy.numSt}}">{{dy.num}}</span><sc-if value="{{dy.today}}" hint-placeholder-val="{{false}}"><span style="font-size:11px;color:var(--sk-primary,#3F5E4D);background:var(--sk-mint,#E7EFEA);border-radius:9999px;padding:0 8px;line-height:18px">اليوم</span></sc-if><sc-if value="{{dy.off}}" hint-placeholder-val="{{false}}"><span style="font-size:11px;background:#E9E6E0;color:var(--sk-ink-2,#4A5550);padding:1px 8px;border-radius:9999px">إجازة</span></sc-if></button></sc-for>
+  </div>
+  <div style="display:grid;grid-template-columns:52px repeat({{ncols}},minmax(0,1fr));background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 47px,#F0EDE9 47px,#F0EDE9 48px);background-size:100% 48px;background-repeat:repeat-y">
+    <div style="position:relative;height:{{gridH}}px"><sc-for list="{{hours}}" as="hr" hint-placeholder-count="8"><span style="position:absolute;top:{{hr.top}}px;inset-inline:0;text-align:center;font-size:11px;color:var(--sk-ink-3,#6B7770);transform:translateY(-8px)">{{hr.label}}</span></sc-for></div>
+    <sc-for list="{{days}}" as="dy" hint-placeholder-count="5">
+      <div style="position:relative;border-inline-start:1px solid #F0EDE9;{{dy.colBg}}">
+        <div style="position:absolute;inset:0"><div style="height:{{gridH}}px"></div></div>
+        <sc-for list="{{dy.blocks}}" as="b"><a class="b {{b.cls}}" href="{{b.href}}" style="top:{{b.top}}px;height:{{b.h}}px;{{b.extra}}"><strong>{{b.title}}</strong><span dir="ltr">{{b.time}}</span></a></sc-for>
+      </div>
+    </sc-for>
+  </div>
+</section>
+<aside style="display:flex;flex-direction:column;gap:18px;position:sticky;top:24px">
+  <section class="card" style="padding:22px;display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:16px">التقويم</strong><span class="muted" style="font-size:12px">{{heatTitle}}</span></div>
+    <div class="sk-dow"><sc-for list="{{dowNames}}" as="n"><span>{{n}}</span></sc-for></div>
+    <div class="sk-grid7"><sc-for list="{{heat}}" as="h"><button type="button" class="{{h.cls}}" aria-label="{{h.aria}}" aria-pressed="{{h.on}}" onClick="{{h.pick}}">{{h.num}}</button></sc-for></div>
+    <div class="sk-legend"><span><i style="background:#E7EFEA"></i>1–2</span><span><i style="background:#CFE0D6"></i>3–4</span><span><i style="background:#B2CDBE"></i>5 أو أكثر</span><span><i style="background:var(--sk-sand,#F4EFEB);border:1px solid #E5E0D8"></i>بدون مواعيد</span></div>
+  </section>
+  <section class="card" style="padding:22px;display:flex;flex-direction:column;gap:14px">
+    <div><div class="muted" style="font-size:13px">اليوم المحدد</div><h2 style="margin:0;font-size:19px;font-weight:600">{{selTitle}}</h2></div>
+    <sc-for list="{{agenda}}" as="ag"><div class="ag" style="padding:10px 12px"><span class="dot" style="background:{{ag.dot}};margin-top:7px"></span><div style="flex:1"><div style="font-weight:600;font-size:14px">{{ag.time}}</div><div class="muted" style="font-size:12px">{{ag.sub}}</div></div></div></sc-for>
+    <sc-if value="{{noAgenda}}" hint-placeholder-val="{{false}}"><p class="muted" style="margin:0;font-size:14px">لا مواعيد في هذا اليوم.</p></sc-if>
+    <div style="display:flex;justify-content:space-between;font-size:14px;color:var(--sk-ink-2,#4A5550)"><span>{{selOpen}} أوقات متاحة</span><span>{{selBooked}} محجوز</span></div>
+    <a href="admin-bookings.dc.html" class="btn">{{ctaText}}</a>
+  </section>
+  <section class="card" style="padding:22px;display:flex;flex-direction:column;gap:12px;font-size:14px">
+    <strong style="font-size:15px">دليل الألوان</strong>
+    <span style="display:flex;gap:10px;align-items:center"><span class="dot" style="background:var(--sk-primary,#3F5E4D)"></span>مؤكد</span>
+    <span style="display:flex;gap:10px;align-items:center"><span class="dot" style="background:var(--sk-clay,#C47B5A)"></span>مراجعة الإيصال</span>
+    <span style="display:flex;gap:10px;align-items:center"><span class="dot" style="background:#B5564A"></span>إيصال مرفوض</span>
+    <span style="display:flex;gap:10px;align-items:center"><span class="dot" style="background:#B7B2A8"></span>بانتظار الدفع</span>
+    <span style="display:flex;gap:10px;align-items:center"><span class="dot" style="background:var(--sk-border,#E5E0D8)"></span>محظور</span><span style="display:flex;gap:10px;align-items:center"><span class="dot" style="background:#fff;border:1.5px dashed var(--sk-sage,#8FA89B);box-sizing:border-box"></span>متاح للحجز</span><span style="display:flex;gap:10px;align-items:center"><span class="dot" style="background:#fff;border:1px solid var(--sk-border,#E5E0D8)"></span>خارج أوقات العمل (فارغ)</span>
+    <p class="muted" style="margin:6px 0 0;font-size:12px">أوقات العمل تأتي من جدولك الأسبوعي. كل جلسة تظهر بطولها الفعلي. اضغطي على وقت متاح لتعديله، أو على حجز لمراجعته.</p>
+  </section>
+  <a href="admin-availability.dc.html" class="btn btn-ghost">تعديل أوقات العمل والحظر</a>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1000}}'>
+class Component extends DCLogic {
+renderVals(){ return Object.assign(this.__rv0(), SK.bannerVals()); }
+__rv0(){ const o=this.renderVals0(); const S=SK.get(), F=SK.fmt, st=this.state;
+ const heat=SK.heat(st.selDay,(d)=>this.setState({wk:Math.floor(d/7),selDay:d}));
+ const heatExtra={dowNames:['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت']};
+ return Object.assign({},o,heat,{dowNames:heatExtra.dowNames}); }
+
+constructor(p){super(p);this.state={wk:0,selDay:2};}
+componentDidMount(){ this.off=SK.on(()=>this.forceUpdate()); }
+componentWillUnmount(){ if(this.off)this.off(); }
+renderVals0(){
+ const S=SK.get(), F=SK.fmt, st=this.state, W=st.wk, PX=48;
+ const wkSlots=S.slots.filter(x=>x.d>=W*7&&x.d<W*7+7);
+ let sH=8; wkSlots.forEach(x=>{ sH=Math.min(sH,Math.floor(x.s/60)); });
+ const eH=24, rows=eH-sH;
+ const hours=[]; for(let h=sH+1;h<eH;h++) hours.push({top:(h-sH)*PX,label:F.short(h*60)});
+ const colsIdx=[0,1,2,3,4,5,6];
+ const bk=(x)=>x.bk?SK.booking(x.bk):null;
+ const meta=(x)=>{
+  const b=bk(x), first=b?String(b.name).split(' ')[0]:'';
+  if(x.st==='open') return {cls:'a',title:'متاحة',dot:'#9DB7A8',sub:'متاحة للحجز',href:'admin-availability.dc.html',extra:''};
+  if(x.st==='blocked') return {cls:'k',title:'محظور',dot:'#E5E0D8',sub:'وقت محظور',href:'admin-availability.dc.html',extra:''};
+  if(b&&b.st==='confirmed') return {cls:'c',title:first,dot:'#3F5E4D',sub:b.name+' · '+b.code+' · مؤكد',href:'admin-bookings.dc.html',extra:''};
+  if(b&&b.st==='awaiting') return {cls:'r',title:first,dot:'#B7B2A8',sub:b.name+' · '+b.code+' · بانتظار الدفع',href:'admin-bookings.dc.html',extra:'background:#ECEAE6;border-inline-start:4px solid #B7B2A8;color:#4A5550;'};
+  if(b&&b.st==='rejected') return {cls:'r',title:first,dot:'#B5564A',sub:b.name+' · '+b.code+' · إيصال مرفوض',href:'admin-bookings.dc.html',extra:'background:#F4DFDA;border-inline-start:4px solid #B5564A;color:#7A2F26;'};
+  return {cls:'r',title:b?first:'محجوز',dot:'#C47B5A',sub:b?(b.name+' · '+b.code+' · مراجعة الإيصال'):'محجوز',href:'admin-bookings.dc.html',extra:''};
+ };
+ const days=colsIdx.map(i=>{
+  const d=W*7+i, ds=SK.sorted(wkSlots.filter(x=>x.d===d)), isToday=d===SK.NOW.d, isSel=d===st.selDay;
+  return {name:F.dayName(d),num:F.dateNum(d),today:isToday,aria:'عرض '+F.dayLong(d),
+   numSt:isToday?'background:#3F5E4D;color:#fff':isSel?'background:#E7EFEA;color:#284636':'color:#1C2520',
+   bg:isSel?'background:#F8FAF8':'background:transparent',off:SK.isOff(d),colBg:SK.isOff(d)?'background:repeating-linear-gradient(135deg,#F1EFEB 0 3px,#E9E6E0 3px 6px)':'',
+   pick:()=>this.setState({selDay:d}),
+   blocks:ds.map(x=>{const m=meta(x);return {cls:m.cls,href:m.href,extra:m.extra,title:m.title,time:F.rangeLtr(x.s,x.dur),top:(x.s-sH*60)/60*PX,h:Math.max(24,x.dur/60*PX-2)};})};
+ });
+ const sel=SK.sorted(S.slots.filter(x=>x.d===st.selDay));
+ const agenda=sel.map(x=>{const m=meta(x);return {dot:m.dot,time:F.range(x.s,x.dur),sub:m.sub};});
+ const nOpen=sel.filter(x=>x.st==='open').length, nBooked=sel.filter(x=>x.st==='held'||x.st==='confirmed').length;
+ const pend=S.bookings.filter(b=>b.st==='review').length;
+ const last=F.dateNum(W*7+colsIdx[colsIdx.length-1]);
+ const wt=F.dateNum(W*7)+' – '+last+' '+F.monthName(W*7+colsIdx[colsIdx.length-1])+' 2026';
+ return {
+  days,hours,gridH:rows*PX,ncols:colsIdx.length,weekText:wt,
+  selTitle:F.dayLong(st.selDay),agenda,noAgenda:!agenda.length,selOpen:nOpen,selBooked:nBooked,
+  ctaText:pend?('مراجعة الإيصالات ('+pend+')'):'فتح الحجوزات',
+  prevWk:()=>this.setState({wk:Math.max(0,W-1),selDay:Math.max(0,W-1)*7+2}),
+  nextWk:()=>this.setState({wk:Math.min(3,W+1),selDay:Math.min(3,W+1)*7+2}),
+  goToday:()=>this.setState({wk:0,selDay:SK.NOW.d})
+ };
+}
+}
+</script>
+</body>
+</html>

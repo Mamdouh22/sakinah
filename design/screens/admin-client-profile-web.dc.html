@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ملف العميلة</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../../prototype-reference/sakina.css">
+<script src="../../prototype-reference/sakina-store.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&family=Noto+Sans:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:var(--sk-canvas,#FAF8F5);color:var(--sk-ink,#1C2520);font-family:'Noto Sans Arabic','Noto Sans',system-ui,sans-serif;line-height:1.5}
+a{color:var(--sk-primary,#3F5E4D)}
+.material-symbols-outlined{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:20px;line-height:1;direction:ltr;display:inline-block;white-space:nowrap;-webkit-font-smoothing:antialiased}
+.side a{display:flex;align-items:center;gap:12px;height:44px;padding:0 14px;border-radius:14px;color:var(--sk-ink-2,#4A5550);text-decoration:none;font-size:15px}
+.side a.on{background:#fff;color:var(--sk-deep,#284636);font-weight:600;border:1px solid var(--sk-border,#E5E0D8)}
+.card{background:#fff;border:1px solid var(--sk-border,#E5E0D8);border-radius:20px;padding:22px}
+.muted{color:var(--sk-ink-2,#4A5550)}
+.tab{height:40px;padding:0 16px;border-radius:9999px;border:1px solid var(--sk-border,#E5E0D8);background:#fff;color:var(--sk-ink-2,#4A5550);font:inherit;font-size:14px}
+.tab-on{background:var(--sk-primary,#3F5E4D);border-color:var(--sk-primary,#3F5E4D);color:#fff}
+.btn{min-height:44px;padding:0 18px;border-radius:9999px;border:0;background:var(--sk-primary,#3F5E4D);color:var(--sk-canvas,#FAF8F5);font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.btn-ghost{background:#fff;color:var(--sk-primary,#3F5E4D);border:1.5px solid var(--sk-primary,#3F5E4D)}
+.area{width:100%;box-sizing:border-box;border-radius:14px;border:1px solid var(--sk-field,#C2C8C2);background:#fff;padding:12px 14px;font:inherit;font-size:15px;min-height:96px}
+</style>
+</helmet>
+<div style="display:grid;grid-template-columns:240px minmax(0,1fr);min-height:1200px">
+  <aside class="side" style="background:var(--sk-sand,#F4EFEB);padding:24px 16px;display:flex;flex-direction:column;gap:6px;border-inline-end:1px solid var(--sk-border,#E5E0D8)">
+    <div style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px;color:var(--sk-deep,#284636);padding:0 10px 20px"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D)">spa</span>سكينة</div>
+    <a href="admin-profile-web.dc.html"><span class="material-symbols-outlined">badge</span>ملفي المهني</a>
+    <a href="admin-clients-web.dc.html" class="on"><span class="material-symbols-outlined">group</span>العملاء</a>
+    <a href="admin-calendar.dc.html"><span class="material-symbols-outlined">calendar_month</span>التقويم</a>
+    <a href="admin-bookings.dc.html"><span class="material-symbols-outlined">receipt_long</span>الحجوزات والإيصالات</a>
+    <a href="admin-referral-web.dc.html"><span class="material-symbols-outlined">link</span>روابط الإحالة</a>
+    <a href="admin-billing-web.dc.html"><span class="material-symbols-outlined">payments</span>العمولة والفواتير</a>
+    <a href="admin-settings.dc.html"><span class="material-symbols-outlined">settings</span>الإعدادات والسياسات</a>
+    <a href="Main.dc.html" style="margin-top:auto"><span class="material-symbols-outlined">logout</span>تسجيل الخروج</a>
+  </aside>
+
+  <main style="padding:32px 36px;display:flex;flex-direction:column;gap:20px;min-width:0">
+<!--stmt-banner--><sc-if value="{{bnShow}}" hint-placeholder-val="{{true}}"><div role="status" style="display:flex;gap:12px;align-items:flex-start;border-radius:16px;padding:14px 16px;{{bnStyle}}"><span class="material-symbols-outlined" style="margin-top:2px">{{bnIcon}}</span><div style="flex:1;min-width:0"><strong style="display:block;font-size:15px">{{bnTitle}}</strong><span style="font-size:14px">{{bnText}}</span></div><a href="admin-billing-web.dc.html#statement" style="flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border-radius:9999px;background:var(--sk-deep,#284636);color:var(--sk-canvas,#FAF8F5);font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap">{{bnCta}}</a></div></sc-if><!--/stmt-banner-->
+    <a href="admin-clients-web.dc.html" style="font-size:14px;text-decoration:none;display:inline-flex;gap:6px;align-items:center"><span class="material-symbols-outlined">arrow_forward</span>كل العملاء</a>
+
+    <div style="display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;align-items:start">
+      <aside class="card" style="display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;gap:12px;align-items:center"><div aria-hidden="true" style="width:52px;height:52px;border-radius:9999px;background:var(--sk-sage,#8FA89B);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:18px">ن</div><div><div style="font-weight:600;font-size:17px">نورهان ح.</div><div dir="ltr" class="muted" style="font-size:14px">@nourhan.h</div></div></div>
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:14px">
+          <div style="display:flex;justify-content:space-between"><span class="muted">الموبايل</span><strong dir="ltr">01X••••••XX</strong></div>
+          <div style="display:flex;justify-content:space-between"><span class="muted">تاريخ الانضمام</span><strong>سبتمبر 2026</strong></div>
+          <div style="display:flex;justify-content:space-between"><span class="muted">الجلسات المكتملة</span><strong>6</strong></div>
+          <div style="display:flex;justify-content:space-between"><span class="muted">الجلسة القادمة</span><strong>10 نوفمبر · 10:00 ص</strong></div>
+        </div>
+      </aside>
+
+      <section style="display:flex;flex-direction:column;gap:20px;min-width:0">
+        <div role="tablist" aria-label="أقسام الملف" style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" role="tab" aria-selected="{{aS}}" class="{{cS}}" onClick="{{tS}}">الجلسات</button>
+          <button type="button" role="tab" aria-selected="{{aN}}" class="{{cN}}" onClick="{{tN}}">الملاحظات</button>
+          <button type="button" role="tab" aria-selected="{{aP}}" class="{{cP}}" onClick="{{tP}}">خطة العلاج</button>
+        </div>
+
+        <sc-if value="{{showS}}" hint-placeholder-val="{{false}}"><div class="card" style="display:flex;flex-direction:column;gap:12px"><h2 style="margin:0;font-size:17px;font-weight:600">الجلسات</h2>
+          <sc-for list="{{sessions}}" as="x"><div style="display:flex;justify-content:space-between;align-items:center;border:1px solid var(--sk-border,#E5E0D8);border-radius:14px;padding:12px 14px;font-size:15px"><span><strong>{{x.when}}</strong><span class="muted" style="font-size:13px"> · {{x.type}}</span></span><span style="font-size:13px;background:var(--sk-sand,#F4EFEB);border-radius:9999px;padding:2px 10px">{{x.st}}</span></div></sc-for>
+        </div>
+        </sc-if>
+        <sc-if value="{{showN}}" hint-placeholder-val="{{true}}"><div class="card" style="display:flex;flex-direction:column;gap:14px">
+          <h2 style="margin:0;font-size:17px;font-weight:600">ملاحظة جديدة</h2>
+          <label for="note" class="muted" style="font-size:14px">ملاحظة الجلسة (خاصة بك افتراضياً)</label>
+          <textarea id="note" class="area" value="{{noteV}}" onInput="{{noteIn}}" placeholder="ما الذي تم تناوله، وما الذي يحتاج متابعة؟"></textarea><sc-if value="{{noteErr}}" hint-placeholder-val="{{false}}"><div role="alert" style="font-size:13px;color:var(--sk-bad-fg,#7A2F26)">{{noteErr}}</div></sc-if>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" checked="{{noteShare}}" onChange="{{noteSh}}" style="accent-color:var(--sk-primary,#3F5E4D);width:18px;height:18px">مشاركة هذه الملاحظة مع العميلة</label>
+            <button type="button" class="btn" onClick="{{noteSave}}">حفظ الملاحظة</button>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:14px">
+          <h2 style="margin:0;font-size:17px;font-weight:600">الملاحظات السابقة</h2>
+          <sc-for list="{{newNotes}}" as="nn"><div style="border-top:1px solid var(--sk-border,#E5E0D8);padding-top:14px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;font-size:13px" class="muted"><span>{{nn.when}}</span><span>{{nn.vis}}</span></div><p style="margin:0;font-size:15px">{{nn.txt}}</p></div></sc-for>
+          <div style="border-top:1px solid var(--sk-border,#E5E0D8);padding-top:14px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;font-size:13px" class="muted"><span>27 أكتوبر · جلسة فردية</span><span style="display:inline-flex;gap:6px;align-items:center"><span class="material-symbols-outlined" style="font-size:16px">visibility</span>مشتركة مع العميلة</span></div><p style="margin:0;font-size:15px">تدربت على تحديد أفكار القلق قبل الاجتماعات. الواجب: تسجيل ثلاث مواقف يومياً.</p></div>
+          <div style="border-top:1px solid var(--sk-border,#E5E0D8);padding-top:14px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;font-size:13px" class="muted"><span>13 أكتوبر · جلسة فردية</span><span style="display:inline-flex;gap:6px;align-items:center"><span class="material-symbols-outlined" style="font-size:16px">lock</span>خاصة</span></div><p style="margin:0;font-size:15px">ملاحظة سريرية داخلية: تحسن في النوم، متابعة مؤشرات القلق في الجلسة القادمة.</p></div>
+        </div>
+
+        </sc-if>
+        <sc-if value="{{showP}}" hint-placeholder-val="{{false}}"><div class="card" style="display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:17px;font-weight:600">خطة العلاج</h2><span style="font-size:13px" class="muted">آخر مراجعة: 13 أكتوبر · المراجعة القادمة: 24 نوفمبر</span></div>
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:15px">
+            <div style="display:flex;justify-content:space-between;align-items:center;border:1px solid var(--sk-border,#E5E0D8);border-radius:14px;padding:12px 14px"><span><strong>الهدف 1:</strong> تقليل القلق قبل الاجتماعات</span><span style="font-size:13px;background:var(--sk-mint,#E7EFEA);color:var(--sk-deep,#284636);border-radius:9999px;padding:2px 10px">جارٍ</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;border:1px solid var(--sk-border,#E5E0D8);border-radius:14px;padding:12px 14px"><span><strong>الهدف 2:</strong> تحسين روتين النوم</span><span style="font-size:13px;background:var(--sk-sand,#F4EFEB);color:var(--sk-ink-2,#4A5550);border-radius:9999px;padding:2px 10px">تحسن ملحوظ</span></div>
+          </div>
+          <sc-for list="{{goalsNew}}" as="g"><div style="display:flex;justify-content:space-between;align-items:center;border:1px solid var(--sk-border,#E5E0D8);border-radius:14px;padding:12px 14px;font-size:15px"><span><strong>{{g.lab}}</strong> {{g.txt}}</span><button type="button" aria-label="حذف الهدف" onClick="{{g.del}}" style="border:0;background:transparent;cursor:pointer" class="muted"><span class="material-symbols-outlined">close</span></button></div></sc-for>
+          <sc-if value="{{goalOpen}}" hint-placeholder-val="{{false}}"><div style="display:flex;gap:8px"><input aria-label="الهدف الجديد" value="{{goalV}}" onInput="{{goalIn}}" placeholder="اكتبي الهدف" style="height:44px;box-sizing:border-box;border-radius:14px;border:1px solid var(--sk-field,#C2C8C2);background:#fff;padding:0 14px;font:inherit;font-size:15px;min-width:0;width:100%"><button type="button" class="btn" style="min-height:44px" onClick="{{goalOk}}">حفظ</button></div></sc-if>
+          <div style="display:flex;gap:10px"><button type="button" class="btn btn-ghost" onClick="{{goalAdd}}">إضافة هدف</button><button type="button" class="btn" onClick="{{planSave}}">تحديث الخطة</button></div>
+        </div>
+      </sc-if>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1200}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={tab:'n',note:'',share:false,err:'',notes:[],goals:[],goalOpen:false,goalV:'',n:3};}
+componentDidMount(){ this.off=SK.on(()=>this.forceUpdate()); }
+componentWillUnmount(){ if(this.off)this.off(); }
+renderVals(){ return Object.assign(this.__rv0(), SK.bannerVals()); }
+__rv0(){ const st=this.state,S=SK.get(),F=SK.fmt;
+ const tab=(k)=>({['a'+k.toUpperCase()]:String(st.tab===k),['c'+k.toUpperCase()]:'tab'+(st.tab===k?' tab-on':''),['t'+k.toUpperCase()]:()=>this.setState({tab:k})});
+ const sessions=S.bookings.filter(b=>b.st==='confirmed'||b.st==='review').map(b=>{const x=SK.slot(b.slot);return {when:x?F.dayLong(x.d)+' · '+F.range(x.s,x.dur):'—',type:b.type||'جلسة',st:b.st==='confirmed'?'مؤكدة':'قيد المراجعة'};}).concat([{when:'27 أكتوبر',type:'جلسة فردية',st:'مكتملة'},{when:'13 أكتوبر',type:'جلسة فردية',st:'مكتملة'}]);
+ return Object.assign({},tab('s'),tab('n'),tab('p'),{showS:st.tab==='s',showN:st.tab==='n',showP:st.tab==='p',sessions,
+  noteV:st.note,noteIn:(e)=>this.setState({note:e.target.value,err:''}),noteErr:st.err,noteShare:st.share,noteSh:(e)=>this.setState({share:!!e.target.checked}),
+  noteSave:()=>{ const t=st.note.trim(); if(t.length<5){this.setState({err:'اكتبي ملاحظة من ٥ أحرف على الأقل.'});return;} this.setState({notes:[{when:'اليوم · جلسة فردية',vis:st.share?'مشاركة مع العميلة':'خاصة بك',txt:t}].concat(st.notes),note:'',share:false,err:''}); SK.say('تم حفظ الملاحظة'); },
+  newNotes:st.notes,
+  goalsNew:st.goals.map((g,i)=>({lab:'الهدف '+(3+i)+':',txt:g,del:()=>this.setState({goals:st.goals.filter((_,j)=>j!==i)})})),
+  goalOpen:st.goalOpen,goalV:st.goalV,goalIn:(e)=>this.setState({goalV:e.target.value}),goalAdd:()=>this.setState({goalOpen:true}),
+  goalOk:()=>{ const t=st.goalV.trim(); if(!t){SK.say('اكتبي الهدف أولاً');return;} this.setState({goals:st.goals.concat([t]),goalV:'',goalOpen:false}); },
+  planSave:()=>SK.say('تم تحديث الخطة وتاريخ المراجعة')}); }
+}
+</script>
+</body>
+</html>

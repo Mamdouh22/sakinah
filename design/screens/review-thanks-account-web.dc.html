@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>شكراً لتقييمك</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../../prototype-reference/sakina.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&family=Noto+Sans:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:var(--sk-canvas,#FAF8F5);color:var(--sk-ink,#1C2520);font-family:'Noto Sans Arabic','Noto Sans',system-ui,sans-serif;line-height:1.6}
+a{color:var(--sk-primary,#3F5E4D)}
+.material-symbols-outlined{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:22px;line-height:1;direction:ltr;display:inline-block;white-space:nowrap;-webkit-font-smoothing:antialiased}
+.side a{display:flex;align-items:center;gap:12px;height:44px;padding:0 14px;border-radius:14px;color:var(--sk-ink-2,#4A5550);text-decoration:none;font-size:15px}
+.side a.on{background:#fff;color:var(--sk-deep,#284636);font-weight:600;border:1px solid var(--sk-border,#E5E0D8)}
+.card{background:#fff;border:1px solid var(--sk-border,#E5E0D8);border-radius:24px;padding:28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 28px;border-radius:9999px;background:var(--sk-primary,#3F5E4D);color:var(--sk-canvas,#FAF8F5);font-weight:600;font-size:16px;text-decoration:none}
+.lbl{display:block;font-size:15px;font-weight:500;margin-bottom:8px}
+.opt{flex:1;display:flex;flex-direction:column;gap:4px;padding:18px 20px;border-radius:20px;border:1.5px solid var(--sk-primary,#3F5E4D);background:#fff;cursor:pointer}
+.muted{color:var(--sk-ink-2,#4A5550)}
+.ro{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid var(--sk-border,#E5E0D8);font-size:15px}
+.rd{position:absolute;opacity:0;pointer-events:none}
+.stars{display:flex;gap:6px;font-size:40px;line-height:1}
+.stars label{color:#D9D5CD;cursor:pointer}
+.stars:has(#r1:checked) label:nth-of-type(-n+1),.stars:has(#r2:checked) label:nth-of-type(-n+2),.stars:has(#r3:checked) label:nth-of-type(-n+3),.stars:has(#r4:checked) label:nth-of-type(-n+4),.stars:has(#r5:checked) label:nth-of-type(-n+5){color:var(--sk-clay,#C47B5A)}
+.rt span{display:none;font-weight:600;color:var(--sk-clay-deep,#9A5234)}
+.rcard:has(#r1:checked) .rt1,.rcard:has(#r2:checked) .rt2,.rcard:has(#r3:checked) .rt3,.rcard:has(#r4:checked) .rt4,.rcard:has(#r5:checked) .rt5{display:inline}
+.tagrow{display:flex;gap:8px;flex-wrap:wrap}
+.tg2{height:38px;padding:0 16px;border-radius:9999px;background:var(--sk-sand,#F4EFEB);color:var(--sk-ink-2,#4A5550);display:inline-flex;align-items:center;font-size:14px;cursor:pointer}
+.rd:checked+.tg2{background:var(--sk-primary,#3F5E4D);color:#fff;font-weight:600}
+.nmopt{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1.5px solid var(--sk-border,#E5E0D8);border-radius:16px;cursor:pointer;font-size:15px}
+.rd:checked+.nmopt{border-color:var(--sk-primary,#3F5E4D);background:#F4F8F5}
+</style>
+</helmet>
+<div style="display:grid;grid-template-columns:260px minmax(0,1fr);min-height:800px">
+  <aside class="side" style="background:var(--sk-sand,#F4EFEB);padding:24px 16px;display:flex;flex-direction:column;gap:6px;border-inline-end:1px solid var(--sk-border,#E5E0D8)">
+    <a href="client-profile-web.dc.html" style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:20px;color:var(--sk-deep,#284636);padding:0 10px 16px;height:auto"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D)">spa</span>سكينة</a>
+    <div style="display:flex;gap:12px;align-items:center;padding:0 10px 18px"><div aria-hidden="true" style="width:44px;height:44px;border-radius:9999px;background:var(--sk-sage,#8FA89B);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600">ن</div><div><div style="font-weight:600;font-size:15px">نورهان ح.</div><div dir="ltr" style="font-size:13px;color:var(--sk-primary,#3F5E4D)">@nourhan.h</div></div></div>
+    <a href="client-profile-web.dc.html"><span class="material-symbols-outlined">home</span>ملفي</a>
+    <a href="therapists-account-web.dc.html"><span class="material-symbols-outlined">add_circle</span>حجز جلسة جديدة</a>
+    <a href="favorites-account-web.dc.html"><span class="material-symbols-outlined">favorite</span>المفضلة</a>
+    <a href="status-account-web.dc.html"><span class="material-symbols-outlined">event_available</span>جلستي القادمة</a>
+    <a href="client-profile-web.dc.html#notes"><span class="material-symbols-outlined">sticky_note_2</span>ملاحظات الأخصائية</a>
+    <a href="client-profile-web.dc.html#history" class="on"><span class="material-symbols-outlined">history</span>سجل الحجوزات</a>
+    <a href="account-settings-web.dc.html"><span class="material-symbols-outlined">manage_accounts</span>إعدادات الحساب</a>
+    <a href="Main.dc.html" style="margin-top:auto"><span class="material-symbols-outlined">logout</span>تسجيل الخروج</a>
+  </aside>
+  <main style="padding:36px 44px 64px;display:flex;flex-direction:column;gap:24px;min-width:0">
+    <div class="card" style="max-width:640px;margin:40px auto 0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:18px;padding:44px 40px">
+      <span style="width:72px;height:72px;border-radius:9999px;background:var(--sk-mint,#E7EFEA);display:flex;align-items:center;justify-content:center"><span class="material-symbols-outlined" style="font-size:38px;color:var(--sk-deep,#284636)">task_alt</span></span>
+      <h1 style="margin:0;font-size:30px;font-weight:600;color:var(--sk-test,#1C2520)">شكراً لتقييمك</h1>
+      <p class="muted" style="margin:0;font-size:16px;max-width:460px">وصلنا رأيك في جلستك مع <a href="therapist-public-account-web.dc.html" style="color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px">[اسم الأخصائية]</a>. سيظهر في صفحتها بعد مراجعته.</p>
+      <div style="display:flex;gap:10px;align-items:center;background:var(--sk-sand,#F4EFEB);border-radius:16px;padding:12px 18px;font-size:15px"><span style="color:var(--sk-clay,#C47B5A);letter-spacing:2px">★★★★</span><span style="color:#D9D5CD;margin-inline-start:-8px">★</span><span class="st" style="display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:9999px;font-size:12px;font-weight:600;background:var(--sk-review-bg,#F4E3D9);color:var(--sk-clay-ink,#7A3F22)">قيد المراجعة</span></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><a href="client-profile-web.dc.html" class="btn" style="text-decoration:none">العودة إلى ملفي</a><a href="therapist-public-account-web.dc.html" class="btn" style="background:#fff;color:var(--sk-primary,#3F5E4D);border:1.5px solid var(--sk-primary,#3F5E4D);text-decoration:none">عرض صفحة الأخصائية</a></div>
+      <a href="review-account-web.dc.html" style="font-size:14px;font-weight:600;text-decoration:none">تعديل تقييمي</a>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

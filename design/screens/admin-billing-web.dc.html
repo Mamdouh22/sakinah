@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>العمولة والفواتير</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../../prototype-reference/sakina.css">
+<script src="../../prototype-reference/sakina-store.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&family=Noto+Sans:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:var(--sk-canvas,#FAF8F5);color:var(--sk-ink,#1C2520);font-family:'Noto Sans Arabic','Noto Sans',system-ui,sans-serif;line-height:1.55}
+a{color:var(--sk-primary,#3F5E4D)}
+.material-symbols-outlined{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:20px;line-height:1;direction:ltr;display:inline-block;white-space:nowrap;-webkit-font-smoothing:antialiased}
+.side a{display:flex;align-items:center;gap:12px;height:44px;padding:0 14px;border-radius:14px;color:var(--sk-ink-2,#4A5550);text-decoration:none;font-size:15px}
+.side a.on{background:#fff;color:var(--sk-deep,#284636);font-weight:600;border:1px solid var(--sk-border,#E5E0D8)}
+.card{background:#fff;border:1px solid var(--sk-border,#E5E0D8);border-radius:20px;padding:24px}
+.muted{color:var(--sk-ink-2,#4A5550)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 48px}
+.field{height:46px;box-sizing:border-box;border-radius:14px;border:1px solid var(--sk-field,#C2C8C2);background:#fff;padding:0 14px;font:inherit;font-size:15px;width:100%}
+.area{min-height:88px;box-sizing:border-box;border-radius:14px;border:1px solid var(--sk-field,#C2C8C2);background:#fff;padding:12px 14px;font:inherit;font-size:15px;width:100%;resize:vertical}
+.btn{min-height:44px;padding:0 20px;border-radius:9999px;border:0;background:var(--sk-primary,#3F5E4D);color:var(--sk-canvas,#FAF8F5);font:inherit;font-weight:600;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn-ghost{background:#fff;color:var(--sk-primary,#3F5E4D);border:1.5px solid var(--sk-primary,#3F5E4D)}
+.btn-clay{background:#fff;color:var(--sk-clay-ink,#7A3F22);border:1.5px solid var(--sk-clay,#C47B5A)}
+.pst{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:9999px;font-size:12px;font-weight:600;white-space:nowrap}
+.kpi{display:flex;flex-direction:column;gap:4px}
+.kpi b{font-size:30px;font-weight:700;color:var(--sk-deep,#284636);line-height:1.1}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:start;font-weight:500;color:var(--sk-ink-2,#4A5550);padding:12px 16px;border-bottom:1px solid var(--sk-border,#E5E0D8);background:var(--sk-sand,#F4EFEB)}
+td{padding:13px 16px;border-bottom:1px solid var(--sk-border,#E5E0D8);vertical-align:middle}
+.note{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:12px 14px;font-size:14px}
+</style>
+</helmet>
+<div style="display:grid;grid-template-columns:240px minmax(0,1fr);min-height:1240px">
+<aside class="side" style="background:var(--sk-sand,#F4EFEB);padding:24px 16px;display:flex;flex-direction:column;gap:6px;border-inline-end:1px solid var(--sk-border,#E5E0D8)">
+    <div style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px;color:var(--sk-deep,#284636);padding:0 10px 20px"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D)">spa</span>سكينة</div>
+    <a href="admin-profile-web.dc.html"><span class="material-symbols-outlined">badge</span>ملفي المهني</a>
+    <a href="admin-clients-web.dc.html"><span class="material-symbols-outlined">group</span>العملاء</a>
+    <a href="admin-calendar.dc.html"><span class="material-symbols-outlined">calendar_month</span>التقويم</a>
+    <a href="admin-bookings.dc.html"><span class="material-symbols-outlined">receipt_long</span>الحجوزات والإيصالات</a>
+    <a href="admin-referral-web.dc.html"><span class="material-symbols-outlined">link</span>روابط الإحالة</a>
+    <a href="admin-billing-web.dc.html" class="on"><span class="material-symbols-outlined">payments</span>العمولة والفواتير</a>
+    <a href="admin-availability.dc.html"><span class="material-symbols-outlined">schedule</span>أوقات العمل</a>
+    <a href="admin-settings.dc.html"><span class="material-symbols-outlined">settings</span>الإعدادات والسياسات</a>
+    <a href="Main.dc.html" style="margin-top:auto"><span class="material-symbols-outlined">logout</span>تسجيل الخروج</a>
+  </aside>
+<main style="padding:32px 36px;display:flex;flex-direction:column;gap:22px;min-width:0">
+<!--stmt-banner--><sc-if value="{{bnShow}}" hint-placeholder-val="{{true}}"><div role="status" style="display:flex;gap:12px;align-items:flex-start;border-radius:16px;padding:14px 16px;{{bnStyle}}"><span class="material-symbols-outlined" style="margin-top:2px">{{bnIcon}}</span><div style="flex:1;min-width:0"><strong style="display:block;font-size:15px">{{bnTitle}}</strong><span style="font-size:14px">{{bnText}}</span></div><a href="admin-billing-web.dc.html#statement" style="flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border-radius:9999px;background:var(--sk-deep,#284636);color:var(--sk-canvas,#FAF8F5);font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap">{{bnCta}}</a></div></sc-if><!--/stmt-banner-->
+  <div>
+    <h1 style="margin:0 0 6px;font-size:28px;font-weight:600">العمولة والفواتير</h1>
+    <p class="muted" style="margin:0;font-size:15px">خطتك الحالية، وما هو مستحق هذا الشهر، وكيف تنتقل بين الخطتين.</p>
+  </div>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{false}}"><div class="note" role="status" style="background:var(--sk-mint,#E7EFEA);color:var(--sk-deep,#284636)"><span class="material-symbols-outlined">check_circle</span><span>{{toast}}</span></div></sc-if>
+
+  <!--stmt-card--><section id="statement" class="card" style="display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
+    <div>
+      <span class="muted" style="font-size:13px">{{stKind}}</span>
+      <h2 style="margin:2px 0 0;font-size:22px;font-weight:600">{{stPeriod}}</h2>
+      <div class="muted" style="font-size:14px">صدر في {{stIssued}} · آخر موعد للسداد {{stDue}}</div>
+    </div>
+    <span class="pst" style="{{stPill}}">{{stPillText}}</span>
+  </div>
+
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+      <sc-if value="{{stHasLines}}" hint-placeholder-val="{{true}}">
+        <div style="border:1px solid var(--sk-border,#E5E0D8);border-radius:16px;overflow:hidden">
+          <table>
+            <thead><tr><th>الكود</th><th>الموعد</th><th>سعر الجلسة</th><th>العمولة</th></tr></thead>
+            <tbody><sc-for list="{{stLines}}" as="ln"><tr><td dir="ltr" style="font-weight:600;color:var(--sk-deep,#284636)">{{ln.code}}</td><td class="muted">{{ln.when}}</td><td dir="ltr">{{ln.amount}}</td><td dir="ltr" style="font-weight:600">{{ln.commission}}</td></tr></sc-for></tbody>
+          </table>
+        </div>
+      </sc-if>
+      <sc-if value="{{stIsSub}}" hint-placeholder-val="{{false}}"><div style="border:1px solid var(--sk-border,#E5E0D8);border-radius:16px;padding:16px;display:flex;justify-content:space-between"><span>تجديد الاشتراك الشهري</span><strong dir="ltr">{{stAmount}}</strong></div></sc-if>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;background:var(--sk-sand,#F4EFEB);border-radius:14px;padding:14px 16px"><strong>الإجمالي المستحق</strong><strong style="font-size:24px;color:var(--sk-deep,#284636)" dir="ltr">{{stAmount}}</strong></div>
+      <p class="muted" style="margin:0;font-size:13px">هذا بيان بالعمولة وتذكير بالدفع وليس فاتورة ضريبية. يُصدر أول كل شهر، والموعد النهائي يوم 3. الجلسات المؤكدة تتم كالمعتاد حتى لو تأخر السداد.</p>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <sc-if value="{{stCanPay}}" hint-placeholder-val="{{true}}">
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:14px">
+          <strong style="font-size:15px">طريقة السداد</strong>
+          <div style="display:flex;justify-content:space-between;gap:10px"><span class="muted">إنستاباي</span><strong dir="ltr">[معرّف إنستاباي سكينة]</strong></div>
+          <div style="display:flex;justify-content:space-between;gap:10px"><span class="muted">فودافون كاش</span><strong dir="ltr">[رقم فودافون كاش سكينة]</strong></div>
+        </div>
+        <div>
+          <label class="muted" style="font-size:14px;display:block;margin-bottom:6px" for="stf">صورة إيصال التحويل</label>
+          <input id="stf" type="file" accept=".jpg,.jpeg,.png,.pdf" onChange="{{stUpload}}" style="font-size:14px;width:100%">
+          <p class="muted" style="margin:6px 0 0;font-size:13px">JPG أو PNG أو PDF، حتى 5 ميجابايت. يُرفع الإيصال هنا فيرفع الإيقاف فوراً حتى تتم المراجعة.</p>
+        </div>
+        <sc-if value="{{stErr}}" hint-placeholder-val="{{false}}"><p role="alert" style="margin:0;font-size:13px;color:var(--sk-bad-fg,#7A2F26);background:var(--sk-bad-bg,#F4DFDA);border-radius:12px;padding:10px 12px">{{stErr}}</p></sc-if>
+      </sc-if>
+      <sc-if value="{{stInReview}}" hint-placeholder-val="{{false}}">
+        <div class="note" style="background:var(--sk-review-bg,#F4E3D9);color:var(--sk-clay-ink,#7A3F22)"><span class="material-symbols-outlined">hourglass_top</span><span>وصل الإيصال وبانتظار تأكيد إدارة سكينة. لا يسري الإيقاف أثناء المراجعة.</span></div>
+        <div style="display:flex;gap:10px;align-items:center;background:var(--sk-sand,#F4EFEB);border-radius:14px;padding:12px 14px;font-size:14px"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D)">receipt_long</span><span dir="ltr">{{stReceipt}}</span></div>
+      </sc-if>
+      <sc-if value="{{stPaid}}" hint-placeholder-val="{{false}}">
+        <div class="note" style="background:var(--sk-mint,#E7EFEA);color:var(--sk-deep,#284636)"><span class="material-symbols-outlined">check_circle</span><span>تم السداد. شكراً لك، لا مستحقات عليك الآن.</span></div>
+      </sc-if>
+    </div>
+  </div>
+
+  <div style="border-top:1px dashed var(--sk-border,#E5E0D8);padding-top:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <span class="muted" style="font-size:12px">معاينة التصميم فقط، لا تظهر في المنتج:</span>
+    <sc-for list="{{stDemo}}" as="d"><button type="button" onClick="{{d.go}}" style="{{d.style}}">{{d.label}}</button></sc-for>
+  </div>
+</section>
+<!--/stmt-card-->
+
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:22px;align-items:start">
+
+    <div style="display:flex;flex-direction:column;gap:22px;min-width:0">
+
+      <section class="card" style="display:flex;flex-direction:column;gap:18px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
+          <div>
+            <span class="muted" style="font-size:13px">خطتك الحالية</span>
+            <h2 style="margin:2px 0 0;font-size:22px;font-weight:600">{{planName}}</h2>
+            <div class="muted" style="font-size:14px">{{planSub}}</div>
+          </div>
+          <span class="pst" style="{{subStyle}}">{{subLabel}}</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;border-top:1px solid var(--sk-border,#E5E0D8);padding-top:18px">
+          <div class="kpi"><b>{{nSessions}}</b><span class="muted" style="font-size:13px">جلسة مؤكدة هذا الشهر</span></div>
+          <div class="kpi"><b>{{dueNow}}</b><span class="muted" style="font-size:13px">{{dueLabel}}</span></div>
+          <div class="kpi"><b>{{priceText}}</b><span class="muted" style="font-size:13px">سعر الجلسة الحالي</span></div>
+        </div>
+        <div class="note" style="background:var(--sk-sand,#F4EFEB)"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D)">verified_user</span><span>العمولة لا تُحتسب إلا بعد تأكيدك لاستلام الدفع. الجلسة التي لم تتأكد، أو أُلغيت، لا يُحتسب عليها شيء.</span></div>
+      </section>
+
+      <section class="card" style="display:flex;flex-direction:column;gap:14px">
+        <h2 style="margin:0;font-size:18px;font-weight:600">مقارنة الخطتين على أرقامك</h2>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">
+          <div style="border-radius:16px;padding:16px;{{paygBox}}">
+            <div style="font-weight:600;font-size:15px">الدفع لكل جلسة · 15%</div>
+            <div style="font-size:24px;font-weight:700;color:var(--sk-deep,#284636);margin-top:6px">{{paygCost}}</div>
+            <div class="muted" style="font-size:13px">عن {{nSessions}} جلسة هذا الشهر</div>
+          </div>
+          <div style="border-radius:16px;padding:16px;{{subBox}}">
+            <div style="font-weight:600;font-size:15px">الاشتراك الشهري</div>
+            <div style="font-size:24px;font-weight:700;color:var(--sk-deep,#284636);margin-top:6px">{{subCost}}</div>
+            <div class="muted" style="font-size:13px">ثابت مهما كان عدد الجلسات</div>
+          </div>
+        </div>
+        <div class="note" style="{{verdictStyle}}"><span class="material-symbols-outlined">{{verdictIcon}}</span><span>{{verdict}}</span></div>
+        <p class="muted" style="margin:0;font-size:13px">الاشتراك يصبح أوفر بدءاً من {{breakEven}} جلسة شهرياً، بسعر الجلسة الحالي. المقارنة تتغيّر إذا غيّرت السعر من <a href="admin-settings.dc.html">الإعدادات</a>.</p>
+      </section>
+
+      <sc-if value="{{showLines}}" hint-placeholder-val="{{true}}">
+      <section class="card" style="padding:0;overflow:hidden">
+        <div style="padding:20px 24px 14px"><h2 style="margin:0;font-size:18px;font-weight:600">الجلسات المحتسبة هذا الشهر</h2></div>
+        <table>
+          <thead><tr><th>الكود</th><th>العميل</th><th>الموعد</th><th>سعر الجلسة</th><th>العمولة</th></tr></thead>
+          <tbody>
+            <sc-for list="{{lines}}" as="ln"><tr><td dir="ltr" style="font-weight:600;color:var(--sk-deep,#284636)">{{ln.code}}</td><td>{{ln.name}}</td><td class="muted">{{ln.when}}</td><td dir="ltr">{{ln.amount}}</td><td dir="ltr" style="font-weight:600">{{ln.commission}}</td></tr></sc-for>
+          </tbody>
+        </table>
+        <sc-if value="{{noLines}}" hint-placeholder-val="{{false}}"><div style="padding:24px;font-size:14px" class="muted">لا توجد جلسات مؤكدة هذا الشهر، فلا توجد عمولة مستحقة.</div></sc-if>
+        <div style="padding:14px 24px;background:var(--sk-sand,#F4EFEB);display:flex;justify-content:space-between;font-size:15px"><strong>الإجمالي المستحق</strong><strong dir="ltr">{{paygCost}}</strong></div>
+      </section>
+      </sc-if>
+
+      <sc-if value="{{isSub}}" hint-placeholder-val="{{false}}">
+      <section class="card" style="display:flex;flex-direction:column;gap:12px">
+        <h2 style="margin:0;font-size:18px;font-weight:600">الجلسات هذا الشهر</h2>
+        <p class="muted" style="margin:0;font-size:14px">أنت على الاشتراك الشهري، فلا تُحتسب عمولة على أي جلسة. سُجّلت {{nSessions}} جلسة مؤكدة هذا الشهر.</p>
+      </section>
+      </sc-if>
+
+    </div>
+
+    <aside class="card" style="display:flex;flex-direction:column;gap:16px;position:sticky;top:24px">
+      <h2 style="margin:0;font-size:18px;font-weight:600">{{boxTitle}}</h2>
+
+      <sc-if value="{{stNone}}" hint-placeholder-val="{{true}}">
+        <p class="muted" style="margin:0;font-size:14px">بالاشتراك الشهري تدفع {{subCost}} مرة واحدة كل شهر، بلا أي عمولة على الجلسات. يبدأ من بداية الشهر التالي بعد تأكيد الدفع.</p>
+        <button type="button" class="btn" style="width:100%" onClick="{{reqSub}}">التحويل للاشتراك الشهري</button>
+        <p class="muted" style="margin:0;font-size:13px">التحويل لا يلغي العمولة المستحقة عن الجلسات المؤكدة قبل تاريخ التحويل.</p>
+      </sc-if>
+
+      <sc-if value="{{stPay}}" hint-placeholder-val="{{false}}">
+        <div class="note" style="background:var(--sk-review-bg,#F4E3D9);color:var(--sk-clay-ink,#7A3F22)"><span class="material-symbols-outlined">schedule</span><span>بانتظار تحويل المبلغ ورفع الإيصال.</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--sk-border,#E5E0D8);border-bottom:1px solid var(--sk-border,#E5E0D8);padding:14px 0"><span>المبلغ المطلوب</span><strong style="font-size:22px;color:var(--sk-deep,#284636)" dir="ltr">{{subCost}}</strong></div>
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:14px">
+          <div style="display:flex;justify-content:space-between;gap:10px"><span class="muted">إنستاباي</span><strong dir="ltr">[معرّف إنستاباي سكينة]</strong></div>
+          <div style="display:flex;justify-content:space-between;gap:10px"><span class="muted">فودافون كاش</span><strong dir="ltr">[رقم فودافون كاش سكينة]</strong></div>
+        </div>
+        <div>
+          <label class="muted" style="font-size:14px;display:block;margin-bottom:6px" for="rc">صورة إيصال التحويل</label>
+          <input id="rc" type="file" accept=".jpg,.jpeg,.png,.pdf" onChange="{{upload}}" style="font-size:14px;width:100%">
+          <p class="muted" style="margin:6px 0 0;font-size:13px">JPG أو PNG أو PDF، حتى 5 ميجابايت.</p>
+        </div>
+        <sc-if value="{{err}}" hint-placeholder-val="{{false}}"><p role="alert" style="margin:0;font-size:13px;color:var(--sk-bad-fg,#7A2F26);background:var(--sk-bad-bg,#F4DFDA);border-radius:12px;padding:10px 12px">{{err}}</p></sc-if>
+        <button type="button" class="btn btn-ghost" style="width:100%" onClick="{{cancelReq}}">إلغاء الطلب</button>
+      </sc-if>
+
+      <sc-if value="{{stWait}}" hint-placeholder-val="{{false}}">
+        <div class="note" style="background:var(--sk-review-bg,#F4E3D9);color:var(--sk-clay-ink,#7A3F22)"><span class="material-symbols-outlined">hourglass_top</span><span>وصل الإيصال، وبانتظار تأكيد إدارة سكينة. عادةً خلال يوم عمل.</span></div>
+        <div style="display:flex;gap:10px;align-items:center;background:var(--sk-sand,#F4EFEB);border-radius:14px;padding:12px 14px;font-size:14px"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D)">receipt_long</span><span dir="ltr">{{receipt}}</span></div>
+        <p class="muted" style="margin:0;font-size:13px">حتى يتم التأكيد تبقى على الدفع لكل جلسة، والعمولة تُحتسب كالمعتاد.</p>
+      </sc-if>
+
+      <sc-if value="{{stRej}}" hint-placeholder-val="{{false}}">
+        <div class="note" role="alert" style="background:var(--sk-bad-bg,#F4DFDA);color:var(--sk-bad-fg,#7A2F26)"><span class="material-symbols-outlined">report</span><div><strong style="display:block">الإيصال مرفوض</strong><span>{{reason}}</span></div></div>
+        <div>
+          <label class="muted" style="font-size:14px;display:block;margin-bottom:6px" for="rc2">ارفع إيصالاً صحيحاً</label>
+          <input id="rc2" type="file" accept=".jpg,.jpeg,.png,.pdf" onChange="{{upload}}" style="font-size:14px;width:100%">
+        </div>
+        <sc-if value="{{err}}" hint-placeholder-val="{{false}}"><p role="alert" style="margin:0;font-size:13px;color:var(--sk-bad-fg,#7A2F26)">{{err}}</p></sc-if>
+      </sc-if>
+
+      <sc-if value="{{stActive}}" hint-placeholder-val="{{false}}">
+        <div class="note" style="background:var(--sk-mint,#E7EFEA);color:var(--sk-deep,#284636)"><span class="material-symbols-outlined">check_circle</span><span>الاشتراك مفعّل من {{activeFrom}}. لا تُحتسب أي عمولة على جلساتك.</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--sk-border,#E5E0D8);padding-top:14px"><span class="muted">التجديد القادم</span><strong>{{activeFrom}}</strong></div>
+        <button type="button" class="btn btn-clay" style="width:100%" onClick="{{toPayg}}">العودة للدفع لكل جلسة</button>
+        <p class="muted" style="margin:0;font-size:13px">العودة تسري من بداية الشهر التالي، ويبقى اشتراكك ساري حتى نهاية الفترة المدفوعة.</p>
+      </sc-if>
+
+      <div style="border-top:1px solid var(--sk-border,#E5E0D8);padding-top:14px">
+        <p class="muted" style="margin:0;font-size:13px">أي سؤال عن فاتورة؟ <a href="Main.dc.html#therapists">تواصل مع سكينة</a>.</p>
+      </div>
+    </aside>
+
+  </div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1240}}'>
+class Component extends DCLogic {
+constructor(p){ super(p); this.state={err:'',toast:''}; }
+componentDidMount(){ this.off=SK.on(()=>this.forceUpdate()); }
+componentWillUnmount(){ if(this.off)this.off(); if(this.tt)clearTimeout(this.tt); }
+say(t){ this.setState({toast:t,err:''}); if(this.tt)clearTimeout(this.tt); this.tt=setTimeout(()=>this.setState({toast:''}),6000); }
+renderVals(){ return Object.assign(this.__rv0(), SK.bannerVals()); }
+__rv0(){
+ const S=SK.get(), B=S.billing, c=SK.commission(), st=this.state, sub=B.sub;
+ const isSub = B.plan==='subscription';
+ const TINT={none:'background:#ECEAE6;color:#4A5550',pending_payment:'background:#F4E3D9;color:#7A3F22',
+   pending_confirmation:'background:#F4E3D9;color:#7A3F22',active:'background:#E7EFEA;color:#284636',
+   rejected:'background:#F4DFDA;color:#7A2F26'};
+ const win = isSub ? (B.subPrice<=c.accrued) : (c.accrued<=B.subPrice);
+ const vals = {
+  toast:st.toast, err:st.err,
+  planName: isSub?'الاشتراك الشهري':'الدفع لكل جلسة',
+  planSub: isSub?('يتجدد في '+(sub.activeFrom||SK.nextPeriod())+' · بلا عمولة على الجلسات'):'15% من قيمة كل جلسة مؤكدة · بلا رسوم ثابتة',
+  subLabel: isSub?SK.SUB_LABEL.active:SK.SUB_LABEL[sub.st],
+  subStyle: TINT[isSub?'active':sub.st]||TINT.none,
+  nSessions: c.count,
+  dueNow: isSub? SK.egp(B.subPrice) : c.accruedText,
+  dueLabel: isSub?'قيمة الاشتراك الشهري':'عمولة مستحقة هذا الشهر',
+  priceText: SK.egp(S.pro.price),
+  paygCost: c.accruedText, subCost: SK.egp(B.subPrice), breakEven: c.breakEven,
+  paygBox: !isSub?'background:var(--sk-mint,#E7EFEA);box-shadow:inset 0 0 0 1.5px var(--sk-primary,#3F5E4D)':'background:var(--sk-sand,#F4EFEB)',
+  subBox: isSub?'background:var(--sk-mint,#E7EFEA);box-shadow:inset 0 0 0 1.5px var(--sk-primary,#3F5E4D)':'background:var(--sk-sand,#F4EFEB)',
+  verdict: win ? 'خطتك الحالية هي الأوفر لك بأرقام هذا الشهر.'
+               : ('الخطة الأخرى كانت ستوفّر عليك '+SK.egp(Math.abs(c.accrued-B.subPrice))+' هذا الشهر.'),
+  verdictStyle: win?'background:var(--sk-mint,#E7EFEA);color:var(--sk-deep,#284636)':'background:var(--sk-review-bg,#F4E3D9);color:var(--sk-clay-ink,#7A3F22)',
+  verdictIcon: win?'thumb_up':'swap_horiz',
+  showLines: !isSub, isSub,
+  lines: c.lines.map(x=>({code:x.code,name:x.name,when:x.when,amount:SK.egp(x.amount),commission:SK.egp(x.commission)})),
+  noLines: !isSub && c.count===0,
+  boxTitle: isSub?'اشتراكك':'التحويل للاشتراك',
+  stNone: !isSub && sub.st==='none',
+  stPay: sub.st==='pending_payment',
+  stWait: sub.st==='pending_confirmation',
+  stRej: sub.st==='rejected',
+  stActive: isSub && sub.st==='active',
+  receipt: sub.receipt, reason: sub.reason, activeFrom: sub.activeFrom||SK.nextPeriod(),
+  reqSub: ()=>{ const r=SK.subRequest(); if(!r.ok){this.setState({err:r.error});return;} this.say('اتبع خطوات الدفع ثم ارفع الإيصال.'); },
+  cancelReq: ()=>{ SK.subCancel(); this.say('أُلغي طلب الاشتراك. أنت على الدفع لكل جلسة.'); },
+  toPayg: ()=>{ SK.subCancel(); this.say('ستعود للدفع لكل جلسة من بداية الشهر التالي.'); },
+  upload: (ev)=>{ const f=ev.target.files&&ev.target.files[0]; if(!f) return;
+    const r=SK.subReceipt(f.name,f.size);
+    if(!r.ok){ ev.target.value=''; this.setState({err:r.error}); return; }
+    this.say('وصل الإيصال. بانتظار تأكيد الإدارة.'); }
+ };
+  const T=SK.stmt();
+  const PILL={warn:'background:#F4E3D9;color:#7A3F22',bad:'background:#F4DFDA;color:#7A2F26',wait:'background:#EDE9E3;color:#4A5550',ok:'background:#E7EFEA;color:#284636'};
+  Object.assign(vals,{
+   stKind: T.isSub?'تجديد الاشتراك':'بيان العمولة', stPeriod:'عن شهر '+T.period, stIssued:T.issued, stDue:T.due,
+   stPill:PILL[T.tone], stPillText:SK.STMT_WHEN[T.when],
+   stHasLines: !T.isSub && T.count>0, stIsSub:T.isSub,
+   stLines:T.lines.map(x=>({code:x.code,when:x.when,amount:SK.egp(x.amount),commission:SK.egp(x.commission)})),
+   stAmount:T.amountText,
+   stCanPay: T.when==='due1'||T.when==='due2'||T.when==='blocked',
+   stInReview:T.when==='review', stPaid:T.when==='paid', stReceipt:T.receipt,
+   stErr:this.state.stErr||'',
+   stUpload:(ev)=>{ const f=ev.target.files&&ev.target.files[0]; if(!f) return;
+     const r=SK.stmtReceipt(f.name,f.size);
+     if(!r.ok){ ev.target.value=''; this.setState({stErr:r.error}); return; }
+     this.setState({stErr:''}); this.say('وصل الإيصال. رُفع الإيقاف حتى تتم المراجعة.'); },
+   stDemo:Object.keys(SK.STMT_WHEN).map(k=>({label:SK.STMT_WHEN[k],go:()=>SK.stmtSet(k),
+     style:'min-height:32px;padding:0 12px;border-radius:9999px;font:inherit;font-size:12px;cursor:pointer;border:1px solid var(--sk-border,#E5E0D8);'+(T.when===k?'background:var(--sk-primary,#3F5E4D);color:#fff':'background:#fff;color:var(--sk-ink-2,#4A5550)')}))
+  });
+  return vals;
+}
+}
+</script>
+</body>
+</html>

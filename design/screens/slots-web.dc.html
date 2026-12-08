@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>اختيار الموعد</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../../prototype-reference/sakina.css">
+<script src="../../prototype-reference/sakina-store.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&family=Noto+Sans:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:var(--sk-canvas,#FAF8F5);color:var(--sk-ink,#1C2520);font-family:'Noto Sans Arabic','Noto Sans',system-ui,sans-serif;line-height:1.6}
+a{color:var(--sk-primary,#3F5E4D)}
+.material-symbols-outlined{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:22px;line-height:1;direction:ltr;display:inline-block;white-space:nowrap;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1200px;margin:0 auto;padding:0 48px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 28px;border-radius:9999px;background:var(--sk-primary,#3F5E4D);color:var(--sk-canvas,#FAF8F5);font-weight:600;font-size:16px;text-decoration:none;border:0}
+.btn:hover{background:#4E7660;color:var(--sk-canvas,#FAF8F5)}
+.card{background:#fff;border:1px solid var(--sk-border,#E5E0D8);border-radius:24px;padding:28px}
+.pill{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:9999px;font-size:14px;font-weight:500;background:var(--sk-sand,#F4EFEB);color:var(--sk-ink-2,#4A5550);border:1px solid var(--sk-border,#E5E0D8)}
+.pill-on{background:var(--sk-primary,#3F5E4D);color:#fff;border-color:var(--sk-primary,#3F5E4D)}
+.muted{color:var(--sk-ink-2,#4A5550)}
+.slot{display:flex;align-items:center;justify-content:space-between;min-height:68px;padding:0 22px;border-radius:20px;border:1px solid var(--sk-border,#E5E0D8);background:#fff;color:var(--sk-ink,#1C2520);text-decoration:none;font-size:16px}
+.slot-on{border:1.5px solid var(--sk-primary,#3F5E4D);box-shadow:0 8px 24px -8px rgba(63,94,77,.25)}
+.slot-off{background:var(--sk-sand,#F4EFEB);color:var(--sk-ink-3,#6B7770);opacity:.75}
+.seat{font-size:14px;color:var(--sk-ink-2,#4A5550)}
+.seat-low{color:var(--sk-clay-deep,#9A5234);font-weight:500}
+</style>
+</helmet>
+<div>
+  <header style="border-bottom:1px solid var(--sk-border,#E5E0D8);background:var(--sk-canvas,#FAF8F5)">
+    <div class="wrap" style="display:flex;align-items:center;justify-content:space-between;height:80px">
+      <a href="Main.dc.html" style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:20px;color:var(--sk-deep,#284636);text-decoration:none"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D)">spa</span>سكينة</a>
+    </div>
+  </header>
+
+  <div class="wrap" style="padding-top:40px;padding-bottom:64px">
+    <nav aria-label="خطوات الحجز" style="display:flex;align-items:center;gap:12px;font-size:15px;margin-bottom:32px">
+      <span style="display:flex;align-items:center;gap:10px;font-weight:600;color:var(--sk-deep,#284636)"><span style="width:32px;height:32px;border-radius:9999px;background:var(--sk-primary,#3F5E4D);color:#fff;display:flex;align-items:center;justify-content:center">1</span>اختيار الموعد</span>
+      <span style="flex:0 0 40px;height:1px;background:var(--sk-field,#C2C8C2)"></span>
+      <span style="display:flex;align-items:center;gap:10px;color:var(--sk-ink-2,#4A5550)"><span style="width:32px;height:32px;border-radius:9999px;border:1px solid var(--sk-field,#C2C8C2);display:flex;align-items:center;justify-content:center">2</span>تأكيد الحجز</span>
+      <span style="flex:0 0 40px;height:1px;background:var(--sk-field,#C2C8C2)"></span>
+      <span style="display:flex;align-items:center;gap:10px;color:var(--sk-ink-2,#4A5550)"><span style="width:32px;height:32px;border-radius:9999px;border:1px solid var(--sk-field,#C2C8C2);display:flex;align-items:center;justify-content:center">3</span>الدفع والإيصال</span>
+    </nav>
+
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:40px;align-items:start">
+      <section style="display:flex;flex-direction:column;gap:32px">
+        <div>
+          <a href="therapist-public-web.dc.html" style="display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;text-decoration:none;margin-bottom:10px"><span class="material-symbols-outlined" style="font-size:18px">arrow_forward</span>العودة لملف الأخصائية</a>
+          <h1 style="margin:0 0 8px;font-size:36px;font-weight:600">اختاري الموعد المناسب لجلستك</h1>
+          <p class="muted" style="margin:0;font-size:16px">مع [اسم الأخصائية] · جلسة أونلاين مدتها 50 دقيقة عبر زووم. التوقيت: القاهرة (UTC+02:00).</p>
+        </div>
+        <div class="card" style="padding:24px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:10px">
+            <button type="button" class="sk-nav" aria-label="الأسبوع السابق" onClick="{{prevWk}}" disabled="{{noPrev}}"><span class="material-symbols-outlined">chevron_right</span></button>
+            <div style="text-align:center"><strong style="font-size:18px;display:block">{{weekText}}</strong><span class="muted" style="font-size:13px">{{monthText}}</span></div>
+            <button type="button" class="sk-nav" aria-label="الأسبوع التالي" onClick="{{nextWk}}" disabled="{{noNext}}"><span class="material-symbols-outlined">chevron_left</span></button>
+          </div>
+          <div class="sk-wkrow"><sc-for list="{{cells}}" as="c"><button type="button" class="{{c.cls}}" disabled="{{c.off}}" aria-pressed="{{c.on}}" aria-label="{{c.aria}}" onClick="{{c.pick}}"><small>{{c.name}}</small><b>{{c.num}}</b><em>{{c.sub}}</em></button></sc-for></div>
+          <p class="muted" style="margin:16px 0 0;font-size:13px">تظهر فقط الأيام والأوقات التي حددتها الأخصائية وما زال فيها مقعد متاح.</p>
+        </div>
+        <div>
+          <h2 style="margin:0 0 16px;font-size:20px;font-weight:600">{{listTitle}}</h2>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <sc-for list="{{slots}}" as="s"><button type="button" onClick="{{s.pick}}" class="slot {{s.cls}}" aria-pressed="{{s.on}}" style="width:100%;font:inherit;cursor:pointer;text-align:start"><span style="display:flex;align-items:center;gap:12px"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D)">schedule</span>{{s.t}}</span><span class="seat">{{s.seat}}</span></button></sc-for>
+            <sc-if value="{{noSlots}}" hint-placeholder-val="{{false}}"><div style="background:var(--sk-sand,#F4EFEB);border-radius:18px;padding:20px;font-size:15px;color:var(--sk-ink-2,#4A5550)">{{emptyText}}</div></sc-if>
+          </div>
+        </div>
+      </section>
+      <aside class="card" style="position:sticky;top:24px;display:flex;flex-direction:column;gap:18px">
+        <h2 style="margin:0;font-size:18px;font-weight:600">ملخص الموعد المختار</h2>
+        <sc-if value="{{hasSel}}" hint-placeholder-val="{{true}}">
+        <div style="display:flex;flex-direction:column;gap:12px;font-size:15px">
+          <div style="display:flex;justify-content:space-between"><span class="muted">التاريخ</span><strong>{{sel.date}}</strong></div>
+          <div style="display:flex;justify-content:space-between"><span class="muted">الوقت</span><strong>{{sel.time}}</strong></div>
+          <div style="display:flex;justify-content:space-between"><span class="muted">المدة</span><strong>{{sel.dur}} دقيقة</strong></div>
+          <div style="display:flex;justify-content:space-between"><span class="muted">الأخصائية</span><strong>[اسم الأخصائية]</strong></div>
+          <div style="display:flex;justify-content:space-between"><span class="muted">الوسيلة</span><strong>زووم (أونلاين)</strong></div>
+        </div>
+        </sc-if>
+        <sc-if value="{{noSel}}" hint-placeholder-val="{{false}}"><div style="background:var(--sk-sand,#F4EFEB);border-radius:16px;padding:16px;font-size:14px;color:var(--sk-ink-2,#4A5550)">لم تختاري موعداً بعد. اختاري يوماً ثم وقتاً من القائمة.</div></sc-if>
+        <div style="height:1px;background:var(--sk-border,#E5E0D8)"></div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="muted">السعر للفرد</span><strong style="font-size:20px;color:var(--sk-deep,#284636)">[سعر الجلسة]</strong></div>
+        <sc-if value="{{err}}" hint-placeholder-val="{{false}}"><p role="alert" style="margin:0;color:var(--sk-bad-fg,#7A2F26);background:var(--sk-bad-bg,#F4DFDA);border-radius:12px;padding:10px 12px;font-size:13px">{{err}}</p></sc-if>
+        <sc-if value="{{hasSel}}" hint-placeholder-val="{{true}}"><a class="btn" href="reserve-web.dc.html">متابعة كضيفة<span class="material-symbols-outlined">arrow_back</span></a><a class="btn" href="client-auth-booking-web.dc.html" style="background:#fff;color:var(--sk-primary,#3F5E4D);border:1.5px solid var(--sk-primary,#3F5E4D)">لدي حساب · تابعي بحسابي</a></sc-if>
+        <sc-if value="{{noSel}}" hint-placeholder-val="{{false}}"><button type="button" class="btn" onClick="{{needSel}}" style="font-family:inherit;cursor:pointer;opacity:.55">متابعة كضيفة<span class="material-symbols-outlined">arrow_back</span></button><button type="button" class="btn" onClick="{{needSel}}" style="background:#fff;color:var(--sk-primary,#3F5E4D);border:1.5px solid var(--sk-primary,#3F5E4D);font-family:inherit;cursor:pointer">لدي حساب · تابعي بحسابي</button></sc-if>
+        <p class="muted" style="margin:0;font-size:13px">لن يتم حجز المقعد حتى تكمل بياناتك وتقر بسياسة الإلغاء.</p>
+      </aside>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1000}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={wk:0,day:null,err:''};}
+componentDidMount(){ this.off=SK.on(()=>this.forceUpdate()); }
+componentWillUnmount(){ if(this.off)this.off(); }
+renderVals(){
+ const S=SK.get(), F=SK.fmt, st=this.state, W=st.wk;
+ const openOf=(d)=>S.slots.filter(x=>x.d===d&&x.st==='open'&&!SK.isPast(x));
+ const anyOf=(d)=>S.slots.some(x=>x.d===d&&x.st!=='blocked');
+ const selSlot=S.sel?SK.slot(S.sel):null;
+ let day=st.day;
+ if(day===null||Math.floor(day/7)!==W){ // default day: the chosen slot's day, else first day with open slots this week
+   day=null;
+   if(selSlot&&Math.floor(selSlot.d/7)===W) day=selSlot.d;
+   if(day===null){ for(let i=0;i<7;i++){ if(openOf(W*7+i).length){ day=W*7+i; break; } } }
+ }
+ const cells=[0,1,2,3,4,5,6].map(i=>{
+  const d=W*7+i, n=openOf(d).length, on=d===day;
+  let sub, off=false, full=false;
+  if(d<SK.NOW.d) {sub='';off=true;}
+  else if(n>0) sub=n===1?'موعد واحد':n+' مواعيد';
+  else if(SK.isOff(d)) {sub='عطلة';off=true;}
+  else if(anyOf(d)) {sub='مكتمل';off=true;full=true;}
+  else {sub='';off=true;}
+  const cls='sk-wk'+(d===SK.NOW.d?' today':'')+(on?' sel':'')+(full?' full':'');
+  return {name:SK.DAYS[i],num:F.dateNum(d),sub,off,on,cls,aria:F.dayLong(d)+(sub?'، '+sub:''),pick:()=>this.setState({day:d,err:''})};
+ });
+ const slots=SK.sorted(day===null?[]:openOf(day)).map(x=>{
+  const on=S.sel===x.id;
+  return {t:F.range(x.s,x.dur),seat:on?'المختار':'متاح',cls:on?'slot-on':'',on,pick:()=>{ const r=SK.choose(x.id); this.setState({err:r.ok?'':r.error}); }};
+ });
+ const weeksT=['هذا الأسبوع','الأسبوع القادم','بعد أسبوعين','بعد 3 أسابيع'];
+ const sel=selSlot&&selSlot.st==='open'?{date:F.dayLong(selSlot.d),time:F.range(selSlot.s,selSlot.dur),dur:selSlot.dur}:null;
+ return {
+  monthText:F.monthName(W*7+3)+' 2026',weekText:F.dateNum(W*7)+' – '+F.dateNum(W*7+6)+(F.monthName(W*7)===F.monthName(W*7+6)?' '+F.monthName(W*7):'')+(F.monthName(W*7)!==F.monthName(W*7+6)?' '+F.monthName(W*7+6):''),noPrev:W===0,noNext:W===3,prevWk:()=>this.setState({wk:Math.max(0,W-1),day:null,err:''}),nextWk:()=>this.setState({wk:Math.min(3,W+1),day:null,err:''}),
+  weeks:weeksT.map((t,i)=>({t,on:i===W,cls:i===W?'pill-on':'',pick:()=>this.setState({wk:i,day:null,err:''})})),
+  dayNames:SK.DAYS,cells,slots,noSlots:!slots.length,
+  emptyText:day===null?'لا توجد مواعيد متاحة في هذا الأسبوع. جرّبي أسبوعاً آخر.':'لا توجد مواعيد متاحة في هذا اليوم.',
+  listTitle:day===null?'المواعيد المتاحة':'مواعيد '+F.dayLong(day),
+  sel:sel||{},hasSel:!!sel,noSel:!sel,err:st.err,
+  needSel:()=>this.setState({err:'اختاري موعداً أولاً للمتابعة.'})
+ };
+}
+}
+</script>
+</body>
+</html>

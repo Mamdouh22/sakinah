@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تسجيل الدخول وإنشاء حساب</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../../prototype-reference/sakina.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&family=Noto+Sans:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:var(--sk-canvas,#FAF8F5);color:var(--sk-ink,#1C2520);font-family:'Noto Sans Arabic','Noto Sans',system-ui,sans-serif;line-height:1.6}
+a{color:var(--sk-primary,#3F5E4D)}
+.material-symbols-outlined{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:22px;line-height:1;direction:ltr;display:inline-block;white-space:nowrap;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1200px;margin:0 auto;padding:0 48px}
+.opt{flex:1;display:flex;flex-direction:column;gap:16px;padding:36px;border-radius:24px;border:1.5px solid var(--sk-border,#E5E0D8);background:#fff;text-decoration:none;color:var(--sk-ink,#1C2520)}
+.opt:hover{border-color:var(--sk-primary,#3F5E4D)}
+.icon{width:64px;height:64px;border-radius:9999px;background:var(--sk-mint,#E7EFEA);display:flex;align-items:center;justify-content:center;color:var(--sk-deep,#284636)}
+.muted{color:var(--sk-ink-2,#4A5550)}
+</style>
+</helmet>
+<div>
+  <header style="border-bottom:1px solid var(--sk-border,#E5E0D8)">
+    <div class="wrap" style="display:flex;align-items:center;justify-content:space-between;height:80px">
+      <a href="Main.dc.html" style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:20px;color:var(--sk-deep,#284636);text-decoration:none"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D)">spa</span>سكينة</a>
+      <div style="display:flex;gap:20px;align-items:center;font-size:15px">
+        <a href="therapists-web.dc.html" style="color:var(--sk-ink-2,#4A5550);text-decoration:none">الأخصائيات</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap" style="padding-top:64px;padding-bottom:80px;display:flex;flex-direction:column;align-items:center;gap:40px">
+    <div style="text-align:center;display:flex;flex-direction:column;gap:12px">
+      <h1 style="margin:0;font-size:40px;font-weight:600;line-height:1.3">أهلاً بك في سكينة</h1>
+      <p class="muted" style="margin:0;font-size:17px">اختاري نوع حسابك للمتابعة</p>
+    </div>
+
+    <div style="display:flex;gap:24px;width:100%;max-width:880px">
+      <a href="client-auth-web.dc.html" class="opt" aria-label="أنا عميلة">
+        <span class="icon"><span class="material-symbols-outlined" style="font-size:30px">favorite</span></span>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <strong style="font-size:22px;font-weight:600">أنا عميلة</strong>
+          <span class="muted" style="font-size:15px">احجزي جلساتك، وتابعي سجل حجوزاتك، واطّلعي على ملاحظات الأخصائية المشتركة معك.</span>
+        </div>
+        <span style="font-weight:600;color:var(--sk-primary,#3F5E4D);font-size:15px">المتابعة كعميلة ←</span>
+      </a>
+      <a href="therapist-auth-web.dc.html" class="opt" aria-label="أنا أخصائية">
+        <span class="icon"><span class="material-symbols-outlined" style="font-size:30px">clinical_notes</span></span>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <strong style="font-size:22px;font-weight:600">أنا أخصائية</strong>
+          <span class="muted" style="font-size:15px">أديري ملفك المهني، وجلساتك، وتقويمك، وخطط العلاج الخاصة بعملائك.</span>
+        </div>
+        <span style="font-weight:600;color:var(--sk-primary,#3F5E4D);font-size:15px">المتابعة كأخصائية ←</span>
+      </a>
+    </div>
+  </div>
+
+  <footer style="border-top:1px solid var(--sk-border,#E5E0D8);padding:32px 0">
+    <div class="wrap" style="display:flex;justify-content:space-between;font-size:14px;color:var(--sk-ink-2,#4A5550)">
+      <span>سكينة · جلسات علاج نفسي أونلاين</span>
+      <span></span>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":700}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

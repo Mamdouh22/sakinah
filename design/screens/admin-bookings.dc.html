@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الحجوزات ومراجعة الإيصالات</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../../prototype-reference/sakina.css">
+<script src="../../prototype-reference/sakina-store.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&family=Noto+Sans:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:var(--sk-canvas,#FAF8F5);color:var(--sk-ink,#1C2520);font-family:'Noto Sans Arabic','Noto Sans',system-ui,sans-serif;line-height:1.5}
+a{color:var(--sk-primary,#3F5E4D)}
+.material-symbols-outlined{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:20px;line-height:1;direction:ltr;display:inline-block;white-space:nowrap;-webkit-font-smoothing:antialiased}
+.side a{display:flex;align-items:center;gap:12px;height:44px;padding:0 14px;border-radius:14px;color:var(--sk-ink-2,#4A5550);text-decoration:none;font-size:15px}
+.side a.on{background:#fff;color:var(--sk-deep,#284636);font-weight:600;border:1px solid var(--sk-border,#E5E0D8)}
+.chip{height:36px;padding:0 14px;border-radius:9999px;border:1px solid var(--sk-border,#E5E0D8);background:#fff;color:var(--sk-ink-2,#4A5550);font:inherit;font-size:14px;cursor:pointer}
+.chip-on{background:var(--sk-primary,#3F5E4D);border-color:var(--sk-primary,#3F5E4D);color:#fff}
+.card{background:#fff;border:1px solid var(--sk-border,#E5E0D8);border-radius:20px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:start;font-weight:500;color:var(--sk-ink-2,#4A5550);padding:12px 16px;border-bottom:1px solid var(--sk-border,#E5E0D8);background:var(--sk-sand,#F4EFEB)}
+td{padding:14px 16px;border-bottom:1px solid var(--sk-border,#E5E0D8);vertical-align:middle}
+.st{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:9999px;font-size:12px;font-weight:600;white-space:nowrap}
+.muted{color:var(--sk-ink-2,#4A5550)}
+.rd{position:absolute;opacity:0;pointer-events:none}
+.chip{display:inline-flex;align-items:center}
+.rd:checked+.chip{background:var(--sk-primary,#3F5E4D);border-color:var(--sk-primary,#3F5E4D);color:#fff}
+main:has(#s-rev:checked) tbody tr:not([data-s=rev]),main:has(#s-rej:checked) tbody tr:not([data-s=rej]),main:has(#s-wait:checked) tbody tr:not([data-s=wait]),main:has(#s-ok:checked) tbody tr:not([data-s=ok]),main:has(#s-done:checked) tbody tr:not([data-s=done]),main:has(#s-can:checked) tbody tr:not([data-s=can]),main:has(#s-exp:checked) tbody tr:not([data-s=exp]){display:none}
+.sw .st{display:none}.sw .v0{display:inline-flex}
+main:has(#d-ok:checked) .sw .v0,main:has(#d-rej:checked) .sw .v0{display:none}
+main:has(#d-ok:checked) .sw .v1{display:inline-flex}main:has(#d-rej:checked) .sw .v2{display:inline-flex}
+.ban{display:none;gap:10px;align-items:flex-start;border-radius:14px;padding:12px 14px;font-size:13px}
+main:has(#d-ok:checked) .b1{display:flex;background:var(--sk-mint,#E7EFEA);color:var(--sk-deep,#284636)}main:has(#d-rej:checked) .b2{display:flex;background:var(--sk-bad-bg,#F4DFDA);color:var(--sk-bad-fg,#7A2F26)}
+main:has(#d-ok:checked) .act,main:has(#d-rej:checked) .act{display:none}
+.abtn{flex:1;min-height:48px;border-radius:9999px;display:inline-flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;cursor:pointer}
+</style>
+</helmet>
+<div style="display:grid;grid-template-columns:240px minmax(0,1fr);min-height:1100px">
+  <aside class="side" style="background:var(--sk-sand,#F4EFEB);padding:24px 16px;display:flex;flex-direction:column;gap:6px;border-inline-end:1px solid var(--sk-border,#E5E0D8)">
+    <div style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px;color:var(--sk-deep,#284636);padding:0 10px 20px"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D)">spa</span>سكينة</div>
+    <a href="admin-profile-web.dc.html"><span class="material-symbols-outlined">badge</span>ملفي المهني</a>
+    <a href="admin-clients-web.dc.html"><span class="material-symbols-outlined">group</span>العملاء</a>
+    <a href="admin-calendar.dc.html"><span class="material-symbols-outlined">calendar_month</span>التقويم</a>
+    <a href="admin-bookings.dc.html" class="on"><span class="material-symbols-outlined">receipt_long</span>الحجوزات والإيصالات<span style="margin-inline-start:auto;background:var(--sk-clay-deep,#9A5234);color:#fff;border-radius:9999px;padding:0 8px;font-size:12px">1</span></a>
+    <a href="admin-referral-web.dc.html"><span class="material-symbols-outlined">link</span>روابط الإحالة</a>
+    <a href="admin-billing-web.dc.html"><span class="material-symbols-outlined">payments</span>العمولة والفواتير</a>
+    <a href="admin-availability.dc.html"><span class="material-symbols-outlined">schedule</span>أوقات العمل</a>
+    <a href="admin-settings.dc.html"><span class="material-symbols-outlined">settings</span>الإعدادات والسياسات</a>
+    <div style="margin-top:auto;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--sk-ink-2,#4A5550);padding:12px 10px;border-top:1px solid var(--sk-border,#E5E0D8)">
+      <span>التوقيت: Africa/Cairo (UTC+02:00)</span>
+      <a href="Main.dc.html" style="display:flex;gap:8px;align-items:center;height:auto;padding:0;color:var(--sk-ink-2,#4A5550)"><span class="material-symbols-outlined">logout</span>تسجيل الخروج</a>
+    </div>
+  </aside>
+
+  <main style="padding:32px 36px;display:flex;flex-direction:column;gap:24px;min-width:0">
+<!--stmt-banner--><sc-if value="{{bnShow}}" hint-placeholder-val="{{true}}"><div role="status" style="display:flex;gap:12px;align-items:flex-start;border-radius:16px;padding:14px 16px;{{bnStyle}}"><span class="material-symbols-outlined" style="margin-top:2px">{{bnIcon}}</span><div style="flex:1;min-width:0"><strong style="display:block;font-size:15px">{{bnTitle}}</strong><span style="font-size:14px">{{bnText}}</span></div><a href="admin-billing-web.dc.html#statement" style="flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border-radius:9999px;background:var(--sk-deep,#284636);color:var(--sk-canvas,#FAF8F5);font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap">{{bnCta}}</a></div></sc-if><!--/stmt-banner-->
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+      <div><h1 style="margin:0 0 6px;font-size:28px;font-weight:600">الحجوزات ومراجعة الإيصالات</h1><p class="muted" style="margin:0;font-size:15px">راجعي الإيصالات المرفوعة، ثم أكدي الحجز ليصل رابط الجلسة إلى بريد العميلة.</p></div>
+    </div>
+    <div role="group" aria-label="تصفية حسب الحالة" style="display:flex;gap:8px;flex-wrap:wrap"><sc-for list="{{chips}}" as="c"><button type="button" onClick="{{c.pick}}" aria-pressed="{{c.on}}" class="chip" style="cursor:pointer;font-family:inherit;{{c.st}}">{{c.t}}</button></sc-for></div>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;align-items:start">
+      <div class="card" style="overflow:hidden">
+        <table>
+          <thead><tr><th>الكود</th><th>العميل</th><th>الموعد</th><th>النوع</th><th>الحالة</th><th>المبلغ</th></tr></thead>
+          <tbody>
+            <sc-for list="{{rows}}" as="r"><tr onClick="{{r.pick}}" style="cursor:pointer;{{r.bg}}"><td dir="ltr" style="font-weight:600;white-space:nowrap"><button type="button" onClick="{{r.pick}}" style="border:0;background:transparent;font:inherit;font-weight:600;cursor:pointer;color:var(--sk-ink,#1C2520);padding:0">{{r.code}}</button></td><td><strong>{{r.name}}</strong><div class="muted" dir="ltr" style="font-size:12px">{{r.phone}}</div></td><td style="white-space:nowrap">{{r.when}}</td><td>{{r.type}}</td><td><span class="st" style="{{r.stSt}}">{{r.stText}}</span></td><td>[سعر الجلسة]</td></tr></sc-for>
+          </tbody>
+        </table>
+        <sc-if value="{{noRows}}" hint-placeholder-val="{{false}}"><div style="padding:28px;text-align:center;color:var(--sk-ink-2,#4A5550);font-size:15px">لا توجد حجوزات في هذه الحالة.</div></sc-if>
+      </div>
+      <aside class="card" style="padding:24px;display:flex;flex-direction:column;gap:18px;position:sticky;top:24px">
+        <sc-if value="{{noSel}}" hint-placeholder-val="{{false}}"><p class="muted" style="margin:0">اختاري حجزاً من الجدول لمراجعته.</p></sc-if>
+        <sc-if value="{{hasSel}}" hint-placeholder-val="{{true}}">
+        <div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:18px" dir="ltr">{{sel.code}}</strong><span class="st" style="{{sel.stSt}}">{{sel.stText}}</span></div>
+        <div role="img" aria-label="معاينة إيصال الدفع" style="height:200px;border-radius:16px;background:var(--sk-sand,#F4EFEB);border:1px dashed var(--sk-sage,#8FA89B);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--sk-ink-2,#4A5550);font-size:14px;text-align:center;padding:0 12px"><span class="material-symbols-outlined" style="font-size:32px;color:var(--sk-primary,#3F5E4D)">receipt_long</span><span dir="ltr">{{sel.receipt}}</span><span style="font-size:12px">رابط موقّع ومؤقت</span></div>
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:14px">
+          <div style="display:flex;justify-content:space-between"><span class="muted">العميلة</span><strong>{{sel.name}}</strong></div>
+          <div style="display:flex;justify-content:space-between"><span class="muted">الموعد</span><strong>{{sel.when}}</strong></div>
+          <div style="display:flex;justify-content:space-between"><span class="muted">النوع والمبلغ</span><strong>{{sel.type}} · [سعر الجلسة]</strong></div>
+          <div style="display:flex;justify-content:space-between"><span class="muted">تاريخ الطلب</span><strong>{{sel.createdAt}}</strong></div>
+          <div style="display:flex;justify-content:space-between;gap:12px"><span class="muted">ملاحظة العميلة</span><strong style="text-align:end">{{sel.notes}}</strong></div>
+        </div>
+        <sc-if value="{{sel.canReview}}" hint-placeholder-val="{{true}}">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:14px">سبب الرفض (يظهر للعميلة، مطلوب عند الرفض)<div class="dd"><button type="button" id="rej-reason" class="dd-btn sel" style="width:100%;height:44px" aria-invalid="{{reasonBad}}" aria-haspopup="listbox" aria-expanded="{{ddx_rej_reason}}" onClick="{{ddt_rej_reason}}" onKeyDown="{{ddk_rej_reason}}">{{ddl_rej_reason}}</button><sc-if value="{{ddo_rej_reason}}" hint-placeholder-val="{{false}}"><div role="listbox" class="dd-list"><sc-for list="{{ddi_rej_reason}}" as="o"><div role="option" aria-selected="{{o.on}}" class="{{o.cls}}" onClick="{{o.pick}}">{{o.t}}</div></sc-for></div></sc-if></div></label>
+          <sc-if value="{{err}}" hint-placeholder-val="{{false}}"><div role="alert" style="background:var(--sk-bad-bg,#F4DFDA);color:var(--sk-bad-fg,#7A2F26);border-radius:12px;padding:10px 12px;font-size:13px">{{err}}</div></sc-if>
+          <div style="display:flex;gap:10px"><button type="button" onClick="{{approve}}" class="abtn" style="border:0;font-family:inherit;background:var(--sk-primary,#3F5E4D);color:var(--sk-canvas,#FAF8F5)">اعتماد الدفع</button><button type="button" onClick="{{reject}}" class="abtn" style="font-family:inherit;border:1.5px solid var(--sk-clay-deep,#9A5234);background:#fff;color:var(--sk-clay-deep,#9A5234)">رفض</button></div>
+        </div>
+        </sc-if>
+        <sc-if value="{{sel.notReviewable}}" hint-placeholder-val="{{false}}"><div style="background:var(--sk-sand,#F4EFEB);border-radius:14px;padding:12px 14px;font-size:13px;color:var(--sk-ink-2,#4A5550)">{{sel.noteText}}</div></sc-if>
+        <sc-if value="{{sel.canUndo}}" hint-placeholder-val="{{false}}"><button type="button" onClick="{{undo}}" style="border:0;background:transparent;font:inherit;font-weight:600;text-decoration:underline;cursor:pointer;color:var(--sk-primary,#3F5E4D);text-align:start;padding:0">تراجع وإعادة الحجز لمراجعة الإيصال</button></sc-if>
+        <sc-if value="{{toast}}" hint-placeholder-val="{{false}}"><div role="status" style="display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:12px 14px;font-size:13px;background:var(--sk-mint,#E7EFEA);color:var(--sk-deep,#284636)"><span class="material-symbols-outlined" style="color:var(--sk-deep,#284636)">mark_email_read</span><div>{{toast}}</div></div></sc-if>
+        <div style="border-top:1px solid var(--sk-border,#E5E0D8);padding-top:16px;font-size:13px;color:var(--sk-ink-2,#4A5550)">بعد الاعتماد يظهر رابط الجلسة للعميلة في صفحة حالة الحجز، ويتحول الموعد في تقويمك إلى «مؤكد».</div>
+        </sc-if>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1100}}'>
+class Component extends DCLogic {
+componentDidMount(){ SK.dd.bind(this); if(this.cdm0)this.cdm0(); }
+componentWillUnmount(){ SK.dd.unbind(this); if(this.cwu0)this.cwu0(); }
+renderVals(){ return Object.assign(this.__rv0(), SK.bannerVals()); }
+__rv0(){ const o=this.renderVals0(); const D=SK.dd; return Object.assign({},o,Object.assign({},(()=>{const L=o.reasons||[];const c=L.find(x=>x.sel);return D.hole("rej-reason",L,c?c.v:undefined,(v)=>o.onReason({target:{value:v}}));})())); }
+
+constructor(p){super(p);this.state={filter:'all',selId:null,reason:'',err:'',toast:''};}
+cdm0(){ this.off=SK.on(()=>this.forceUpdate()); }
+cwu0(){ if(this.off)this.off(); if(this.tt)clearTimeout(this.tt); }
+say(t){ this.setState({toast:t}); if(this.tt)clearTimeout(this.tt); this.tt=setTimeout(()=>this.setState({toast:''}),5000); }
+renderVals0(){
+ const S=SK.get(), F=SK.fmt, st=this.state;
+ const L={awaiting:'بانتظار الدفع',review:'مراجعة الإيصال',confirmed:'مؤكد',rejected:'إيصال مرفوض',expired:'منتهي',cancelled:'ملغي'};
+ const C={awaiting:'background:#ECEAE6;color:#4A5550',review:'background:#F4E3D9;color:#7A3F22',confirmed:'background:#E7EFEA;color:#284636',rejected:'background:#F4DFDA;color:#7A2F26',expired:'background:#ECEAE6;color:#4A5550',cancelled:'background:#ECEAE6;color:#4A5550'};
+ const all=S.bookings.slice().reverse();
+ const cnt=(k)=>all.filter(b=>b.st===k).length;
+ const chipDefs=[['all','الكل',all.length],['review','مراجعة الإيصال',cnt('review')],['rejected','إيصال مرفوض',cnt('rejected')],['awaiting','بانتظار الدفع',cnt('awaiting')],['confirmed','مؤكد',cnt('confirmed')],['cancelled','ملغي',cnt('cancelled')],['expired','منتهي',cnt('expired')]];
+ const list=all.filter(b=>st.filter==='all'||b.st===st.filter);
+ const info=(b)=>{const sl=SK.slot(b.slot);return sl?(F.dateNum(sl.d)+' '+F.monthName(sl.d)+' · '+F.short(sl.s)):'—';};
+ let selB=st.selId?SK.booking(st.selId):null;
+ if(!selB) selB=S.bookings.find(b=>b.st==='review')||all[0]||null;
+ const rv=['المبلغ غير مطابق','الإيصال غير واضح','كود الحجز غير موجود'];
+ const sel=selB?{code:selB.code,stText:L[selB.st],stSt:C[selB.st],receipt:selB.receipt||'لم يُرفع إيصال بعد',name:selB.name,when:info(selB),type:selB.type==='couple'?'زوجية':'فردية',createdAt:selB.createdAt,notes:selB.notes||'—',
+   canReview:selB.st==='review',
+   notReviewable:selB.st!=='review',noteText:selB.st==='awaiting'?'بانتظار أن ترفع العميلة الإيصال. لا يوجد ما يُراجع بعد.':selB.st==='confirmed'?'تم اعتماد الدفع وأُرسل رابط الجلسة.':selB.st==='rejected'?('تم رفض الإيصال. السبب: '+(selB.reason||'—')):selB.st==='cancelled'?'أُلغي هذا الحجز وعاد الموعد متاحاً.':'انتهت مهلة هذا الحجز وعاد الموعد متاحاً.',
+   canUndo:selB.st==='confirmed'||selB.st==='rejected'}:{};
+ return {
+  chips:chipDefs.map(c=>({t:c[1]+' ('+c[2]+')',on:st.filter===c[0],st:st.filter===c[0]?'background:#3F5E4D;border-color:#3F5E4D;color:#fff':'',pick:()=>this.setState({filter:c[0]})})),
+  rows:list.map(b=>({code:b.code,name:b.name,phone:b.phone,when:info(b),type:b.type==='couple'?'زوجية':'فردية',stText:L[b.st],stSt:C[b.st],bg:selB&&selB.id===b.id?'background:#FBF9F6':'',pick:()=>this.setState({selId:b.id,err:'',reason:'',toast:''})})),
+  noRows:!list.length,sel,hasSel:!!selB,noSel:!selB,
+  reasons:[{v:'',t:'اختاري السبب...',sel:st.reason===''}].concat(rv.map(r=>({v:r,t:r,sel:st.reason===r}))),reasonBad:String(!!st.err),
+  onReason:(e)=>this.setState({reason:e.target.value,err:''}),err:st.err,toast:st.toast,
+  approve:()=>{ const r=SK.setStatus(selB.id,'confirmed'); if(r.ok){ this.setState({err:'',reason:''}); this.say('تم اعتماد الدفع. أُرسل رابط الجلسة إلى '+selB.email+' وتحوّل الموعد إلى «مؤكد» في التقويم.'); } },
+  reject:()=>{ if(!st.reason){ this.setState({err:'اختاري سبب الرفض ليظهر للعميلة.'}); return; } SK.setStatus(selB.id,'rejected',st.reason); this.setState({err:'',reason:''}); this.say('تم رفض الإيصال. وصلت العميلة رسالة بالسبب لترفع إيصالاً جديداً.'); },
+  undo:()=>{ SK.setStatus(selB.id,'review'); this.say('أُعيد الحجز إلى مراجعة الإيصال.'); }
+ };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الدفع ورفع الإيصال</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../../prototype-reference/sakina.css">
+<script src="../../prototype-reference/sakina-store.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&family=Noto+Sans:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:var(--sk-canvas,#FAF8F5);color:var(--sk-ink,#1C2520);font-family:'Noto Sans Arabic','Noto Sans',system-ui,sans-serif;line-height:1.6}
+a{color:var(--sk-primary,#3F5E4D)}
+.material-symbols-outlined{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:22px;line-height:1;direction:ltr;display:inline-block;white-space:nowrap;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1200px;margin:0 auto;padding:0 48px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 28px;border-radius:9999px;background:var(--sk-primary,#3F5E4D);color:var(--sk-canvas,#FAF8F5);font-weight:600;font-size:16px;text-decoration:none;border:0;font-family:inherit}
+.btn-ghost{background:#fff;color:var(--sk-primary,#3F5E4D);border:1.5px solid var(--sk-primary,#3F5E4D)}
+.card{background:#fff;border:1px solid var(--sk-border,#E5E0D8);border-radius:24px;padding:28px}
+.muted{color:var(--sk-ink-2,#4A5550)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid var(--sk-border,#E5E0D8)}
+.copy{height:40px;padding:0 14px;border-radius:9999px;border:1px solid var(--sk-field,#C2C8C2);background:#fff;color:var(--sk-deep,#284636);font:inherit;font-size:14px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+</style>
+</helmet>
+<div>
+  <header style="border-bottom:1px solid var(--sk-border,#E5E0D8);background:var(--sk-canvas,#FAF8F5)">
+    <div class="wrap" style="display:flex;align-items:center;justify-content:space-between;height:80px">
+      <a href="Main.dc.html" style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:20px;color:var(--sk-deep,#284636);text-decoration:none"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D)">spa</span>سكينة</a>
+    </div>
+  </header>
+
+  <div class="wrap" style="padding-top:40px;padding-bottom:64px;display:flex;flex-direction:column;gap:28px">
+    <nav aria-label="خطوات الحجز" style="display:flex;align-items:center;gap:12px;font-size:15px">
+      <span style="display:flex;align-items:center;gap:10px;color:var(--sk-ink-2,#4A5550)"><span style="width:32px;height:32px;border-radius:9999px;background:var(--sk-sage,#8FA89B);color:#fff;display:flex;align-items:center;justify-content:center"><span class="material-symbols-outlined" style="font-size:18px">check</span></span>اختيار الموعد</span>
+      <span style="flex:0 0 40px;height:1px;background:var(--sk-field,#C2C8C2)"></span>
+      <span style="display:flex;align-items:center;gap:10px;color:var(--sk-ink-2,#4A5550)"><span style="width:32px;height:32px;border-radius:9999px;background:var(--sk-sage,#8FA89B);color:#fff;display:flex;align-items:center;justify-content:center"><span class="material-symbols-outlined" style="font-size:18px">check</span></span>تأكيد الحجز</span>
+      <span style="flex:0 0 40px;height:1px;background:var(--sk-field,#C2C8C2)"></span>
+      <span style="display:flex;align-items:center;gap:10px;font-weight:600;color:var(--sk-deep,#284636)"><span style="width:32px;height:32px;border-radius:9999px;background:var(--sk-primary,#3F5E4D);color:#fff;display:flex;align-items:center;justify-content:center">3</span>الدفع والإيصال</span>
+    </nav>
+
+    <section style="display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:stretch">
+      <div class="card" style="display:flex;flex-direction:column;gap:20px;background:var(--sk-sand,#F4EFEB);border-color:var(--sk-border,#E5E0D8)">
+        <div style="display:flex;gap:14px;align-items:center"><span class="material-symbols-outlined" style="font-size:32px;color:var(--sk-primary,#3F5E4D)">task_alt</span><div><h1 style="margin:0;font-size:28px;font-weight:600">تم حجز المقعد مؤقتاً</h1><p class="muted" style="margin:0;font-size:15px">المقعد محفوظ لك حتى انتهاء المهلة. أكملي الدفع وارفعي الإيصال.</p></div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;background:#fff;border-radius:20px;padding:20px 24px">
+          <div><div class="muted" style="font-size:14px">كود الحجز المرجعي</div><div dir="ltr" style="font-size:28px;font-weight:600;letter-spacing:.08em;color:var(--sk-deep,#284636)">{{code}}</div></div>
+          <button type="button" class="copy" onClick="{{copy}}"><span class="material-symbols-outlined" style="font-size:18px">content_copy</span>نسخ الكود</button>
+        </div>
+        <p class="muted" style="margin:0;font-size:14px">احتفظي بالكود وأرسلناه أيضاً إلى بريدك. تتابعين حالة حجزك في أي وقت من <a href="track-web.dc.html" style="font-weight:600">صفحة تتبّع الحجز</a> بالكود والبريد، دون حساب.</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;background:#fff;border-radius:20px;padding:20px 24px">
+          <div style="display:flex;gap:12px;align-items:center"><span class="material-symbols-outlined" style="color:var(--sk-clay-deep,#9A5234)">hourglass_top</span><div><div style="font-weight:600">المهلة المتبقية لرفع الإيصال</div><div class="muted" style="font-size:14px">تنتهي الاثنين 9 نوفمبر، 09:12 م</div></div></div>
+          <div dir="ltr" style="font-size:24px;font-weight:600;color:var(--sk-clay-deep,#9A5234)">23:59:12</div>
+        </div>
+      </div>
+
+      <aside class="card" style="display:flex;flex-direction:column;gap:6px">
+        <h2 style="margin:0 0 8px;font-size:18px;font-weight:600">تفاصيل الجلسة</h2>
+        <div class="row" style="padding-top:8px"><span class="muted">الموعد</span><strong>{{when}}</strong></div>
+        <div class="row"><span class="muted">الأخصائية</span><strong>[اسم الأخصائية]</strong></div>
+        <div class="row"><span class="muted">النوع</span><strong>{{typeText}}</strong></div>
+        <div class="row"><span class="muted">الوسيلة</span><strong>زووم</strong></div>
+        <div class="row" style="border-bottom:0"><span class="muted">الإجمالي</span><strong style="font-size:22px;color:var(--sk-deep,#284636)">[سعر الجلسة]</strong></div>
+      </aside>
+    </section>
+
+    <section style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px">
+      <div class="card" style="display:flex;flex-direction:column;gap:4px">
+        <h2 style="margin:0 0 12px;font-size:20px;font-weight:600">١. حوّلي المبلغ بالضبط</h2>
+        <div class="row" style="padding-top:8px"><div><div class="muted" style="font-size:14px">إنستاباي</div><div dir="ltr" style="font-weight:600">[InstaPay handle]</div></div><button type="button" class="copy" onClick="{{copy}}">نسخ</button></div>
+        <div class="row"><div><div class="muted" style="font-size:14px">فودافون كاش</div><div dir="ltr" style="font-weight:600">01XXXXXXXXX</div></div><button type="button" class="copy" onClick="{{copy}}">نسخ</button></div>
+        <div class="row" style="border-bottom:0"><span style="font-size:15px">المبلغ المطلوب</span><strong style="font-size:24px;color:var(--sk-deep,#284636)">EGP [السعر]</strong></div>
+        <p class="muted" style="margin:8px 0 0;font-size:14px">اكتبي كود الحجز {{code}} في ملاحظات التحويل حتى نربط الدفع بحجزك بسرعة.</p>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;gap:16px">
+        <h2 style="margin:0;font-size:20px;font-weight:600">٢. ارفعي إيصال الدفع</h2>
+        <label style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:200px;border:1.5px dashed var(--sk-sage,#8FA89B);border-radius:20px;background:var(--sk-canvas,#FAF8F5);text-align:center;cursor:pointer;padding:24px">
+          <span class="material-symbols-outlined" style="font-size:36px;color:var(--sk-primary,#3F5E4D)">upload_file</span>
+          <span style="font-weight:600">اختاري ملف الإيصال</span>
+          <span class="muted" style="font-size:14px">JPG أو PNG أو PDF، بحد أقصى 5 ميجابايت</span>
+          <input type="file" accept=".jpg,.jpeg,.png,.pdf" style="position:absolute;width:1px;height:1px;opacity:0" id="receipt" onChange="{{onFile}}" aria-describedby="receipt-err">
+        </label>
+        <sc-if value="{{hasFile}}" hint-placeholder-val="{{false}}"><div style="display:flex;gap:12px;align-items:center;background:var(--sk-sand,#F4EFEB);border-radius:16px;padding:12px 16px;font-size:14px"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D)">description</span><span style="flex:1" dir="ltr">{{fileName}} · {{fileSize}}</span><span class="muted">جاهز للإرسال</span></div></sc-if><sc-if value="{{fileErr}}" hint-placeholder-val="{{false}}"><div id="receipt-err" role="alert" style="background:var(--sk-bad-bg,#F4DFDA);color:var(--sk-bad-fg,#7A2F26);border-radius:14px;padding:10px 14px;font-size:14px">{{fileErr}}</div></sc-if><sc-if value="{{info}}" hint-placeholder-val="{{false}}"><div role="status" style="background:var(--sk-mint,#E7EFEA);color:var(--sk-deep,#284636);border-radius:14px;padding:10px 14px;font-size:14px">{{info}}</div></sc-if>
+        <button type="button" class="btn" onClick="{{send}}" style="width:100%;box-sizing:border-box;cursor:pointer;font-family:inherit">إرسال الإيصال للمراجعة</button><a id="go-status" href="status-web.dc.html" style="position:absolute;width:1px;height:1px;opacity:0" tabindex="-1" aria-hidden="true">الحالة</a>
+        <p class="muted" style="margin:0;font-size:13px">بياناتك ومرفقك محفوظة بشكل خاص، ولا يراها غير الأخصائية. بعد تأكيد الدفع يصلك رابط الجلسة على بريدك الإلكتروني.</p>
+      </div>
+    </section>
+  </div>
+</div>
+<sc-if value="{{copied}}" hint-placeholder-val="{{false}}"><div role="status" style="position:fixed;bottom:24px;inset-inline-start:24px;background:var(--sk-deep,#284636);color:var(--sk-canvas,#FAF8F5);border-radius:14px;padding:10px 18px;font-size:14px;z-index:50">تم النسخ</div></sc-if></x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1100}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={file:'',size:0,fileErr:'',copied:false,sent:false,info:''};}
+componentDidMount(){ this.off=SK.on(()=>this.forceUpdate()); }
+componentWillUnmount(){ if(this.off)this.off(); if(this.tt)clearTimeout(this.tt); }
+renderVals(){
+ const S=SK.get(), F=SK.fmt, st=this.state;
+ const b=SK.booking(S.last), sl=b?SK.slot(b.slot):null;
+ const when=sl?F.dayLong(sl.d)+' · '+F.short(sl.s):'—';
+ const mb=(st.size/1048576).toFixed(1);
+ const canSend=b&&(b.st==='awaiting'||b.st==='rejected');
+ return {
+  code:b?b.code:'—',when,typeText:b&&b.type==='couple'?'زوجية':'فردية',
+  hasFile:!!st.file,fileName:st.file,fileSize:mb+' MB',fileErr:st.fileErr,info:st.info,
+  copied:st.copied,
+  onFile:(e)=>{ const f=e.target.files&&e.target.files[0]; if(!f){ this.setState({file:'',size:0,fileErr:''}); return; }
+    const er=SK.v.file(f.name,f.size); if(er){ e.target.value=''; this.setState({file:'',size:0,fileErr:er,info:''}); return; }
+    this.setState({file:f.name,size:f.size,fileErr:'',info:''}); },
+  send:()=>{
+    if(!b){ this.setState({fileErr:'لا يوجد حجز مرتبط. ابدئي من اختيار موعد.'}); return; }
+    if(!canSend){ this.setState({info:'تم رفع الإيصال لهذا الحجز من قبل. يمكنك متابعة حالته.',fileErr:''}); this.go(); return; }
+    const er=SK.v.file(st.file,st.size); if(er){ this.setState({fileErr:er}); return; }
+    const r=SK.attachReceipt(b.id,st.file); if(!r.ok){ this.setState({fileErr:r.error}); return; }
+    this.setState({sent:true,fileErr:'',info:'تم إرسال الإيصال للمراجعة. ننقلك لمتابعة الحالة.'}); this.go(); },
+  sent:st.sent,
+  copy:(e)=>{ try{ const t=e.currentTarget; const row=t.closest('.row')||t.parentElement; const box=row.querySelector('[dir=ltr]')||row.firstElementChild; const txt=(box.innerText||'').trim(); if(navigator.clipboard) navigator.clipboard.writeText(txt).catch(()=>{}); }catch(x){}
+    this.setState({copied:true}); if(this.tt)clearTimeout(this.tt); this.tt=setTimeout(()=>this.setState({copied:false}),1600); }
+ };
+}
+go(){ setTimeout(()=>{ const a=document.getElementById('go-status'); if(a&&a.click) a.click(); },900); }
+}
+</script>
+</body>
+</html>

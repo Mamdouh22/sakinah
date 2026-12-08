@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>روابط الإحالة</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../../prototype-reference/sakina.css">
+<script src="../../prototype-reference/sakina-store.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&family=Noto+Sans:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:var(--sk-canvas,#FAF8F5);color:var(--sk-ink,#1C2520);font-family:'Noto Sans Arabic','Noto Sans',system-ui,sans-serif;line-height:1.5}
+a{color:var(--sk-primary,#3F5E4D)}
+.material-symbols-outlined{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:20px;line-height:1;direction:ltr;display:inline-block;white-space:nowrap;-webkit-font-smoothing:antialiased}
+.side a{display:flex;align-items:center;gap:12px;height:44px;padding:0 14px;border-radius:14px;color:var(--sk-ink-2,#4A5550);text-decoration:none;font-size:15px}
+.side a.on{background:#fff;color:var(--sk-deep,#284636);font-weight:600;border:1px solid var(--sk-border,#E5E0D8)}
+.card{background:#fff;border:1px solid var(--sk-border,#E5E0D8);border-radius:20px;padding:24px}
+.muted{color:var(--sk-ink-2,#4A5550)}
+.field{height:46px;box-sizing:border-box;border-radius:14px;border:1px solid var(--sk-field,#C2C8C2);background:#fff;padding:0 14px;font:inherit;font-size:15px;width:100%}
+.btn{min-height:44px;padding:0 18px;border-radius:9999px;border:0;background:var(--sk-primary,#3F5E4D);color:var(--sk-canvas,#FAF8F5);font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.btn-ghost{background:#fff;color:var(--sk-primary,#3F5E4D);border:1.5px solid var(--sk-primary,#3F5E4D)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:start;font-weight:500;color:var(--sk-ink-2,#4A5550);padding:12px 16px;border-bottom:1px solid var(--sk-border,#E5E0D8);background:var(--sk-sand,#F4EFEB)}
+td{padding:14px 16px;border-bottom:1px solid var(--sk-border,#E5E0D8);vertical-align:middle}
+</style>
+</helmet>
+<div style="display:grid;grid-template-columns:240px minmax(0,1fr);min-height:900px">
+  <aside class="side" style="background:var(--sk-sand,#F4EFEB);padding:24px 16px;display:flex;flex-direction:column;gap:6px;border-inline-end:1px solid var(--sk-border,#E5E0D8)">
+    <div style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px;color:var(--sk-deep,#284636);padding:0 10px 20px"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D)">spa</span>سكينة</div>
+    <a href="admin-profile-web.dc.html"><span class="material-symbols-outlined">badge</span>ملفي المهني</a>
+    <a href="admin-clients-web.dc.html"><span class="material-symbols-outlined">group</span>العملاء</a>
+    <a href="admin-calendar.dc.html"><span class="material-symbols-outlined">calendar_month</span>التقويم</a>
+    <a href="admin-bookings.dc.html"><span class="material-symbols-outlined">receipt_long</span>الحجوزات والإيصالات</a>
+    <a href="admin-referral-web.dc.html" class="on"><span class="material-symbols-outlined">link</span>روابط الإحالة</a>
+    <a href="admin-billing-web.dc.html"><span class="material-symbols-outlined">payments</span>العمولة والفواتير</a>
+    <a href="admin-settings.dc.html"><span class="material-symbols-outlined">settings</span>الإعدادات والسياسات</a>
+    <a href="Main.dc.html" style="margin-top:auto"><span class="material-symbols-outlined">logout</span>تسجيل الخروج</a>
+  </aside>
+
+  <main style="padding:32px 36px;display:flex;flex-direction:column;gap:24px;min-width:0">
+<!--stmt-banner--><sc-if value="{{bnShow}}" hint-placeholder-val="{{true}}"><div role="status" style="display:flex;gap:12px;align-items:flex-start;border-radius:16px;padding:14px 16px;{{bnStyle}}"><span class="material-symbols-outlined" style="margin-top:2px">{{bnIcon}}</span><div style="flex:1;min-width:0"><strong style="display:block;font-size:15px">{{bnTitle}}</strong><span style="font-size:14px">{{bnText}}</span></div><a href="admin-billing-web.dc.html#statement" style="flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border-radius:9999px;background:var(--sk-deep,#284636);color:var(--sk-canvas,#FAF8F5);font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap">{{bnCta}}</a></div></sc-if><!--/stmt-banner-->
+    <div><h1 style="margin:0 0 6px;font-size:28px;font-weight:600">روابط الإحالة</h1><p class="muted" style="margin:0;font-size:15px">شاركي رابطك مع عملائك أو مع المنصات التي تحيلهم إليك. الرابط يفتح صفحتك مباشرة لاختيار الموعد.</p></div>
+
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;align-items:start">
+      <section class="card" style="display:flex;flex-direction:column;gap:18px">
+        <h2 style="margin:0;font-size:18px;font-weight:600">إنشاء رابط جديد</h2>
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:14px">اسم الحملة أو المنصة<input class="field" type="text" placeholder="مثال: إنستجرام، موقع العيادة، توصية من صديق" style="{{s_cn}}" value="{{v_cn}}" onInput="{{i_cn}}" onBlur="{{b_cn}}" aria-invalid="{{a_cn}}"><sc-if value="{{e_cn}}" hint-placeholder-val="{{false}}"><div id="err-cn" role="alert" style="font-size:13px;color:var(--sk-bad-fg,#7A2F26);margin-top:6px;width:100%">{{e_cn}}</div></sc-if></label>
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:14px">الصفحة المستهدفة<div class="dd"><button type="button" id="dd1" class="dd-btn field" style="background:#fff" aria-haspopup="listbox" aria-expanded="{{ddx_dd1}}" onClick="{{ddt_dd1}}" onKeyDown="{{ddk_dd1}}">{{ddl_dd1}}</button><sc-if value="{{ddo_dd1}}" hint-placeholder-val="{{false}}"><div role="listbox" class="dd-list"><sc-for list="{{ddi_dd1}}" as="o"><div role="option" aria-selected="{{o.on}}" class="{{o.cls}}" onClick="{{o.pick}}">{{o.t}}</div></sc-for></div></sc-if></div></label>
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:14px">مدة صلاحية الرابط (اختياري)<div class="dd"><button type="button" id="dd2" class="dd-btn field" style="background-color:#fff" aria-haspopup="listbox" aria-expanded="{{ddx_dd2}}" onClick="{{ddt_dd2}}" onKeyDown="{{ddk_dd2}}">{{ddl_dd2}}</button><sc-if value="{{ddo_dd2}}" hint-placeholder-val="{{false}}"><div role="listbox" class="dd-list"><sc-for list="{{ddi_dd2}}" as="o"><div role="option" aria-selected="{{o.on}}" class="{{o.cls}}" onClick="{{o.pick}}">{{o.t}}</div></sc-for></div></sc-if></div></label>
+        <div style="display:flex;justify-content:flex-end"><button type="button" onClick="{{sub_r}}" class="btn">إنشاء الرابط</button><sc-if value="{{ok_r}}" hint-placeholder-val="{{false}}"><span role="status" style="display:inline-flex;gap:6px;align-items:center;font-size:14px;color:var(--sk-deep,#284636)">تم إنشاء الرابط</span></sc-if><sc-if value="{{fe_r}}" hint-placeholder-val="{{false}}"><span role="alert" style="font-size:14px;color:var(--sk-bad-fg,#7A2F26)">{{fe_r}}</span></sc-if></div>
+      </section>
+
+      <aside class="card" style="display:flex;flex-direction:column;gap:14px;background:var(--sk-sand,#F4EFEB)">
+        <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:600">معاينة الرابط</div><a href="referral-landing-web.dc.html" style="font-size:13px;font-weight:600">فتح الصفحة كزائرة ←</a></div>
+        <div dir="ltr" style="background:#fff;border:1px solid var(--sk-border,#E5E0D8);border-radius:14px;padding:12px 14px;font-size:14px;word-break:break-all">sakina.app/r/therapist-handle/ig-7k2</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" style="min-height:40px;font-size:13px" onClick="{{doCopy}}">نسخ الرابط</button><button type="button" class="btn btn-ghost" style="min-height:40px;font-size:13px" onClick="{{doWa}}">مشاركة عبر واتساب</button></div>
+        <p class="muted" style="margin:0;font-size:13px">الرابط يحمل معرّفك الفريد، ويعرض للعميل اسمك وتخصصك وأقرب موعد متاح، ولا يحتاج إلى حساب.</p>
+      </aside>
+    </div>
+
+    <section class="card" style="padding:0;overflow:hidden">
+      <table>
+        <thead><tr><th>الحملة</th><th>الرابط</th><th>الزيارات</th><th>الحجوزات</th><th>الحالة</th></tr></thead>
+        <tbody>
+          <tr><td><strong>إنستجرام</strong></td><td dir="ltr" class="muted">/r/therapist-handle/ig-7k2</td><td>124</td><td>9</td><td><span style="background:var(--sk-mint,#E7EFEA);color:var(--sk-deep,#284636);border-radius:9999px;padding:3px 10px;font-size:12px">نشط</span></td></tr>
+          <tr><td><strong>موقع العيادة</strong></td><td dir="ltr" class="muted">/r/therapist-handle/web-2qa</td><td>57</td><td>4</td><td><span style="background:var(--sk-mint,#E7EFEA);color:var(--sk-deep,#284636);border-radius:9999px;padding:3px 10px;font-size:12px">نشط</span></td></tr>
+          <tr><td><strong>توصية منصة شريكة</strong></td><td dir="ltr" class="muted">/r/therapist-handle/partner-9xk</td><td>31</td><td>2</td><td><span style="background:var(--sk-idle-bg,#ECEAE6);color:var(--sk-ink-2,#4A5550);border-radius:9999px;padding:3px 10px;font-size:12px">منتهٍ</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+componentDidMount(){ SK.dd.bind(this); if(this.cdm0)this.cdm0(); }
+componentWillUnmount(){ SK.dd.unbind(this); if(this.cwu0)this.cwu0(); }
+renderVals(){ return Object.assign(this.__rv0(), SK.bannerVals()); }
+__rv0(){ return Object.assign({},this.renderValsW1(),(()=>{const L="https://sakina.app/r/therapist-handle/ig-7k2"; return {doCopy:()=>SK.copy(L,"تم نسخ رابط الإحالة"),doWa:()=>{ try{window.open("https://wa.me/?text="+encodeURIComponent("احجزي جلستك عبر سكينة: "+L),"_blank");}catch(e){} SK.say("فتحنا واتساب لمشاركة الرابط"); }};})()); }
+renderValsW1(){ const o=this.renderVals0(); const D=SK.dd; return Object.assign({},o,Object.assign({},D.hole("dd1",[{"v": "صفحة الأخصائية وحجز الموعد", "t": "صفحة الأخصائية وحجز الموعد"}, {"v": "قائمة المواعيد المتاحة", "t": "قائمة المواعيد المتاحة"}],D.val["dd1"],()=>{}),D.hole("dd2",[{"v": "بدون تاريخ انتهاء", "t": "بدون تاريخ انتهاء"}, {"v": "أسبوع واحد", "t": "أسبوع واحد"}, {"v": "٣٠ يوماً", "t": "٣٠ يوماً"}, {"v": "٩٠ يوماً", "t": "٩٠ يوماً"}],D.val["dd2"],()=>{}))); }
+
+constructor(p){super(p);this.state={v:{"cn": ""},t:{},sub:{},fe:{},ff:{},ok:{}};}
+cdm0(){ this.off=SK.on(()=>this.forceUpdate()); }
+cwu0(){ if(this.off)this.off(); }
+renderVals0(){
+const V=SK.v, st=this.state, v=st.v, RED="border-color:#9A5234;box-shadow:0 0 0 1px #9A5234";
+const E={"cn":()=>(V.text(v.cn,'اسم الحملة',3,60))};
+const FM={"cn": "r"};
+const err=(k)=>{ const e=E[k](); const sh=st.t[k]||st.sub[FM[k]]||(false); return sh?e:""; };
+const o={}; const OK=st.ok||{};
+Object.keys(E).forEach(k=>{ const e=err(k); o["e_"+k]=e; o["a_"+k]=String(!!e); o["s_"+k]=e?RED:""; o["v_"+k]=v[k]; o["b_"+k]=()=>this.setState({t:Object.assign({},st.t,{[k]:true})}); o["i_"+k]=(ev)=>{ const el=ev.target; const val=el.type==="checkbox"?el.checked:el.type==="file"?(el.files&&el.files[0]?el.files[0].name:""):el.value; let ff=st.ff; if(el.type==="file"){ const fl=el.files&&el.files[0]; const fe=fl?V.file(fl.name,fl.size):""; if(fe){ el.value=""; ff=Object.assign({},st.ff,{[k]:fe}); this.setState({v:Object.assign({},v,{[k]:""}),ff,t:Object.assign({},st.t,{[k]:true})}); return; } ff=Object.assign({},st.ff,{[k]:""}); } this.setState({ok:{},v:Object.assign({},v,{[k]:val}),ff,fe:Object.assign({},st.fe,{[FM[k]]:""}),t:el.type==="checkbox"?Object.assign({},st.t,{[k]:true}):st.t}); }; });
+Object.keys(o).filter(x=>x.indexOf("e_")===0).forEach(x=>{ const k=x.slice(2); if(st.ff[k]) { o[x]=st.ff[k]; o["a_"+k]="true"; o["s_"+k]=RED; } });
+o["fe_r"]=st.fe["r"]||""; o["ok_r"]=!!OK["r"];
+o["sub_r"]=(ev)=>{ if(ev&&ev.preventDefault)ev.preventDefault(); this.setState({sub:Object.assign({},st.sub,{["r"]:true})}); const bad=["cn"].filter(k=>E[k]()||st.ff[k]); if(bad.length){ this.setState({fe:Object.assign({},st.fe,{["r"]:"راجعي الحقول المميّزة أدناه."})}); const el=document.getElementById(bad[0]); if(el&&el.focus)try{el.focus();}catch(x){} return; }  this.setState({ok:{r:true}}); setTimeout(()=>{ const a=document.getElementById("go-r"); if(a&&a.click)a.click(); },300); };
+return o; } }
+</script>
+</body>
+</html>

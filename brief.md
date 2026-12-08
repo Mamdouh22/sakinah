@@ -1,0 +1,297 @@
+# Sakinah (سكينة) — Product Brief
+
+> Input for Spec Kit. This describes **what** the product is and the rules it must follow. It deliberately says nothing about the tech stack; that is decided later in `/speckit.plan`.
+> **Updated 22 November 2026:** the MVP is now bilingual (English and Arabic) and all copy is gender-neutral. Sections 1, 3, 6, 8, 10, 12, 13 and 14 reflect this. The design files and Design System still show the older Arabic-only, feminine-form version; section 10 lists what must change.
+> **Updated 3 December 2026 (final answers round):** questions 3, 6, 7, 8, 11, 12, 13, 15 and 12a are now answered. Three consequences worth reading before building: the **session link is per session, not per professional** (section 6), **professionals set two prices** (individual and couple), and **the professional's gender is public and filterable**. Sakinah is **not yet a registered company**, which blocks issuing invoices — see `commission.md`.
+> **Updated 3 December 2026 (earlier):** cancellation, refunds, the receipt-review deadline and short-notice booking are decided — see section 7. **Client gender is no longer collected at all** (question 14 closed): it had no stated purpose, and sensitive personal data with no purpose should not be stored. Professional approval is wholly owned by the internal Sakinah team (question 6 closed). Questions 1, 2, 5, 6, 10 and 14 are closed; 3, 7, 8 and 12 have proposed defaults awaiting a yes; only 9, 13 and 15 remain genuinely open.
+> **Updated 3 December 2026:** professionals now have a **role** (`therapist` or `psychiatrist`). The MVP launches with therapists only, but the field, labels, directory filter and licence checks are built for both from day one, so adding psychiatrists later is configuration rather than a rebuild. Pricing plans, the commission ledger and the billing screens are in `commission.md`.
+> **Updated 26 November 2026:** the MVP is now a **responsive web app** (mobile, tablet and desktop). The design files are still desktop-width only. Sections 1, 10, 12, 13 and 14 reflect this.
+> Items marked **[Decided]** come from the finished design and prototype. Items marked **[Assumed]** are my reading of the design and need confirming. Items under **Open questions** are not decided at all.
+
+## 1. Product in one paragraph
+
+Sakinah is a bilingual (English and Arabic) web app, with right-to-left layout in Arabic, where clients book online therapy sessions with independent therapists in Egypt. A client picks a therapist, picks a time slot, pays manually (InstaPay or Vodafone Cash), and uploads a receipt. The therapist reviews the receipt and confirms, and only then does the client receive the session link by email. Therapists manage their own profile, working hours, days off, prices, policies and clients. A small internal team approves therapists before they appear in the directory.
+
+- Languages: **English and Arabic** in the MVP. Users switch language from the header (and from account settings once signed in). The choice is remembered. Arabic is the source language of the current design; English is new and every screen needs an English version. [Decided]
+- Direction: Arabic is RTL and English is LTR, so every layout must mirror. Times, booking codes and handles stay left-to-right inside Arabic text. [Decided]
+- Tone: **gender-neutral copy** in both languages. No feminine or masculine forms when addressing clients or therapists. In Arabic use neutral wording (nouns, plural, or infinitive forms instead of gendered commands), in English use plain "you". Example: instead of the feminine command «احجزي جلسة» write the noun form «حجز جلسة» or «حجز موعد». Avoid masculine commands too (such as «ابدأ»); use nouns or the plural «يمكنكم…» only if the content guide allows it. [Decided]
+- Region: Egypt. Time zone `Africa/Cairo`. Currency EGP. Egyptian mobile numbers. [Decided]
+- Platform: **responsive web app** in the MVP. Every screen must work on mobile, tablet and desktop browsers, in both English (LTR) and Arabic (RTL). No native apps. [Decided]
+  - The current design files only show desktop-width layouts (1280px). Mobile and tablet layouts still need to be designed; see section 10, item 6. [Decided]
+  - Suggested breakpoints: mobile from 360px, tablet from 768px, desktop from 1280px. [Assumed — confirm with design]
+- Sessions are online (Zoom-style video link). In-person is not in the MVP. [Decided]
+
+## 2. Who uses it
+
+| Role | What they do | Account? |
+|---|---|---|
+| Guest client | Browses therapists, books and pays, tracks the booking by code | No account needed. Email and phone are required on every booking. |
+| Signed-in client | Same, plus favorites, booking history, reviews, saved details | Yes (email or phone + password) |
+| Professional (therapist or psychiatrist) | Profile, availability, days off, bookings and receipts, clients, notes, referral links, billing, settings | Yes, after internal approval |
+| Internal reviewer | Approves, rejects, or asks for more info on therapist applications | Internal tool, not visible to others |
+
+## 3. MVP scope
+
+**In scope**
+1. Discover therapists (directory with category filter and search, public profile with ratings).
+2. Book a session as a guest or a signed-in client, with a held slot.
+3. Manual payment with receipt upload, therapist review, confirmation, rejection, expiry, cancellation.
+4. Booking status pages for each state, for guests and signed-in clients. Guests look up a booking by code plus email or phone.
+5. Client account: profile, settings, change password, delete account, favorites, history, review after a session.
+6. Therapist onboarding: sign up with ID and licence documents, internal review, approved / needs info / rejected states.
+7. Therapist workspace: bookings and receipts, calendar, availability, days off and blocks, share availability, professional profile, clients list, client file (sessions, private notes, treatment plan), referral links, settings and policies.
+8. Reminder and confirmation emails.
+
+**Out of scope for the MVP** [Assumed — confirm]
+- Online card payments or payouts (payment is manual).
+- Native mobile apps, languages other than English and Arabic, in-person sessions, group sessions.
+- Chat, video hosting (the therapist supplies the session link), prescriptions, insurance.
+
+## 4. Core flows
+
+### 4.1 Guest booking (the main path)
+1. Visitor opens a therapist's public profile, picks a day and a time slot.
+2. Chooses "continue as guest" or "I have an account" (sign in, then returns to the booking).
+3. Reservation form: name, mobile, email, session type (individual / couple), optional notes (max 500 characters), accepts the cancellation and refund policy. Optional "create an account" tick.
+4. Submitting creates a booking with status **awaiting payment** and **holds the slot** (default 24 hours).
+5. Payment page shows the price, the therapist's InstaPay and Vodafone Cash details with copy buttons, and a receipt upload.
+6. Client uploads a receipt (JPG, PNG or PDF, up to 5 MB). Status becomes **under review**.
+7. Therapist opens the receipt: **confirms** (client gets the session link by email) or **rejects with a reason** (client may upload again before the hold ends).
+8. If no receipt is confirmed before the hold ends, status becomes **expired** and the slot reopens.
+
+### 4.2 Signed-in booking
+Same as 4.1 with name, mobile and email prefilled from the account, and status pages inside the client sidebar layout. Screens are the `*-account-*` versions.
+
+### 4.3 Tracking a booking (guest)
+Enter a booking code (`TH-` plus 5 characters) and either the email or phone used. Match shows the status page. No match shows a "not found" page.
+
+### 4.4 Cancelling
+Client can cancel a booking from its status page, with the therapist's policy shown first. A cancelled booking reopens the slot. Refund rules come from the therapist's policy text. See open questions.
+
+### 4.5 Therapist onboarding
+Sign up (name, email, mobile, specialties, years of experience, licence number, ID photo, optional certificates) → "under review" page → internal reviewer opens the application, ticks identity and licence checks, then **approves**, **asks for more info**, or **rejects** → therapist sees the matching status page and gets an email. Approved therapists appear in the directory.
+
+### 4.6 Therapist daily work
+- **Bookings and receipts:** filter by status, open a receipt, confirm or reject with a reason.
+- **Availability:** week grid, add a slot (day, start time, duration), remove or block a slot, share availability.
+- **Days off and blocks:** one page for weekly days off, whole days, and part of a day, each with a private reason.
+- **Calendar:** week view and heat-month view of confirmed, pending and open sessions.
+- **Clients:** list with filters and export, client file with sessions, private notes (can be shared with the client) and treatment-plan goals.
+- **Profile:** display name, handle, bio, career items (education, jobs, licences), review moderation (show or hide each review).
+- **Referral links:** campaign links of the form `sakina.app/r/<handle>/<campaign>` with an optional expiry, copy and WhatsApp share, and a landing page for visitors.
+- **Settings:** session price, hold duration, InstaPay handle, Vodafone Cash number, session link, cancellation and refund policy text (in both English and Arabic; if one is empty, the other is shown).
+
+## 5. Screens
+
+58 designed screens, listed with file names in `design/screens-index.md`. Seven groups: Landing and discovery; Authentication; Guest booking; Signed-in client booking; Client account and reviews; Therapist onboarding; Therapist workspace. Every screen is in `design/screens/` as a source file. The same screen often exists twice, once for guests and once for signed-in clients (`-account-` in the name).
+
+## 6. Domain model
+
+**Professional role** — one field, two values, present from day one:
+
+| | `therapist` (أخصائي نفسي) | `psychiatrist` (طبيب نفسي) |
+|---|---|---|
+| Live in the MVP | Yes | No — the field exists, registration is closed |
+| Licence checked at review | Psychology practice licence | Medical syndicate registration and psychiatry classification |
+| Can prescribe | No | Yes (prescriptions are out of MVP scope either way) |
+| Name prefix | none | «د. » |
+| Typical session price | lower | higher |
+
+What this means for the build. The directory filter, the application review checklist, the public profile heading and every string that names the professional must read the role instead of hard-coding «أخصائي». No copy a psychiatrist will later read should say "therapist". Clients will need to filter by role once psychiatrists exist, because someone seeking medication needs a doctor while someone seeking talk therapy needs a therapist, so build that filter now even while it offers one option. Admission is also per role: an applicant picks a role and the reviewer checks the licence type that role requires.
+
+**Professional**: id, **role (`therapist` | `psychiatrist`, required)**, **gender (optional, public)**, **price_individual and price_couple**, **accepts_short_notice (default off)**, display name, handle (`@handle`, 3–30 Latin letters/digits/`._-`), bio (20–600 chars), specialties, years of experience, licence number (e.g. `PSY-12345`), verified flag, approval status, price, hold hours, payment details, session link, policy text, career items, rating summary.
+
+**Client**: id, name, mobile, email, password (accounts only), preferred language, favorites, notification preferences.
+- **No gender field.** It was considered and dropped: there was no context in the product that used it, and collecting sensitive personal data without a purpose creates a consent obligation and a retention liability for nothing. If a use for it ever appears, it comes back with a written purpose first, not the other way round.
+
+**Slot**: therapist, date, start time, duration (30–120 minutes; the design uses 50), state.
+- Slot states: `open`, `held`, `confirmed`, `blocked`.
+- Times are picked in 15-minute steps. Start time range in the design: 6:00 AM to 10:00 PM. A slot can't cross midnight, can't be in the past, can't overlap another slot, and can't sit on a day off or blocked range.
+
+**Booking**: code (`TH-XXXXX`, 5 characters from a no-lookalike alphabet), slot, client details (name, mobile, email), session type, **price snapshot (from the professional's price for that session type)**, **accepted policy text snapshot**, **session link (set by the professional, revealed after confirmation)**, notes, status, receipt file, rejection reason, created time, guest or account.
+- The **session link lives on the booking, not on the professional**. One session can run on Zoom and the next on Google Meet, chosen per client. It is a plain `https://` URL, validated only for format; no video-provider integration.
+- **The link is mandatory to confirm.** The professional enters it as part of the confirm action, and confirmation is blocked without a valid `https://` URL. This makes a confirmed booking with no way to join structurally impossible, rather than something a reminder has to chase.
+- The **price snapshot** and the **policy snapshot** are taken at booking time so that later changes to the professional's settings never alter an existing booking or a past dispute.
+- Booking statuses: `awaiting` (payment), `review` (receipt uploaded), `confirmed`, `rejected` (receipt mismatch, can re-upload), `expired` (hold ran out), `cancelled`.
+
+**Day off / block**: therapist, date, whole day or from–to time, reason (private). Plus a weekly day-off list (default Friday and Saturday).
+
+**Review**: booking, rating 1–5, text, shown or hidden by the therapist. Only for sessions that took place ("verified session").
+
+**Client file** (therapist-owned): notes (private by default, optional share with client), treatment-plan goals with a review date.
+
+**Referral link**: therapist, campaign name (3–60 chars), target (profile page or list of open slots), optional expiry (none, 1 week, 30 days, 90 days).
+
+**Therapist application**: documents (ID, licence, optional certificates), reviewer checks, decision, reason or requested info.
+
+## 7. Business rules
+
+### Pricing and billing
+Two plans for professionals: pay as you go at 15% of each confirmed session, or a monthly subscription at 999 EGP. The full model lives in `commission.md` — accrual rules, plan switching, the manual subscription payment flow and the internal confirmation queue. The short version is that a professional lands on pay as you go by default once approved, commission accrues only on a booking they themselves confirmed, and moving to the subscription is a manual transfer that an internal reviewer confirms before it takes effect at the start of the next period.
+
+
+### Slots and holds
+- Booking a slot holds it for the therapist's hold duration (1–72 hours, default 24). While held it can't be booked by anyone else.
+- A confirmed booking turns the slot to `confirmed`. Cancel or expiry returns the slot to `open`.
+- A held or confirmed slot can't be deleted, blocked, or covered by a day off. The therapist must cancel the booking first.
+- Past days, full days and days off can't be selected by clients.
+
+### Days off and blocks
+- Creating a day off or block hides every open slot in that range from clients, calendars and the heat month. Removing it brings them back.
+- A closure that overlaps a held or confirmed session is refused, with a link to the bookings.
+- Adding a slot on a closed day or range is refused with a link to the days-off page.
+- Changing weekly days off is refused if it would cover a booked session.
+
+### Receipt review deadline and short-notice booking
+
+A receipt must never sit unreviewed until the session starts. The deadline is **relative to how far away the session is**, so that same-day booking stays possible.
+
+| Session is | Flow | Professional must decide |
+|---|---|---|
+| more than 14 hours away | standard | by 12 hours before the session |
+| 2 to 14 hours away | short notice | within 60 minutes of the receipt being uploaded, and always before the session starts |
+| less than 2 hours away | not bookable | slots do not appear for booking |
+
+The 2-hour floor exists because a transfer, a screenshot, an upload and a human review cannot happen in less.
+
+**The hold shrinks to fit.** The hold is not a fixed 24 hours; it is `min(professional's hold setting, time until the receipt deadline)`. A session 20 hours away gives the client 8 hours to pay, not 24. The client always sees the real deadline, never a figure that cannot be honoured.
+
+**Short notice is opt-in.** A per-professional setting, `accepts_short_notice`, off by default. Only someone who actually watches their phone turns it on. Without it, their slots inside 14 hours are not offered. This is deliberately the professional's own decision rather than a platform guess, because the worst outcome is a client who needs a session today waiting for a reply that never comes.
+
+**The client is warned before paying.** On a short-notice booking the payment screen states that confirmation may take up to an hour, and that if the session arrives unconfirmed the client is refunded in full. That promise is part of the mandatory floor below, so it is enforceable rather than decorative.
+
+**If the deadline passes with the receipt still under review**, the booking escalates to the internal Sakinah team, not to an automatic outcome. The client sees "we are confirming with the professional". An internal reviewer can force-confirm or cancel. Automatic confirmation is unsafe because the money may never have arrived, and automatic cancellation punishes a client who paid and uploaded on time. A professional who repeatedly misses the deadline is penalised; that is the real enforcement, because no system can make a person click a button. Escalation fires at the deadline on the standard flow, and at half the window on short notice.
+
+### Cancellation and refunds
+
+Sakinah never holds the money, so a refund is always the professional transferring it back. The platform can state the policy, show it before payment, and record whether it was honoured — it cannot execute it. Everything below follows from that.
+
+**Split by fault.** Cases where the client is not at fault are fixed by Sakinah and no professional can override them. Cases where the client chose to cancel are the professional's own policy.
+
+**The mandatory floor — always a full refund, whatever the professional's policy says:**
+- The professional cancels the session, at any notice.
+- The session starts without a confirmed payment.
+- The receipt is rejected and the client cannot resolve it before the session.
+- A failure on Sakinah's side prevents the session.
+
+**The professional's own policy** governs client-initiated cancellation. They write their own tiers in their settings, in whatever shape they want. The protection here is disclosure, not restriction: the full policy text is shown on the payment screen and the client ticks to accept it before paying. A professional with a harsh policy is free to have one and free to lose bookings over it.
+
+**Disputes** are arbitrated by the internal team, using the receipt, the booking timeline and the policy text as it stood when the client accepted it — so the accepted policy text is **snapshotted onto the booking**, not read live from the professional's current settings. Otherwise a professional could rewrite the policy after the fact.
+
+**Reschedule** is not in the MVP. It is the better outcome for both sides and should be the first thing added after launch, but it needs its own screen and the logic to release the old slot, so it is deliberately out of scope here.
+
+### Payment and receipts
+- Payment is outside the app (InstaPay or Vodafone Cash). The app only stores the receipt image.
+- Price per session is set by the therapist (50–5000 EGP). Until set, the UI shows `[سعر الجلسة]`.
+- The session link is shown to the client **only after** the therapist confirms payment, and is also emailed.
+
+### Accounts and security
+- Passwords: at least 8 characters with letters and digits. **Sign up requires both email and Egyptian mobile number. Login is mobile + password or email + password. No SMS or WhatsApp codes in the MVP.** Email is always on file, so verification, password reset and every confirmation go to the email. The mobile number is a second login identifier and a contact detail, not verified. Facebook/Google login is later. [Decided]
+- Deleting an account is blocked while the client has an upcoming session, and requires the password and a confirmation tick.
+- Client notes and receipts are visible only to the therapist who owns the booking. The internal reviewer sees therapist documents; documents are never public.
+
+### Reviews and favorites
+- A client can rate a session after it has taken place. The therapist can show or hide each review on their public page.
+- Clients can favorite therapists; the directory has a "favorites only" view.
+
+## 8. Validation (the prototype's single source of truth)
+The prototype keeps every rule in one place (`prototype-reference/sakina-store.js`, object `v`). Messages must exist in English and Arabic; the prototype only has the Arabic text, which is the reference wording to translate or neutralise.
+- **Name:** at least 3 characters, letters only (Arabic or Latin), at least two words.
+- **Mobile:** Egyptian format, 11 digits, starts with 010, 011, 012 or 015. Arabic-Indic digits are converted to Western digits.
+- **Email:** standard format. Required on every booking and sign-up.
+- **Password:** 8 or more characters, letters and digits.
+- **Booking code:** `TH-` plus 5 letters or digits.
+- **Receipt file:** JPG, PNG or PDF, at most 5 MB.
+- **Licence number:** 2–5 letters, optional dash, 3–8 digits (e.g. `PSY-12345`).
+- **Session link:** must start with `https://`.
+- **Price:** whole number, 50–5000. **Hold hours:** whole number, 1–72.
+- **Text fields:** each has a minimum and maximum length, shown in the message.
+- Errors show after the field is left or after a submit attempt, below the field, in plain, gender-neutral language (English or Arabic) that says what to fix.
+
+## 9. Notifications
+Email only. [Assumed — confirm exact triggers]
+- Client: booking received, receipt received, confirmed (with session link), rejected (with reason), expired, cancelled, reminders 24 hours and 1 hour before the session, "rate your session".
+- Therapist: new receipt to review, new booking, client cancelled.
+- Therapist applicant: approved, needs more information, rejected.
+- Preferences: confirmation and session link can't be turned off; reminders, payment updates and marketing tips can.
+
+## 10. Design system and UI constraints
+- The Design System is `design-system/sakina-design-system.html`. Treat it as the source for colors, type, spacing, components, writing style and validation display. The same tokens are in `prototype-reference/sakina.css` as CSS variables `--sk-*`.
+- One light theme only. No dark mode.
+- Fonts: Noto Sans Arabic with Noto Sans fallback (already covers English). Icons: Material Symbols Outlined. Western digits everywhere, in both languages.
+- **Changes the design needs for this update** (the screens in `design/` do not have them yet):
+  1. English version of every screen, with mirrored (LTR) layout. Arrows, chevrons, sidebar position, calendar direction, and the progress stepper must flip. The Design System already says which way arrows go in RTL; it needs the LTR equivalent.
+  2. A language switcher in the header and in account settings (replaces the old "English" button, which was removed because it did nothing).
+  3. Neutral rewrite of all Arabic copy that uses feminine forms, for example commands such as «احجزي»، «اختاري»، «ارفعي»، «قيّمي» and feminine address in headings, hints and errors. The Design System's Writing section and button "Do" rules must be rewritten to match.
+  4. ~~A gender field on the client sign-up form.~~ **Dropped** — gender is not collected. See section 6.
+  5. Placeholders such as `[اسم الأخصائية]` need English counterparts, and wording that says "the therapist" must work for any role.   6. **Responsive layouts** for every screen at mobile and tablet widths, in both RTL and LTR. At minimum: the header and language switcher collapse into a menu; the client and therapist sidebars become a drawer or bottom navigation; tables (bookings, clients) become stacked cards; the availability week grid and calendar get a narrow-screen view (for example one day at a time); the booking stepper, slot picker, dropdown and calendar components work by touch. The Design System needs breakpoints, grid and spacing rules per breakpoint, and mobile variants of its components.
+- Primary color #3F5E4D, deep #284636, sage #8FA89B, canvas #FAF8F5, sand #F4EFEB; clay (#C47B5A, #9A5234, #7A3F22) marks review and warning states.
+- Never use browser-native date, time or select pickers; the design has its own dropdown and calendar components. Browser focus rings and accessibility (labels, `aria-*`, 44px touch targets) are expected.
+- Placeholders in brackets such as `[اسم الأخصائية]` and `[سعر الجلسة]` mark content the therapist or business provides. They are not final copy.
+
+## 11. About the prototype
+`prototype-reference/` holds the throw-away demo logic: a small in-browser data store that made the design interactive (booking, holds, days off, validation, dropdown helper). Use it to understand the **rules and wording**. Do not ship it. It saves data in the browser only, has no accounts, no email, no real payments, and a fixed "today" (Monday 9 November 2026, 08:00).
+
+## 12. Open questions (decide during `/speckit.clarify`)
+1. ~~**Refunds and cancellation**~~ **Decided** — see section 7. Fault-based split: Sakinah fixes a mandatory full-refund floor for cases the client did not cause; the professional sets their own tiers for client-initiated cancellation, shown and accepted before payment and snapshotted onto the booking. Refunds are executed by the professional, not the platform. Reschedule is out of MVP scope.
+2. ~~**Hold start**~~ **Decided** — the hold starts when the booking is created and equals `min(professional's hold setting, time until the receipt deadline)`. A receipt still under review at the deadline escalates to the internal team rather than resolving automatically. See section 7.
+3. ~~**Session link**~~ **Decided — one link per session, entered by the professional.** Not a fixed room on their profile. The professional pastes a link for each booking, so one session can run on Zoom and another on Google Meet depending on what the client has. No video-provider integration: it is a plain URL field, validated as `https://`. See section 6 for where it lives and section 7 for when it must be set.
+4. **Commission:** does Sakinah take a fee? refere to @commission.md file 
+5. ~~**Receipt check**~~ **Decided** — manual review only in the MVP, no automatic amount or date matching. Disputes are arbitrated by the internal team against the snapshotted policy text. (Automatic checks are a later improvement; they need the transfer reference, which the current screens do not collect.)
+6. ~~**Professional approval**~~ **Decided** — wholly owned by the internal Sakinah team. No self-service approval, no automated licence checking, no delegation to anyone outside the team. The stated target is **one working day**, shown on the "under review" screen. A rejected applicant may **re-apply freely, with no cooldown and no limit** — a rejection is usually a bad licence scan, not an unsuitable person. The reviewer screen should show how many times an applicant has been rejected before, so a pattern of resubmitting the same bad documents is visible.
+7. ~~**Ratings**~~ **Decided** — one review per completed session. A returning client reviews again each time, never without a session behind it. No review reporting in the MVP; the professional can hide any review from their public page.
+8. ~~**Notes sharing**~~ **Decided — read only.** No reply channel.
+9. **Data and privacy:** retention of receipts, ID documents and notes; deletion after account deletion; legal consent wording for Egyptian data-protection law.
+10. ~~**Support**~~ **Decided** — WhatsApp, with email and phone as alternatives, on the same contact details as the professional-facing section of the landing page. No support form or ticketing in the MVP.
+11. ~~**Responsive design**~~ **Decided — non-negotiable.** The MVP is responsive because the client cannot be told which device to arrive on, and most will arrive on a phone. *Proposed specifics, awaiting a yes:* breakpoints at 360 (mobile), 768 (tablet) and 1280 (desktop), with mobile treated as the default layout rather than a fallback. Per-pattern behaviour:
+    - Both sidebars collapse to a bottom bar on mobile, not a hamburger drawer; the workspace sections are few enough to fit and a bottom bar is reachable one-handed.
+    - The client week strip keeps all seven tiles but shrinks the date and drops the count pill to a dot.
+    - The therapist heat month stays as it is — 7 columns of 36px fit inside 360px — but its legend wraps to two lines.
+    - The therapist week grid becomes a single-day view on mobile with a day switcher, because seven time-proportional columns are unreadable below 768.
+    - Tables (clients, bookings, referral links) become stacked cards on mobile, one card per row, with the status pill at the top.
+    - The booking and payment forms become a single column; the side summary card moves above the form, not below, so the price is visible before the fields.
+12. ~~**Pricing**~~ **Decided — the professional sets a price per session type**, individual and couple separately, both in their settings. The booking stores the price for the type that was booked, and commission is calculated from that stored amount. The break-even comparison on the billing page therefore uses the professional's actual mix of sessions, not a single price. 13. ~~**Hosting and auth**~~ **Decided** — no restriction on where data may live, so hosting is a free technical choice. Sign-in for the MVP is **email or mobile plus password only**. Google and Facebook sign-in are wanted later, so the auth layer should be chosen and structured so adding a provider is configuration rather than a rewrite, and the account record should not assume a password is the only credential.
+14. ~~**Gender at sign-up**~~ **Closed — not collected.** No field, no consent wording, no retention policy needed. Separately open: whether a *professional's* own gender is shown on their public profile so clients can choose — a different field with a different purpose. See section 12a. 15. ~~**Translation ownership**~~ **Partly decided** — professional-authored content (bio, policy text, campaign names) is written in whichever language the professional chooses and displayed exactly as written, in that language, regardless of the viewer's interface language. It is their own voice and reputation. Interface copy is still to be assigned, and which language a brand-new visitor sees first is still open. Consider a small language marker on professional-authored blocks, so an English-reading client is not surprised by an Arabic bio. 
+## 12a. The professional's gender — decided
+
+**Shown on the public profile and offered as a directory filter.** Distinct from the client's gender, which is not collected at all: this is a professional's public profile field, displayed voluntarily alongside specialty and years of experience, and in this market a client who wants a female therapist is a common and legitimate preference that often decides whether they book.
+
+Build notes: one optional field on the professional's profile; displayed on the public profile; added to the directory filter beside role and specialty. Optional rather than required, so a professional who would rather not state it is not forced to, and the filter treats "unstated" as not matching either side rather than hiding them from the unfiltered list.
+
+## 13. Suggested feature slices for Spec Kit
+Run specify → clarify → plan → tasks → implement once per slice, in this order.
+1. **Foundation:** project setup, design tokens, shared components (buttons, fields, dropdown, calendar, cards, status pills), bilingual setup (English and Arabic, RTL and LTR, language switcher, translation files), responsive layout shell (breakpoints, header, sidebar/drawer navigation), validation helpers.
+2. **Therapist availability:** slots, weekly days off, days off and blocks, the rules in section 7.
+3. **Discovery and booking:** directory, public profile, slot picker, reservation form, slot hold.
+4. **Payment and receipt review:** payment page, receipt upload, therapist review, confirm / reject / expire, status pages, tracking by code.
+5. **Accounts:** sign up, sign in, password reset, client profile and settings, delete account, return-to-booking after sign-in.
+6. **Therapist onboarding:** application, internal review, status pages.
+7. **Therapist workspace:** calendar, clients and client file, professional profile, referral links, settings and policies.
+8. **Post-session:** reviews, favorites, reminders and email templates.
+
+## 14. Suggested constitution (`/speckit.constitution`)
+- Bilingual: English and Arabic, with correct RTL and LTR layouts. No hard-coded text in components; all copy comes from translation files.
+- Gender-neutral copy in both languages. Gender is not collected and never changes how the interface speaks to anyone.
+- Cairo time, EGP, Western digits.
+- Use only the design-system tokens and components. Any new visual pattern is added to the design system first.
+- All validation rules live in one shared module with messages in both languages.
+- A booked session is never deleted, blocked or overwritten by availability changes.
+- Client notes, receipts and ID documents are private by default and visible only to the owning therapist (and the internal reviewer for onboarding documents).
+- Responsive: every screen works at mobile, tablet and desktop widths, in both RTL and LTR, with no horizontal page scroll.
+- Accessibility: labelled fields, keyboard operable, minimum 44px targets, contrast per the design system.
+- Every feature ships with tests for its business rules (holds, days off, status changes).
+
+## 15. Technology stack — decided
+
+Solo build with Claude Code, TypeScript experience, managed hosting, servers outside Egypt accepted. Supabase over Firebase because the data is relational (bookings, slots, ledger), double-booking is prevented by a database constraint, and scheduled jobs run in the database.
+
+- App: Next.js (App Router), TypeScript, Tailwind using logical properties (`ms-`, `ps-`) for RTL/LTR. i18n: `next-intl`, Arabic default.
+- Database and auth: PostgreSQL on Supabase, Drizzle ORM. Authorisation lives in server code, not Supabase row rules. Auth: Supabase email + password; mobile number is looked up in the profile table to find the email at login.
+- Receipts and documents: Supabase Storage, private bucket, short-lived links.
+- Scheduled jobs: `pg_cron` (12-hour review deadline, monthly statement, reminder, automatic block).
+- Email: Resend. Hosting: Vercel.
+- Tests: Vitest for rules (booking, commission), Playwright for flows.
+- Constitution additions: money as integer piastres; UTC in the database, display in `Africa/Cairo` by zone name; the ledger is append-only; a confirmed session is never cancelled for the professional's billing status.
+- Default language for a new visitor: Arabic. The choice is remembered.
+- Statement and reminder day 1 each month; automatic block day 3 if unpaid.
+- Open: privacy and retention (lawyer, including data hosted abroad); accountant check on commission income.

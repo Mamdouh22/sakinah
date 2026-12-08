@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>إضافة تخصص جديد</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../../prototype-reference/sakina.css">
+<script src="../../prototype-reference/sakina-store.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&family=Noto+Sans:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:var(--sk-canvas,#FAF8F5);color:var(--sk-ink,#1C2520);font-family:'Noto Sans Arabic','Noto Sans',system-ui,sans-serif;line-height:1.6}
+.material-symbols-outlined{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:22px;line-height:1;direction:ltr;display:inline-block;white-space:nowrap;-webkit-font-smoothing:antialiased}
+.muted{color:var(--sk-ink-2,#4A5550)}
+.lbl{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
+.field{width:100%;box-sizing:border-box;height:52px;border-radius:16px;border:1px solid var(--sk-primary,#3F5E4D);background:#fff;padding:0 16px;font:inherit;font-size:16px;color:var(--sk-ink,#1C2520)}
+.tag{display:inline-flex;align-items:center;height:40px;padding:0 18px;border-radius:9999px;border:1px solid var(--sk-field,#C2C8C2);background:#fff;color:var(--sk-ink-2,#4A5550);font-size:14px}
+.tag-on{background:var(--sk-primary,#3F5E4D);border-color:var(--sk-primary,#3F5E4D);color:var(--sk-canvas,#FAF8F5)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:9999px;font-weight:600;font-size:15px;font-family:inherit;border:0}
+</style>
+</helmet>
+<div style="position:relative;min-height:720px;background:var(--sk-canvas,#FAF8F5)">
+  <!-- dimmed background: the therapist sign-up majors step -->
+  <div aria-hidden="true" style="position:absolute;inset:0;padding:64px 120px;opacity:.35;pointer-events:none">
+    <div style="font-size:14px;font-weight:600;color:var(--sk-deep,#284636);margin-bottom:12px">التخصصات الرئيسية *</div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px">
+      <span class="tag">القلق والتوتر</span>
+      <span class="tag">العلاقات الزوجية</span>
+      <span class="tag">الاكتئاب</span>
+      <span class="tag">اضطرابات النوم</span>
+      <span class="tag tag-on">إدمان الشاشات</span>
+      <span class="tag" style="border-style:dashed">+ تخصص جديد</span>
+    </div>
+  </div>
+  <div style="position:absolute;inset:0;background:rgba(28,37,32,.35)"></div>
+
+  <!-- popup -->
+  <div role="dialog" aria-modal="true" aria-labelledby="pop-title" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:480px;box-sizing:border-box;background:#fff;border:1px solid var(--sk-border,#E5E0D8);border-radius:24px;padding:32px;box-shadow:0 24px 60px -12px rgba(28,37,32,.25);display:flex;flex-direction:column;gap:18px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2 id="pop-title" style="margin:0;font-size:22px;font-weight:600">أضيفي تخصصاً جديداً</h2>
+      <span class="material-symbols-outlined" aria-label="إغلاق" style="color:var(--sk-ink-2,#4A5550)">close</span>
+    </div>
+    <p class="muted" style="margin:0;font-size:14px">سيظهر التخصص الجديد بين الاختيارات، ويمكنك تحديده مع تخصصاتك الأخرى.</p>
+    <div>
+      <label class="lbl" for="new-major">اسم التخصص <span style="color:var(--sk-clay-deep,#9A5234)">*</span></label>
+      <input id="nm" class="field" type="text" placeholder="مثال: إدمان الشاشات" style="{{s_nm}}" value="{{v_nm}}" onInput="{{i_nm}}" onBlur="{{b_nm}}" aria-invalid="{{a_nm}}"><sc-if value="{{e_nm}}" hint-placeholder-val="{{false}}"><div id="err-nm" role="alert" style="font-size:13px;color:var(--sk-bad-fg,#7A2F26);margin-top:6px;width:100%">{{e_nm}}</div></sc-if>
+      <div class="muted" style="font-size:13px;margin-top:4px">٣ إلى ٤٠ حرفاً</div>
+    </div>
+    <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:6px">
+      <a href="therapist-signup-web.dc.html" class="btn" style="background:#fff;color:var(--sk-primary,#3F5E4D);border:1.5px solid var(--sk-primary,#3F5E4D);text-decoration:none">إلغاء</a>
+      <sc-if value="{{fe_m}}" hint-placeholder-val="{{false}}"><div role="alert" style="background:var(--sk-bad-bg,#F4DFDA);color:var(--sk-bad-fg,#7A2F26);border-radius:14px;padding:10px 14px;font-size:14px">{{fe_m}}</div></sc-if><button type="button" class="btn" onClick="{{sub_m}}" style="background:var(--sk-primary,#3F5E4D);color:var(--sk-canvas,#FAF8F5);text-decoration:none;cursor:pointer;font-family:inherit">إضافة التخصص</button><a id="go-m" href="therapist-signup-web.dc.html" style="position:absolute;width:1px;height:1px;opacity:0" tabindex="-1" aria-hidden="true">متابعة</a>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={v:{"nm": ""},t:{},sub:{},fe:{},ff:{},ok:{}};}
+componentDidMount(){ this.off=SK.on(()=>this.forceUpdate()); }
+componentWillUnmount(){ if(this.off)this.off(); }
+renderVals(){
+const V=SK.v, st=this.state, v=st.v, RED="border-color:#9A5234;box-shadow:0 0 0 1px #9A5234";
+const E={"nm":()=>(V.text(v.nm,'اسم التخصص',3,40)||(["القلق والتوتر", "العلاقات الزوجية", "الاكتئاب", "اضطرابات النوم", "إدمان الشاشات"].indexOf(String(v.nm).trim())>=0?'هذا التخصص موجود بالفعل في القائمة.':''))};
+const FM={"nm": "m"};
+const err=(k)=>{ const e=E[k](); const sh=st.t[k]||st.sub[FM[k]]||(false); return sh?e:""; };
+const o={}; const OK=st.ok||{};
+Object.keys(E).forEach(k=>{ const e=err(k); o["e_"+k]=e; o["a_"+k]=String(!!e); o["s_"+k]=e?RED:""; o["v_"+k]=v[k]; o["b_"+k]=()=>this.setState({t:Object.assign({},st.t,{[k]:true})}); o["i_"+k]=(ev)=>{ const el=ev.target; const val=el.type==="checkbox"?el.checked:el.type==="file"?(el.files&&el.files[0]?el.files[0].name:""):el.value; let ff=st.ff; if(el.type==="file"){ const fl=el.files&&el.files[0]; const fe=fl?V.file(fl.name,fl.size):""; if(fe){ el.value=""; ff=Object.assign({},st.ff,{[k]:fe}); this.setState({v:Object.assign({},v,{[k]:""}),ff,t:Object.assign({},st.t,{[k]:true})}); return; } ff=Object.assign({},st.ff,{[k]:""}); } this.setState({ok:{},v:Object.assign({},v,{[k]:val}),ff,fe:Object.assign({},st.fe,{[FM[k]]:""}),t:el.type==="checkbox"?Object.assign({},st.t,{[k]:true}):st.t}); }; });
+Object.keys(o).filter(x=>x.indexOf("e_")===0).forEach(x=>{ const k=x.slice(2); if(st.ff[k]) { o[x]=st.ff[k]; o["a_"+k]="true"; o["s_"+k]=RED; } });
+o["fe_m"]=st.fe["m"]||""; o["ok_m"]=!!OK["m"];
+o["sub_m"]=(ev)=>{ if(ev&&ev.preventDefault)ev.preventDefault(); this.setState({sub:Object.assign({},st.sub,{["m"]:true})}); const bad=["nm"].filter(k=>E[k]()||st.ff[k]); if(bad.length){ this.setState({fe:Object.assign({},st.fe,{["m"]:"راجعي الحقول المميّزة أدناه."})}); const el=document.getElementById(bad[0]); if(el&&el.focus)try{el.focus();}catch(x){} return; }   setTimeout(()=>{ const a=document.getElementById("go-m"); if(a&&a.click)a.click(); },300); };
+return o; } }
+</script>
+</body>
+</html>

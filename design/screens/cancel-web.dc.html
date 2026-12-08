@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>إلغاء الحجز</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../../prototype-reference/sakina.css">
+<script src="../../prototype-reference/sakina-store.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&family=Noto+Sans:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:var(--sk-canvas,#FAF8F5);color:var(--sk-ink,#1C2520);font-family:'Noto Sans Arabic','Noto Sans',system-ui,sans-serif;line-height:1.6}
+a{color:var(--sk-primary,#3F5E4D)}
+.material-symbols-outlined{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:22px;line-height:1;direction:ltr;display:inline-block;white-space:nowrap;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1200px;margin:0 auto;padding:0 48px}
+.muted{color:var(--sk-ink-2,#4A5550)}
+.card{background:#fff;border:1px solid var(--sk-border,#E5E0D8);border-radius:24px;padding:28px}
+.lbl{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
+.field{width:100%;box-sizing:border-box;height:52px;border-radius:16px;border:1px solid var(--sk-field,#C2C8C2);background:#fff;padding:0 16px;font:inherit;font-size:16px;color:var(--sk-ink,#1C2520)}
+.hint{font-size:13px;color:var(--sk-ink-2,#4A5550);margin-top:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 28px;border-radius:9999px;background:var(--sk-primary,#3F5E4D);color:var(--sk-canvas,#FAF8F5);font-weight:600;font-size:16px;text-decoration:none;border:0;font-family:inherit;cursor:pointer}
+.btn-ghost{background:#fff;color:var(--sk-primary,#3F5E4D);border:1.5px solid var(--sk-primary,#3F5E4D)}
+.pill{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:9999px;font-size:14px;font-weight:600}
+.step{display:flex;gap:16px;align-items:flex-start;padding-bottom:24px}
+.dot{width:36px;height:36px;border-radius:9999px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1.5px solid var(--sk-field,#C2C8C2);background:#fff;color:var(--sk-ink-3,#6B7770)}
+.dot-done{background:var(--sk-sage,#8FA89B);border-color:var(--sk-sage,#8FA89B);color:#fff}
+.dot-now{background:var(--sk-primary,#3F5E4D);border-color:var(--sk-primary,#3F5E4D);color:#fff}
+.dot-bad{background:var(--sk-clay,#C47B5A);border-color:var(--sk-clay,#C47B5A);color:#fff}
+.chip{display:inline-flex;align-items:center;height:32px;padding:0 14px;border-radius:9999px;border:1px solid var(--sk-field,#C2C8C2);background:#fff;color:var(--sk-ink-2,#4A5550);font-size:13px;text-decoration:none}
+.chip.on{background:var(--sk-primary,#3F5E4D);border-color:var(--sk-primary,#3F5E4D);color:#fff}
+.side a{display:flex;align-items:center;gap:12px;height:44px;padding:0 14px;border-radius:14px;color:var(--sk-ink-2,#4A5550);text-decoration:none;font-size:15px}
+.side a.on{background:#fff;color:var(--sk-deep,#284636);font-weight:600;border:1px solid var(--sk-border,#E5E0D8)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid var(--sk-border,#E5E0D8);font-size:15px}
+</style>
+</helmet>
+<div>
+<header style="border-bottom:1px solid var(--sk-border,#E5E0D8)"><div class="wrap" style="display:flex;align-items:center;justify-content:space-between;height:80px"><a href="Main.dc.html" style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:20px;color:var(--sk-deep,#284636);text-decoration:none"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D)">spa</span>سكينة</a><div style="display:flex;gap:20px;align-items:center"><a href="status-confirmed-web.dc.html" style="color:var(--sk-ink-2,#4A5550);text-decoration:none;font-size:15px">رجوع للحجز</a></div></div></header><div class="wrap" style="padding-top:64px;padding-bottom:80px;display:flex;justify-content:center"><section style="width:100%;max-width:560px;background:#fff;border:1px solid var(--sk-border,#E5E0D8);border-radius:28px;padding:40px;display:flex;flex-direction:column;gap:20px">
+<div><div class="muted" style="font-size:14px">كود الحجز <strong dir="ltr">{{code}}</strong></div><h1 style="margin:4px 0 6px;font-size:30px;font-weight:600;line-height:1.3">هل تريدين إلغاء حجزك؟</h1><p class="muted" style="margin:0;font-size:16px">{{when}} مع [اسم الأخصائية]</p></div>
+<div style="background:var(--sk-sand,#F4EFEB);border-radius:16px;padding:16px 18px;font-size:15px;display:flex;gap:12px;align-items:flex-start"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D)">payments</span><div><strong>الاسترداد حسب السياسة</strong><div class="muted" style="font-size:14px">إلغاؤك الآن يقع ضمن: [شريحة السياسة] · المبلغ المسترد: [المبلغ]. <a href="policy-web.dc.html" style="font-weight:600">اقرئي السياسة</a></div></div></div>
+<sc-if value="{{cantCancel}}" hint-placeholder-val="{{false}}"><div role="alert" style="background:var(--sk-review-bg,#F4E3D9);color:var(--sk-clay-ink,#7A3F22);border-radius:14px;padding:12px 16px;font-size:15px">{{cantText}}</div></sc-if><sc-if value="{{err}}" hint-placeholder-val="{{false}}"><div role="alert" style="background:var(--sk-bad-bg,#F4DFDA);color:var(--sk-bad-fg,#7A2F26);border-radius:14px;padding:12px 16px;font-size:15px">{{err}}</div></sc-if><sc-if value="{{done}}" hint-placeholder-val="{{false}}"><div role="status" style="background:var(--sk-mint,#E7EFEA);color:var(--sk-deep,#284636);border-radius:14px;padding:12px 16px;font-size:15px">تم إلغاء الحجز وأُعيد الموعد متاحاً. ننقلك لصفحة الحالة…</div></sc-if><form style="display:flex;flex-direction:column;gap:16px"><div><label class="lbl" for="r">سبب الإلغاء <span class="muted" style="font-weight:400">(اختياري)</span></label><div class="dd"><button type="button" id="r" class="dd-btn field" aria-haspopup="listbox" aria-expanded="{{ddx_r}}" onClick="{{ddt_r}}" onKeyDown="{{ddk_r}}">{{ddl_r}}</button><sc-if value="{{ddo_r}}" hint-placeholder-val="{{false}}"><div role="listbox" class="dd-list"><sc-for list="{{ddi_r}}" as="o"><div role="option" aria-selected="{{o.on}}" class="{{o.cls}}" onClick="{{o.pick}}">{{o.t}}</div></sc-for></div></sc-if></div></div>
+<div style="display:flex;gap:12px;flex-wrap:wrap"><sc-if value="{{canCancel}}" hint-placeholder-val="{{true}}"><button type="button" class="btn" onClick="{{confirm}}" style="background:var(--sk-clay-deep,#9A5234);cursor:pointer;font-family:inherit">تأكيد الإلغاء</button></sc-if><a id="go-cancelled" href="{{cancelledHref}}" style="position:absolute;width:1px;height:1px;opacity:0" tabindex="-1" aria-hidden="true">تم</a><a href="{{keepHref}}" class="btn btn-ghost">الاحتفاظ بالحجز</a></div>
+<a href="slots-web.dc.html" style="font-size:14px;text-align:center">تفضلين تغيير الموعد بدل الإلغاء؟</a></form></section></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+componentDidMount(){ SK.dd.bind(this); if(this.cdm0)this.cdm0(); }
+componentWillUnmount(){ SK.dd.unbind(this); if(this.cwu0)this.cwu0(); }
+renderVals(){ const o=this.renderVals0(); const D=SK.dd; return Object.assign({},o,Object.assign({},(()=>{const L=o.reasons||[];const c=L.find(x=>x.sel);return D.hole("r",L,c?c.v:undefined,(v)=>o.onReason({target:{value:v}}));})())); }
+
+constructor(p){super(p);this.state={reason:'تعارض في الموعد',err:'',done:false};}
+cdm0(){ this.off=SK.on(()=>this.forceUpdate()); }
+cwu0(){ if(this.off)this.off(); }
+renderVals0(){
+ const S=SK.get(), F=SK.fmt, st=this.state, AC=false;
+ const b=SK.booking(S.last), sl=b?SK.slot(b.slot):null;
+ const P=AC?{awaiting:'pay-account-web.dc.html',review:'status-account-web.dc.html',confirmed:'status-account-confirmed-web.dc.html',rejected:'status-account-rejected-web.dc.html',expired:'status-account-expired-web.dc.html',cancelled:'status-account-cancelled-web.dc.html'}:{awaiting:'pay-web.dc.html',review:'status-web.dc.html',confirmed:'status-confirmed-web.dc.html',rejected:'status-rejected-web.dc.html',expired:'status-expired-web.dc.html',cancelled:'status-cancelled-web.dc.html'};
+ const can=!!b&&(b.st==='confirmed'||b.st==='review'||b.st==='awaiting'||b.st==='rejected');
+ return {
+  code:b?b.code:'—',when:sl?F.dayLong(sl.d)+' · '+F.short(sl.s):'—',
+  reasons:['تعارض في الموعد','ظرف طارئ','سبب آخر'].map(v=>({v,t:v,sel:v===st.reason})),
+  onReason:(e)=>this.setState({reason:e.target.value}),
+  err:st.err,done:st.done,canCancel:can,cantCancel:!can,
+  keepHref:b?P[b.st]:P.review,
+  cantText:!b?'لا يوجد حجز لإلغائه.':b.st==='cancelled'?'هذا الحجز ملغي بالفعل.':'انتهت مهلة هذا الحجز بالفعل، فلا حاجة لإلغائه.',
+  confirm:()=>{ if(!can){ this.setState({err:'لا يمكن إلغاء هذا الحجز.'}); return; }
+    if(!st.reason){ this.setState({err:'اختاري سبب الإلغاء.'}); return; }
+    const r=SK.setStatus(b.id,'cancelled'); if(!r.ok){ this.setState({err:r.error}); return; }
+    this.setState({done:true,err:''});
+    setTimeout(()=>{ const a=document.getElementById('go-cancelled'); if(a&&a.click)a.click(); },900); },
+  cancelledHref:P.cancelled
+ };
+}
+}
+</script>
+</body>
+</html>

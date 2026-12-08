@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>العملاء</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../../prototype-reference/sakina.css">
+<script src="../../prototype-reference/sakina-store.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&family=Noto+Sans:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:var(--sk-canvas,#FAF8F5);color:var(--sk-ink,#1C2520);font-family:'Noto Sans Arabic','Noto Sans',system-ui,sans-serif;line-height:1.5}
+a{color:var(--sk-primary,#3F5E4D)}
+.material-symbols-outlined{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:20px;line-height:1;direction:ltr;display:inline-block;white-space:nowrap;-webkit-font-smoothing:antialiased}
+
+.side a{display:flex;align-items:center;gap:12px;height:44px;padding:0 14px;border-radius:14px;color:var(--sk-ink-2,#4A5550);text-decoration:none;font-size:15px}
+.side a.on{background:#fff;color:var(--sk-deep,#284636);font-weight:600;border:1px solid var(--sk-border,#E5E0D8)}
+.card{background:#fff;border:1px solid var(--sk-border,#E5E0D8);border-radius:20px}
+.muted{color:var(--sk-ink-2,#4A5550)}.sm{font-size:12px;display:block}.sm2{font-size:14px;color:var(--sk-ink-2,#4A5550)}
+.field{height:44px;box-sizing:border-box;border-radius:14px;border:1px solid var(--sk-field,#C2C8C2);background:#fff;padding:0 14px;font:inherit;font-size:14px;color:var(--sk-ink,#1C2520)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:9999px;border:0;background:var(--sk-primary,#3F5E4D);color:var(--sk-canvas,#FAF8F5);font:inherit;font-weight:600;font-size:14px;cursor:pointer;text-decoration:none}
+.btn-ghost{background:#fff;color:var(--sk-primary,#3F5E4D);border:1.5px solid var(--sk-primary,#3F5E4D)}
+.pill{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:9999px;font-size:12px;font-weight:600;white-space:nowrap}
+.stat{padding:18px 20px;display:flex;gap:14px;align-items:center}
+.stat .ic{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.fc input,.tg input{position:absolute;opacity:0;width:1px;height:1px}
+.fc{position:relative;cursor:pointer}
+.fc span{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border-radius:9999px;border:1px solid var(--sk-border,#E5E0D8);background:#fff;color:var(--sk-ink-2,#4A5550);font-size:14px}
+.fc b{font-weight:600;background:var(--sk-sand,#F4EFEB);border-radius:9999px;padding:0 8px;font-size:12px;line-height:20px}
+.fc input:checked+span{background:var(--sk-primary,#3F5E4D);border-color:var(--sk-primary,#3F5E4D);color:#fff}.fc input:checked+span b{background:rgba(255,255,255,.2);color:#fff}
+.grid{display:grid;grid-template-columns:44px minmax(190px,1.6fr) 1.1fr .6fr 1fr 1.3fr .9fr .9fr 36px;align-items:center;gap:8px;padding:12px 16px;font-size:14px}
+.head{background:var(--sk-sand,#F4EFEB);color:var(--sk-ink-2,#4A5550);font-size:13px;font-weight:500;border-radius:20px 20px 0 0}
+.r{display:grid;grid-template-columns:44px minmax(190px,1.6fr) 1.1fr .6fr 1fr 1.3fr .9fr .9fr 36px;align-items:center;gap:8px;padding:12px 16px;font-size:14px;border-top:1px solid var(--sk-border,#E5E0D8)}
+.r:hover{background:#FBF9F6}
+.r:has(.cb:checked){background:#EEF4F0}
+.who{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--sk-ink,#1C2520)}
+.av{width:38px;height:38px;border-radius:9999px;background:var(--sk-sage,#8FA89B);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:600;flex-shrink:0}
+.num{font-weight:600;color:var(--sk-deep,#284636)}
+.src{display:inline-flex;height:24px;padding:0 10px;border-radius:9999px;border:1px solid var(--sk-border,#E5E0D8);font-size:12px;align-items:center;color:var(--sk-ink-2,#4A5550)}
+.open{color:var(--sk-ink-2,#4A5550);display:flex;justify-content:center}
+.ck input,.cb{accent-color:var(--sk-primary,#3F5E4D);width:18px;height:18px}
+.list:has(#f-up:checked) .r:not(.up),.list:has(#f-act:checked) .r:not(.act),.list:has(#f-new:checked) .r:not(.new),.list:has(#f-ina:checked) .r:not(.ina){display:none}
+.cnt span{display:none}
+.list:has(#f-all:checked) .c-all,.list:has(#f-up:checked) .c-up,.list:has(#f-act:checked) .c-act,.list:has(#f-new:checked) .c-new,.list:has(#f-ina:checked) .c-ina{display:inline}
+.bulk{display:none}
+.list:has(.cb:checked) .bulk{display:flex}
+details.exp{position:relative}
+details.exp summary{list-style:none}
+details.exp summary::-webkit-details-marker{display:none}
+details.exp .panel{position:absolute;inset-inline-end:0;top:52px;width:340px;background:#fff;border:1px solid var(--sk-border,#E5E0D8);border-radius:20px;box-shadow:0 12px 32px rgba(40,70,54,.14);padding:20px;z-index:5;display:flex;flex-direction:column;gap:14px}
+.opt{display:flex;gap:10px;align-items:center;font-size:14px}
+.opt input{accent-color:var(--sk-primary,#3F5E4D);width:18px;height:18px}
+</style>
+</helmet>
+<div style="display:grid;grid-template-columns:240px minmax(0,1fr);min-height:1150px">
+<aside class="side" style="background:var(--sk-sand,#F4EFEB);padding:24px 16px;display:flex;flex-direction:column;gap:6px;border-inline-end:1px solid var(--sk-border,#E5E0D8)">
+    <div style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px;color:var(--sk-deep,#284636);padding:0 10px 20px"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D)">spa</span>سكينة</div>
+    <a href="admin-profile-web.dc.html"><span class="material-symbols-outlined">badge</span>ملفي المهني</a>
+    <a href="admin-clients-web.dc.html" class="on"><span class="material-symbols-outlined">group</span>العملاء</a>
+    <a href="admin-calendar.dc.html"><span class="material-symbols-outlined">calendar_month</span>التقويم</a>
+    <a href="admin-bookings.dc.html"><span class="material-symbols-outlined">receipt_long</span>الحجوزات والإيصالات</a>
+    <a href="admin-referral-web.dc.html"><span class="material-symbols-outlined">link</span>روابط الإحالة</a>
+    <a href="admin-billing-web.dc.html"><span class="material-symbols-outlined">payments</span>العمولة والفواتير</a>
+    <a href="admin-availability.dc.html"><span class="material-symbols-outlined">schedule</span>أوقات العمل</a>
+    <a href="admin-settings.dc.html"><span class="material-symbols-outlined">settings</span>الإعدادات والسياسات</a>
+    <a href="Main.dc.html" style="margin-top:auto"><span class="material-symbols-outlined">logout</span>تسجيل الخروج</a>
+  </aside>
+<main class="list" style="padding:32px 36px;display:flex;flex-direction:column;gap:20px;min-width:0">
+<!--stmt-banner--><sc-if value="{{bnShow}}" hint-placeholder-val="{{true}}"><div role="status" style="display:flex;gap:12px;align-items:flex-start;border-radius:16px;padding:14px 16px;{{bnStyle}}"><span class="material-symbols-outlined" style="margin-top:2px">{{bnIcon}}</span><div style="flex:1;min-width:0"><strong style="display:block;font-size:15px">{{bnTitle}}</strong><span style="font-size:14px">{{bnText}}</span></div><a href="admin-billing-web.dc.html#statement" style="flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border-radius:9999px;background:var(--sk-deep,#284636);color:var(--sk-canvas,#FAF8F5);font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap">{{bnCta}}</a></div></sc-if><!--/stmt-banner-->
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+  <div><h1 style="margin:0 0 6px;font-size:28px;font-weight:600">العملاء</h1><p class="muted" style="margin:0;font-size:15px">تابعي عميلاتك وجلساتهن. الملاحظات والخطط العلاجية خاصة بكِ.</p></div>
+  <details class="exp"><summary class="btn"><span class="material-symbols-outlined">download</span>تصدير إلى Excel<span class="material-symbols-outlined" style="font-size:18px">expand_more</span></summary>
+    <div class="panel"><strong style="font-size:16px">تصدير قائمة العملاء</strong>
+      <div style="display:flex;flex-direction:column;gap:10px"><span class="muted" style="font-size:13px">النطاق</span>
+        <label class="opt"><input type="radio" name="scope" checked>النتائج الحالية بعد التصفية</label>
+        <label class="opt"><input type="radio" name="scope">كل العميلات (10)</label>
+        <label class="opt"><input type="radio" name="scope">المحددات فقط</label></div>
+      <div style="display:flex;flex-direction:column;gap:10px"><span class="muted" style="font-size:13px">الأعمدة</span>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 12px"><label class="opt"><input type="checkbox" checked>الاسم</label><label class="opt"><input type="checkbox" checked>المعرّف</label><label class="opt"><input type="checkbox" checked>الموبايل</label><label class="opt"><input type="checkbox" checked>البريد</label><label class="opt"><input type="checkbox" checked>عدد الجلسات</label><label class="opt"><input type="checkbox" checked>آخر جلسة</label><label class="opt"><input type="checkbox" checked>الجلسة القادمة</label><label class="opt"><input type="checkbox" checked>المصدر</label></div></div>
+      <div style="display:flex;gap:10px;align-items:flex-start;background:var(--sk-sand,#F4EFEB);border-radius:14px;padding:10px 12px;font-size:12px"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D);font-size:18px">lock</span><span>لا تتضمن الملفة ملاحظاتك أو خطط العلاج. تحتوي بيانات شخصية، فاحفظيها بأمان.</span></div>
+      <div style="display:flex;gap:8px"><a href="#" class="btn" style="flex:1" onClick="{{xlsx}}">تنزيل Excel</a><a href="#" class="btn btn-ghost" onClick="{{csvAll}}">CSV</a></div>
+      <span class="muted" style="font-size:12px">اسم الملف: clients-2026-11-09.xls</span>
+    </div></details>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px">
+  <div class="card stat"><span class="ic" style="background:var(--sk-mint,#E7EFEA)"><span class="material-symbols-outlined" style="color:var(--sk-deep,#284636)">group</span></span><div><div style="font-size:24px;font-weight:600;color:var(--sk-deep,#284636);line-height:1.2">10</div><div class="muted" style="font-size:13px">إجمالي العميلات</div></div></div>
+  <div class="card stat"><span class="ic" style="background:var(--sk-review-bg,#F4E3D9)"><span class="material-symbols-outlined" style="color:var(--sk-clay-deep,#9A5234)">event_upcoming</span></span><div><div style="font-size:24px;font-weight:600;color:var(--sk-deep,#284636);line-height:1.2">4</div><div class="muted" style="font-size:13px">جلسات قادمة</div></div></div>
+  <div class="card stat"><span class="ic" style="background:var(--sk-mint,#E7EFEA)"><span class="material-symbols-outlined" style="color:var(--sk-deep,#284636)">person_add</span></span><div><div style="font-size:24px;font-weight:600;color:var(--sk-deep,#284636);line-height:1.2">2</div><div class="muted" style="font-size:13px">عميلات جديدات هذا الشهر</div></div></div>
+  <div class="card stat"><span class="ic" style="background:var(--sk-idle-bg,#ECEAE6)"><span class="material-symbols-outlined" style="color:var(--sk-ink-2,#4A5550)">hotel</span></span><div><div style="font-size:24px;font-weight:600;color:var(--sk-deep,#284636);line-height:1.2">2</div><div class="muted" style="font-size:13px">بلا جلسة منذ 30 يوماً</div></div></div>
+</div>
+
+<div class="card" style="padding:18px 20px;display:flex;flex-direction:column;gap:14px">
+  <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+    <div style="position:relative;flex:1;min-width:260px"><span class="material-symbols-outlined" style="position:absolute;inset-inline-start:14px;top:12px;color:var(--sk-ink-3,#6B7770)">search</span><input class="field" type="search" placeholder="ابحثي بالاسم أو المعرّف أو الموبايل" aria-label="بحث العميلات" style="width:100%;padding-inline-start:44px"></div>
+    <div class="dd"><button type="button" id="dd1" class="dd-btn field" aria-label="نوع الجلسة" aria-haspopup="listbox" aria-expanded="{{ddx_dd1}}" onClick="{{ddt_dd1}}" onKeyDown="{{ddk_dd1}}">{{ddl_dd1}}</button><sc-if value="{{ddo_dd1}}" hint-placeholder-val="{{false}}"><div role="listbox" class="dd-list"><sc-for list="{{ddi_dd1}}" as="o"><div role="option" aria-selected="{{o.on}}" class="{{o.cls}}" onClick="{{o.pick}}">{{o.t}}</div></sc-for></div></sc-if></div>
+    <div class="dd"><button type="button" id="dd2" class="dd-btn field" aria-label="مصدر العميلة" aria-haspopup="listbox" aria-expanded="{{ddx_dd2}}" onClick="{{ddt_dd2}}" onKeyDown="{{ddk_dd2}}">{{ddl_dd2}}</button><sc-if value="{{ddo_dd2}}" hint-placeholder-val="{{false}}"><div role="listbox" class="dd-list"><sc-for list="{{ddi_dd2}}" as="o"><div role="option" aria-selected="{{o.on}}" class="{{o.cls}}" onClick="{{o.pick}}">{{o.t}}</div></sc-for></div></sc-if></div>
+    <div class="dd"><button type="button" id="dd3" class="dd-btn field" aria-label="الفترة" aria-haspopup="listbox" aria-expanded="{{ddx_dd3}}" onClick="{{ddt_dd3}}" onKeyDown="{{ddk_dd3}}">{{ddl_dd3}}</button><sc-if value="{{ddo_dd3}}" hint-placeholder-val="{{false}}"><div role="listbox" class="dd-list"><sc-for list="{{ddi_dd3}}" as="o"><div role="option" aria-selected="{{o.on}}" class="{{o.cls}}" onClick="{{o.pick}}">{{o.t}}</div></sc-for></div></sc-if></div>
+    <div class="dd"><button type="button" id="dd4" class="dd-btn field" aria-label="الترتيب" aria-haspopup="listbox" aria-expanded="{{ddx_dd4}}" onClick="{{ddt_dd4}}" onKeyDown="{{ddk_dd4}}">{{ddl_dd4}}</button><sc-if value="{{ddo_dd4}}" hint-placeholder-val="{{false}}"><div role="listbox" class="dd-list"><sc-for list="{{ddi_dd4}}" as="o"><div role="option" aria-selected="{{o.on}}" class="{{o.cls}}" onClick="{{o.pick}}">{{o.t}}</div></sc-for></div></sc-if></div>
+  </div>
+  <div role="radiogroup" aria-label="تصفية الحالة" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="fc"><input type="radio" name="f" id="f-all" checked><span>الكل <b>10</b></span></label><label class="fc"><input type="radio" name="f" id="f-up"><span>جلسة قادمة <b>4</b></span></label><label class="fc"><input type="radio" name="f" id="f-act"><span>نشطون <b>6</b></span></label><label class="fc"><input type="radio" name="f" id="f-new"><span>جدد <b>2</b></span></label><label class="fc"><input type="radio" name="f" id="f-ina"><span>غير نشطين <b>2</b></span></label><a href="admin-clients-web.dc.html" style="margin-inline-start:auto;font-size:13px;font-weight:600;text-decoration:none">مسح كل المرشحات</a></div>
+</div>
+
+<div class="bulk" style="align-items:center;gap:12px;background:var(--sk-deep,#284636);color:var(--sk-canvas,#FAF8F5);border-radius:16px;padding:10px 16px;font-size:14px;flex-wrap:wrap"><span class="material-symbols-outlined">check_circle</span><span>تم تحديد عميلات</span><span style="margin-inline-start:auto;display:flex;gap:8px"><a href="#" class="btn" style="min-height:36px;background:var(--sk-canvas,#FAF8F5);color:var(--sk-deep,#284636)" onClick="{{csvSel}}">تصدير المحددات</a><a href="#" class="btn" style="min-height:36px;background:transparent;border:1px solid rgba(250,248,245,.5)" onClick="{{mailSel}}">إرسال رسالة بريدية</a></span></div>
+
+<div class="card" style="overflow:hidden">
+  <div class="grid head"><span></span><span>العميلة</span><span>الموبايل</span><span>الجلسات</span><span>آخر جلسة</span><span>الجلسة القادمة</span><span>المصدر</span><span>الحالة</span><span></span></div>
+<div class="r up act"><label class="ck"><input type="checkbox" class="cb" aria-label="تحديد نورهان ح."></label>
+<a href="admin-client-profile-web.dc.html" class="who"><span class="av">ن</span><span><strong>نورهان ح.</strong><span dir="ltr" class="muted sm">@nourhan.h</span></span></a>
+<span dir="ltr" class="sm2">01X••••••XX</span><span class="num">6</span><span>27 أكتوبر</span><span>10 نوفمبر · 10:00 ص</span><span><span class="src">مباشر</span></span><span><span class="pill" style="background:var(--sk-mint,#E7EFEA);color:var(--sk-deep,#284636)">جلسة قادمة</span></span>
+<a href="admin-client-profile-web.dc.html" class="open" aria-label="فتح ملف نورهان ح."><span class="material-symbols-outlined">chevron_left</span></a></div>
+<div class="r up act"><label class="ck"><input type="checkbox" class="cb" aria-label="تحديد أحمد ع."></label>
+<a href="admin-client-profile-web.dc.html" class="who"><span class="av">أ</span><span><strong>أحمد ع.</strong><span dir="ltr" class="muted sm">@ahmed.a</span></span></a>
+<span dir="ltr" class="sm2">01X••••••XX</span><span class="num">3</span><span>20 أكتوبر</span><span>9 نوفمبر · 08:00 ص</span><span><span class="src">إحالة</span></span><span><span class="pill" style="background:var(--sk-mint,#E7EFEA);color:var(--sk-deep,#284636)">جلسة قادمة</span></span>
+<a href="admin-client-profile-web.dc.html" class="open" aria-label="فتح ملف أحمد ع."><span class="material-symbols-outlined">chevron_left</span></a></div>
+<div class="r up new"><label class="ck"><input type="checkbox" class="cb" aria-label="تحديد منى س."></label>
+<a href="admin-client-profile-web.dc.html" class="who"><span class="av">م</span><span><strong>منى س.</strong><span dir="ltr" class="muted sm">@mona.s</span></span></a>
+<span dir="ltr" class="sm2">01X••••••XX</span><span class="num">1</span><span>—</span><span>9 نوفمبر · 09:00 ص</span><span><span class="src">إنستجرام</span></span><span><span class="pill" style="background:var(--sk-mint,#E7EFEA);color:var(--sk-deep,#284636)">جلسة قادمة</span></span>
+<a href="admin-client-profile-web.dc.html" class="open" aria-label="فتح ملف منى س."><span class="material-symbols-outlined">chevron_left</span></a></div>
+<div class="r up act"><label class="ck"><input type="checkbox" class="cb" aria-label="تحديد يوسف ك."></label>
+<a href="admin-client-profile-web.dc.html" class="who"><span class="av">ي</span><span><strong>يوسف ك.</strong><span dir="ltr" class="muted sm">@youssef.k</span></span></a>
+<span dir="ltr" class="sm2">01X••••••XX</span><span class="num">9</span><span>13 أكتوبر</span><span>11 نوفمبر · 10:00 ص</span><span><span class="src">مباشر</span></span><span><span class="pill" style="background:var(--sk-mint,#E7EFEA);color:var(--sk-deep,#284636)">جلسة قادمة</span></span>
+<a href="admin-client-profile-web.dc.html" class="open" aria-label="فتح ملف يوسف ك."><span class="material-symbols-outlined">chevron_left</span></a></div>
+<div class="r act"><label class="ck"><input type="checkbox" class="cb" aria-label="تحديد سارة ط."></label>
+<a href="admin-client-profile-web.dc.html" class="who"><span class="av">س</span><span><strong>سارة ط.</strong><span dir="ltr" class="muted sm">@sara.t</span></span></a>
+<span dir="ltr" class="sm2">01X••••••XX</span><span class="num">4</span><span>3 نوفمبر</span><span>—</span><span><span class="src">إحالة</span></span><span><span class="pill" style="background:var(--sk-mint,#E7EFEA);color:var(--sk-deep,#284636)">نشط</span></span>
+<a href="admin-client-profile-web.dc.html" class="open" aria-label="فتح ملف سارة ط."><span class="material-symbols-outlined">chevron_left</span></a></div>
+<div class="r ina"><label class="ck"><input type="checkbox" class="cb" aria-label="تحديد هدى م."></label>
+<a href="admin-client-profile-web.dc.html" class="who"><span class="av">ه</span><span><strong>هدى م.</strong><span dir="ltr" class="muted sm">@hoda.m</span></span></a>
+<span dir="ltr" class="sm2">01X••••••XX</span><span class="num">2</span><span>28 سبتمبر</span><span>—</span><span><span class="src">مباشر</span></span><span><span class="pill" style="background:var(--sk-idle-bg,#ECEAE6);color:var(--sk-ink-2,#4A5550)">غير نشط</span></span>
+<a href="admin-client-profile-web.dc.html" class="open" aria-label="فتح ملف هدى م."><span class="material-symbols-outlined">chevron_left</span></a></div>
+<div class="r new"><label class="ck"><input type="checkbox" class="cb" aria-label="تحديد كريم ف."></label>
+<a href="admin-client-profile-web.dc.html" class="who"><span class="av">ك</span><span><strong>كريم ف.</strong><span dir="ltr" class="muted sm">@karim.f</span></span></a>
+<span dir="ltr" class="sm2">01X••••••XX</span><span class="num">0</span><span>—</span><span>—</span><span><span class="src">إنستجرام</span></span><span><span class="pill" style="background:var(--sk-review-bg,#F4E3D9);color:var(--sk-clay-ink,#7A3F22)">جديد</span></span>
+<a href="admin-client-profile-web.dc.html" class="open" aria-label="فتح ملف كريم ف."><span class="material-symbols-outlined">chevron_left</span></a></div>
+<div class="r act"><label class="ck"><input type="checkbox" class="cb" aria-label="تحديد ليلى ن."></label>
+<a href="admin-client-profile-web.dc.html" class="who"><span class="av">ل</span><span><strong>ليلى ن.</strong><span dir="ltr" class="muted sm">@layla.n</span></span></a>
+<span dir="ltr" class="sm2">01X••••••XX</span><span class="num">12</span><span>1 نوفمبر</span><span>—</span><span><span class="src">مباشر</span></span><span><span class="pill" style="background:var(--sk-mint,#E7EFEA);color:var(--sk-deep,#284636)">نشط</span></span>
+<a href="admin-client-profile-web.dc.html" class="open" aria-label="فتح ملف ليلى ن."><span class="material-symbols-outlined">chevron_left</span></a></div>
+<div class="r ina"><label class="ck"><input type="checkbox" class="cb" aria-label="تحديد عمر ص."></label>
+<a href="admin-client-profile-web.dc.html" class="who"><span class="av">ع</span><span><strong>عمر ص.</strong><span dir="ltr" class="muted sm">@omar.s</span></span></a>
+<span dir="ltr" class="sm2">01X••••••XX</span><span class="num">5</span><span>2 أغسطس</span><span>—</span><span><span class="src">إحالة</span></span><span><span class="pill" style="background:var(--sk-idle-bg,#ECEAE6);color:var(--sk-ink-2,#4A5550)">غير نشط</span></span>
+<a href="admin-client-profile-web.dc.html" class="open" aria-label="فتح ملف عمر ص."><span class="material-symbols-outlined">chevron_left</span></a></div>
+<div class="r act"><label class="ck"><input type="checkbox" class="cb" aria-label="تحديد دينا ر."></label>
+<a href="admin-client-profile-web.dc.html" class="who"><span class="av">د</span><span><strong>دينا ر.</strong><span dir="ltr" class="muted sm">@dina.r</span></span></a>
+<span dir="ltr" class="sm2">01X••••••XX</span><span class="num">1</span><span>6 نوفمبر</span><span>—</span><span><span class="src">إنستجرام</span></span><span><span class="pill" style="background:var(--sk-mint,#E7EFEA);color:var(--sk-deep,#284636)">نشط</span></span>
+<a href="admin-client-profile-web.dc.html" class="open" aria-label="فتح ملف دينا ر."><span class="material-symbols-outlined">chevron_left</span></a></div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-top:1px solid var(--sk-border,#E5E0D8);font-size:14px;color:var(--sk-ink-2,#4A5550);flex-wrap:wrap;gap:10px"><span class="cnt"><span class="c-all">عرض 10 من 10 عميلة</span><span class="c-up">عرض 4 من 10 عميلة</span><span class="c-act">عرض 6 من 10 عميلة</span><span class="c-new">عرض 2 من 10 عميلة</span><span class="c-ina">عرض 2 من 10 عميلة</span></span><div style="display:flex;gap:6px;align-items:center"><a href="admin-clients-web.dc.html" class="btn btn-ghost" style="min-height:36px;padding:0 14px">السابق</a><span class="pill" style="background:var(--sk-primary,#3F5E4D);color:#fff">1</span><a href="admin-clients-web.dc.html" class="btn btn-ghost" style="min-height:36px;padding:0 14px">التالي</a></div></div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1150}}'>
+class Component extends DCLogic {
+componentDidMount(){ SK.dd.bind(this); if(this.cdm0)this.cdm0(); }
+componentWillUnmount(){ SK.dd.unbind(this); if(this.cwu0)this.cwu0(); }
+renderVals(){ return Object.assign(this.__rv0(), SK.bannerVals()); }
+__rv0(){ return Object.assign({},this.renderValsW1(),(()=>{
+const rows=(onlySel)=>{ const d=document; const head=Array.from(d.querySelectorAll('.grid.head span')).map(x=>x.textContent.trim()).filter(Boolean);
+ const out=[head]; d.querySelectorAll('.r').forEach(r=>{ const cb=r.querySelector('input.cb'); if(onlySel&&!(cb&&cb.checked))return; const cells=Array.from(r.children).slice(1).map(x=>x.textContent.replace(/\s+/g,' ').trim()); out.push(cells); }); return out; };
+const stop=(e)=>{ if(e&&e.preventDefault)e.preventDefault(); };
+return {csvAll:(e)=>{stop(e);SK.csv('clients.csv',rows(false));},
+ csvSel:(e)=>{stop(e);const r=rows(true); if(r.length<2){SK.say('حددي عميلة واحدة على الأقل');return;} SK.csv('clients-selected.csv',r);},
+ xlsx:(e)=>{stop(e);const r=rows(false); const h='<html dir="rtl"><head><meta charset="utf-8"></head><body><table>'+r.map(x=>'<tr>'+x.map(c=>'<td>'+String(c).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</td>').join('')+'</tr>').join('')+'</table></body></html>'; SK.download('clients.xls',new Blob([h],{type:'application/vnd.ms-excel'}));},
+ mailSel:(e)=>{stop(e);const r=rows(true); if(r.length<2){SK.say('حددي عميلة واحدة على الأقل');return;} try{window.open('mailto:?subject='+encodeURIComponent('رسالة من سكينة')+'&body='+encodeURIComponent('إلى: '+r.slice(1).map(x=>x[0]).join('، ')),'_blank');}catch(x){} SK.say('فتحنا تطبيق البريد'); }};
+})()); }
+renderValsW1(){ const o=this.renderVals0(); const D=SK.dd; return Object.assign({},o,Object.assign({},D.hole("dd1",[{"v": "كل أنواع الجلسات", "t": "كل أنواع الجلسات"}, {"v": "فردية", "t": "فردية"}, {"v": "زوجية", "t": "زوجية"}],D.val["dd1"],()=>{}),D.hole("dd2",[{"v": "كل المصادر", "t": "كل المصادر"}, {"v": "مباشر", "t": "مباشر"}, {"v": "إحالة", "t": "إحالة"}, {"v": "إنستجرام", "t": "إنستجرام"}],D.val["dd2"],()=>{}),D.hole("dd3",[{"v": "آخر جلسة: أي وقت", "t": "آخر جلسة: أي وقت"}, {"v": "آخر 7 أيام", "t": "آخر 7 أيام"}, {"v": "آخر 30 يوماً", "t": "آخر 30 يوماً"}, {"v": "أكثر من 30 يوماً", "t": "أكثر من 30 يوماً"}],D.val["dd3"],()=>{}),D.hole("dd4",[{"v": "الترتيب: الجلسة القادمة", "t": "الترتيب: الجلسة القادمة"}, {"v": "الاسم", "t": "الاسم"}, {"v": "عدد الجلسات", "t": "عدد الجلسات"}, {"v": "آخر جلسة", "t": "آخر جلسة"}],D.val["dd4"],()=>{}))); }
+
+renderVals0() {
+return {};
+}
+}
+</script>
+</body>
+</html>

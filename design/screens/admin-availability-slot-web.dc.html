@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الإجازات والحظر</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../../prototype-reference/sakina.css">
+<script src="../../prototype-reference/sakina-store.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&family=Noto+Sans:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+
+
+
+
+body{margin:0;background:var(--sk-canvas,#FAF8F5);color:var(--sk-ink,#1C2520);font-family:'Noto Sans Arabic','Noto Sans',system-ui,sans-serif;line-height:1.5}
+a{color:var(--sk-primary,#3F5E4D)}
+.material-symbols-outlined{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:20px;line-height:1;direction:ltr;display:inline-block;white-space:nowrap;-webkit-font-smoothing:antialiased}
+.side a{display:flex;align-items:center;gap:12px;height:44px;padding:0 14px;border-radius:14px;color:var(--sk-ink-2,#4A5550);text-decoration:none;font-size:15px}
+.side a.on{background:#fff;color:var(--sk-deep,#284636);font-weight:600;border:1px solid var(--sk-border,#E5E0D8)}
+.muted{color:var(--sk-ink-2,#4A5550)}
+.card{background:#fff;border:1px solid var(--sk-border,#E5E0D8);border-radius:24px}
+.seg{display:inline-flex;background:var(--sk-sand,#F4EFEB);border-radius:9999px;padding:4px;gap:2px}
+.seg button{height:34px;padding:0 16px;border:0;border-radius:9999px;background:transparent;color:var(--sk-ink-2,#4A5550);font:inherit;font-size:14px;cursor:pointer}
+.seg button.on{background:#fff;color:var(--sk-deep,#284636);font-weight:600;box-shadow:0 1px 3px rgba(40,70,54,.12)}
+.nav{width:38px;height:38px;border-radius:9999px;border:1px solid var(--sk-border,#E5E0D8);background:#fff;color:var(--sk-ink-2,#4A5550);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:9999px;border:0;background:var(--sk-primary,#3F5E4D);color:var(--sk-canvas,#FAF8F5);font:inherit;font-weight:600;font-size:14px;text-decoration:none;cursor:pointer}
+.btn-ghost{background:#fff;color:var(--sk-primary,#3F5E4D);border:1.5px solid var(--sk-primary,#3F5E4D)}
+.lbl{font-size:12px;color:var(--sk-ink-3,#6B7770);display:block;margin-bottom:4px}
+.sel{height:38px;border-radius:12px;border:1px solid #D9D5CD;background:#fff;padding:0 10px;font:inherit;font-size:13px;color:var(--sk-ink-2,#4A5550)}
+.num{width:64px;height:38px;border-radius:12px;border:1.5px solid var(--sk-primary,#3F5E4D);background:#fff;text-align:center;font:inherit;font-size:16px;font-weight:600;color:var(--sk-deep,#284636)}
+.btn-soft{background:var(--sk-sand,#F4EFEB);color:var(--sk-deep,#284636)}
+.lnk{font-size:13px;font-weight:600;text-decoration:none;display:inline-flex;gap:4px;align-items:center}
+.b{position:absolute;left:3px;right:3px;border-radius:10px;padding:2px 8px;font-size:11.5px;overflow:hidden;box-sizing:border-box;text-decoration:none;z-index:2;display:flex;flex-direction:column;justify-content:center;line-height:1.25}
+.b strong{font-size:12px}.b>*{white-space:nowrap;overflow:hidden;text-align:center}
+.b.a{background:var(--sk-mint,#E7EFEA);border:1.5px dashed #9DB7A8;color:var(--sk-deep,#284636)}.b.a:hover{background:#DCE9E1}
+.b.c{background:var(--sk-primary,#3F5E4D);color:#fff}.b.r{background:var(--sk-review-bg,#F4E3D9);border-inline-start:4px solid var(--sk-clay,#C47B5A);color:var(--sk-clay-ink,#7A3F22)}
+.b.k{background:repeating-linear-gradient(135deg,#F1EFEA,#F1EFEA 6px,#E9E6E0 6px,#E9E6E0 12px);color:#8A8F89;align-items:center}
+.hs{display:block;border-bottom:0;position:relative}.hs:hover{background:var(--sk-sand,#F4EFEB)}.hs:hover::after{content:"+";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--sk-sage,#8FA89B);font-size:18px}
+.seg{display:inline-flex;background:var(--sk-sand,#F4EFEB);border-radius:9999px;padding:4px;gap:2px}.seg button{height:34px;padding:0 14px;border:0;border-radius:9999px;background:transparent;color:var(--sk-ink-2,#4A5550);font:inherit;font-size:13px;cursor:pointer}.seg button.on{background:#fff;color:var(--sk-deep,#284636);font-weight:600;box-shadow:0 1px 3px rgba(40,70,54,.12)}
+
+.dhead{text-align:center;padding:10px 4px;border-bottom:1px solid var(--sk-border,#E5E0D8);border-inline-start:1px solid #F0EDE9;display:flex;flex-direction:column;align-items:center;gap:2px}
+.dhead strong{font-size:13px;font-weight:600}
+.dnum{width:32px;height:32px;border-radius:9999px;display:inline-flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;line-height:1}
+.dnum.today{background:var(--sk-primary,#3F5E4D);color:#fff}
+.dsub{font-size:11px;color:var(--sk-ink-3,#6B7770);white-space:nowrap}
+.dsub.off{color:var(--sk-ink-2,#4A5550);background:var(--sk-idle-bg,#ECEAE6);border-radius:9999px;padding:0 8px}
+.offcol{position:absolute;inset:0;z-index:1;background:repeating-linear-gradient(135deg,#F4F2EE 0 6px,#ECE9E3 6px 12px);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:14px;gap:2px;font-size:12px;color:var(--sk-ink-2,#4A5550);text-align:center}
+.offcol b{font-size:13px}
+.b>*{white-space:normal!important;line-height:1.2}
+</style>
+</helmet>
+<div style="display:grid;grid-template-columns:240px minmax(0,1fr);min-height:1180px">
+<aside class="side" style="background:var(--sk-sand,#F4EFEB);padding:24px 16px;display:flex;flex-direction:column;gap:6px;border-inline-end:1px solid var(--sk-border,#E5E0D8)">
+    <div style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px;color:var(--sk-deep,#284636);padding:0 10px 20px"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D)">spa</span>سكينة</div>
+    <a href="admin-profile-web.dc.html"><span class="material-symbols-outlined">badge</span>ملفي المهني</a>
+    <a href="admin-clients-web.dc.html"><span class="material-symbols-outlined">group</span>العملاء</a>
+    <a href="admin-calendar.dc.html"><span class="material-symbols-outlined">calendar_month</span>التقويم</a>
+    <a href="admin-bookings.dc.html"><span class="material-symbols-outlined">receipt_long</span>الحجوزات والإيصالات</a>
+    <a href="admin-referral-web.dc.html"><span class="material-symbols-outlined">link</span>روابط الإحالة</a>
+    <a href="admin-billing-web.dc.html"><span class="material-symbols-outlined">payments</span>العمولة والفواتير</a>
+    <a href="admin-availability.dc.html" class="on"><span class="material-symbols-outlined">schedule</span>أوقات العمل</a>
+    <a href="admin-settings.dc.html"><span class="material-symbols-outlined">settings</span>الإعدادات والسياسات</a>
+    <a href="Main.dc.html" style="margin-top:auto"><span class="material-symbols-outlined">logout</span>تسجيل الخروج</a>
+  </aside>
+<main style="padding:32px 36px;display:flex;flex-direction:column;gap:20px;min-width:0">
+<!--stmt-banner--><sc-if value="{{bnShow}}" hint-placeholder-val="{{true}}"><div role="status" style="display:flex;gap:12px;align-items:flex-start;border-radius:16px;padding:14px 16px;{{bnStyle}}"><span class="material-symbols-outlined" style="margin-top:2px">{{bnIcon}}</span><div style="flex:1;min-width:0"><strong style="display:block;font-size:15px">{{bnTitle}}</strong><span style="font-size:14px">{{bnText}}</span></div><a href="admin-billing-web.dc.html#statement" style="flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border-radius:9999px;background:var(--sk-deep,#284636);color:var(--sk-canvas,#FAF8F5);font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap">{{bnCta}}</a></div></sc-if><!--/stmt-banner-->
+<div>
+  <a href="admin-availability.dc.html" class="lnk" style="margin-bottom:10px"><span class="material-symbols-outlined" style="font-size:18px">arrow_forward</span>العودة إلى أوقات العمل</a>
+  <h1 style="margin:0 0 6px;font-size:28px;font-weight:600">الإجازات والحظر</h1>
+  <p class="muted" style="margin:0;font-size:15px;max-width:640px">أغلقي يوماً كاملاً أو فترة من اليوم. المواعيد المتاحة في هذه الفترة تختفي من صفحة الحجز فوراً، ولا يمكن إغلاق وقت فيه جلسة محجوزة.</p>
+</div>
+<sc-if value="{{toast}}" hint-placeholder-val="{{false}}"><div role="status" style="display:flex;gap:10px;align-items:center;background:var(--sk-mint,#E7EFEA);color:var(--sk-deep,#284636);border-radius:14px;padding:12px 16px;font-size:14px"><span class="material-symbols-outlined">check_circle</span><span>{{toast}}</span></div></sc-if>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start">
+<div style="display:flex;flex-direction:column;gap:18px;min-width:0">
+  <section class="card" style="padding:22px;display:flex;flex-direction:column;gap:12px">
+    <div><strong style="font-size:16px">الإجازة الأسبوعية</strong><p class="muted" style="margin:2px 0 0;font-size:13px">أيام تتكرر كل أسبوع. لا تظهر لها مواعيد، ولا يمكن إضافة مواعيد فيها.</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap" role="group" aria-label="أيام الإجازة الأسبوعية"><sc-for list="{{weekdays}}" as="w"><button type="button" class="{{w.cls}}" aria-pressed="{{w.on}}" onClick="{{w.pick}}">{{w.t}}</button></sc-for></div>
+    <sc-if value="{{wkErr}}" hint-placeholder-val="{{false}}"><p role="alert" style="margin:0;color:var(--sk-bad-fg,#7A2F26);background:var(--sk-bad-bg,#F4DFDA);border-radius:12px;padding:10px 12px;font-size:13px">{{wkErr}}</p></sc-if>
+  </section>
+  <section class="card" style="padding:22px;display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:16px">اختاري اليوم من التقويم</strong><span class="muted" style="font-size:12px">{{heatTitle}}</span></div>
+    <div class="sk-dow"><sc-for list="{{dowNames}}" as="n"><span>{{n}}</span></sc-for></div>
+    <div class="sk-grid7"><sc-for list="{{heat}}" as="h"><button type="button" class="{{h.cls}}" aria-label="{{h.aria}}" aria-pressed="{{h.on}}" onClick="{{h.pick}}">{{h.num}}</button></sc-for></div>
+    <div class="sk-legend"><span><i style="background:#E7EFEA"></i>1–2</span><span><i style="background:#CFE0D6"></i>3–4</span><span><i style="background:#B2CDBE"></i>5 أو أكثر</span><span><i style="background:var(--sk-sand,#F4EFEB);border:1px solid #E5E0D8"></i>بدون مواعيد</span><span><i style="background:repeating-linear-gradient(135deg,#ECEAE6 0 2px,#E2DFD9 2px 4px)"></i>إجازة</span></div>
+  </section>
+  <section class="card" style="padding:22px;display:flex;flex-direction:column;gap:12px">
+    <strong style="font-size:16px">الإجازات والحظر القادمة</strong>
+    <sc-for list="{{offRows}}" as="o"><div style="display:flex;gap:12px;align-items:center;background:#F6F4F0;border-radius:14px;padding:12px 16px"><span class="material-symbols-outlined" style="color:var(--sk-ink-3,#6B7770)">{{o.icon}}</span><div style="flex:1;min-width:0"><strong style="font-size:14px">{{o.t}}</strong><div class="muted" style="font-size:13px"><span dir="ltr">{{o.when}}</span> · {{o.reason}}</div></div><button type="button" class="btn btn-ghost" style="min-height:36px;padding:0 14px;font-size:13px" onClick="{{o.undo}}">إزالة</button></div></sc-for>
+    <sc-if value="{{noOffRows}}" hint-placeholder-val="{{false}}"><div style="background:var(--sk-sand,#F4EFEB);border-radius:14px;padding:18px;font-size:14px;color:var(--sk-ink-2,#4A5550)">لا توجد إجازات أو أوقات محظورة قادمة. أضيفي واحدة من النموذج.</div></sc-if>
+    <p class="muted" style="margin:0;font-size:12px">عند إزالة إجازة أو حظر تعود مواعيدها المتاحة للظهور في صفحة الحجز.</p>
+  </section>
+</div>
+<aside class="card" style="padding:22px;display:flex;flex-direction:column;gap:14px;position:sticky;top:24px">
+  <strong style="font-size:18px">إضافة إجازة أو حظر</strong>
+  <div class="sk-seg" role="tablist" aria-label="النوع" style="align-self:flex-start"><button type="button" role="tab" aria-selected="{{ariaDay}}" class="{{dayCls}}" onClick="{{setDay}}">يوم كامل</button><button type="button" role="tab" aria-selected="{{ariaRange}}" class="{{rangeCls}}" onClick="{{setRange}}">فترة من اليوم</button></div>
+  <form onSubmit="{{submit}}" novalidate style="display:flex;flex-direction:column;gap:12px">
+    <div><label class="lbl" for="o-day">اليوم <span style="color:var(--sk-clay-deep,#9A5234)">*</span></label><div class="dd"><button type="button" id="o-day" class="dd-btn sel" style="width:100%" aria-haspopup="listbox" aria-expanded="{{ddx_o_day}}" onClick="{{ddt_o_day}}" onKeyDown="{{ddk_o_day}}">{{ddl_o_day}}</button><sc-if value="{{ddo_o_day}}" hint-placeholder-val="{{false}}"><div role="listbox" class="dd-list"><sc-for list="{{ddi_o_day}}" as="o"><div role="option" aria-selected="{{o.on}}" class="{{o.cls}}" onClick="{{o.pick}}">{{o.t}}</div></sc-for></div></sc-if></div></div>
+    <sc-if value="{{isRange}}" hint-placeholder-val="{{false}}"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div><label class="lbl" for="o-from">من <span style="color:var(--sk-clay-deep,#9A5234)">*</span></label><div class="dd"><button type="button" id="o-from" class="dd-btn sel" style="width:100%" aria-haspopup="listbox" aria-expanded="{{ddx_o_from}}" onClick="{{ddt_o_from}}" onKeyDown="{{ddk_o_from}}">{{ddl_o_from}}</button><sc-if value="{{ddo_o_from}}" hint-placeholder-val="{{false}}"><div role="listbox" class="dd-list"><sc-for list="{{ddi_o_from}}" as="o"><div role="option" aria-selected="{{o.on}}" class="{{o.cls}}" onClick="{{o.pick}}">{{o.t}}</div></sc-for></div></sc-if></div></div>
+      <div><label class="lbl" for="o-to">إلى <span style="color:var(--sk-clay-deep,#9A5234)">*</span></label><div class="dd"><button type="button" id="o-to" class="dd-btn sel" style="width:100%" aria-haspopup="listbox" aria-expanded="{{ddx_o_to}}" onClick="{{ddt_o_to}}" onKeyDown="{{ddk_o_to}}">{{ddl_o_to}}</button><sc-if value="{{ddo_o_to}}" hint-placeholder-val="{{false}}"><div role="listbox" class="dd-list"><sc-for list="{{ddi_o_to}}" as="o"><div role="option" aria-selected="{{o.on}}" class="{{o.cls}}" onClick="{{o.pick}}">{{o.t}}</div></sc-for></div></sc-if></div></div>
+    </div></sc-if>
+    <div><label class="lbl" for="o-reason">السبب (لا يظهر للعملاء)</label><div class="dd"><button type="button" id="o-reason" class="dd-btn sel" style="width:100%" aria-haspopup="listbox" aria-expanded="{{ddx_o_reason}}" onClick="{{ddt_o_reason}}" onKeyDown="{{ddk_o_reason}}">{{ddl_o_reason}}</button><sc-if value="{{ddo_o_reason}}" hint-placeholder-val="{{false}}"><div role="listbox" class="dd-list"><sc-for list="{{ddi_o_reason}}" as="o"><div role="option" aria-selected="{{o.on}}" class="{{o.cls}}" onClick="{{o.pick}}">{{o.t}}</div></sc-for></div></sc-if></div></div>
+    <sc-if value="{{impactOpen}}" hint-placeholder-val="{{false}}"><div style="background:var(--sk-mint,#E7EFEA);color:var(--sk-deep,#284636);border-radius:12px;padding:10px 12px;font-size:13px;display:flex;gap:8px;align-items:flex-start"><span class="material-symbols-outlined" style="font-size:18px">visibility_off</span><span>{{impactOpen}}</span></div></sc-if>
+    <sc-if value="{{impactBooked}}" hint-placeholder-val="{{false}}"><div role="alert" style="background:var(--sk-review-bg,#F4E3D9);color:var(--sk-clay-ink,#7A3F22);border-radius:12px;padding:10px 12px;font-size:13px;display:flex;gap:8px;align-items:flex-start"><span class="material-symbols-outlined" style="font-size:18px">warning</span><span>{{impactBooked}} <a href="admin-bookings.dc.html" style="font-weight:600;color:inherit">فتح الحجوزات</a></span></div></sc-if>
+    <sc-if value="{{err}}" hint-placeholder-val="{{false}}"><p role="alert" style="margin:0;color:var(--sk-bad-fg,#7A2F26);background:var(--sk-bad-bg,#F4DFDA);border-radius:12px;padding:10px 12px;font-size:13px">{{err}}</p></sc-if>
+    <button type="submit" class="btn" style="width:100%">{{submitText}}</button>
+  </form>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1180}}'>
+class Component extends DCLogic {
+constructor(p){
+ super(p);
+ let d=SK.NOW.d+1; for(let i=0;i<14&&SK.isOff(d);i++) d++;
+ this.state={type:'day',d:String(d),from:'10:00',to:'11:00',reason:SK.REASONS[0],err:'',toast:'',wkErr:''};
+}
+componentDidMount(){ this.off=SK.on(()=>this.forceUpdate()); SK.dd.bind(this); }
+componentWillUnmount(){ if(this.off)this.off(); SK.dd.unbind(this); if(this.tt)clearTimeout(this.tt); }
+say(t){ this.setState({toast:t}); if(this.tt)clearTimeout(this.tt); this.tt=setTimeout(()=>this.setState({toast:''}),6000); }
+renderVals(){ return Object.assign(this.__rv0(), SK.bannerVals()); }
+__rv0(){
+ const S=SK.get(), F=SK.fmt, D=SK.dd, st=this.state, N=SK.NOW.d;
+ const mins=(v)=>(+String(v).slice(0,2))*60+(+String(v).slice(3));
+ const lab=(m)=>m===1440?'12 ص (نهاية اليوم)':F.short(m);
+ const dayOpts=[]; for(let d=N;d<28;d++) dayOpts.push({v:String(d),t:F.dayLong(d)+(d===N?' (اليوم)':'')+(SK.isOff(d)?' · إجازة':'')});
+ const fromOpts=[]; for(let m=6*60;m<=23*60+45;m+=15) fromOpts.push({v:('0'+Math.floor(m/60)).slice(-2)+':'+('0'+(m%60)).slice(-2),t:F.short(m)});
+ const toOpts=[]; for(let m=6*60+15;m<=24*60;m+=15) toOpts.push({v:('0'+Math.floor(m/60)).slice(-2)+':'+('0'+(m%60)).slice(-2),t:lab(m)});
+ const reasonOpts=SK.REASONS.map(r=>({v:r,t:r}));
+ const dd=Object.assign({},
+  D.hole('o-day',dayOpts,st.d,(v)=>this.setState({d:v,err:''})),
+  D.hole('o-from',fromOpts,st.from,(v)=>this.setState({from:v,err:''})),
+  D.hole('o-to',toOpts,st.to,(v)=>this.setState({to:v,err:''})),
+  D.hole('o-reason',reasonOpts,st.reason,(v)=>this.setState({reason:v})));
+ const all=st.type==='day', d=+st.d, s=mins(st.from), e=mins(st.to);
+ let impactOpen='', impactBooked='';
+ if(all||e>s){ const im=SK.offImpact(d,all,s,e);
+  if(im.booked.length) impactBooked='لديك '+(im.booked.length===1?'جلسة محجوزة':im.booked.length+' جلسات محجوزة')+' في هذه الفترة ('+im.booked.map(x=>F.short(x.s)).join('، ')+'). لا يمكن الإغلاق قبل إلغاء الحجز.';
+  else if(im.open) impactOpen='سيُخفى '+(im.open===1?'موعد متاح واحد':im.open===2?'موعدان متاحان':im.open+' مواعيد متاحة')+' عن العملاء.';
+ }
+ const heat=SK.heat(d,(x)=>{ if(x>=N) this.setState({d:String(x),err:''}); });
+ const WD=[0,1,2,3,4,5,6].map(i=>F.dayName(i));
+ const weekdays=WD.map((t,i)=>{ const on=S.weekOff.indexOf(i)>=0; return {t,on:String(on),cls:'sk-chip'+(on?' on':''),pick:()=>{
+   const next=on?S.weekOff.filter(x=>x!==i):S.weekOff.concat([i]);
+   const r=SK.setWeekOff(next); if(!r.ok){ this.setState({wkErr:r.error}); return; }
+   this.setState({wkErr:''}); this.say(on?'أصبح يوم '+t+' يوم عمل، وعادت مواعيده المتاحة.':'أصبح يوم '+t+' إجازة أسبوعية.'); }}; });
+ const rows=SK.offList().filter(o=>o.d>=N).map(o=>({icon:o.all?'event_busy':'block',t:F.dayLong(o.d),when:o.all?'يوم كامل':F.range(o.s,o.e-o.s),reason:o.reason,
+   undo:()=>{ const r=SK.removeOff(o.id); if(r.ok) this.say('تمت إزالة الإجازة'+(r.back?'، وعادت '+r.back+(r.back===1?' موعد':' مواعيد')+' متاحة للحجز.':'.')); }}));
+ return Object.assign({},dd,heat,{
+  toast:st.toast,err:st.err,wkErr:st.wkErr,weekdays,offRows:rows,noOffRows:!rows.length,
+  ariaDay:String(all),ariaRange:String(!all),isRange:!all,dayCls:all?'on':'',rangeCls:all?'':'on',
+  setDay:()=>this.setState({type:'day',err:''}),setRange:()=>this.setState({type:'range',err:''}),
+  impactOpen,impactBooked,submitText:all?'حفظ الإجازة':'حفظ الحظر',
+  submit:(ev)=>{ if(ev&&ev.preventDefault)ev.preventDefault();
+    const r=SK.addOff({d,all,s,e,reason:st.reason});
+    if(!r.ok){ this.setState({err:r.error}); return; }
+    this.setState({err:''});
+    this.say((all?'تمت إضافة إجازة '+F.dayLong(d):'تم حظر '+F.dayLong(d)+' · '+F.range(s,e-s))+(r.hidden?'. أُخفي '+r.hidden+(r.hidden===1?' موعد متاح':' مواعيد متاحة')+' عن صفحة الحجز.':'.')); }
+ });
+}
+}
+</script>
+</body>
+</html>

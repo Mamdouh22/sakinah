@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>حجز ملغي</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../../prototype-reference/sakina.css">
+<script src="../../prototype-reference/sakina-store.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&family=Noto+Sans:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:var(--sk-canvas,#FAF8F5);color:var(--sk-ink,#1C2520);font-family:'Noto Sans Arabic','Noto Sans',system-ui,sans-serif;line-height:1.6}
+a{color:var(--sk-primary,#3F5E4D)}
+.material-symbols-outlined{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:22px;line-height:1;direction:ltr;display:inline-block;white-space:nowrap;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1200px;margin:0 auto;padding:0 48px}
+.muted{color:var(--sk-ink-2,#4A5550)}
+.card{background:#fff;border:1px solid var(--sk-border,#E5E0D8);border-radius:24px;padding:28px}
+.lbl{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
+.field{width:100%;box-sizing:border-box;height:52px;border-radius:16px;border:1px solid var(--sk-field,#C2C8C2);background:#fff;padding:0 16px;font:inherit;font-size:16px;color:var(--sk-ink,#1C2520)}
+.hint{font-size:13px;color:var(--sk-ink-2,#4A5550);margin-top:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 28px;border-radius:9999px;background:var(--sk-primary,#3F5E4D);color:var(--sk-canvas,#FAF8F5);font-weight:600;font-size:16px;text-decoration:none;border:0;font-family:inherit;cursor:pointer}
+.btn-ghost{background:#fff;color:var(--sk-primary,#3F5E4D);border:1.5px solid var(--sk-primary,#3F5E4D)}
+.pill{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:9999px;font-size:14px;font-weight:600}
+.step{display:flex;gap:16px;align-items:flex-start;padding-bottom:24px}
+.dot{width:36px;height:36px;border-radius:9999px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1.5px solid var(--sk-field,#C2C8C2);background:#fff;color:var(--sk-ink-3,#6B7770)}
+.dot-done{background:var(--sk-sage,#8FA89B);border-color:var(--sk-sage,#8FA89B);color:#fff}
+.dot-now{background:var(--sk-primary,#3F5E4D);border-color:var(--sk-primary,#3F5E4D);color:#fff}
+.dot-bad{background:var(--sk-clay,#C47B5A);border-color:var(--sk-clay,#C47B5A);color:#fff}
+.chip{display:inline-flex;align-items:center;height:32px;padding:0 14px;border-radius:9999px;border:1px solid var(--sk-field,#C2C8C2);background:#fff;color:var(--sk-ink-2,#4A5550);font-size:13px;text-decoration:none}
+.chip.on{background:var(--sk-primary,#3F5E4D);border-color:var(--sk-primary,#3F5E4D);color:#fff}
+.side a{display:flex;align-items:center;gap:12px;height:44px;padding:0 14px;border-radius:14px;color:var(--sk-ink-2,#4A5550);text-decoration:none;font-size:15px}
+.side a.on{background:#fff;color:var(--sk-deep,#284636);font-weight:600;border:1px solid var(--sk-border,#E5E0D8)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid var(--sk-border,#E5E0D8);font-size:15px}
+</style>
+</helmet>
+<div>
+<header style="border-bottom:1px solid var(--sk-border,#E5E0D8)"><div class="wrap" style="display:flex;align-items:center;justify-content:space-between;height:80px"><a href="Main.dc.html" style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:20px;color:var(--sk-deep,#284636);text-decoration:none"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D)">spa</span>سكينة</a><div style="display:flex;gap:20px;align-items:center"><a href="track-web.dc.html" class="btn btn-ghost" style="min-height:44px;padding:0 20px;font-size:15px">بحث بكود آخر</a><a href="Main.dc.html" class="btn btn-ghost" style="min-height:44px;padding:0 20px;font-size:15px">العودة للرئيسية</a></div></div></header><div class="wrap" style="padding-top:16px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:1px dashed var(--sk-field,#C2C8C2);border-radius:16px;padding:8px 14px"><span class="muted" style="font-size:12px">معاينة حالات الحجز (للمراجعة فقط):</span><a href="status-web.dc.html" class="chip">قيد المراجعة</a><a href="status-confirmed-web.dc.html" class="chip">مؤكد</a><a href="status-rejected-web.dc.html" class="chip">إيصال غير مطابق</a><a href="status-expired-web.dc.html" class="chip">انتهت المهلة</a><a href="status-cancelled-web.dc.html" class="chip on">ملغي</a></div></div><div class="wrap" style="padding-top:28px;padding-bottom:64px;display:flex;flex-direction:column;gap:28px">
+<sc-if value="{{mismatch}}" hint-placeholder-val="{{false}}"><div role="status" style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--sk-sand,#F4EFEB);border:1px dashed var(--sk-field,#C2C8C2);border-radius:16px;padding:12px 16px;font-size:14px"><span>هذه معاينة لحالة «{{ownLabel}}». حالة حجزك الفعلية الآن: <strong>{{realLabel}}</strong>.</span><a href="{{realHref}}" class="btn btn-ghost" style="min-height:38px;padding:0 16px;font-size:14px">عرض حالتي الفعلية</a></div></sc-if><div style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap"><div><div class="muted" style="font-size:15px">كود الحجز</div><div dir="ltr" style="font-size:36px;font-weight:600;letter-spacing:.06em;color:var(--sk-deep,#284636)">{{code}}</div></div><span class="pill" style="background:var(--sk-idle-bg,#ECEAE6);color:var(--sk-ink-2,#4A5550)"><span class="material-symbols-outlined" style="font-size:18px">cancel</span>ملغي</span></div>
+<section style="display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;align-items:start">
+<div class="card" style="display:flex;flex-direction:column;gap:20px"><div><h1 style="margin:0 0 6px;font-size:26px;font-weight:600">تم إلغاء الحجز</h1><p class="muted" style="margin:0;font-size:16px">أرسلنا تأكيد الإلغاء إلى بريدك الإلكتروني. الاسترداد (إن وُجد) يتم وفق سياسة الأخصائية.</p></div><ol style="list-style:none;margin:0;padding:0"><li class="step"><span class="dot dot-done"><span class="material-symbols-outlined" style="font-size:20px">check</span></span><div><div style="font-weight:600">طلب الجلسة</div><div class="muted" style="font-size:14px">{{createdAt}}</div></div></li><li class="step"><span class="dot dot-done"><span class="material-symbols-outlined" style="font-size:20px">check</span></span><div><div style="font-weight:600">رفع إيصال الدفع</div><div class="muted" style="font-size:14px">تم الرفع</div></div></li><li class="step"><span class="dot dot-done"><span class="material-symbols-outlined" style="font-size:20px">check</span></span><div><div style="font-weight:600">تأكيد الدفع</div><div class="muted" style="font-size:14px">الاثنين 9 نوفمبر</div></div></li><li class="step" style="padding-bottom:0"><span class="dot dot-bad"><span class="material-symbols-outlined" style="font-size:20px">close</span></span><div><div style="font-weight:600">إلغاء الحجز</div><div class="muted" style="font-size:14px">تم الإلغاء اليوم · الاسترداد: [حالة الاسترداد]</div></div></li></ol></div>
+<aside style="display:flex;flex-direction:column;gap:20px"><div class="card" style="display:flex;flex-direction:column;gap:14px;background:var(--sk-sand,#F4EFEB)"><div style="font-weight:600">تريدين موعداً آخر؟</div><a href="slots-web.dc.html" class="btn" style="min-height:48px;font-size:15px">احجزي موعداً جديداً</a></div><div class="card" style="display:flex;flex-direction:column;gap:12px"><h2 style="margin:0;font-size:18px;font-weight:600">تفاصيل الجلسة</h2>
+<div style="font-size:15px;display:flex;gap:10px;align-items:center"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D)">event_available</span>{{when}}</div>
+<div style="font-size:15px;display:flex;gap:10px;align-items:center"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D)">person</span>مع [اسم الأخصائية] · {{typeText}} · [سعر الجلسة]</div>
+<a href="policy-web.dc.html" style="font-size:15px;font-weight:600;text-decoration:none;margin-top:4px">سياسة الإلغاء والاسترداد ←</a></div></aside></section></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1200}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={file:'',size:0,err:'',info:''};}
+componentDidMount(){ this.off=SK.on(()=>this.forceUpdate()); }
+componentWillUnmount(){ if(this.off)this.off(); }
+renderVals(){
+ const S=SK.get(), F=SK.fmt, st=this.state, OWN='cancelled', AC=false;
+ const b=SK.booking(S.last), sl=b?SK.slot(b.slot):null;
+ const P=AC?{awaiting:'pay-account-web.dc.html',review:'status-account-web.dc.html',confirmed:'status-account-confirmed-web.dc.html',rejected:'status-account-rejected-web.dc.html',expired:'status-account-expired-web.dc.html',cancelled:'status-account-cancelled-web.dc.html'}:{awaiting:'pay-web.dc.html',review:'status-web.dc.html',confirmed:'status-confirmed-web.dc.html',rejected:'status-rejected-web.dc.html',expired:'status-expired-web.dc.html',cancelled:'status-cancelled-web.dc.html'};
+ const L={awaiting:'بانتظار الدفع',review:'قيد المراجعة',confirmed:'مؤكد',rejected:'إيصال غير مطابق',expired:'انتهت المهلة',cancelled:'ملغي'};
+ const real=b?b.st:OWN;
+ return {
+  code:b?b.code:'—',when:sl?F.dayLong(sl.d)+' · '+F.short(sl.s):'—',createdAt:b?b.createdAt:'—',typeText:b&&b.type==='couple'?'زوجية':'فردية',
+  mismatch:!!b&&real!==OWN,ownLabel:L[OWN],realLabel:L[real]||'',realHref:P[real]||P.review,
+  hasFile:!!st.file,fileName:st.file,err:st.err,info:st.info,
+  onFile:(e)=>{ const f=e.target.files&&e.target.files[0]; if(!f){this.setState({file:'',size:0,err:''});return;}
+    const er=SK.v.file(f.name,f.size); if(er){ e.target.value=''; this.setState({file:'',size:0,err:er}); return; }
+    this.setState({file:f.name,size:f.size,err:'',info:''}); },
+  resend:()=>{ if(!b){return;} const er=SK.v.file(st.file,st.size); if(er){this.setState({err:er});return;}
+    const r=SK.attachReceipt(b.id,st.file); if(!r.ok){this.setState({err:r.error});return;}
+    this.setState({info:'تم إرسال الإيصال الجديد للمراجعة.',err:''});
+    setTimeout(()=>{ const a=document.getElementById('go-review'); if(a&&a.click)a.click(); },900); }
+ };
+}
+}
+</script>
+</body>
+</html>

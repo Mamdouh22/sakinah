@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>إعدادات الحساب</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../../prototype-reference/sakina.css">
+<script src="../../prototype-reference/sakina-store.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&family=Noto+Sans:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:var(--sk-canvas,#FAF8F5);color:var(--sk-ink,#1C2520);font-family:'Noto Sans Arabic','Noto Sans',system-ui,sans-serif;line-height:1.6}
+a{color:var(--sk-primary,#3F5E4D)}
+.material-symbols-outlined{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:22px;line-height:1;direction:ltr;display:inline-block;white-space:nowrap;-webkit-font-smoothing:antialiased}
+.side a{display:flex;align-items:center;gap:12px;height:44px;padding:0 14px;border-radius:14px;color:var(--sk-ink-2,#4A5550);text-decoration:none;font-size:15px}
+.side a.on{background:#fff;color:var(--sk-deep,#284636);font-weight:600;border:1px solid var(--sk-border,#E5E0D8)}
+.card{background:#fff;border:1px solid var(--sk-border,#E5E0D8);border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 26px;border-radius:9999px;background:var(--sk-primary,#3F5E4D);color:var(--sk-canvas,#FAF8F5);font-weight:600;font-size:16px;text-decoration:none}
+.btn-ghost{background:#fff;color:var(--sk-primary,#3F5E4D);border:1.5px solid var(--sk-primary,#3F5E4D)}
+.muted{color:var(--sk-ink-2,#4A5550)}
+.lbl{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
+.field{width:100%;box-sizing:border-box;height:52px;border-radius:16px;border:1px solid var(--sk-field,#C2C8C2);background:#fff;padding:0 16px;font:inherit;font-size:16px;color:var(--sk-ink,#1C2520)}
+.hint{font-size:13px;color:var(--sk-ink-2,#4A5550);margin-top:4px}
+.toggle{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid var(--sk-border,#E5E0D8);font-size:15px}
+.toggle input{accent-color:var(--sk-primary,#3F5E4D);width:22px;height:22px;flex-shrink:0}
+.h2{margin:0;font-size:20px;font-weight:600}
+</style>
+</helmet>
+<div style="display:grid;grid-template-columns:260px minmax(0,1fr);min-height:1300px">
+  <aside class="side" style="background:var(--sk-sand,#F4EFEB);padding:24px 16px;display:flex;flex-direction:column;gap:6px;border-inline-end:1px solid var(--sk-border,#E5E0D8)">
+    <a href="client-profile-web.dc.html" style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:20px;color:var(--sk-deep,#284636);padding:0 10px 16px;height:auto"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D)">spa</span>سكينة</a>
+    <div style="display:flex;gap:12px;align-items:center;padding:0 10px 18px"><div aria-hidden="true" style="width:44px;height:44px;border-radius:9999px;background:var(--sk-sage,#8FA89B);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600">ن</div><div><div style="font-weight:600;font-size:15px">نورهان ح.</div><div dir="ltr" style="font-size:13px;color:var(--sk-primary,#3F5E4D)">@nourhan.h</div></div></div>
+    <a href="client-profile-web.dc.html"><span class="material-symbols-outlined">home</span>ملفي</a>
+    <a href="therapists-account-web.dc.html"><span class="material-symbols-outlined">add_circle</span>حجز جلسة جديدة</a>
+    <a href="favorites-account-web.dc.html"><span class="material-symbols-outlined">favorite</span>المفضلة</a>
+    <a href="status-account-web.dc.html"><span class="material-symbols-outlined">event_available</span>جلستي القادمة</a>
+    <a href="client-profile-web.dc.html#notes"><span class="material-symbols-outlined">sticky_note_2</span>ملاحظات الأخصائية</a>
+    <a href="client-profile-web.dc.html#history"><span class="material-symbols-outlined">history</span>سجل الحجوزات</a>
+    <a href="account-settings-web.dc.html" class="on"><span class="material-symbols-outlined">manage_accounts</span>إعدادات الحساب</a>
+    <a href="Main.dc.html" style="margin-top:auto"><span class="material-symbols-outlined">logout</span>تسجيل الخروج</a>
+  </aside>
+
+  <main style="padding:36px 44px 64px;display:flex;flex-direction:column;gap:28px;min-width:0">
+    <div>
+      <h1 style="margin:0 0 8px;font-size:34px;font-weight:600">إعدادات الحساب</h1>
+      <p class="muted" style="margin:0;font-size:16px">حدّثي بياناتك وطريقة التواصل معك وكلمة المرور.</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start">
+      <form class="card" aria-label="البيانات الشخصية">
+        <h2 class="h2">البيانات الشخصية</h2>
+        <div><label class="lbl" for="n">الاسم</label><input id="n" class="field" type="text" style="{{s_n}}" value="{{v_n}}" onInput="{{i_n}}" onBlur="{{b_n}}" aria-invalid="{{a_n}}"><sc-if value="{{e_n}}" hint-placeholder-val="{{false}}"><div id="err-n" role="alert" style="font-size:13px;color:var(--sk-bad-fg,#7A2F26);margin-top:6px;width:100%">{{e_n}}</div></sc-if></div>
+        <div><label class="lbl" for="e">البريد الإلكتروني</label><input id="e" class="field" type="email" dir="ltr" style="text-align:start;{{s_e}}" value="{{v_e}}" onInput="{{i_e}}" onBlur="{{b_e}}" aria-invalid="{{a_e}}"><sc-if value="{{e_e}}" hint-placeholder-val="{{false}}"><div id="err-e" role="alert" style="font-size:13px;color:var(--sk-bad-fg,#7A2F26);margin-top:6px;width:100%">{{e_e}}</div></sc-if><div class="hint" style="display:flex;gap:6px;align-items:center"><span class="material-symbols-outlined" style="font-size:16px;color:var(--sk-primary,#3F5E4D)">verified</span>البريد مؤكَّد · عليه يصلك رابط الجلسة. عند تغييره نرسل رسالة تأكيد للعنوان الجديد.</div></div>
+        <div><label class="lbl" for="m">رقم الموبايل</label><input id="m" class="field" type="tel" dir="ltr" style="text-align:start;{{s_m}}" value="{{v_m}}" onInput="{{i_m}}" onBlur="{{b_m}}" aria-invalid="{{a_m}}"><sc-if value="{{e_m}}" hint-placeholder-val="{{false}}"><div id="err-m" role="alert" style="font-size:13px;color:var(--sk-bad-fg,#7A2F26);margin-top:6px;width:100%">{{e_m}}</div></sc-if><div class="hint">للتواصل وتسجيل الدخول فقط.</div></div>
+        <div style="display:flex;gap:12px;align-items:center"><button type="button" onClick="{{sub_p}}" class="btn" style="border:0;font-family:inherit;cursor:pointer">حفظ التغييرات</button><sc-if value="{{ok_p}}" hint-placeholder-val="{{false}}"><span role="status" style="display:inline-flex;gap:6px;align-items:center;font-size:14px;color:var(--sk-deep,#284636)">تم الحفظ</span></sc-if><sc-if value="{{fe_p}}" hint-placeholder-val="{{false}}"><span role="alert" style="font-size:14px;color:var(--sk-bad-fg,#7A2F26)">{{fe_p}}</span></sc-if></div>
+      </form>
+
+      <form class="card" aria-label="تغيير كلمة المرور">
+        <h2 class="h2">تغيير كلمة المرور</h2>
+        <div><label class="lbl" for="p0">كلمة المرور الحالية</label><input id="p0" class="field" type="password" dir="ltr" autocomplete="current-password" style="{{s_p0}}" value="{{v_p0}}" onInput="{{i_p0}}" onBlur="{{b_p0}}" aria-invalid="{{a_p0}}"><sc-if value="{{e_p0}}" hint-placeholder-val="{{false}}"><div id="err-p0" role="alert" style="font-size:13px;color:var(--sk-bad-fg,#7A2F26);margin-top:6px;width:100%">{{e_p0}}</div></sc-if></div>
+        <div><label class="lbl" for="p1">كلمة المرور الجديدة</label><input id="p1" class="field" type="password" dir="ltr" autocomplete="new-password" style="{{s_p1}}" value="{{v_p1}}" onInput="{{i_p1}}" onBlur="{{b_p1}}" aria-invalid="{{a_p1}}"><sc-if value="{{e_p1}}" hint-placeholder-val="{{false}}"><div id="err-p1" role="alert" style="font-size:13px;color:var(--sk-bad-fg,#7A2F26);margin-top:6px;width:100%">{{e_p1}}</div></sc-if><div class="hint">8 أحرف على الأقل</div></div>
+        <div><label class="lbl" for="p2">تأكيد كلمة المرور الجديدة</label><input id="p2" class="field" type="password" dir="ltr" autocomplete="new-password" style="{{s_p2}}" value="{{v_p2}}" onInput="{{i_p2}}" onBlur="{{b_p2}}" aria-invalid="{{a_p2}}"><sc-if value="{{e_p2}}" hint-placeholder-val="{{false}}"><div id="err-p2" role="alert" style="font-size:13px;color:var(--sk-bad-fg,#7A2F26);margin-top:6px;width:100%">{{e_p2}}</div></sc-if></div>
+        <div><button type="button" onClick="{{sub_pw}}" class="btn btn-ghost" style="font-family:inherit;cursor:pointer">تحديث كلمة المرور</button><sc-if value="{{ok_pw}}" hint-placeholder-val="{{false}}"><span role="status" style="display:inline-flex;gap:6px;align-items:center;font-size:14px;color:var(--sk-deep,#284636)">تم تحديث كلمة المرور</span></sc-if><sc-if value="{{fe_pw}}" hint-placeholder-val="{{false}}"><span role="alert" style="font-size:14px;color:var(--sk-bad-fg,#7A2F26)">{{fe_pw}}</span></sc-if></div>
+      </form>
+
+      <section class="card" aria-label="الإشعارات">
+        <h2 class="h2">الإشعارات عبر البريد</h2>
+        <label class="toggle"><span><strong>رابط الجلسة وتأكيد الحجز</strong><br><span class="muted" style="font-size:13px">أساسي، لا يمكن إيقافه</span></span><input type="checkbox" checked disabled></label>
+        <label class="toggle"><span><strong>تذكير قبل الجلسة</strong><br><span class="muted" style="font-size:13px">قبلها بـ 24 ساعة وبساعة</span></span><input type="checkbox" checked></label>
+        <label class="toggle"><span><strong>تحديثات الدفع والإيصال</strong><br><span class="muted" style="font-size:13px">عند قبول الإيصال أو رفضه</span></span><input type="checkbox" checked></label>
+        <label class="toggle" style="border-bottom:0"><span><strong>نصائح ومحتوى من سكينة</strong><br><span class="muted" style="font-size:13px">رسائل قليلة، يمكن إيقافها في أي وقت</span></span><input type="checkbox"></label>
+      </section>
+
+      <section class="card" aria-label="اللغة والخصوصية">
+        <h2 class="h2">اللغة والخصوصية</h2>
+        <div><label class="lbl" for="lang">لغة الواجهة</label><div class="dd"><button type="button" id="lang" class="dd-btn field" aria-haspopup="listbox" aria-expanded="{{ddx_lang}}" onClick="{{ddt_lang}}" onKeyDown="{{ddk_lang}}">{{ddl_lang}}</button><sc-if value="{{ddo_lang}}" hint-placeholder-val="{{false}}"><div role="listbox" class="dd-list"><sc-for list="{{ddi_lang}}" as="o"><div role="option" aria-selected="{{o.on}}" class="{{o.cls}}" onClick="{{o.pick}}">{{o.t}}</div></sc-for></div></sc-if></div></div>
+        <div style="background:var(--sk-sand,#F4EFEB);border-radius:16px;padding:14px 16px;font-size:14px;display:flex;gap:10px;align-items:flex-start"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D)">lock</span><span>ملاحظاتك وإيصالاتك لا يراها غير الأخصائية المسؤولة عن حجزك.</span></div>
+        <div style="border-top:1px solid var(--sk-border,#E5E0D8);padding-top:18px;display:flex;flex-direction:column;gap:10px">
+          <h3 style="margin:0;font-size:16px;font-weight:600;color:var(--sk-clay-ink,#7A3F22)">حذف الحساب</h3>
+          <p class="muted" style="margin:0;font-size:14px">يُحذف ملفك وبياناتك الشخصية. الحجوزات القادمة يجب إلغاؤها أولاً وفق سياسة الإلغاء.</p>
+          <a href="account-delete-web.dc.html" class="btn btn-ghost" style="color:var(--sk-clay-ink,#7A3F22);border-color:var(--sk-clay,#C47B5A);width:fit-content">حذف حسابي</a>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1300}}'>
+class Component extends DCLogic {
+componentDidMount(){ SK.dd.bind(this); if(this.cdm0)this.cdm0(); }
+componentWillUnmount(){ SK.dd.unbind(this); if(this.cwu0)this.cwu0(); }
+renderVals(){ const o=this.renderVals0(); const D=SK.dd; return Object.assign({},o,Object.assign({},D.hole("lang",[{"v": "العربية", "t": "العربية"}, {"v": "English", "t": "English"}],D.val["lang"],()=>{}))); }
+
+constructor(p){super(p);this.state={v:{"n": "نورهان ح.", "e": "nourhan@example.com", "m": "01012345678", "p0": "", "p1": "", "p2": ""},t:{},sub:{},fe:{},ff:{},ok:{}};}
+cdm0(){ this.off=SK.on(()=>this.forceUpdate()); }
+cwu0(){ if(this.off)this.off(); }
+renderVals0(){
+const V=SK.v, st=this.state, v=st.v, RED="border-color:#9A5234;box-shadow:0 0 0 1px #9A5234";
+const E={"n":()=>(V.name(v.n)),"e":()=>(V.email(v.e)),"m":()=>(V.phone(v.m)),"p0":()=>(V.required(v.p0,'كلمة المرور الحالية')),"p1":()=>(V.password(v.p1)||((v.p1&&v.p1===v.p0)?'كلمة المرور الجديدة يجب أن تختلف عن الحالية.':'')),"p2":()=>(v.p2?V.same(v.p1,v.p2):'أكدي كلمة المرور الجديدة.')};
+const FM={"n": "p", "e": "p", "m": "p", "p0": "pw", "p1": "pw", "p2": "pw"};
+const err=(k)=>{ const e=E[k](); const sh=st.t[k]||st.sub[FM[k]]||(false); return sh?e:""; };
+const o={}; const OK=st.ok||{};
+Object.keys(E).forEach(k=>{ const e=err(k); o["e_"+k]=e; o["a_"+k]=String(!!e); o["s_"+k]=e?RED:""; o["v_"+k]=v[k]; o["b_"+k]=()=>this.setState({t:Object.assign({},st.t,{[k]:true})}); o["i_"+k]=(ev)=>{ const el=ev.target; const val=el.type==="checkbox"?el.checked:el.type==="file"?(el.files&&el.files[0]?el.files[0].name:""):el.value; let ff=st.ff; if(el.type==="file"){ const fl=el.files&&el.files[0]; const fe=fl?V.file(fl.name,fl.size):""; if(fe){ el.value=""; ff=Object.assign({},st.ff,{[k]:fe}); this.setState({v:Object.assign({},v,{[k]:""}),ff,t:Object.assign({},st.t,{[k]:true})}); return; } ff=Object.assign({},st.ff,{[k]:""}); } this.setState({ok:{},v:Object.assign({},v,{[k]:val}),ff,fe:Object.assign({},st.fe,{[FM[k]]:""}),t:el.type==="checkbox"?Object.assign({},st.t,{[k]:true}):st.t}); }; });
+Object.keys(o).filter(x=>x.indexOf("e_")===0).forEach(x=>{ const k=x.slice(2); if(st.ff[k]) { o[x]=st.ff[k]; o["a_"+k]="true"; o["s_"+k]=RED; } });
+o["fe_p"]=st.fe["p"]||""; o["ok_p"]=!!OK["p"];
+o["sub_p"]=(ev)=>{ if(ev&&ev.preventDefault)ev.preventDefault(); this.setState({sub:Object.assign({},st.sub,{["p"]:true})}); const bad=["n", "e", "m"].filter(k=>E[k]()||st.ff[k]); if(bad.length){ this.setState({fe:Object.assign({},st.fe,{["p"]:"راجعي الحقول المميّزة أدناه."})}); const el=document.getElementById(bad[0]); if(el&&el.focus)try{el.focus();}catch(x){} return; }  this.setState({ok:{p:true}}); setTimeout(()=>{ const a=document.getElementById("go-p"); if(a&&a.click)a.click(); },300); };
+o["fe_pw"]=st.fe["pw"]||""; o["ok_pw"]=!!OK["pw"];
+o["sub_pw"]=(ev)=>{ if(ev&&ev.preventDefault)ev.preventDefault(); this.setState({sub:Object.assign({},st.sub,{["pw"]:true})}); const bad=["p0", "p1", "p2"].filter(k=>E[k]()||st.ff[k]); if(bad.length){ this.setState({fe:Object.assign({},st.fe,{["pw"]:"راجعي الحقول المميّزة أدناه."})}); const el=document.getElementById(bad[0]); if(el&&el.focus)try{el.focus();}catch(x){} return; }  this.setState({ok:{pw:true},v:Object.assign({},v,{p0:'',p1:'',p2:''}),t:{},sub:{}}); setTimeout(()=>{ const a=document.getElementById("go-pw"); if(a&&a.click)a.click(); },300); };
+return o; } }
+</script>
+</body>
+</html>

@@ -1,0 +1,619 @@
+<title>Sakinah Design System</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: sticky section nav on the side, long documentation column, light "stage" panels that show the product exactly as built (RTL, Arabic, always light). */
+:root{
+  --bg:#F7F5F1; --surface:#FFFFFF; --surface-2:#EFEBE5; --fg:#1C2520; --fg-2:#4A5550; --line:#DDD8CF;
+  --accent:#3F5E4D; --accent-fg:#FFFFFF; --code-bg:#1C2520; --code-fg:#E7EFEA; --warn:#7A3F22; --warn-bg:#F4E3D9;
+  /* Product tokens: fixed, never themed. They are what the app ships. */
+  --p-primary:#3F5E4D; --p-deep:#284636; --p-sage:#8FA89B; --p-canvas:#FAF8F5; --p-sand:#F4EFEB; --p-border:#E5E0D8;
+  --p-ink:#1C2520; --p-ink-2:#4A5550; --p-ink-3:#6B7770; --p-field:#C2C8C2;
+  --p-clay:#C47B5A; --p-clay-deep:#9A5234; --p-clay-ink:#7A3F22;
+  --font-ui:'Noto Sans','Noto Sans Arabic',system-ui,sans-serif; --font-ar:'Noto Sans Arabic','Noto Sans',system-ui,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141A17; --surface:#1B2320; --surface-2:#222C28; --fg:#EAEFEC; --fg-2:#A9B6AF; --line:#2F3B36;
+  --accent:#9DC0AC; --accent-fg:#102019; --code-bg:#0E1311; --code-fg:#DCE8E1; --warn:#F2C9B3; --warn-bg:#3A2A22; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141A17; --surface:#1B2320; --surface-2:#222C28; --fg:#EAEFEC; --fg-2:#A9B6AF; --line:#2F3B36;
+  --accent:#9DC0AC; --accent-fg:#102019; --code-bg:#0E1311; --code-fg:#DCE8E1; --warn:#F2C9B3; --warn-bg:#3A2A22; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-ui);font-size:16px;line-height:1.65;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
+a{color:var(--accent)}
+.mso{font-family:'Material Symbols Outlined';font-weight:400;font-style:normal;font-size:22px;line-height:1;direction:ltr;display:inline-block;white-space:nowrap;-webkit-font-smoothing:antialiased;vertical-align:middle}
+.shell{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px;padding-block:40px 96px}
+nav.toc{position:sticky;top:calc(24px + env(safe-area-inset-top,0px));align-self:start;display:flex;flex-direction:column;gap:2px;font-size:14px}
+nav.toc .brand{font-weight:700;font-size:18px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+nav.toc .brand .mso{color:var(--accent)}
+nav.toc a{display:block;padding:7px 12px;border-radius:10px;color:var(--fg-2);text-decoration:none;border-inline-start:2px solid transparent}
+nav.toc a:hover{background:var(--surface-2);color:var(--fg)}
+nav.toc a:focus-visible,.btnx:focus-visible,.copy:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+nav.toc .grp{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-2);margin:18px 12px 4px;font-weight:600}
+main{min-width:0;display:flex;flex-direction:column;gap:72px}
+section{display:flex;flex-direction:column;gap:22px;scroll-margin-top:24px}
+h1{font-size:44px;line-height:1.15;margin:0 0 8px;font-weight:700;text-wrap:balance}
+h2{font-size:28px;line-height:1.25;margin:0;font-weight:700;padding-top:6px;border-top:1px solid var(--line);padding-top:28px}
+h3{font-size:17px;margin:10px 0 0;font-weight:600}
+p{margin:0;max-width:68ch;color:var(--fg-2)}
+.lead{font-size:18px;color:var(--fg-2);max-width:62ch}
+.meta{display:flex;gap:10px;flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:9999px;background:var(--surface-2);font-size:13px;color:var(--fg-2)}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;min-width:0}
+.panel h4{margin:0 0 4px;font-size:15px}
+.cap{font-size:13px;color:var(--fg-2);margin:0}
+.scroll{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}
+table.t th{text-align:start;font-weight:600;color:var(--fg-2);padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px}
+table.t td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+code,.mono{font-family:var(--mono);font-size:13px}
+code{background:var(--surface-2);padding:2px 6px;border-radius:6px}
+/* swatches */
+.sw{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface)}
+.sw .c{height:84px;display:flex;align-items:flex-end;padding:10px 12px;font-size:12px;font-weight:600}
+.sw .i{padding:10px 12px 12px;font-size:13px;display:flex;flex-direction:column;gap:2px}
+.sw .i b{font-size:14px}.sw .i span{color:var(--fg-2)}
+/* stage: product look, always light, RTL */
+.stage{background:var(--p-canvas);color:var(--p-ink);border:1px solid #E5E0D8;border-radius:18px;padding:24px;direction:rtl;font-family:var(--font-ar);line-height:1.6;min-width:0}
+.stage.sand{background:var(--p-sand)}
+.stage *{box-sizing:border-box}
+.stage .mso{font-size:20px}
+.stage .en{direction:ltr;text-align:left}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:12px}
+.lab{align-self:flex-start;font-family:var(--font-ui);direction:ltr;font-size:11px;letter-spacing:.04em;color:#6B7770;text-transform:uppercase;margin:0 0 8px;text-align:left}
+/* buttons */
+.pb{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 28px;border-radius:9999px;background:var(--p-primary);color:#FAF8F5;font:600 16px var(--font-ar);border:0;text-decoration:none}
+.pb.s44{min-height:44px;padding:0 20px;font-size:14px}.pb.s36{min-height:36px;padding:0 14px;font-size:13px}
+.pb.ghost{background:#fff;color:var(--p-primary);border:1.5px solid var(--p-primary)}
+.pb.danger{background:#fff;color:var(--p-clay-ink);border:1.5px solid var(--p-clay)}
+.pb.clay{background:var(--p-clay-deep)}
+.pb.off{background:#E4E2DF;color:#6B7770}
+/* fields */
+.pf{height:52px;width:100%;border-radius:16px;border:1px solid var(--p-field);background:#fff;padding:0 16px;font:400 16px var(--font-ar);color:var(--p-ink)}
+.pf.focus{border:2px solid var(--p-primary);padding:0 15px}
+.pf.err{border-color:var(--p-clay-deep)}
+.plbl{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
+.phint{font-size:13px;color:var(--p-ink-2);margin-top:4px}
+.ptoggle{width:40px;height:24px;border-radius:9999px;background:#B7B2A8;position:relative;display:inline-block}
+.ptoggle::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:18px;height:18px;border-radius:9999px;background:#fff}
+.ptoggle.on{background:var(--p-primary)}.ptoggle.on::after{inset-inline-start:19px}
+.pchk{width:20px;height:20px;border-radius:5px;border:1.5px solid var(--p-field);background:#fff;display:inline-flex;align-items:center;justify-content:center}
+.pchk.on{background:var(--p-primary);border-color:var(--p-primary);color:#fff}
+.pchk.on::after{content:"✓";font-size:13px;line-height:1}
+.prad{width:20px;height:20px;border-radius:9999px;border:1.5px solid var(--p-field);background:#fff;display:inline-block}
+.prad.on{border:6px solid var(--p-primary)}
+/* dropdown */
+.pdd{border:1px solid var(--p-field);border-radius:16px;background:#fff;height:52px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;font-size:16px}
+.pdp{margin-top:6px;border:1px solid var(--p-border);border-radius:16px;background:#fff;box-shadow:0 8px 24px rgba(40,70,54,.14);padding:6px;max-height:164px;overflow:hidden}
+.pdp div{height:38px;border-radius:10px;padding:0 12px;display:flex;align-items:center;font-size:15px}
+.pdp div.sel{background:var(--p-primary);color:#fff;font-weight:600}
+/* real select (what the build uses) */
+select.psel{appearance:none;-webkit-appearance:none;width:100%;height:52px;border-radius:16px;border:1px solid var(--p-field);background-color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9' fill='none'%3E%3Cpath d='M1 1.5l6 6 6-6' stroke='%236B7770' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 16px center;padding:0 16px 0 42px;font:400 16px var(--font-ar);color:var(--p-ink);cursor:pointer}
+select.psel:hover{border-color:var(--p-primary)}
+select.psel.err{border-color:var(--p-clay-deep)}
+select.psel:disabled{background-color:var(--p-sand);color:var(--p-ink-3);cursor:not-allowed}
+select.psel option{background:#fff;color:var(--p-ink)}
+.perr{font-size:13px;color:#7A2F26;margin-top:6px}
+/* calendar */
+.cwk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.cwk div{border:1px solid var(--p-border);background:#fff;border-radius:16px;padding:10px 2px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.cwk small{font-size:12px;color:var(--p-ink-3)}.cwk b{font-size:20px;font-weight:600;line-height:1.2}
+.cwk em{font-style:normal;font-size:11px;color:var(--p-deep);background:#E7EFEA;border-radius:9999px;padding:0 8px;margin-top:4px;white-space:nowrap}
+.cwk .sel{background:var(--p-primary);border-color:var(--p-primary);color:#fff}.cwk .sel small{color:#DCE8E1}.cwk .sel em{background:rgba(255,255,255,.2);color:#fff}
+.cwk .full em{background:#ECEAE6;color:var(--p-ink-2)}.cwk .off{background:var(--p-sand);color:#B7B2A8}.cwk .off small,.cwk .off b{color:#B7B2A8}
+.chm{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.chm span{height:36px;border-radius:12px;background:var(--p-sand);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500}
+.chm .l1{background:#E7EFEA}.chm .l2{background:#CFE0D6}.chm .l3{background:#B2CDBE}.chm .t{box-shadow:inset 0 0 0 1.5px var(--p-primary)}.chm .s{background:var(--p-primary);color:#fff}
+.cdow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;font-size:12px;color:var(--p-ink-3);margin-bottom:4px}
+.cnav{width:40px;height:40px;border-radius:9999px;border:1px solid var(--p-border);background:#fff;color:var(--p-ink-2);display:inline-flex;align-items:center;justify-content:center}
+/* chips + status */
+.pchip{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:9999px;border:1px solid var(--p-border);background:#fff;color:var(--p-ink-2);font-size:14px}
+.pchip.on{background:var(--p-primary);border-color:var(--p-primary);color:#fff;font-weight:600}
+.pst{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:9999px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:9999px;font-size:14px;font-weight:600}
+/* cards */
+.pcard{background:#fff;border:1px solid var(--p-border);border-radius:24px;padding:28px}
+.pcard.info{background:var(--p-sand);border-color:transparent;border-radius:16px;padding:16px 18px;font-size:15px}
+.pcard.hero{background:var(--p-deep);border-color:transparent;color:#FAF8F5;border-radius:24px}
+.alert{display:flex;gap:12px;align-items:flex-start;border-radius:16px;padding:14px 18px;font-size:15px}
+/* nav items */
+.pnav{display:flex;align-items:center;gap:12px;height:44px;padding:0 14px;border-radius:14px;color:var(--p-ink-2);font-size:15px}
+.pnav.on{background:#fff;color:var(--p-deep);font-weight:600;border:1px solid var(--p-border)}
+/* stepper */
+.pstep{display:flex;gap:16px;align-items:flex-start;padding-bottom:18px}
+.pdot{width:36px;height:36px;border-radius:9999px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1.5px solid var(--p-field);background:#fff;color:#6B7770}
+.pdot.done{background:var(--p-sage);border-color:var(--p-sage);color:#fff}.pdot.now{background:var(--p-primary);border-color:var(--p-primary);color:#fff}.pdot.bad{background:var(--p-clay);border-color:var(--p-clay);color:#fff}
+/* timeline blocks */
+.tl{position:relative;height:190px;background:repeating-linear-gradient(to bottom,transparent 0,transparent 43px,#ECE8E1 43px,#ECE8E1 44px);border-radius:14px;border:1px solid var(--p-border);direction:ltr}
+.tb{position:absolute;inset-inline:6px;border-radius:10px;padding:4px 8px;font-size:12px;font-weight:600;overflow:hidden;white-space:nowrap}
+.tb.a{background:rgba(143,168,155,.2);border:1.5px dashed var(--p-sage);color:var(--p-deep)}
+.tb.c{background:var(--p-primary);color:#fff}
+.tb.r{background:var(--p-clay);color:#fff}
+.tb.k{background:repeating-linear-gradient(135deg,#ECEAE6 0 6px,#E2DFD9 6px 12px);color:var(--p-ink-2)}
+.star{color:#D9D5CD;font-size:30px;letter-spacing:4px;line-height:1}.star b{color:var(--p-clay);font-weight:400}
+.hrt{display:inline-flex;align-items:center;justify-content:center;height:40px;min-width:40px;border-radius:9999px;border:1px solid var(--p-border);background:#fff;color:#6B7770}
+.hrt.on{background:#F6E7DC;border-color:#EBD3C2;color:var(--p-clay-deep)}
+.hrt.on .mso{font-variation-settings:'FILL' 1;color:var(--p-clay)}
+/* dialog */
+.dlg{background:#fff;border-radius:24px;border:1px solid var(--p-border);box-shadow:0 20px 50px rgba(28,37,32,.22);padding:24px;max-width:380px}
+/* wireframes */
+.wf{border:1.5px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden;height:170px;display:flex;font-size:11px;color:var(--fg-2)}
+.wf .sb{width:30%;background:var(--surface-2);padding:10px;border-inline-end:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.wf .mn{flex:1;padding:10px;display:flex;flex-direction:column;gap:8px}
+.wf i{display:block;height:9px;border-radius:5px;background:var(--line)}
+.wf .hd{height:26px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 10px;justify-content:space-between}
+.wf.v{flex-direction:column}
+/* code */
+pre{margin:0;background:var(--code-bg);color:var(--code-fg);border-radius:16px;padding:20px;overflow-x:auto;font-size:13px;line-height:1.7;font-family:var(--mono);direction:ltr;text-align:left}
+.copy{margin-top:10px;height:40px;padding:0 16px;border-radius:9999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:600 14px var(--font-ui);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.ok{color:#1E6B3C}.no{color:#9A3A2B}
+.issue{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:var(--warn-bg);color:var(--warn);font-size:14px}
+.issue b{display:block;font-size:15px}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:24px}nav.toc{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}nav.toc .brand,nav.toc .grp{width:100%}.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:34px}}
+@media (max-width:560px){.g2,.g3,.g4{grid-template-columns:1fr}.panel{padding:16px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+
+<div class="shell">
+<nav class="toc" aria-label="Sections">
+  <div class="brand"><span class="mso">spa</span>Sakinah</div>
+  <a href="#principles">Principles</a>
+  <div class="grp">Foundations</div>
+  <a href="#color">Color</a><a href="#type">Typography</a><a href="#space">Spacing, radius, size</a>
+  <div class="grp">Components</div>
+  <a href="#buttons">Buttons</a><a href="#fields">Fields and dropdown</a><a href="#status">Chips and status</a><a href="#surfaces">Cards and alerts</a><a href="#navigation">Navigation</a><a href="#calendar">Calendar</a><a href="#days-off">Days off</a><a href="#billing">Plans and billing</a><a href="#roles">Roles</a><a href="#scheduling">Scheduling pieces</a><a href="#feedback">Reviews, favorites, dialog</a>
+  <div class="grp">Patterns</div>
+  <a href="#layouts">Page layouts</a><a href="#flows">Flows and states</a>
+  <div class="grp">Rules</div>
+  <a href="#writing">Writing and RTL</a><a href="#validation">Validation</a><a href="#shared-data">Shared data</a><a href="#tokens">Tokens (copy)</a><a href="#audit">Audit findings</a>
+</nav>
+
+<main>
+<section id="principles" style="gap:18px">
+  <div>
+    <h1>Sakinah Design System</h1>
+    <p class="lead">The visual and writing rules behind the therapy-session booking app. Extracted from the 58 screens already designed, so every value here is something the product uses today.</p>
+  </div>
+  <div class="meta"><span class="tag">Arabic first, RTL</span><span class="tag">Web only</span><span class="tag">Noto Sans Arabic</span><span class="tag">Africa/Cairo</span><span class="tag">EGP</span></div>
+  <div class="grid g3">
+    <div class="panel"><h4>Calm over clever</h4><p class="cap">Sage and deep green on warm off-white. One accent (clay) for things that need attention, never for decoration.</p></div>
+    <div class="panel"><h4>Arabic is the source</h4><p class="cap">Layouts are written RTL first. Times, codes and numbers that read left to right sit in their own <code>dir="ltr"</code> span.</p></div>
+    <div class="panel"><h4>No invented facts</h4><p class="cap">Prices, names and policies the therapist controls appear as <code>[سعر الجلسة]</code>, <code>[اسم الأخصائية]</code> placeholders. Copy addresses the client in the feminine.</p></div>
+  </div>
+</section>
+
+<section id="color">
+  <h2>Color</h2>
+  <p>Fourteen core colors. Primary green carries actions, deep green carries emphasis on tinted ground, clay marks review and warning states.</p>
+  <div class="grid g4">
+    <div class="sw"><div class="c" style="background:#3F5E4D;color:#fff">Aa</div><div class="i"><b>Primary</b><span class="mono">#3F5E4D</span><span>Buttons, links, selected</span></div></div>
+    <div class="sw"><div class="c" style="background:#284636;color:#fff">Aa</div><div class="i"><b>Deep</b><span class="mono">#284636</span><span>Headings on tint, hero card</span></div></div>
+    <div class="sw"><div class="c" style="background:#8FA89B;color:#14281E">Aa</div><div class="i"><b>Sage</b><span class="mono">#8FA89B</span><span>Avatars, done steps, dashed edges</span></div></div>
+    <div class="sw"><div class="c" style="background:#E7EFEA;color:#284636">Aa</div><div class="i"><b>Mint tint</b><span class="mono">#E7EFEA</span><span>Confirmed, success</span></div></div>
+    <div class="sw"><div class="c" style="background:#FAF8F5;color:#1C2520">Aa</div><div class="i"><b>Canvas</b><span class="mono">#FAF8F5</span><span>Page background</span></div></div>
+    <div class="sw"><div class="c" style="background:#F4EFEB;color:#1C2520">Aa</div><div class="i"><b>Sand</b><span class="mono">#F4EFEB</span><span>Sidebar, info cards, table head</span></div></div>
+    <div class="sw"><div class="c" style="background:#E5E0D8;color:#1C2520">Aa</div><div class="i"><b>Border</b><span class="mono">#E5E0D8</span><span>Card and table lines</span></div></div>
+    <div class="sw"><div class="c" style="background:#C2C8C2;color:#1C2520">Aa</div><div class="i"><b>Field edge</b><span class="mono">#C2C8C2</span><span>Input and checkbox outline</span></div></div>
+    <div class="sw"><div class="c" style="background:#1C2520;color:#fff">Aa</div><div class="i"><b>Ink</b><span class="mono">#1C2520</span><span>Body text, 14.8:1 on canvas</span></div></div>
+    <div class="sw"><div class="c" style="background:#4A5550;color:#fff">Aa</div><div class="i"><b>Ink 2</b><span class="mono">#4A5550</span><span>Secondary text, 7.3:1</span></div></div>
+    <div class="sw"><div class="c" style="background:#6B7770;color:#fff">Aa</div><div class="i"><b>Ink 3</b><span class="mono">#6B7770</span><span>Hints, 4.4:1, large text only</span></div></div>
+    <div class="sw"><div class="c" style="background:#C47B5A;color:#fff">Aa</div><div class="i"><b>Clay</b><span class="mono">#C47B5A</span><span>Icons, stars, dots. Not for text</span></div></div>
+    <div class="sw"><div class="c" style="background:#9A5234;color:#fff">Aa</div><div class="i"><b>Clay deep</b><span class="mono">#9A5234</span><span>Clay text, destructive buttons</span></div></div>
+    <div class="sw"><div class="c" style="background:#7A3F22;color:#fff">Aa</div><div class="i"><b>Clay ink</b><span class="mono">#7A3F22</span><span>Text on clay tints, 6.6:1</span></div></div>
+  </div>
+  <h3>Status pairs</h3>
+  <p>Each status is a tint with its dark ink. Never use the tint alone to tell states apart; the label always repeats the meaning.</p>
+  <div class="stage"><div class="row">
+    <span class="pst" style="background:#F4E3D9;color:#7A3F22">مراجعة الإيصال</span>
+    <span class="pst" style="background:#E7EFEA;color:#284636">مؤكد</span>
+    <span class="pst" style="background:#F4DFDA;color:#7A2F26">إيصال غير مطابق</span>
+    <span class="pst" style="background:#ECEAE6;color:#4A5550">بانتظار الدفع</span>
+    <span class="pst" style="background:#ECEAE6;color:#4A5550">منتهي</span>
+    <span class="pst" style="background:#ECEAE6;color:#4A5550">ملغي</span>
+  </div></div>
+  <div class="scroll"><table class="t"><thead><tr><th>Status</th><th>Tint</th><th>Ink</th><th>Contrast</th><th>Used for</th></tr></thead><tbody>
+    <tr><td>Review</td><td class="mono">#F4E3D9</td><td class="mono">#7A3F22</td><td>6.6:1</td><td>Receipt uploaded, application under review</td></tr>
+    <tr><td>Confirmed</td><td class="mono">#E7EFEA</td><td class="mono">#284636</td><td>8.9:1</td><td>Payment accepted, session confirmed, completed</td></tr>
+    <tr><td>Rejected</td><td class="mono">#F4DFDA</td><td class="mono">#7A2F26</td><td>7.3:1</td><td>Receipt mismatch, application rejected</td></tr>
+    <tr><td>Neutral</td><td class="mono">#ECEAE6</td><td class="mono">#4A5550</td><td>6.5:1</td><td>Waiting, expired, cancelled</td></tr>
+  </tbody></table></div>
+</section>
+
+<section id="type">
+  <h2>Typography</h2>
+  <p><strong style="color:var(--fg)">Noto Sans Arabic</strong> for Arabic with <strong style="color:var(--fg)">Noto Sans</strong> as the Latin fallback, loaded from Google Fonts at weights 400, 500 and 600. Line height 1.6 for body, 1.3 for headings. Digits are Western (0 to 9) everywhere.</p>
+  <div class="stage col" style="gap:0">
+    <div class="row" style="justify-content:space-between;border-bottom:1px solid #E5E0D8;padding:12px 0"><span style="font-size:36px;font-weight:600;line-height:1.3">اختاري الأخصائية المناسبة</span><span class="lab" style="margin:0">Display · 36 / 600 · landing and directory titles</span></div>
+    <div class="row" style="justify-content:space-between;border-bottom:1px solid #E5E0D8;padding:12px 0"><span style="font-size:28px;font-weight:600">ملفي المهني</span><span class="lab" style="margin:0">Page title · 28 / 600 · workspace pages</span></div>
+    <div class="row" style="justify-content:space-between;border-bottom:1px solid #E5E0D8;padding:12px 0"><span style="font-size:22px;font-weight:600">تفاصيل الجلسة</span><span class="lab" style="margin:0">Section · 20 to 22 / 600 · cards</span></div>
+    <div class="row" style="justify-content:space-between;border-bottom:1px solid #E5E0D8;padding:12px 0"><span style="font-size:18px;font-weight:600">قيّمي جلستك</span><span class="lab" style="margin:0">Card title · 18 / 600</span></div>
+    <div class="row" style="justify-content:space-between;border-bottom:1px solid #E5E0D8;padding:12px 0"><span style="font-size:16px">رابط الجلسة يصلك على بريدك بعد تأكيد الدفع.</span><span class="lab" style="margin:0">Body · 16 / 400 · fields, long text</span></div>
+    <div class="row" style="justify-content:space-between;border-bottom:1px solid #E5E0D8;padding:12px 0"><span style="font-size:15px">الثلاثاء 10 نوفمبر</span><span class="lab" style="margin:0">UI · 14 to 15 / 400 and 500 · rows, nav, buttons</span></div>
+    <div class="row" style="justify-content:space-between;padding:12px 0"><span style="font-size:13px;color:#4A5550">للتحقق فقط، لا تظهر للعامة</span><span class="lab" style="margin:0">Caption · 12 to 13 / 400 · hints, meta</span></div>
+  </div>
+  <div class="grid g2">
+    <div class="panel"><h4>Times and codes</h4><p class="cap" style="margin-bottom:12px">Left-to-right content inside an RTL line gets its own span.</p>
+      <div class="stage" style="padding:16px"><div class="row"><span dir="ltr" style="font-weight:600;letter-spacing:.06em;font-size:20px;color:#284636">TH-7K3Q9</span><span>10:00 ص – 10:50 ص</span><span dir="ltr" style="color:#3F5E4D">@therapist-handle</span></div></div></div>
+    <div class="panel"><h4>Numbers that line up</h4><p class="cap" style="margin-bottom:12px">Use tabular figures in tables and timelines.</p>
+      <div class="stage" style="padding:16px;font-variant-numeric:tabular-nums"><div class="col" style="gap:4px"><div>08:00 · 09:00 · 10:00</div><div>11:00 · 12:00 · 13:00</div></div></div></div>
+  </div>
+</section>
+
+<section id="space">
+  <h2>Spacing, radius, size</h2>
+  <div class="grid g3">
+    <div class="panel"><h4>Spacing scale</h4><p class="cap" style="margin-bottom:12px">4-point base with 6 and 10 for tight rows. Common gaps: 8, 12, 16, 24.</p>
+      <div class="col" style="gap:8px">
+        <div class="row" style="gap:12px"><span class="mono" style="width:36px">6</span><span style="height:12px;width:6px;background:var(--accent);border-radius:3px"></span></div>
+        <div class="row" style="gap:12px"><span class="mono" style="width:36px">8</span><span style="height:12px;width:8px;background:var(--accent);border-radius:3px"></span></div>
+        <div class="row" style="gap:12px"><span class="mono" style="width:36px">12</span><span style="height:12px;width:12px;background:var(--accent);border-radius:3px"></span></div>
+        <div class="row" style="gap:12px"><span class="mono" style="width:36px">16</span><span style="height:12px;width:16px;background:var(--accent);border-radius:3px"></span></div>
+        <div class="row" style="gap:12px"><span class="mono" style="width:36px">24</span><span style="height:12px;width:24px;background:var(--accent);border-radius:3px"></span></div>
+        <div class="row" style="gap:12px"><span class="mono" style="width:36px">28</span><span style="height:12px;width:28px;background:var(--accent);border-radius:3px"></span></div>
+        <div class="row" style="gap:12px"><span class="mono" style="width:36px">44</span><span style="height:12px;width:44px;background:var(--accent);border-radius:3px"></span></div>
+      </div></div>
+    <div class="panel"><h4>Radius</h4><p class="cap" style="margin-bottom:12px">Bigger surface, bigger radius. Interactive pills are always full round.</p>
+      <div class="col" style="gap:10px">
+        <div class="row"><span style="width:56px;height:36px;border:2px solid var(--accent);border-radius:12px"></span><span class="mono">12 · small inputs, selects</span></div>
+        <div class="row"><span style="width:56px;height:36px;border:2px solid var(--accent);border-radius:16px"></span><span class="mono">16 · fields, info cards</span></div>
+        <div class="row"><span style="width:56px;height:36px;border:2px solid var(--accent);border-radius:24px"></span><span class="mono">24 · cards, hero</span></div>
+        <div class="row"><span style="width:56px;height:36px;border:2px solid var(--accent);border-radius:28px"></span><span class="mono">28 · dialogs, auth card</span></div>
+        <div class="row"><span style="width:56px;height:36px;border:2px solid var(--accent);border-radius:9999px"></span><span class="mono">9999 · buttons, chips, pills</span></div>
+      </div></div>
+    <div class="panel"><h4>Control heights</h4><p class="cap" style="margin-bottom:12px">44px is the floor for anything tapped.</p>
+      <div class="stage" style="padding:14px"><div class="col" style="align-items:flex-start;gap:10px">
+        <span class="pb">52 · primary action</span><span class="pb s44">44 · default</span><span class="pb s36" title="Table rows only">36 · dense tables only</span></div></div></div>
+  </div>
+  <div class="grid g2">
+    <div class="panel"><h4>Elevation</h4><p class="cap" style="margin-bottom:12px">Cards use a 1px border, not a shadow. Shadow is for things that float.</p>
+      <div class="stage sand row" style="gap:16px"><div class="pcard" style="padding:16px;width:120px;text-align:center;font-size:13px">card · border</div><div class="pcard" style="padding:16px;width:120px;text-align:center;font-size:13px;box-shadow:0 8px 24px rgba(40,70,54,.14)">dropdown</div><div class="pcard" style="padding:16px;width:120px;text-align:center;font-size:13px;box-shadow:0 20px 50px rgba(28,37,32,.22)">dialog</div></div></div>
+    <div class="panel"><h4>Containers</h4><p class="cap" style="margin-bottom:12px">Pages are fluid with a centered max width.</p>
+      <table class="t" style="min-width:0"><tbody><tr><td>Public page</td><td class="mono">max 1200 · gutter 48</td></tr><tr><td>Client sidebar</td><td class="mono">260 + fluid · main pad 36 / 44</td></tr><tr><td>Therapist sidebar</td><td class="mono">240 + fluid · main pad 32 / 36</td></tr><tr><td>Board width</td><td class="mono">1280</td></tr></tbody></table></div>
+  </div>
+</section>
+
+<section id="buttons">
+  <h2>Buttons</h2>
+  <p>One primary action per view. Ghost for the secondary. Clay-outlined for cancel, delete and reject; clay-filled only for the final confirm of a destructive action.</p>
+  <div class="stage col" style="gap:20px">
+    <div><p class="lab">Variants · 52px</p><div class="row"><span class="pb">احجزي جلسة</span><span class="pb ghost">تغيير الموعد</span><span class="pb danger">إلغاء الحجز</span><span class="pb clay">تأكيد الإلغاء</span><span class="pb off">بانتظار التأكيد</span></div></div>
+    <div><p class="lab">Compact · 44px and 36px, with icon</p><div class="row"><span class="pb s44"><span class="mso">add</span>حجز جلسة جديدة</span><span class="pb s44 ghost"><span class="mso">upload</span>رفع صورة</span><span class="pb s36">إظهار</span><span class="pb s36 ghost">إخفاء</span></div></div>
+  </div>
+  <div class="grid g3">
+    <div class="panel"><h4>Do</h4><p class="cap">Start with a verb in the feminine imperative: احجزي، اختاري، قيّمي، ارفعي.</p></div>
+    <div class="panel"><h4>Do</h4><p class="cap">Style the link itself as the button. Do not nest a button inside a link.</p></div>
+    <div class="panel"><h4>Don't</h4><p class="cap">Two primary buttons side by side, or a red fill for a reversible action.</p></div>
+  </div>
+</section>
+
+<section id="fields">
+  <h2>Fields and dropdown</h2>
+  <p>Label above the field, hint below. Email is required on every booking and sign-up form. Times and dates are picked, never typed.</p>
+  <div class="grid g2">
+    <div class="stage col">
+      <div><label class="plbl">الاسم</label><div class="pf" style="display:flex;align-items:center">نورهان ح.</div></div>
+      <div><label class="plbl">البريد الإلكتروني <span style="color:#8A4A2B">*</span></label><div class="pf focus" dir="ltr" style="display:flex;align-items:center;text-align:left">nourhan@example.com</div><div class="phint">عليه يصلك رابط الجلسة.</div></div>
+      <div><label class="plbl">رقم الموبايل</label><div class="pf err" dir="ltr" style="display:flex;align-items:center;color:#6B7770">01XXXXXXXX</div><div class="phint" style="color:#9A5234">أدخلي رقماً من 11 خانة.</div></div>
+    </div>
+    <div class="stage col">
+      <div class="row" style="gap:20px"><span class="row" style="gap:8px"><span class="pchk on"></span>تذكير قبل الجلسة</span><span class="row" style="gap:8px"><span class="pchk"></span>نصائح من سكينة</span></div>
+      <div class="row" style="gap:20px"><span class="row" style="gap:8px"><span class="prad on"></span>أونلاين</span><span class="row" style="gap:8px"><span class="prad"></span>حضوري</span></div>
+      <div class="row" style="gap:12px;justify-content:space-between"><span>إظهار الملف في الدليل</span><span class="ptoggle on"></span></div>
+      <div><p class="lab">Open list · as built</p>
+        <div class="pdd"><span>10:00 م</span><span class="mso">expand_more</span></div>
+        <div class="pdp"><div>9:00 م</div><div class="sel">10:00 م</div><div>10:10 م</div><div>10:20 م</div></div></div>
+    </div>
+  </div>
+  <div class="stage"><p class="lab">Select, time and duration · as built</p>
+  <div class="grid g3" style="gap:16px">
+    <div><label class="plbl">اليوم <span style="color:#8A4A2B">*</span></label><div class="pdd" style=""><span>الثلاثاء 10 نوفمبر</span><span class="mso" style="color:#6B7770">expand_more</span></div></div>
+    <div><label class="plbl">وقت البداية <span style="color:#8A4A2B">*</span></label><div class="pdd" style=""><span>10:00 ص</span><span class="mso" style="color:#6B7770">expand_more</span></div><div class="phint">من 6:00 ص إلى 10:00 م كل 15 دقيقة.</div></div>
+    <div><label class="plbl">مدة صلاحية الرابط</label><div class="pdd" style="border-color:#9A5234"><span>اختاري المدة</span><span class="mso" style="color:#6B7770">expand_more</span></div><div class="perr">اختاري مدة من القائمة.</div></div>
+  </div></div>
+<div class="grid g2"><div class="panel"><h4>Time and date are picked from lists</h4><p class="cap">The browser's own time and date pickers change shape between devices, so no screen uses them. Start time is a select in 15-minute steps and the stored value stays <code>HH:MM</code>. Where a short choice is enough (link expiry) the select offers presets: no expiry, one week, 30 days, 90 days. Where a day is needed, pick from the week shown.</p></div>
+<div class="panel"><h4>Same dropdown everywhere</h4><p class="cap">The look lives in the shared stylesheet and the behavior in the shared script, so every dropdown on every screen follows them. Change either once.</p></div></div>
+<div class="grid g2"><div class="panel"><h4>Dropdown rules</h4><p class="cap">Closed field: 52px (38px in the therapist side panel), 16px radius, 1px field edge, white, one chevron at the end edge. Hover darkens the edge to primary, open adds a primary ring, error uses clay-deep. Open list: white, 1px border, 16px radius, floating shadow, 38px rows with a 10px radius, sand on hover and a primary fill with white text on the selected row. About four rows show and the rest scroll. It closes on pick, on Escape and on a click outside, and the arrow keys change the value. Browser select lists are not used anywhere.</p></div>
+  <div class="panel"><h4>Field states</h4><p class="cap">Default 1px field edge, focus 2px primary, error clay-deep with a sentence that says what to fix. Disabled uses the sand fill with ink 3 text.</p></div></div>
+</section>
+
+<section id="status">
+  <h2>Chips and status</h2>
+  <div class="grid g2">
+    <div class="stage col"><p class="lab">Filter chips · one selected</p><div class="row"><span class="pchip on">الكل</span><span class="pchip">مراجعة الإيصال (1)</span><span class="pchip">بانتظار الدفع</span><span class="pchip">مؤكد</span></div>
+      <p class="lab" style="margin-top:6px">Tags</p><div class="row"><span class="pill" style="background:#F4EFEB;color:#4A5550;font-weight:500;height:30px;font-size:13px">القلق</span><span class="pill" style="background:#F4EFEB;color:#4A5550;font-weight:500;height:30px;font-size:13px">التوتر</span></div></div>
+    <div class="stage col"><p class="lab">Status pills · 26px</p><div class="row"><span class="pst" style="background:#E7EFEA;color:#284636">مكتمل</span><span class="pst" style="background:#F4E3D9;color:#7A3F22">قيد المراجعة</span></div>
+      <p class="lab" style="margin-top:6px">Page status · 34px with icon</p><div class="row"><span class="pill" style="background:#E7EFEA;color:#284636"><span class="mso" style="font-size:18px">check_circle</span>مؤكد</span><span class="pill" style="background:#F4E3D9;color:#7A3F22"><span class="mso" style="font-size:18px">hourglass_top</span>قيد المراجعة</span></div></div>
+  </div>
+</section>
+
+<section id="surfaces">
+  <h2>Cards and alerts</h2>
+  <div class="grid g3">
+    <div class="stage sand"><p class="lab">Card · white, 24px</p><div class="pcard" style="padding:20px"><strong>تفاصيل الجلسة</strong><div style="color:#4A5550;font-size:14px">الثلاثاء 10 نوفمبر · 10:00 ص</div></div></div>
+    <div class="stage"><p class="lab">Info · sand, 16px, no border</p><div class="pcard info row" style="gap:10px"><span class="mso" style="color:#3F5E4D">lock</span>رابط الجلسة يظهر بعد تأكيد الدفع.</div></div>
+    <div class="stage"><p class="lab">Hero · deep green</p><div class="pcard hero" style="padding:20px"><div style="font-size:13px;opacity:.85">جلستك القادمة</div><div style="font-size:22px;font-weight:600">الثلاثاء 10 نوفمبر</div></div></div>
+  </div>
+  <div class="stage col">
+    <p class="lab">Alerts</p>
+    <div class="alert" style="background:#E7EFEA;color:#284636"><span class="mso">mark_email_read</span><div><strong>تم اعتماد الدفع</strong><div style="font-size:14px">أُرسل رابط الجلسة إلى بريد العميلة.</div></div></div>
+    <div class="alert" style="background:#F4E3D9;color:#7A3F22"><span class="mso">warning</span><div><strong>هذا الإجراء لا يمكن التراجع عنه</strong><div style="font-size:14px">يُحذف ملفك وبياناتك الشخصية.</div></div></div>
+    <div class="alert" style="background:#F4DFDA;color:#7A2F26"><span class="mso">report</span><div><strong>تم رفض الإيصال</strong><div style="font-size:14px">وصلت العميلة رسالة بالسبب.</div></div></div>
+  </div>
+</section>
+
+<section id="navigation">
+  <h2>Navigation</h2>
+  <div class="grid g2">
+    <div class="stage sand"><p class="lab">Client sidebar · 260px</p><div class="col" style="gap:4px">
+      <div class="row" style="gap:10px;font-size:20px;font-weight:600;color:#284636;padding:0 6px 10px"><span class="mso" style="color:#3F5E4D">spa</span>سكينة</div>
+      <div class="pnav"><span class="mso">home</span>ملفي</div><div class="pnav"><span class="mso">add_circle</span>حجز جلسة جديدة</div><div class="pnav"><span class="mso">favorite</span>المفضلة</div><div class="pnav on"><span class="mso">event_available</span>جلستي القادمة</div><div class="pnav"><span class="mso">history</span>سجل الحجوزات</div></div></div>
+    <div class="stage sand"><p class="lab">Therapist sidebar · 240px</p><div class="col" style="gap:4px">
+      <div class="row" style="gap:10px;font-size:18px;font-weight:600;color:#284636;padding:0 6px 10px"><span class="mso" style="color:#3F5E4D">spa</span>سكينة</div>
+      <div class="pnav"><span class="mso">badge</span>ملفي المهني</div><div class="pnav"><span class="mso">group</span>العملاء</div><div class="pnav"><span class="mso">calendar_month</span>التقويم</div><div class="pnav on"><span class="mso">receipt_long</span>الحجوزات والإيصالات<span style="margin-inline-start:auto;background:#9A5234;color:#fff;border-radius:9999px;padding:0 8px;font-size:12px">1</span></div><div class="pnav"><span class="mso">schedule</span>أوقات العمل</div></div></div>
+  </div>
+  <p>The active item is a white pill with a 1px border and deep-green text. Icons are Material Symbols Outlined at 20 to 22px. The sidebar always carries the logo, the person, the sections, and sign out at the bottom.</p>
+</section>
+
+<section id="calendar">
+  <h2>Calendar</h2>
+  <p>Two styles, by who is using them. Clients get a week strip, because the question is “which day has a slot”. The therapist gets a heat month with the day's slots next to it, because the question is “where is my week busy”.</p>
+  <div class="grid g2">
+    <div class="stage col"><p class="lab">Clients · week strip</p>
+      <div class="row" style="justify-content:space-between"><span class="cnav"><span class="mso">chevron_right</span></span><div style="text-align:center"><strong style="font-size:18px;display:block">8 – 14 نوفمبر</strong><span style="font-size:13px;color:#4A5550">نوفمبر 2026</span></div><span class="cnav"><span class="mso">chevron_left</span></span></div>
+      <div class="cwk"><div class="off"><small>الأحد</small><b>8</b></div><div class="full"><small>الإثنين</small><b>9</b><em>مكتمل</em></div><div class="sel"><small>الثلاثاء</small><b>10</b><em>4 مواعيد</em></div><div class=""><small>الأربعاء</small><b>11</b><em>موعد واحد</em></div><div class="full"><small>الخميس</small><b>12</b><em>مكتمل</em></div><div class="off"><small>الجمعة</small><b>13</b><em>عطلة</em></div><div class="off"><small>السبت</small><b>14</b><em>عطلة</em></div></div></div>
+    <div class="stage col"><p class="lab">Therapist · heat month</p>
+      <div class="cdow"><span>أحد</span><span>اثنين</span><span>ثلاثاء</span><span>أربعاء</span><span>خميس</span><span>جمعة</span><span>سبت</span></div><div class="chm"><span class="l1">8</span><span class="l2 t">9</span><span class="l3 s">10</span><span class="l1">11</span><span class="l1">12</span><span class="">13</span><span class="">14</span><span class="l2">15</span><span class="l2">16</span><span class="l1">17</span><span class="">18</span><span class="l2">19</span><span class="l1">20</span><span class="">21</span><span class="l1">22</span><span class="l1">23</span><span class="l2">24</span><span class="l1">25</span><span class="">26</span><span class="">27</span><span class="">28</span><span class="">29</span><span class="">30</span><span class="">1</span><span class="">2</span><span class="">3</span><span class="">4</span><span class="">5</span></div>
+      <div class="row" style="gap:12px;font-size:11px;color:#4A5550"><span class="row" style="gap:5px"><i style="width:10px;height:10px;border-radius:4px;background:#E7EFEA;display:inline-block"></i>1–2</span><span class="row" style="gap:5px"><i style="width:10px;height:10px;border-radius:4px;background:#CFE0D6;display:inline-block"></i>3–4</span><span class="row" style="gap:5px"><i style="width:10px;height:10px;border-radius:4px;background:#B2CDBE;display:inline-block"></i>5 أو أكثر</span><span class="row" style="gap:5px"><i style="width:10px;height:10px;border-radius:4px;background:#F4EFEB;border:1px solid #E5E0D8;display:inline-block"></i>بدون مواعيد</span></div></div>
+  </div>
+  <div class="grid g2">
+    <div class="panel"><h4>Week strip rules</h4><p class="cap">Seven tiles, 16px radius, one per day, each with weekday, number and a pill with the number of open slots («4 مواعيد»). Selected is solid primary. Full days say «مكتمل» in a neutral pill, holidays say «عطلة», and past days are dimmed with no pill. Past days, full days and holidays cannot be selected. Arrows move one week. In RTL the right arrow goes back and the left arrow goes forward. The previous arrow is disabled on the first week. Today's number is primary green.</p></div>
+    <div class="panel"><h4>Heat month rules</h4><p class="cap">One cell per day, 36px high, 12px radius, in a 7-column grid starting Sunday. The tint grows with the number of slots: 1 to 2, 3 to 4, 5 or more. Days without slots stay sand. Today has a 1.5px primary ring and the selected day is solid primary. Clicking a day selects it and moves the screen to that week. The therapist screens show it above the day's agenda or the add-slot form, and keep the legend under the grid.</p></div>
+  </div>
+</section>
+
+<section id="days-off">
+  <h2>Days off and blocks</h2>
+  <p>One place creates every closure: الإجازات والحظر, reached from أوقات العمل. A closure removes open slots from every screen that lists them (booking pages, both calendars, the heat month). It never touches a booked session.</p>
+  <div class="grid g2">
+    <div class="panel"><h4>Three kinds</h4><p class="cap">Weekly off: chips for weekdays that repeat (default Friday and Saturday). Whole day: one date, with a reason. Part of a day: one date with from and to times. Reasons are private to the therapist.</p></div>
+    <div class="panel"><h4>Rules</h4><p class="cap">A closure that overlaps a held or confirmed session is refused, with a link to the bookings. Adding a slot on a closed day or range is refused with a link back. Removing a closure brings its open slots back. The form shows a live line before saving: how many open slots will be hidden.</p></div>
+  </div>
+  <div class="grid g2">
+    <div class="panel"><h4>Off state</h4><p class="cap">Hatched neutral fill (grey 135° stripes), the pill «إجازة», no slot blocks. The same hatch is used in the heat month cells, the week grid columns, and as a legend item. Client week strip tiles say «عطلة» and cannot be selected.</p></div>
+    <div class="panel"><h4>Controls</h4><p class="cap">sk-seg: a segmented switch for two or three exclusive modes (يوم كامل / فترة من اليوم). sk-chip: a toggle pill for repeating choices such as weekdays; selected is solid primary with aria-pressed.</p></div>
+  </div>
+</section>
+<section id="billing">
+  <h2>Plans and billing</h2>
+  <p>Professionals choose between pay as you go (15% of each confirmed session) and a monthly subscription (999 EGP). The money never passes through Sakinah — clients pay the professional directly — so both plans are billed to the professional separately, and the client never sees any of it.</p>
+  <div class="grid g2">
+    <div class="panel"><h4>Where the choice happens</h4><p class="cap">On the approval screen, not in the signup form. At signup the application has not been reviewed yet, so asking for a payment decision is premature. The approval screen explains both plans and states that the professional is already on pay as you go, with nothing to pay until they earn. It never blocks entry to the workspace.</p></div>
+    <div class="panel"><h4>Who approves what</h4><p class="cap">The internal team approves the <strong style="color:var(--fg)">person</strong> (identity and licence). Nobody approves the <strong style="color:var(--fg)">plan</strong> — that is the professional's own commercial choice. The team confirms the <strong style="color:var(--fg)">payment</strong>, because transfers arrive by InstaPay or Vodafone Cash with no gateway to verify them. Application review and billing confirmation are separate screens: one happens once per professional and needs licence knowledge, the other happens monthly and needs receipt checking.</p></div>
+  </div>
+  <div class="grid g2">
+    <div class="panel"><h4>Subscription states</h4><p class="cap">The same shape as a client booking, reusing the same components: <code>none</code> → <code>pending_payment</code> (amount and payment details shown, receipt upload) → <code>pending_confirmation</code> (waiting, receipt filename visible) → <code>active</code> (renewal date) or <code>rejected</code> (reason shown, re-upload). Rejection only ever means the receipt was wrong, never that the subscription was refused.</p></div>
+    <div class="panel"><h4>The gap period</h4><p class="cap">Between requesting and confirmation the professional stays on pay as you go and commission keeps accruing. The subscription begins at the start of the period after confirmation. Both screens say this explicitly; leaving it vague is what causes first-month disputes.</p></div>
+  </div>
+  <div class="grid g2">
+    <div class="panel"><h4>Showing the numbers</h4><p class="cap">The billing page compares both plans live, from the professional's own price and this month's confirmed sessions, and names which is cheaper. A per-session table lists every confirmed booking with its commission, so the accrual rule is visible rather than asserted. Transparency here removes most billing support traffic and reads as honest rather than as a sales tactic.</p></div>
+    <div class="panel"><h4>Fairness rule, stated in the UI</h4><p class="cap">Commission accrues only after the professional confirms they received the payment. A session not confirmed, or cancelled, costs nothing. This sentence appears on the billing page and the approval screen, because it is the property the whole model rests on.</p></div>
+  </div>
+  <div class="panel"><h4>Never punish the client</h4><p class="cap">A client's confirmed session is never cancelled because of the professional's billing status. A blocked professional cannot open slots or take new bookings, and the profile is hidden, but every already-confirmed session goes ahead and its session link stays reachable. The client did nothing wrong.</p></div>
+
+  <h3>Statement and payment notice</h3>
+  <p>The statement and the reminder go out on day 1 of each month. If the amount is still unpaid on day 3 the professional is blocked automatically, and the block lifts as soon as they pay or renew. The block is never permanent in the MVP. Because the window is two days, the notice must be seen without opening email.</p>
+  <div class="stage col">
+    <p class="lab">Notice states · one banner at the top of every professional screen</p>
+    <div class="alert" style="background:#F4E3D9;color:#7A3F22"><span class="mso">event</span><div style="flex:1"><strong>بيان العمولة مستحق 135 جنيه</strong><div style="font-size:14px">آخر موعد للسداد 3 نوفمبر. بعده يُوقف حسابك عن الحجوزات الجديدة حتى تدفع.</div></div><span class="pb s44" style="background:#284636">ادفع الآن</span></div>
+    <div class="alert" style="background:#F4E3D9;color:#7A3F22"><span class="mso">hourglass_bottom</span><div style="flex:1"><strong>باقي يوم واحد على الموعد</strong><div style="font-size:14px">المستحق 135 جنيه. آخر موعد 3 نوفمبر.</div></div><span class="pb s44" style="background:#284636">ادفع الآن</span></div>
+    <div class="alert" style="background:#F4DFDA;color:#7A2F26"><span class="mso">block</span><div style="flex:1"><strong>حسابك موقوف حتى السداد</strong><div style="font-size:14px">لا يمكنك فتح مواعيد ولا استقبال حجوزات جديدة. جلساتك المؤكدة ستتم كما هي.</div></div><span class="pb s44" style="background:#284636">ادفع الآن</span></div>
+    <div class="alert" style="background:#ECEAE6;color:#4A5550"><span class="mso">hourglass_top</span><div style="flex:1"><strong>وصل الإيصال وبانتظار التأكيد</strong><div style="font-size:14px">لا يسري الإيقاف أثناء مراجعة الإيصال.</div></div><span class="pb s44" style="background:#284636">عرض البيان</span></div>
+  </div>
+  <div class="grid g2">
+    <div class="panel"><h4>Notice rules</h4><p class="cap">Shown from day 1 until paid, on every professional screen and at the top of the statement screen. It cannot be dismissed while the amount is unpaid. It states the amount, the exact deadline date and the consequence in one sentence, with one button to the statement. Warning tint for due and one day left, clay for blocked, neutral while a receipt is under review. After the block it stays and changes wording.</p></div>
+    <div class="panel"><h4>Statement screen</h4><p class="cap">One screen with the period, issue date, deadline, a table of the counted sessions, the total, how to pay and the receipt upload together, so nothing needs a second page. It is a commission statement and a payment reminder, not a tax invoice, and the screen says so. Subscribers see a renewal line instead of a session table.</p></div>
+  </div>
+  <div class="panel"><h4>Receipt under review lifts the block</h4><p class="cap">Once proof of transfer is uploaded the block does not apply while it awaits confirmation, so a professional who has paid is not blocked because the review is slow. The banner shows the neutral state until the team confirms or rejects.</p></div>
+</section>
+
+<section id="roles">
+  <h2>Professional roles</h2>
+  <p>One field, two values, present from day one. The MVP registers therapists only; psychiatrists come later, and the design is built so that is configuration rather than a rebuild.</p>
+  <div class="scroll"><table class="t"><thead><tr><th></th><th>therapist · أخصائي نفسي</th><th>psychiatrist · طبيب نفسي</th></tr></thead><tbody>
+    <tr><td>Live in the MVP</td><td>Yes</td><td>No — field exists, registration closed</td></tr>
+    <tr><td>Licence checked</td><td>Psychology practice licence</td><td>Medical syndicate registration</td></tr>
+    <tr><td>Can prescribe</td><td>No</td><td>Yes</td></tr>
+    <tr><td>Name prefix</td><td>none</td><td>«د. »</td></tr>
+  </tbody></table></div>
+  <div class="grid g2">
+    <div class="panel"><h4>Read the role, never hard-code it</h4><p class="cap">The directory filter, the review checklist, the public profile heading and every string naming the professional read the role. No copy a psychiatrist will later see should say «أخصائي». Internal screens say «المعالج» as the neutral umbrella term.</p></div>
+    <div class="panel"><h4>Clients will filter by it</h4><p class="cap">Someone seeking medication needs a doctor; someone seeking talk therapy needs a therapist. Build the directory filter now even while it offers one option, so adding the second is data rather than layout.</p></div>
+  </div>
+</section>
+<section id="scheduling">
+  <h2>Scheduling pieces</h2>
+  <p>The therapist calendar is a time-proportional timeline: a block's top and height come from its start time and duration, so a 50-minute session is shorter than a 60-minute one.</p>
+  <div class="grid g2">
+    <div class="stage"><p class="lab">Timeline blocks · 44px per hour</p>
+      <div class="tl">
+        <div class="tb a" style="top:6px;height:40px">8:00 – 8:50 · متاحة</div>
+        <div class="tb c" style="top:50px;height:40px">9:00 – 9:50 · منى</div>
+        <div class="tb r" style="top:94px;height:40px">10:00 – 10:50 · مراجعة الإيصال</div>
+        <div class="tb k" style="top:142px;height:36px">محظور</div>
+      </div></div>
+    <div class="stage col"><p class="lab">Meaning</p>
+      <div class="row" style="gap:10px"><span style="width:44px;height:20px;border-radius:7px;background:rgba(143,168,155,.2);border:1.5px dashed #8FA89B"></span><span class="en">Available. Dashed sage, light fill.</span></div>
+      <div class="row" style="gap:10px"><span style="width:44px;height:20px;border-radius:7px;background:#3F5E4D"></span><span class="en">Confirmed. Primary fill.</span></div>
+      <div class="row" style="gap:10px"><span style="width:44px;height:20px;border-radius:7px;background:#C47B5A"></span><span class="en">Needs review. Clay fill.</span></div>
+      <div class="row" style="gap:10px"><span style="width:44px;height:20px;border-radius:7px;background:repeating-linear-gradient(135deg,#ECEAE6 0 4px,#E2DFD9 4px 8px)"></span><span class="en">Blocked. Striped neutral.</span></div>
+      <p class="phint en">Times inside blocks are short (8:00 – 8:50) and wrapped in <code>dir="ltr"</code> with no wrapping.</p></div>
+  </div>
+  <div class="grid g2">
+    <div class="stage"><p class="lab">Booking stepper</p>
+      <div class="pstep"><span class="pdot done"><span class="mso" style="font-size:20px">check</span></span><div><div style="font-weight:600">طلب الجلسة</div><div style="font-size:14px;color:#4A5550">الأحد 8 نوفمبر · 09:12 م</div></div></div>
+      <div class="pstep"><span class="pdot now"><span class="mso" style="font-size:20px">pending</span></span><div><div style="font-weight:600">مراجعة الدفع</div><div style="font-size:14px;color:#4A5550">الحالة الحالية</div></div></div>
+      <div class="pstep" style="padding-bottom:0"><span class="pdot"><span class="mso" style="font-size:20px">videocam</span></span><div><div style="font-weight:600;color:#4A5550">رابط الجلسة</div><div style="font-size:14px;color:#4A5550">بعد التأكيد</div></div></div></div>
+    <div class="stage col"><p class="lab">Slot buttons</p>
+      <div class="row"><span class="pchip" style="height:44px"><span dir="ltr">08:00 – 08:50</span></span><span class="pchip on" style="height:44px"><span dir="ltr">10:00 – 10:50</span></span><span class="pchip" style="height:44px"><span dir="ltr">09:00 م – 09:50 م</span></span></div>
+      <p class="phint en">Every slot shows its real length and the label «متاح». A day button shows the count, e.g. «5 مواعيد».</p>
+      <p class="lab" style="margin-top:8px">Receipt viewer</p>
+      <div style="height:96px;border-radius:16px;background:#F4EFEB;border:1px dashed #8FA89B;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:#4A5550"><span class="mso" style="color:#3F5E4D">receipt_long</span>عارض الإيصال الخاص</div></div>
+  </div>
+</section>
+
+<section id="feedback">
+  <h2>Reviews, favorites, dialog</h2>
+  <div class="grid g3">
+    <div class="stage col"><p class="lab">Star rating</p><div class="star"><b>★★★★</b>★</div><div style="font-weight:600;color:#9A5234">جيدة جداً</div><div class="row"><span class="pst" style="background:#E7EFEA;color:#284636">جلسة موثّقة</span></div><p class="phint en">Only for completed sessions. Clay for filled stars, border grey for empty.</p></div>
+    <div class="stage col"><p class="lab">Favorite heart · 40px</p><div class="row"><span class="hrt"><span class="mso">favorite</span></span><span class="hrt on"><span class="mso">favorite</span></span></div><p class="phint en">Outline when not saved, filled clay on a soft clay tint when saved. Pressing it again removes it.</p></div>
+    <div class="stage col"><p class="lab">Avatar</p><div class="row"><span style="width:64px;height:64px;border-radius:18px;background:#8FA89B;color:#14281E;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:600">أ</span><span style="width:44px;height:44px;border-radius:9999px;background:#8FA89B;color:#14281E;display:flex;align-items:center;justify-content:center;font-weight:600">ن</span></div><p class="phint en">Therapists: rounded square, 64 to 120px. Clients: circle, 44px. Initials on sage use deep ink, not white.</p></div>
+  </div>
+  <div class="stage sand" style="display:flex;justify-content:center;padding:36px">
+    <div class="dlg"><div style="font-size:20px;font-weight:600;margin-bottom:6px">جلسة جديدة</div><div style="font-size:14px;color:#4A5550;margin-bottom:16px">الثلاثاء 10 نوفمبر</div>
+      <div class="pdd" style="height:48px;margin-bottom:10px"><span>9:00 م</span><span class="mso">expand_more</span></div>
+      <div class="row" style="justify-content:space-between;margin-top:16px"><span class="pb s44 danger">حذف</span><span class="row" style="gap:8px"><span class="pb s44 ghost">إلغاء</span><span class="pb s44">حفظ</span></span></div></div>
+  </div>
+  <p>Dialogs sit over the page behind a dimmed overlay. Destructive action on the start side, cancel and save on the end side, save is primary.</p>
+</section>
+
+<section id="layouts">
+  <h2>Page layouts</h2>
+  <div class="grid g3">
+    <div class="panel"><div class="wf v"><div class="hd"><i style="width:30%"></i><i style="width:20%"></i></div><div class="mn"><i style="width:55%;height:14px"></i><i style="width:80%"></i><div style="display:flex;gap:8px;flex:1"><div style="flex:1;border:1px solid var(--line);border-radius:8px"></div><div style="width:34%;border:1px solid var(--line);border-radius:8px"></div></div></div></div><h4 style="margin-top:12px">Guest</h4><p class="cap">Top bar with logo and sign in, 1200px content, booking by code. No account needed.</p></div>
+    <div class="panel"><div class="wf"><div class="mn"><i style="width:55%;height:14px"></i><i style="width:80%"></i><div style="display:flex;gap:8px;flex:1"><div style="flex:1;border:1px solid var(--line);border-radius:8px"></div><div style="width:34%;border:1px solid var(--line);border-radius:8px"></div></div></div><div class="sb"><i style="width:60%;height:12px"></i><i></i><i></i><i></i><i></i></div></div><h4 style="margin-top:12px">Signed-in client</h4><p class="cap">260px sidebar at the start edge (right in RTL), main column with a 360px side card for details.</p></div>
+    <div class="panel"><div class="wf"><div class="mn"><i style="width:50%;height:14px"></i><div style="display:flex;gap:8px;flex:1"><div style="flex:1;border:1px solid var(--line);border-radius:8px"></div><div style="width:30%;border:1px solid var(--line);border-radius:8px"></div></div></div><div class="sb"><i style="width:60%;height:12px"></i><i></i><i></i><i></i></div></div><h4 style="margin-top:12px">Therapist workspace</h4><p class="cap">240px sidebar, tighter 14px type, tables and a sticky detail card on the side.</p></div>
+  </div>
+</section>
+
+<section id="flows">
+  <h2>Flows and states</h2>
+  <p>The canvas is split into seven pages that follow the journey. Every state a person can land in has its own screen.</p>
+  <div class="scroll"><table class="t"><thead><tr><th>Flow</th><th>Screens</th><th>States covered</th></tr></thead><tbody>
+    <tr><td>1 · Landing and discovery</td><td>4</td><td>Home, directory, public profile, referral landing</td></tr>
+    <tr><td>2 · Authentication</td><td>7</td><td>Account type, client sign in or up, welcome, booking return, forgot and reset, therapist sign in</td></tr>
+    <tr><td>3 · Guest booking</td><td>12</td><td>Slots, reservation, payment, status (pending, confirmed, rejected, expired, cancelled), cancel, policy, track, not found</td></tr>
+    <tr><td>4 · Signed-in booking</td><td>13</td><td>Directory with favorites, profile, slots, reservation, payment, five statuses, cancel, policy</td></tr>
+    <tr><td>5 · Client account</td><td>5</td><td>Profile, settings, delete account, rate a session, thanks</td></tr>
+    <tr><td>6 · Therapist onboarding</td><td>7</td><td>Sign up, add major, pending, approved, needs info, rejected, internal review</td></tr>
+    <tr><td>7 · Therapist workspace</td><td>10</td><td>Bookings and receipts, calendar, availability, days off and blocks, billing, share, settings, profile, clients, client file, referral</td></tr>
+  </tbody></table></div>
+  <div class="grid g2">
+    <div class="panel"><h4>Status screens</h4><p class="cap">Every status page shows a dashed preview strip at the top (review only), the code in large letter-spaced type, a status pill, a stepper, and a side card with the session details. Reuse this skeleton for any new state.</p></div>
+    <div class="panel"><h4>Empty states</h4><p class="cap">An icon in clay, one bold line saying what is missing, one muted line saying how to add it, and a primary button. Example: «لا توجد أخصائيات في مفضلتك».</p></div>
+  </div>
+</section>
+
+<section id="writing">
+  <h2>Writing and RTL</h2>
+  <div class="grid g2">
+    <div class="panel"><h4>Voice</h4><table class="t" style="min-width:0"><tbody>
+      <tr><td class="ok">Do</td><td>Address the client in the feminine: احجزي، قيّمي، تحققي.</td></tr>
+      <tr><td class="ok">Do</td><td>Say what happens: «ارفعي الإيصال» then «وصلنا إيصالك».</td></tr>
+      <tr><td class="no">Don't</td><td>Blame or apologize in errors. Say what to fix.</td></tr>
+      <tr><td class="no">Don't</td><td>Invent a price, policy or name. Use a placeholder.</td></tr></tbody></table></div>
+    <div class="panel"><h4>Placeholders</h4><table class="t" style="min-width:0"><tbody>
+      <tr><td class="mono">[اسم الأخصائية]</td><td>Therapist name, linked to her page in signed-in views</td></tr>
+      <tr><td class="mono">[سعر الجلسة]</td><td>Price. The therapist sets it in settings</td></tr>
+      <tr><td class="mono">[التخصص]</td><td>Specialty</td></tr>
+      <tr><td class="mono">[شريحة السياسة]</td><td>Cancellation tier</td></tr></tbody></table></div>
+  </div>
+  <div class="scroll"><table class="t"><thead><tr><th>Item</th><th>Format</th><th>Example</th></tr></thead><tbody>
+    <tr><td>Date</td><td>Weekday, day, month name</td><td>الثلاثاء 10 نوفمبر</td></tr>
+    <tr><td>Time</td><td>12-hour with ص or م, en dash for a range</td><td>10:00 ص – 10:50 ص</td></tr>
+    <tr><td>Duration</td><td>Minutes, default 50, any value allowed</td><td>50 دقيقة</td></tr>
+    <tr><td>Booking code</td><td>TH- plus 5 characters, left to right, letter-spaced</td><td dir="ltr" style="text-align:right" class="mono">TH-7K3Q9</td></tr>
+    <tr><td>Handle</td><td>@ plus slug, left to right</td><td dir="ltr" style="text-align:right" class="mono">@therapist-handle</td></tr>
+    <tr><td>Time zone</td><td>Africa/Cairo (UTC+02:00), shown in the therapist sidebar</td><td>Africa/Cairo</td></tr>
+    <tr><td>Currency</td><td>EGP, written ج.م only where a therapist enters a price</td><td>[سعر الجلسة]</td></tr>
+    <tr><td>Privacy</td><td>Clients show as first name plus initial in reviews</td><td>نورهان ح.</td></tr>
+  </tbody></table></div>
+  <div class="grid g3">
+    <div class="panel"><h4>Direction</h4><p class="cap">Pages are <code>dir="rtl"</code>. The sidebar sits at the inline start. Chevrons and back arrows point toward the previous item in reading direction.</p></div>
+    <div class="panel"><h4>Mixed text</h4><p class="cap">Wrap Latin codes, emails, URLs and times in <code>dir="ltr"</code> so punctuation stays put. Never reorder digits by hand.</p></div>
+    <div class="panel"><h4>Language switch</h4><p class="cap">An "English" button sits in every public header. It is a placeholder until the English copy exists.</p></div>
+  </div>
+</section>
+
+<section id="validation">
+  <h2>Validation</h2>
+  <p>Every required or formatted field is checked the same way and speaks the same language. Messages are Arabic, in the feminine, and say how to fix the problem.</p>
+  <div class="grid g2">
+    <div class="stage col"><p class="lab">Invalid phone, after leaving the field or pressing save</p>
+      <div><label class="plbl">رقم الموبايل <span style="color:#8A4A2B">*</span></label><div class="pf err" dir="ltr" style="display:flex;align-items:center;text-align:left">0123</div><div class="perr">رقم الموبايل المصري يبدأ بـ 010 أو 011 أو 012 أو 015.</div></div>
+      <div class="row"><span class="pb s44">حفظ التغييرات</span><span class="row" style="gap:6px;font-size:14px;color:#284636"><span class="mso" style="font-size:18px">check_circle</span>تم الحفظ</span></div></div>
+    <div class="panel"><h4>When and how</h4><p class="cap">The error shows after the person leaves the field or presses submit, never on the first keystroke. It sits right under the field in clay text and the field edge turns clay-deep. Submitting with errors moves focus to the first wrong field and shows one line beside the button. «تم الحفظ» appears only after a successful save and clears on the next edit.</p></div>
+  </div>
+  <div class="scroll"><table class="t"><thead><tr><th>Field</th><th>Rule</th><th>Message</th></tr></thead><tbody>
+    <tr><td>الاسم</td><td>Two words or more, letters only</td><td>اكتبي الاسم الأول واسم العائلة.</td></tr>
+    <tr><td>الموبايل</td><td>Egyptian, 11 digits starting 010, 011, 012 or 015. Arabic digits accepted</td><td>رقم الموبايل 11 رقماً (الآن 4).</td></tr>
+    <tr><td>البريد</td><td>Valid email format</td><td>صيغة البريد غير صحيحة، مثال: name@example.com</td></tr>
+    <tr><td>كلمة المرور</td><td>8 characters or more, letters and digits</td><td>كلمة المرور 8 أحرف على الأقل. / استخدمي حروفاً وأرقاماً معاً.</td></tr>
+    <tr><td>تأكيد كلمة المرور</td><td>Matches the new password</td><td>كلمتا المرور غير متطابقتين.</td></tr>
+    <tr><td>كود الحجز</td><td><code>TH-</code> plus 5 characters</td><td>الكود بالشكل TH-XXXXX (5 حروف أو أرقام).</td></tr>
+    <tr><td>الإيصال والهوية</td><td>JPG, PNG or PDF, up to 5 MB</td><td>حجم الملف أكبر من 5 ميجابايت. / الملف يجب أن يكون JPG أو PNG أو PDF.</td></tr>
+    <tr><td>السعر ومدة الحجز</td><td>Whole numbers. Price 50 to 5000, hold 1 to 72 hours</td><td>سعر الجلسة بين 50 و5000.</td></tr>
+    <tr><td>رابط الاجتماع</td><td>Starts with <code>https://</code></td><td>اكتبي رابطاً صحيحاً يبدأ بـ https://</td></tr>
+    <tr><td>النصوص الطويلة</td><td>Minimum and maximum length</td><td>اكتبي النبذة بما لا يقل عن 20 أحرف.</td></tr>
+    <tr><td>الموافقات</td><td>Checkbox must be ticked</td><td>يلزم الموافقة على شروط الاستخدام وسياسة الخصوصية.</td></tr>
+    <tr><td>وقت الموعد</td><td>30 to 120 minutes, not overlapping, not in the past</td><td>يتعارض مع موعد آخر في نفس اليوم.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section id="shared-data">
+  <h2>Shared data between screens</h2>
+  <p>Slots and bookings live in one shared store that every screen reads. A change in one screen shows in all the others without extra work.</p>
+  <div class="grid g3">
+    <div class="panel"><h4>One path</h4><p class="cap">Add a slot, see it on the calendar, pick it as a client, reserve, pay, check status, approve or reject as the therapist, then cancel or track. All of it runs on the same records.</p></div>
+    <div class="panel"><h4>Rule for new screens</h4><p class="cap">Read from the store. Do not write fixed example data into a screen. If a screen needs a new kind of record, add it to the store first.</p></div>
+    <div class="panel"><h4>Demo data</h4><p class="cap">Data is kept per browser. The «إعادة ضبط البيانات التجريبية» button on the availability screen restores the original examples.</p></div>
+  </div>
+</section>
+
+<section id="tokens">
+  <h2>Tokens</h2>
+  <p>The product values as CSS custom properties. Paste into a stylesheet and build from these names.</p>
+  <div>
+<pre id="tokcode">:root{
+  /* color */
+  --primary:#3F5E4D; --deep:#284636; --sage:#8FA89B; --mint:#E7EFEA;
+  --canvas:#FAF8F5; --sand:#F4EFEB; --border:#E5E0D8; --field:#C2C8C2;
+  --ink:#1C2520; --ink-2:#4A5550; --ink-3:#6B7770;
+  --clay:#C47B5A; --clay-deep:#9A5234; --clay-ink:#7A3F22;
+  /* status: tint / ink */
+  --review-bg:#F4E3D9; --review-fg:#7A3F22;
+  --ok-bg:#E7EFEA;     --ok-fg:#284636;
+  --bad-bg:#F4DFDA;    --bad-fg:#7A2F26;
+  --idle-bg:#ECEAE6;   --idle-fg:#4A5550;
+  /* type */
+  --font:'Noto Sans Arabic','Noto Sans',system-ui,sans-serif;
+  --fs-caption:13px; --fs-ui:15px; --fs-body:16px; --fs-card:18px; --fs-section:22px; --fs-page:28px; --fs-display:36px;
+  /* space */
+  --s1:6px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:28px;
+  /* radius */
+  --r-input:16px; --r-card:24px; --r-dialog:28px; --r-pill:9999px;
+  /* size */
+  --h-touch:44px; --h-primary:52px;
+  /* elevation */
+  --sh-float:0 8px 24px rgba(40,70,54,.14); --sh-dialog:0 20px 50px rgba(28,37,32,.22);
+}</pre>
+    <button type="button" class="copy" id="copybtn"><span class="mso" style="font-size:18px">content_copy</span><span id="copylbl">Copy tokens</span></button>
+  </div>
+</section>
+
+<section id="audit">
+  <h2>Audit findings</h2>
+  <p>Measured across all 58 screens. Nothing below has been changed in the screens yet; these are the cleanups worth making, in order of value.</p>
+  <div class="grid">
+    <div class="issue"><span class="mso">contrast</span><div><b>White text on sage is 2.6:1</b>Avatar initials and anything white on #8FA89B fail contrast. Use deep ink (#14281E) on sage, as shown in this system.</div></div>
+    <div class="issue"><span class="mso">contrast</span><div><b>Hint grey is 4.4:1</b>#6B7770 on the canvas sits just under 4.5:1. Darken to about #5F6B65 for 12 to 14px hints, or keep it for 18px and up.</div></div>
+    <div class="issue"><span class="mso">contrast</span><div><b>Field edge is 1.7:1 on white</b>The #C2C8C2 outline is the only cue for an empty input. Move to roughly #8A948E for a 3:1 outline.</div></div>
+    <div class="issue"><span class="mso">palette</span><div><b>Near-duplicate colors</b>Clay inks appear as #8A4A2B, #9A5234 and #7A3F22; clay tints as #F4E3D9, #F6E7DC and #F4DFDA; mint as #E7EFEA and #E7F0EA. Collapse each family to the single token above.</div></div>
+    <div class="issue"><span class="mso">shape</span><div><b>Radius and height drift</b>Radii of 10, 12, 14, 15, 16, 18 and 20 are all in use for the same kind of control, and heights of 34, 36, 38, 40, 46 and 48 for buttons and fields. Settle on 16 for fields, 24 for cards, and 44 or 52 for controls.</div></div>
+    <div class="issue"><span class="mso">type</span><div><b>Fourteen font sizes in use</b>Sizes 11, 12, 13, 14, 15, 16, 17, 18, 20, 22, 24, 28, 30 and 36 all appear. The scale above covers the same range with seven.</div></div>
+  </div>
+</section>

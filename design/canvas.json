@@ -1,0 +1,772 @@
+{
+  "attachments": {},
+  "boards": {
+    "Main.dc.html": {
+      "expand": "fill",
+      "h": 2600,
+      "is_interactive": true,
+      "page": "page-1",
+      "title": "Landing · Web",
+      "w": 1280,
+      "x": 0,
+      "y": 0
+    },
+    "account-delete-web.dc.html": {
+      "expand": "fill",
+      "h": 800,
+      "is_interactive": true,
+      "page": "account",
+      "title": "Delete account · Client",
+      "w": 1280,
+      "x": 2720,
+      "y": 0
+    },
+    "account-settings-web.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "is_interactive": true,
+      "page": "account",
+      "title": "Account settings · Client",
+      "w": 1280,
+      "x": 1360,
+      "y": 0
+    },
+    "admin-applications-web.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "page": "onboard",
+      "title": "Therapist applications review · Internal",
+      "w": 1280,
+      "x": 2720,
+      "y": 1320
+    },
+    "admin-availability-share-web.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "page": "work",
+      "title": "Share availability · Admin",
+      "w": 1280,
+      "x": 0,
+      "y": 1300
+    },
+    "admin-availability-slot-web.dc.html": {
+      "expand": "fill",
+      "h": 1180,
+      "is_interactive": true,
+      "page": "work",
+      "title": "Days off and blocks · Admin",
+      "w": 1280,
+      "x": 4080,
+      "y": 0
+    },
+    "admin-availability.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "page": "work",
+      "title": "Availability and blocking · Admin",
+      "w": 1280,
+      "x": 2720,
+      "y": 0
+    },
+    "admin-billing-web.dc.html": {
+      "expand": "fill",
+      "h": 1240,
+      "is_interactive": true,
+      "page": "work",
+      "title": "Commission and invoices · Admin",
+      "w": 1280,
+      "x": 2720,
+      "y": 2620
+    },
+    "admin-bookings.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "page": "work",
+      "title": "Bookings and receipts · Admin",
+      "w": 1280,
+      "x": 0,
+      "y": 0
+    },
+    "admin-calendar.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "page": "work",
+      "title": "Calendar · Admin",
+      "w": 1280,
+      "x": 1360,
+      "y": 0
+    },
+    "admin-client-profile-web.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "page": "work",
+      "title": "Client profile, notes and plan · Admin",
+      "w": 1280,
+      "x": 0,
+      "y": 2620
+    },
+    "admin-clients-web.dc.html": {
+      "expand": "fill",
+      "h": 1150,
+      "is_interactive": true,
+      "page": "work",
+      "title": "Clients list · Admin",
+      "w": 1280,
+      "x": 4080,
+      "y": 1300
+    },
+    "admin-profile-web.dc.html": {
+      "expand": "fill",
+      "h": 1180,
+      "is_interactive": true,
+      "page": "work",
+      "title": "My professional profile · Admin",
+      "w": 1280,
+      "x": 2720,
+      "y": 1300
+    },
+    "admin-referral-web.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "page": "work",
+      "title": "Referral links · Admin",
+      "w": 1280,
+      "x": 1360,
+      "y": 2620
+    },
+    "admin-settings.dc.html": {
+      "expand": "fill",
+      "h": 880,
+      "is_interactive": true,
+      "page": "work",
+      "title": "Settings · Admin",
+      "w": 1280,
+      "x": 1360,
+      "y": 1300
+    },
+    "admin-subscriptions-web.dc.html": {
+      "expand": "fill",
+      "h": 1320,
+      "is_interactive": true,
+      "page": "onboard",
+      "title": "Subscriptions and dues · Internal",
+      "w": 1280,
+      "x": 4080,
+      "y": 1320
+    },
+    "auth-web.dc.html": {
+      "expand": "fill",
+      "h": 700,
+      "is_interactive": true,
+      "page": "auth",
+      "title": "Sign in or sign up · Choose account type",
+      "w": 1280,
+      "x": 0,
+      "y": 0
+    },
+    "cancel-account-web.dc.html": {
+      "expand": "fill",
+      "h": 820,
+      "is_interactive": true,
+      "page": "signed",
+      "title": "Cancel booking · Signed-in client",
+      "w": 1280,
+      "x": 4080,
+      "y": 2590
+    },
+    "cancel-web.dc.html": {
+      "expand": "fill",
+      "h": 820,
+      "is_interactive": true,
+      "page": "guest",
+      "title": "Cancel booking · Web",
+      "w": 1280,
+      "x": 0,
+      "y": 2640
+    },
+    "client-auth-booking-web.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "page": "auth",
+      "title": "Client sign in · returning to booking",
+      "w": 1280,
+      "x": 4080,
+      "y": 0
+    },
+    "client-auth-web.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "page": "auth",
+      "title": "Client sign in and sign up · Web",
+      "w": 1280,
+      "x": 1360,
+      "y": 0
+    },
+    "client-profile-web.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "page": "account",
+      "title": "Client profile · Web",
+      "w": 1280,
+      "x": 0,
+      "y": 0
+    },
+    "client-welcome-web.dc.html": {
+      "expand": "fill",
+      "h": 700,
+      "is_interactive": true,
+      "page": "auth",
+      "title": "Client account created · Web",
+      "w": 1280,
+      "x": 2720,
+      "y": 0
+    },
+    "favorites-account-web.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "page": "signed",
+      "title": "Favorite therapists · Signed-in client",
+      "w": 1280,
+      "x": 2720,
+      "y": 0
+    },
+    "forgot-password-web.dc.html": {
+      "expand": "fill",
+      "h": 700,
+      "is_interactive": true,
+      "page": "auth",
+      "title": "Forgot password · Web",
+      "w": 1280,
+      "x": 0,
+      "y": 1020
+    },
+    "major-popup-web.dc.html": {
+      "expand": "fill",
+      "h": 720,
+      "is_interactive": true,
+      "page": "onboard",
+      "title": "Add new major popup · Web",
+      "w": 1280,
+      "x": 1360,
+      "y": 0
+    },
+    "pay-account-web.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "page": "signed",
+      "title": "Payment and receipt · Signed-in client",
+      "w": 1280,
+      "x": 1360,
+      "y": 1320
+    },
+    "pay-web.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "page": "guest",
+      "title": "Payment and receipt · Web",
+      "w": 1280,
+      "x": 2720,
+      "y": 0
+    },
+    "policy-account-web.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "page": "signed",
+      "title": "Cancellation policy · Signed-in client",
+      "w": 1280,
+      "x": 0,
+      "y": 3860
+    },
+    "policy-web.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "page": "guest",
+      "title": "Cancellation and refund policy · Web",
+      "w": 1280,
+      "x": 1360,
+      "y": 2640
+    },
+    "referral-landing-web.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "page": "page-1",
+      "title": "Referral landing (visitor) · Web",
+      "w": 1280,
+      "x": 4080,
+      "y": 0
+    },
+    "reserve-account-web.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "page": "signed",
+      "title": "Reservation · Signed-in client",
+      "w": 1280,
+      "x": 0,
+      "y": 1320
+    },
+    "reserve-web.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "page": "guest",
+      "title": "Reservation · Guest (no account)",
+      "w": 1280,
+      "x": 1360,
+      "y": 0
+    },
+    "reset-password-web.dc.html": {
+      "expand": "fill",
+      "h": 700,
+      "is_interactive": true,
+      "page": "auth",
+      "title": "Reset password · Web",
+      "w": 1280,
+      "x": 1360,
+      "y": 1020
+    },
+    "review-account-web.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "page": "account",
+      "title": "Rate session · Signed-in client",
+      "w": 1280,
+      "x": 0,
+      "y": 1420
+    },
+    "review-thanks-account-web.dc.html": {
+      "expand": "fill",
+      "h": 800,
+      "is_interactive": true,
+      "page": "account",
+      "title": "Review submitted · Signed-in client",
+      "w": 1280,
+      "x": 1360,
+      "y": 1420
+    },
+    "slots-account-web.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "page": "signed",
+      "title": "Slot picker · Signed-in client",
+      "w": 1280,
+      "x": 4080,
+      "y": 0
+    },
+    "slots-web.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "page": "guest",
+      "title": "Slot picker · Web",
+      "w": 1280,
+      "x": 0,
+      "y": 0
+    },
+    "status-account-cancelled-web.dc.html": {
+      "expand": "fill",
+      "h": 1150,
+      "is_interactive": true,
+      "page": "signed",
+      "title": "Booking status · Cancelled (signed-in)",
+      "w": 1280,
+      "x": 2720,
+      "y": 2590
+    },
+    "status-account-confirmed-web.dc.html": {
+      "expand": "fill",
+      "h": 1150,
+      "is_interactive": true,
+      "page": "signed",
+      "title": "Booking status · Confirmed (signed-in)",
+      "w": 1280,
+      "x": 4080,
+      "y": 1320
+    },
+    "status-account-expired-web.dc.html": {
+      "expand": "fill",
+      "h": 1150,
+      "is_interactive": true,
+      "page": "signed",
+      "title": "Booking status · Hold expired (signed-in)",
+      "w": 1280,
+      "x": 1360,
+      "y": 2590
+    },
+    "status-account-rejected-web.dc.html": {
+      "expand": "fill",
+      "h": 1150,
+      "is_interactive": true,
+      "page": "signed",
+      "title": "Booking status · Receipt rejected (signed-in)",
+      "w": 1280,
+      "x": 0,
+      "y": 2590
+    },
+    "status-account-web.dc.html": {
+      "expand": "fill",
+      "h": 1150,
+      "is_interactive": true,
+      "page": "signed",
+      "title": "Booking status · Signed-in client",
+      "w": 1280,
+      "x": 2720,
+      "y": 1320
+    },
+    "status-cancelled-web.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "page": "guest",
+      "title": "Booking status · Cancelled (guest)",
+      "w": 1280,
+      "x": 4080,
+      "y": 1320
+    },
+    "status-confirmed-web.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "page": "guest",
+      "title": "Booking status · Confirmed (guest)",
+      "w": 1280,
+      "x": 0,
+      "y": 1320
+    },
+    "status-expired-web.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "page": "guest",
+      "title": "Booking status · Hold expired (guest)",
+      "w": 1280,
+      "x": 2720,
+      "y": 1320
+    },
+    "status-rejected-web.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "page": "guest",
+      "title": "Booking status · Receipt rejected (guest)",
+      "w": 1280,
+      "x": 1360,
+      "y": 1320
+    },
+    "status-web.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "page": "guest",
+      "title": "Booking status · Guest",
+      "w": 1280,
+      "x": 4080,
+      "y": 0
+    },
+    "therapist-approved-web.dc.html": {
+      "expand": "fill",
+      "h": 1320,
+      "is_interactive": true,
+      "page": "onboard",
+      "title": "Application approved · Therapist",
+      "w": 1280,
+      "x": 4080,
+      "y": 0
+    },
+    "therapist-auth-web.dc.html": {
+      "expand": "fill",
+      "h": 800,
+      "is_interactive": true,
+      "page": "auth",
+      "title": "Therapist sign in · Web",
+      "w": 1280,
+      "x": 2720,
+      "y": 1020
+    },
+    "therapist-needs-info-web.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "page": "onboard",
+      "title": "Application needs info · Therapist",
+      "w": 1280,
+      "x": 0,
+      "y": 1320
+    },
+    "therapist-pending-web.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "page": "onboard",
+      "title": "Therapist application under review · Web",
+      "w": 1280,
+      "x": 2720,
+      "y": 0
+    },
+    "therapist-public-account-web.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "page": "signed",
+      "title": "Therapist profile · Signed-in client",
+      "w": 1280,
+      "x": 1360,
+      "y": -189
+    },
+    "therapist-public-web.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "page": "page-1",
+      "title": "Therapist public profile · Web",
+      "w": 1280,
+      "x": 2720,
+      "y": 0
+    },
+    "therapist-rejected-web.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "page": "onboard",
+      "title": "Application rejected · Therapist",
+      "w": 1280,
+      "x": 1360,
+      "y": 1320
+    },
+    "therapist-signup-web.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "page": "onboard",
+      "title": "Therapist sign up · Web",
+      "w": 1280,
+      "x": 0,
+      "y": 0
+    },
+    "therapists-account-web.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "page": "signed",
+      "title": "Therapist directory · Signed-in client",
+      "w": 1280,
+      "x": 0,
+      "y": 0
+    },
+    "therapists-web.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "page": "page-1",
+      "title": "Therapist directory · Web",
+      "w": 1280,
+      "x": 1360,
+      "y": 0
+    },
+    "track-notfound-web.dc.html": {
+      "expand": "fill",
+      "h": 700,
+      "is_interactive": true,
+      "page": "guest",
+      "title": "Track booking · Not found",
+      "w": 1280,
+      "x": 4080,
+      "y": 2640
+    },
+    "track-web.dc.html": {
+      "expand": "fill",
+      "h": 700,
+      "is_interactive": true,
+      "page": "guest",
+      "title": "Track booking by code · Guest",
+      "w": 1280,
+      "x": 2720,
+      "y": 2640
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-11-08T10:00:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "title-account": {
+      "kind": "title1",
+      "maxW": 4000,
+      "page": "account",
+      "text": "5. Client Account & Reviews",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "title-auth": {
+      "kind": "title1",
+      "maxW": 5360,
+      "page": "auth",
+      "text": "2. Authentication",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "title-guest": {
+      "kind": "title1",
+      "maxW": 5360,
+      "page": "guest",
+      "text": "3. Guest Booking",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "title-onboard": {
+      "kind": "title1",
+      "maxW": 5360,
+      "page": "onboard",
+      "text": "6. Therapist Onboarding",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "title-page-1": {
+      "kind": "title1",
+      "maxW": 5360,
+      "page": "page-1",
+      "text": "1. Landing & Discovery",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "title-signed": {
+      "kind": "title1",
+      "maxW": 5360,
+      "page": "signed",
+      "text": "4. Signed-in Client Booking",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "title-work": {
+      "kind": "title1",
+      "maxW": 5360,
+      "page": "work",
+      "text": "7. Therapist Workspace",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "slots-web.dc.html",
+    "track-web.dc.html",
+    "track-notfound-web.dc.html",
+    "reserve-web.dc.html",
+    "pay-web.dc.html",
+    "status-web.dc.html",
+    "status-confirmed-web.dc.html",
+    "status-rejected-web.dc.html",
+    "status-expired-web.dc.html",
+    "status-cancelled-web.dc.html",
+    "cancel-web.dc.html",
+    "policy-web.dc.html",
+    "admin-bookings.dc.html",
+    "admin-calendar.dc.html",
+    "admin-availability.dc.html",
+    "admin-settings.dc.html",
+    "admin-billing-web.dc.html",
+    "auth-web.dc.html",
+    "client-auth-web.dc.html",
+    "client-welcome-web.dc.html",
+    "client-auth-booking-web.dc.html",
+    "forgot-password-web.dc.html",
+    "reset-password-web.dc.html",
+    "therapist-auth-web.dc.html",
+    "therapist-pending-web.dc.html",
+    "therapist-signup-web.dc.html",
+    "major-popup-web.dc.html",
+    "client-profile-web.dc.html",
+    "account-settings-web.dc.html",
+    "account-delete-web.dc.html",
+    "therapist-public-web.dc.html",
+    "admin-applications-web.dc.html",
+    "admin-subscriptions-web.dc.html",
+    "admin-profile-web.dc.html",
+    "admin-clients-web.dc.html",
+    "admin-client-profile-web.dc.html",
+    "admin-referral-web.dc.html",
+    "referral-landing-web.dc.html",
+    "therapists-web.dc.html",
+    "admin-availability-share-web.dc.html",
+    "review-account-web.dc.html",
+    "review-thanks-account-web.dc.html",
+    "therapist-approved-web.dc.html",
+    "therapist-needs-info-web.dc.html",
+    "therapist-rejected-web.dc.html",
+    "admin-availability-slot-web.dc.html",
+    "slots-account-web.dc.html",
+    "reserve-account-web.dc.html",
+    "pay-account-web.dc.html",
+    "status-account-web.dc.html",
+    "status-account-confirmed-web.dc.html",
+    "status-account-rejected-web.dc.html",
+    "status-account-expired-web.dc.html",
+    "status-account-cancelled-web.dc.html",
+    "cancel-account-web.dc.html",
+    "policy-account-web.dc.html",
+    "therapist-public-account-web.dc.html",
+    "therapists-account-web.dc.html",
+    "favorites-account-web.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "page-1",
+      "name": "1. Landing & Discovery"
+    },
+    {
+      "id": "auth",
+      "name": "2. Authentication"
+    },
+    {
+      "id": "guest",
+      "name": "3. Guest Booking"
+    },
+    {
+      "id": "signed",
+      "name": "4. Signed-in Client Booking"
+    },
+    {
+      "id": "account",
+      "name": "5. Client Account & Reviews"
+    },
+    {
+      "id": "onboard",
+      "name": "6. Therapist Onboarding"
+    },
+    {
+      "id": "work",
+      "name": "7. Therapist Workspace"
+    }
+  ],
+  "title": "Therapy Session Booking MVP",
+  "v": 3
+}

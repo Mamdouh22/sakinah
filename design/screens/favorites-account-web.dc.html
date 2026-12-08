@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>المفضلة</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../../prototype-reference/sakina.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&family=Noto+Sans:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:var(--sk-canvas,#FAF8F5);color:var(--sk-ink,#1C2520);font-family:'Noto Sans Arabic','Noto Sans',system-ui,sans-serif;line-height:1.6}
+a{color:var(--sk-primary,#3F5E4D)}
+.material-symbols-outlined{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:22px;line-height:1;direction:ltr;display:inline-block;white-space:nowrap;-webkit-font-smoothing:antialiased}
+.side a{display:flex;align-items:center;gap:12px;height:44px;padding:0 14px;border-radius:14px;color:var(--sk-ink-2,#4A5550);text-decoration:none;font-size:15px}
+.side a.on{background:#fff;color:var(--sk-deep,#284636);font-weight:600;border:1px solid var(--sk-border,#E5E0D8)}
+.card{background:#fff;border:1px solid var(--sk-border,#E5E0D8);border-radius:24px;padding:28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 28px;border-radius:9999px;background:var(--sk-primary,#3F5E4D);color:var(--sk-canvas,#FAF8F5);font-weight:600;font-size:16px;text-decoration:none}
+.lbl{display:block;font-size:15px;font-weight:500;margin-bottom:8px}
+.opt{flex:1;display:flex;flex-direction:column;gap:4px;padding:18px 20px;border-radius:20px;border:1.5px solid var(--sk-primary,#3F5E4D);background:#fff;cursor:pointer}
+.muted{color:var(--sk-ink-2,#4A5550)}
+.ro{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid var(--sk-border,#E5E0D8);font-size:15px}
+.rd{position:absolute;opacity:0;pointer-events:none}
+.stars{display:flex;gap:6px;font-size:40px;line-height:1}
+.stars label{color:#D9D5CD;cursor:pointer}
+.stars:has(#r1:checked) label:nth-of-type(-n+1),.stars:has(#r2:checked) label:nth-of-type(-n+2),.stars:has(#r3:checked) label:nth-of-type(-n+3),.stars:has(#r4:checked) label:nth-of-type(-n+4),.stars:has(#r5:checked) label:nth-of-type(-n+5){color:var(--sk-clay,#C47B5A)}
+.rt span{display:none;font-weight:600;color:var(--sk-clay-deep,#9A5234)}
+.rcard:has(#r1:checked) .rt1,.rcard:has(#r2:checked) .rt2,.rcard:has(#r3:checked) .rt3,.rcard:has(#r4:checked) .rt4,.rcard:has(#r5:checked) .rt5{display:inline}
+.tagrow{display:flex;gap:8px;flex-wrap:wrap}
+.tg2{height:38px;padding:0 16px;border-radius:9999px;background:var(--sk-sand,#F4EFEB);color:var(--sk-ink-2,#4A5550);display:inline-flex;align-items:center;font-size:14px;cursor:pointer}
+.rd:checked+.tg2{background:var(--sk-primary,#3F5E4D);color:#fff;font-weight:600}
+.nmopt{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1.5px solid var(--sk-border,#E5E0D8);border-radius:16px;cursor:pointer;font-size:15px}
+.rd:checked+.nmopt{border-color:var(--sk-primary,#3F5E4D);background:#F4F8F5}
+.hc{position:absolute;opacity:0;pointer-events:none}
+.hrt{display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;color:var(--sk-ink-3,#6B7770);background:#fff;border:1px solid var(--sk-border,#E5E0D8);border-radius:9999px;height:40px;min-width:40px;padding:0 10px;font-size:14px;font-family:inherit}
+.hrt .material-symbols-outlined{font-size:22px}
+.hc:checked+.hrt{background:var(--sk-review-bg,#F4E3D9);border-color:#EBD3C2;color:var(--sk-clay-deep,#9A5234)}
+.hc:checked+.hrt .material-symbols-outlined{font-variation-settings:'FILL' 1;color:var(--sk-clay,#C47B5A)}
+.hrt .on{display:none}.hc:checked+.hrt .on{display:inline}.hc:checked+.hrt .off{display:none}
+.fv .fc{transition:none}.fv .fc:not(:has(.hc:checked)){opacity:.55}.fv .fc:not(:has(.hc:checked)) .bk{pointer-events:none;background:#E4E2DF;color:var(--sk-ink-3,#6B7770)}.fv .em{display:none}.fv:not(:has(.hc:checked)) .em{display:flex}.fv:not(:has(.hc:checked)) .lst{display:none}
+</style>
+</helmet>
+<div style="display:grid;grid-template-columns:260px minmax(0,1fr);min-height:900px">
+  <aside class="side" style="background:var(--sk-sand,#F4EFEB);padding:24px 16px;display:flex;flex-direction:column;gap:6px;border-inline-end:1px solid var(--sk-border,#E5E0D8)">
+    <a href="client-profile-web.dc.html" style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:20px;color:var(--sk-deep,#284636);padding:0 10px 16px;height:auto"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D)">spa</span>سكينة</a>
+    <div style="display:flex;gap:12px;align-items:center;padding:0 10px 18px"><div aria-hidden="true" style="width:44px;height:44px;border-radius:9999px;background:var(--sk-sage,#8FA89B);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600">ن</div><div><div style="font-weight:600;font-size:15px">نورهان ح.</div><div dir="ltr" style="font-size:13px;color:var(--sk-primary,#3F5E4D)">@nourhan.h</div></div></div>
+    <a href="client-profile-web.dc.html"><span class="material-symbols-outlined">home</span>ملفي</a>
+    <a href="therapists-account-web.dc.html"><span class="material-symbols-outlined">add_circle</span>حجز جلسة جديدة</a>
+    <a class="on" href="favorites-account-web.dc.html"><span class="material-symbols-outlined">favorite</span>المفضلة</a>
+    <a href="status-account-web.dc.html"><span class="material-symbols-outlined">event_available</span>جلستي القادمة</a>
+    <a href="client-profile-web.dc.html#notes"><span class="material-symbols-outlined">sticky_note_2</span>ملاحظات الأخصائية</a>
+    <a href="client-profile-web.dc.html#history"><span class="material-symbols-outlined">history</span>سجل الحجوزات</a>
+    <a href="account-settings-web.dc.html"><span class="material-symbols-outlined">manage_accounts</span>إعدادات الحساب</a>
+    <a href="Main.dc.html" style="margin-top:auto"><span class="material-symbols-outlined">logout</span>تسجيل الخروج</a>
+  </aside>
+  <main style="padding:36px 44px 64px;display:flex;flex-direction:column;gap:24px;min-width:0">
+    <div><h1 style="margin:0 0 6px;font-size:32px;font-weight:600">أخصائياتي المفضلات</h1><p class="muted" style="margin:0;font-size:16px">احفظي الأخصائيات اللاتي ارتحتِ لهن، واحجزي معهن بضغطة واحدة.</p></div>
+    <div class="fv" style="display:flex;flex-direction:column;gap:20px">
+      <div class="lst" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px">
+      <div class="card fc" style="display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;gap:14px;align-items:center"><div aria-hidden="true" style="width:64px;height:64px;border-radius:18px;background:var(--sk-sage,#8FA89B) url(&quot;data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23DCE6DF%22/%3E%3Cstop offset=%221%22 stop-color=%22%23A9BFB2%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22200%22 height=%22200%22 fill=%22url%28%23g%29%22/%3E%3Ccircle cx=%22100%22 cy=%2278%22 r=%2234%22 fill=%22%23F1E3D6%22/%3E%3Cpath d=%22M62 70c0-26 16-42 40-42s38 14 38 40c-8-14-20-20-38-20s-30 8-40 22z%22 fill=%22%235A4636%22/%3E%3Cpath d=%22M30 200c4-44 32-66 70-66s66 22 70 66z%22 fill=%22%233F5E4D%22/%3E%3Cpath d=%22M84 134l16 20 16-20z%22 fill=%22%23F1E3D6%22/%3E%3C/svg%3E&quot;) center/cover;flex-shrink:0"></div><div style="flex:1"><a href="therapist-public-account-web.dc.html" style="color:var(--sk-ink,#1C2520);font-weight:600;font-size:17px;text-decoration:none">[اسم الأخصائية]</a><div dir="ltr" style="color:var(--sk-primary,#3F5E4D);font-size:14px">@therapist-handle</div></div><span><input type="checkbox" class="hc" id="f1" checked><label class="hrt" for="f1" aria-label="إزالة من المفضلة"><span class="material-symbols-outlined">favorite</span></label></span></div>
+        <div class="muted" style="font-size:14px">القلق · التوتر · جلسة سابقة: 27 أكتوبر</div>
+        <div style="display:flex;justify-content:space-between;border-top:1px solid var(--sk-border,#E5E0D8);padding-top:12px;font-size:14px"><span>4.9 ★ · 38 تقييماً</span><span class="muted">أقرب موعد: 10 نوفمبر</span></div>
+        <a href="slots-account-web.dc.html" class="btn bk" style="min-height:46px;font-size:15px">احجزي جلسة جديدة</a>
+      </div>
+      <div class="card fc" style="display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;gap:14px;align-items:center"><div aria-hidden="true" style="width:64px;height:64px;border-radius:18px;background:var(--sk-primary,#3F5E4D);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:600">ي</div><div style="flex:1"><a href="therapist-public-account-web.dc.html" style="color:var(--sk-ink,#1C2520);font-weight:600;font-size:17px;text-decoration:none">[اسم الأخصائية]</a><div dir="ltr" style="color:var(--sk-primary,#3F5E4D);font-size:14px">@therapist-three</div></div><span><input type="checkbox" class="hc" id="f2" checked><label class="hrt" for="f2" aria-label="إزالة من المفضلة"><span class="material-symbols-outlined">favorite</span></label></span></div>
+        <div class="muted" style="font-size:14px">الاكتئاب · النوم · لم تجلسي معها بعد</div>
+        <div style="display:flex;justify-content:space-between;border-top:1px solid var(--sk-border,#E5E0D8);padding-top:12px;font-size:14px"><span>4.9 ★ · 51 تقييماً</span><span class="muted">أقرب موعد: 9 نوفمبر</span></div>
+        <a href="slots-account-web.dc.html" class="btn bk" style="min-height:46px;font-size:15px">احجزي جلسة جديدة</a>
+      </div>
+      </div>
+      <div class="em card" style="flex-direction:column;align-items:center;text-align:center;gap:12px;padding:44px"><span class="material-symbols-outlined" style="font-size:40px;color:var(--sk-clay,#C47B5A)">favorite</span><div style="font-size:18px;font-weight:600">لا توجد أخصائيات في مفضلتك</div><div class="muted" style="font-size:15px">اضغطي على القلب في بطاقة أي أخصائية لتضيفيها هنا.</div><a href="therapists-account-web.dc.html" class="btn" style="text-decoration:none">تصفّحي الأخصائيات</a></div>
+      <div class="muted" style="font-size:13px">القلب المملوء يعني أنها في مفضلتك. الضغط عليه يزيلها.</div>
+    </div>
+    <div class="card" style="display:flex;gap:16px;align-items:center;background:var(--sk-sand,#F4EFEB)"><span class="material-symbols-outlined" style="color:var(--sk-primary,#3F5E4D)">info</span><div style="flex:1;font-size:15px">عند حجز جلسة جديدة تجدين مفضلاتك في أعلى دليل الأخصائيات عبر تبويب «مفضلاتي».</div><a href="therapists-account-web.dc.html" style="font-weight:600;text-decoration:none;white-space:nowrap">حجز جلسة جديدة ←</a></div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
