@@ -7,6 +7,8 @@ const config = [
   {
     ignores: [
       ".next/**",
+      ".next-prod/**",
+      ".next-preview/**",
       "node_modules/**",
       "coverage/**",
       "playwright-report/**",

@@ -7,10 +7,12 @@ export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
+  timeout: 60_000,
+  workers: process.env.CI ? 2 : 3,
   reporter: [["list"]],
   use: { baseURL: `http://localhost:${DEV_PORT}`, trace: "retain-on-failure" },
   projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    { name: "chromium", use: { ...devices["Desktop Chrome"], channel: process.env.PW_CHROMIUM_CHANNEL || undefined } },
     { name: "firefox", use: { ...devices["Desktop Firefox"] } },
     { name: "webkit-iphone", use: { ...devices["iPhone 14"] } },
   ],
@@ -24,7 +26,7 @@ export default defineConfig({
     {
       // production-mode build, used only by the gallery gate test
       command: `npx next build && npx next start -p ${PROD_PORT}`,
-      url: `http://localhost:${PROD_PORT}/en`,
+      url: `http://localhost:${PROD_PORT}/robots.txt`,
       reuseExistingServer: !process.env.CI,
       timeout: 300_000,
       env: { NEXT_DIST_DIR: ".next-prod", SITE_LAUNCHED: "false" },

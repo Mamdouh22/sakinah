@@ -1,0 +1,115 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+import { ALL_STATES, GALLERY_SECTIONS, SECTION_IDS } from "../../src/components/gallery/manifest";
+import { LOCALES, VIEWPORTS, hasHorizontalOverflow } from "./helpers";
+
+async function open(page: Page, path: string, width: number, height: number) {
+  await page.setViewportSize({ width, height });
+  await page.goto(`${path}/gallery`);
+  await page.waitForSelector("[data-gallery-section]");
+  await page.waitForFunction(() => Object.keys(document.querySelector("main") ?? {}).some((k) => k.startsWith("__reactFiber")));
+  await page.evaluate(() => document.fonts.ready);
+}
+
+for (const vp of VIEWPORTS) {
+  for (const loc of LOCALES) {
+    test.describe(`gallery ${loc.code} at ${vp.name}`, () => {
+      test.beforeEach(async ({ page }) => open(page, loc.path, vp.width, vp.height));
+
+      test("has the right lang and dir", async ({ page }) => {
+        await expect(page.locator("html")).toHaveAttribute("lang", loc.code);
+        await expect(page.locator("html")).toHaveAttribute("dir", loc.dir);
+      });
+
+      test("shows every section and every state from the manifest", async ({ page }) => {
+        for (const id of SECTION_IDS) await expect(page.locator(`[data-gallery-section="${id}"]`)).toHaveCount(1);
+        for (const state of ALL_STATES) await expect(page.locator(`[data-gallery-state="${state}"]`)).toHaveCount(1);
+        const onPage = await page.locator("[data-gallery-state]").count();
+        expect(onPage).toBe(SECTION_IDS.reduce((n, s) => n + GALLERY_SECTIONS[s].length, 0));
+      });
+
+      test("does not scroll sideways", async ({ page }) => {
+        expect(await hasHorizontalOverflow(page)).toBe(false);
+      });
+
+      test("every interactive target is at least 44 by 44", async ({ page }) => {
+        const small = await page.evaluate(() => {
+          const out: string[] = [];
+          const sel = "button, a[href], [role=option], [role=switch], select, textarea, input:not([type=checkbox]):not([type=radio]):not([type=file]), label:has(input[type=checkbox]), label:has(input[type=radio])";
+          for (const el of document.querySelectorAll<HTMLElement>(sel)) {
+            const r = el.getBoundingClientRect();
+            if (r.width === 0 || r.height === 0) continue;
+            if (r.width < 43.5 || r.height < 43.5) out.push(`${el.tagName} ${(el.textContent ?? "").trim().slice(0, 30)} ${Math.round(r.width)}x${Math.round(r.height)}`);
+          }
+          return out;
+        });
+        expect(small).toEqual([]);
+      });
+
+      test("long labels are not clipped", async ({ page }) => {
+        const clipped = await page.evaluate(() => {
+          const out: string[] = [];
+          for (const el of document.querySelectorAll<HTMLElement>('[data-gallery-state$=":longLabel"] *, [data-gallery-state="dropdown:longOption"] *')) {
+            if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== "visible") out.push(el.tagName);
+          }
+          return out;
+        });
+        expect(clipped).toEqual([]);
+        expect(await hasHorizontalOverflow(page)).toBe(false);
+      });
+
+      test("has no accessibility violations", async ({ page }) => {
+        const results = await new AxeBuilder({ page }).analyze();
+        expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
+      });
+
+      test("mirrors with direction", async ({ page }) => {
+        const strip = page.locator('[data-gallery-state="weekStrip:firstWeek"]');
+        const sunday = await strip.locator('[data-day="2026-12-06"]').boundingBox();
+        const saturday = await strip.locator('[data-day="2026-12-12"]').boundingBox();
+        const prev = await strip.getByRole("button", { name: loc.code === "ar" ? "الأسبوع السابق" : "Previous week" }).boundingBox();
+        const next = await strip.getByRole("button", { name: loc.code === "ar" ? "الأسبوع التالي" : "Next week" }).boundingBox();
+        expect({ sunday: !!sunday, saturday: !!saturday, prev: !!prev, next: !!next }).toEqual({ sunday: true, saturday: true, prev: true, next: true });
+        if (loc.dir === "rtl") {
+          expect(sunday!.x).toBeGreaterThan(saturday!.x); // first day at the right
+          expect(prev!.x).toBeGreaterThan(next!.x); // previous at the right
+        } else {
+          expect(sunday!.x).toBeLessThan(saturday!.x);
+          expect(prev!.x).toBeLessThan(next!.x);
+        }
+        // the previous chevron points toward the start edge: flipped only in right-to-left
+        const flipped = await strip.locator('[data-icon="chevron_left"]').evaluate((el) => getComputedStyle(el).scale);
+        if (loc.dir === "rtl") expect(flipped).not.toBe("none");
+        else expect(flipped).toBe("none");
+        await expect(strip.getByRole("button", { name: loc.code === "ar" ? "الأسبوع السابق" : "Previous week" })).toBeDisabled();
+      });
+
+      test("week strip, pills, alerts and dialog behave", async ({ page }) => {
+        const strip = page.locator('[data-gallery-state="weekStrip:firstWeek"]');
+        await expect(strip.locator('[data-state="past"]')).toHaveCount(3);
+        await expect(strip.locator('[data-state="full"]')).toHaveCount(1);
+        await expect(strip.locator('[data-state="off"]')).toHaveCount(1);
+        await expect(strip.locator("[data-today]")).toHaveCount(1);
+        await expect(strip.locator('[aria-pressed="true"]')).toHaveCount(1);
+        await expect(page.locator('[data-gallery-state="statusPill:allStatuses"] [data-status]')).toHaveCount(14);
+        await expect(page.locator('[data-gallery-state="statusPill:allTones"] [data-tone]')).toHaveCount(4);
+        const noClose = page.locator('[data-gallery-state="alert:cannotDismiss"]');
+        await expect(noClose.locator('[data-icon="close"]')).toHaveCount(0);
+        await expect(page.locator('[data-gallery-state="alert:success"] [data-icon="close"]')).toHaveCount(1);
+
+        await page.locator('[data-gallery-state="dialog:open"] button').click();
+        await expect(page.getByRole("dialog")).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(page.getByRole("dialog")).toBeHidden();
+      });
+    });
+  }
+}
+
+test("the table is stacked cards below 768 and a table from 768", async ({ page }) => {
+  await open(page, "/en", 360, 800);
+  const row = page.locator('[data-gallery-state="table:responsive"] tbody tr').first();
+  expect(await row.evaluate((el) => getComputedStyle(el).display)).toBe("block");
+  await open(page, "/en", 1280, 900);
+  expect(await row.evaluate((el) => getComputedStyle(el).display)).toBe("table-row");
+});

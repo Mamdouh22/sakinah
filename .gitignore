@@ -13,3 +13,4 @@ next-env.d.ts
 Thumbs.db
 *.log
 .next-prod/
+.next-preview/

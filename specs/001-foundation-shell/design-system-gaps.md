@@ -62,3 +62,14 @@ Each gap has the approved answer.
 2. G19 approved with field edge `#828C86`.
 3. All other proposals approved. G10 changed as above.
 4. Copy guide drafted, awaiting review.
+
+## Found while building the gallery (2026-12-09)
+
+Patterns the design system does not specify. I chose the smallest behaviour that fits the approved rules and did not invent a new visual pattern. The owner confirms or changes each.
+
+| # | Pattern | Design system | What I did | Owner to confirm |
+|---|---------|---------------|------------|------------------|
+| G26 | Dropdown with no options | Not specified | The open list shows one disabled, non-selectable row with the caption «لا توجد خيارات» / "No options", 44px high, same text colour as a disabled field | Wording and whether an empty dropdown should be disabled instead |
+| G27 | Dropdown option longer than the field | Not specified | The option wraps onto several lines inside the list; the list keeps its four-row height and scrolls; the closed field also wraps | Whether long options should truncate with an ellipsis instead |
+| G28 | Toggle on/off text | Not specified; colour alone is not allowed | Visible text beside the switch: «مفعّل» / «متوقف» and "On" / "Off" | Wording |
+| G29 | Loading state on a button | Not specified | The label changes to a progress wording («جارٍ الحفظ» / "Saving"), the button keeps its size and is not pressable | Wording and whether a spinner icon is wanted |
