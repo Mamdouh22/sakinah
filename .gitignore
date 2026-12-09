@@ -14,3 +14,4 @@ Thumbs.db
 *.log
 .next-prod/
 .next-preview/
+AGENTS.md

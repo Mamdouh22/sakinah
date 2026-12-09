@@ -89,7 +89,8 @@ describe("time (data-model.md Cairo calendar day.date)", () => {
 
   it("formats dates in Arabic and English with Western digits", () => {
     expect(formatDate("2026-11-10T09:00:00Z", "ar")).toBe("الثلاثاء 10 نوفمبر");
-    expect(formatDate("2026-11-10T09:00:00Z", "en")).toBe("Tuesday, 10 November");
+    // Newer ICU data (Node 24 and later) drops the comma after the weekday; both are correct English.
+    expect(formatDate("2026-11-10T09:00:00Z", "en")).toMatch(/^Tuesday,? 10 November$/);
     expect(formatWeekday(cairoDay("2026-11-08T09:00:00Z"), "ar")).toBe("الأحد");
     expect(formatWeekday(cairoDay("2026-11-08T09:00:00Z"), "en")).toBe("Sunday");
   });

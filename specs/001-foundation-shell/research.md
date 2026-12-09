@@ -140,3 +140,7 @@ Run before any fix, against next-intl 4.17.1 with `localeDetection: false`:
 ## R-02 follow-up: Tailwind pin (2026-12-09)
 
 Tailwind 4.3.5 depends on `magic-string` 1.x, which is ES-module only; on Node 20.10.0 the CSS build fails with `require() of ES Module`. Pinned `tailwindcss` and `@tailwindcss/postcss` to exactly 4.3.3 (the last release on `magic-string` 0.30). Moving to Node 20.19 or 22.12 or later lifts the pin.
+
+### Pins lifted (2026-12-10)
+
+Node upgraded to 26.15.0. The Tailwind pin and the Vitest 3 pin are removed: `tailwindcss` and `@tailwindcss/postcss` are 4.3.5, `vitest` is 5.1.2, and `engines.node` is `>=22.12.0` (Vitest 5's floor). `npm audit` reports 0 vulnerabilities. Newer ICU data drops the comma in the English date («Tuesday 10 November»), so `time.test.ts` accepts both forms. Vitest 5 fails to load test files when started from Git Bash (the working directory is spelled `/c/...`); run `npm` from PowerShell or cmd on this machine.
