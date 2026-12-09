@@ -120,3 +120,23 @@ Deviations from "current major":
 - **Vitest 3.2.7, not the current 5.x.** Vitest 5 needs Node 22.12 or later; this machine has Node 20.10.0. `npm audit` reports advisories against `tinypool` (a Vitest dependency, test runner only, not shipped). Upgrading Node and Vitest clears them.
 - **TypeScript 6.0.3** is what the registry served as latest at install; no compatibility problems were found.
 - **Next.js 16 renamed middleware to `proxy`.** The locale routing file is `src/proxy.ts`, not `src/middleware.ts`.
+
+## R-10 Outcome (2026-12-09, language-memory test, Chrome 158)
+
+Run before any fix, against next-intl 4.17.1 with `localeDetection: false`:
+
+| Step | Result |
+|------|--------|
+| 1. Fresh context, `Accept-Language: en`, `/` | Arabic. Passed |
+| 2. Switcher to English | Lands on `/en`, cookie `NEXT_LOCALE=en` set. Passed |
+| 3. New page, same context, `/` | **Failed.** Opened in Arabic (`lang="ar"`) although the cookie said `en` |
+| 4. Fresh context, English browser, no cookie | Arabic. Passed |
+| 5. Cookie with unsupported value | Arabic. Passed |
+
+**Finding:** with locale detection off, next-intl does not read the `NEXT_LOCALE` cookie. The cookie was set correctly and ignored on the next visit.
+
+**Change:** `src/proxy.ts` now reads the cookie itself before next-intl runs. An unprefixed request whose cookie says `en` is redirected (307) to the same path under `/en`. `Accept-Language` is never read. The switcher also writes the cookie when switching back to Arabic, so `/` keeps meaning "your last choice". After the change all five steps and the extra Arabic-return test pass.
+
+## R-02 follow-up: Tailwind pin (2026-12-09)
+
+Tailwind 4.3.5 depends on `magic-string` 1.x, which is ES-module only; on Node 20.10.0 the CSS build fails with `require() of ES Module`. Pinned `tailwindcss` and `@tailwindcss/postcss` to exactly 4.3.3 (the last release on `magic-string` 0.30). Moving to Node 20.19 or 22.12 or later lifts the pin.
