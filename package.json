@@ -1,0 +1,45 @@
+{
+  "name": "sakinah",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "dependencies": {
+    "next": "^16.5.1",
+    "next-intl": "^4.17.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@fontsource/material-symbols-outlined": "^5.3.12",
+    "@fontsource/noto-sans": "^5.3.1",
+    "@fontsource/noto-sans-arabic": "^5.3.1",
+    "@playwright/test": "^1.65.2",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.1",
+    "postcss": "^8.5.34",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3",
+    "vitest": "^3.2.7"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "check:tokens": "node scripts/check-tokens.mjs",
+    "check:translations": "node scripts/check-translations.mjs",
+    "check:logical": "node scripts/check-logical-props.mjs",
+    "check": "npm run check:tokens && npm run check:translations && npm run check:logical && npm run lint && npm run typecheck && npm test"
+  }
+}

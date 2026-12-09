@@ -101,3 +101,22 @@ re-verified against each package's release notes when the project is scaffolded 
 ## R-14 Server features
 
 - **Decision**: None, except the locale middleware (see plan Complexity Tracking). No API routes, no database client, no auth libraries, no environment secrets.
+
+## R-02 Verification (2026-12-09, at scaffold)
+
+Installed versions and their documented browser minimums, checked against the support matrix
+(last two versions of Chrome, Edge, Firefox and Samsung Internet; Safari on iOS 16.4 and later):
+
+| Package | Installed | Documented minimum browsers | Inside the matrix? |
+|---|---|---|---|
+| next | 16.5.1 | Chrome 111, Edge 111, Firefox 111, Safari 16.4 (read from the package's own build targets) | Yes |
+| tailwindcss, @tailwindcss/postcss | 4.3.5 | Chrome 111, Firefox 128, Safari 16.4 (tailwindcss.com/docs/compatibility) | Yes |
+| react, react-dom | 19.3.1 | no declared floor beyond the above | Yes |
+| next-intl | 4.17.1 | no `browserslist` declared; runs on the browsers Next.js supports | Yes |
+
+Logical utilities (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `border-s`, `rounded-s`) are part of Tailwind 4.
+
+Deviations from "current major":
+- **Vitest 3.2.7, not the current 5.x.** Vitest 5 needs Node 22.12 or later; this machine has Node 20.10.0. `npm audit` reports advisories against `tinypool` (a Vitest dependency, test runner only, not shipped). Upgrading Node and Vitest clears them.
+- **TypeScript 6.0.3** is what the registry served as latest at install; no compatibility problems were found.
+- **Next.js 16 renamed middleware to `proxy`.** The locale routing file is `src/proxy.ts`, not `src/middleware.ts`.
