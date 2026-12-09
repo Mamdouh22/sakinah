@@ -41,7 +41,7 @@ re-verified against each package's release notes when the project is scaffolded 
 - **Decision**: `src/lib/validation/` exposes `validate(ruleName, value)` returning `{ ok: true, value }` (with normalised value where the rule normalises) or `{ ok: false, code }`. Messages are not written in code: each `code` maps to a key in the `validation` namespace of `messages/ar.json` and `messages/en.json`. A unit test asserts every code has a non-empty message in both files, and the translation check covers the rest.
 - **Rationale**: Constitution VI wants all rules in one module with messages in both languages; constitution I wants all copy in the translation files. Codes plus a tested key mapping satisfies both without a second message store.
 - **Rules in this slice**: required, email, Egyptian mobile, login identifier (email or mobile), password (8 or more characters with letters and digits).
-- **Mobile rule detail**: convert Arabic-Indic and extended Arabic-Indic digits to Western; strip spaces and hyphens; accept `01X XXXXXXXX` (X in 0, 1, 2, 5 as the second digit, giving 010, 011, 012, 015) or the same with `+20` or `0020` prefix; output `+201XXXXXXXXX`; display helper returns `01XXXXXXXXX`. One function `normaliseMobile` is the single entry point for login lookup, uniqueness and storage.
+- **Mobile rule detail**: convert Arabic-Indic and extended Arabic-Indic digits to Western; strip spaces and hyphens; accept `01X XXXXXXXX` (X in 0, 1, 2, 5 as the second digit, giving 010, 011, 012, 015) or the same with a `+20` prefix and the leading 0 dropped; no other prefix is accepted (the `0020` form was dropped by the owner on 2026-12-09); output `+201XXXXXXXXX`; display helper returns `01XXXXXXXXX`. One function `normaliseMobile` is the single entry point for login lookup, uniqueness and storage.
 - **Alternatives**: Message strings inside the module (rejected: violates principle I).
 
 ## R-06 Money and time helpers
@@ -55,14 +55,14 @@ re-verified against each package's release notes when the project is scaffolded 
 
 ## R-07 Translation completeness check
 
-- **Decision**: `scripts/check-translations.mjs` fails when: a key exists in one file and not the other; any value is empty; placeholder variables differ between languages; a key is used in `src/` (static `t("…")` calls) but missing; a key is defined but unused. Runs in CI and as a Vitest test.
+- **Decision**: `scripts/check-translations.mjs` fails when: a key exists in one file and not the other; any value is empty; placeholder variables differ between languages; a key is used in `src/` (static `t("…")` calls) but missing; a key is defined but unused; and any Arabic-Indic or Eastern Arabic-Indic digit in a value of either file (FR-008). Runs in CI and as a Vitest test.
 - **Scope of the unused-key rule (owner, 2026-12-09)**: it applies only to namespaces this slice owns: `common`, `shell`, `nav`, `ui`, `gallery` and `validation`. The list lives in one config constant in the script. Keys in other namespaces, which later slices add, are still checked for presence in both languages, non-empty values and matching placeholders, but are never reported as unused.
 - **Rationale**: Spec FR-010 and SC-005. Runtime fallback is disabled in development so a missing key throws instead of showing a key or another language (edge case in spec).
 - **Limit**: Dynamically built keys cannot be checked statically; the plan forbids them (keys are literals or members of a typed map).
 
 ## R-08 Hard-coded colour and physical-direction checks
 
-- **Colour check**: `scripts/check-colours.mjs` scans `src/` except `src/theme/theme.css` and fails on hex literals, `rgb()`, `rgba()`, `hsl()`, `hwb()`, `oklch()`, `color()`, named CSS colours in style contexts, and Tailwind arbitrary colour classes (`bg-[#…]`, `text-[rgb(…)]`). Allowed: `var(--…)` and Tailwind classes whose names come from the token map. It has a test file with passing and failing fixtures so the check itself is tested.
+- **Token check**: `scripts/check-tokens.mjs` scans `src/` except `src/theme/theme.css` and fails on hex literals, `rgb()`, `rgba()`, `hsl()`, `hwb()`, `oklch()`, `color()`, named CSS colours in style contexts, and Tailwind arbitrary colour classes (`bg-[#…]`, `text-[rgb(…)]`). It also fails on arbitrary type-size, spacing, radius and size classes not backed by a token (`text-[17px]`, `p-[13px]`, `rounded-[18px]`, `h-[38px]`), so FR-002 is enforced for all token groups, not only colour. Allowed: `var(--…)` and Tailwind classes whose names come from the token map. It has a test file with passing and failing fixtures so the check itself is tested.
 - **Logical-property check**: `scripts/check-logical-props.mjs` fails on `ml-`, `mr-`, `pl-`, `pr-`, `left-`, `right-`, `text-left`, `text-right`, `border-l`, `border-r`, `rounded-l`, `rounded-r`, `float-left/right`. Allowed in the `Ltr` helper only via an explicit comment marker.
 - **Rationale**: SC-007 requires the colour check to be automated. The logical check is a cheap extra that protects the one-layout-two-directions approach.
 
@@ -80,19 +80,20 @@ re-verified against each package's release notes when the project is scaffolded 
 
 ## R-11 Layout and direction
 
-- **Decision**: `<html lang dir>` set from the locale in the root layout. Logical utilities only. Breakpoints in Tailwind config: `sm` 360 is the base, `md` 768, `xl` 1280, with the sidebar from `xl` (1280) and the bottom bar below it, from 360 to 1279 (owner, 2026-12-09). Sidebar sits at the inline start with no direction-specific code.
+- **Decision**: `<html lang dir>` set from the locale in the root layout. Logical utilities only. Breakpoints are defined in the `@theme` block of `theme.css`: 360 is the base, `md` 768, `xl` 1280, with the sidebar from `xl` (1280) and the bottom bar below it, from 360 to 1279 (owner, 2026-12-09). Sidebar sits at the inline start with no direction-specific code.
 - **Rationale**: Gap list G1 to G3.
 
 ## R-12 Gallery gate
 
 - **Decision**: The gallery route calls not-found unless the hosting environment variable says development or preview; `robots.ts` disallows all paths outside production; the gallery sets `noindex, nofollow` meta and an `X-Robots-Tag` header. A Playwright test run against a production-mode build asserts a 404 on `/gallery` and `/en/gallery`.
-- **Rationale**: FR-023a.
+- **Launch gate**: A build-time flag `SITE_LAUNCHED` (default `false`, in `.env.example`) controls indexing of the production site. While it is not `true`, `robots.ts` disallows every path and every page carries `noindex`, including the minimal home page. Setting it to `true` is a deliberate launch step, not part of this slice.
+- **Rationale**: FR-001 and FR-023a.
 - **Alternatives**: Excluding the route from the production build entirely (a later hardening step; the runtime gate plus the test is enough for this slice).
 
 ## R-13 Testing approach
 
 - **Vitest**: validation (every rule, valid and invalid, both languages through message-key coverage), money (zero, one piastre, large, exhaustive whole-pound conversion, rejects floats), time (Cairo conversion, summer and winter, days either side of both clock changes, week boundaries, month and year boundaries), nav config (5 client entries, 8 professional entries, 3+More split), translations.
-- **Playwright**: gallery and one page per shell, at 360, 768 and 1280, in Arabic and English (6 combinations). Assertions: no horizontal overflow (`scrollWidth <= clientWidth`), `dir` and `lang` correct, bottom bar versus sidebar by width, every interactive element at least 44 by 44, axe-core accessibility with no violations, language switch persists across reload, gallery 404 in production mode.
+- **Playwright**: gallery and one page per shell, at 360, 768 and 1280, in Arabic and English (6 combinations). Assertions: mirroring is correct (sidebar side, week-strip order and arrows, chevrons toward the start edge), long-label states do not clip, language switch completes within 1 second with no leftover previous-language text (SC-004), no horizontal overflow (`scrollWidth <= clientWidth`), `dir` and `lang` correct, bottom bar versus sidebar by width, every interactive element at least 44 by 44, axe-core accessibility with no violations, language switch persists across reload, gallery 404 in production mode.
 - **Language memory test** (`tests/e2e/language-memory.spec.ts`): (1) a fresh context sending `Accept-Language: en` opens `/` in Arabic; (2) the same context picks English with the switcher and lands on `/en`, with the cookie set to `en`; (3) a new page in that context at `/` opens in English (`lang="en"`, `dir="ltr"`); (4) a fresh context with no cookie and English browser language still opens `/` in Arabic; (5) a cookie holding an unsupported value opens Arabic. Step 3 is the one that verifies the cookie is read with `Accept-Language` ignored. If it fails, fix the routing as described in R-10 before moving on.
 - **Browser coverage**: Chromium (covers Chrome, Edge), Firefox, and WebKit with an iPhone device profile (approximates Safari iOS). Samsung Internet is Chromium-based and is not tested separately; real Samsung and iOS 16.0 devices are not available in CI, so that limit is stated rather than hidden.
 - **Rationale**: Spec SC-002, SC-006, SC-008, and the browser matrix.

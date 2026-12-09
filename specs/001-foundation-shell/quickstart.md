@@ -16,11 +16,15 @@ Run after implementation. No database or secrets are needed.
 ## Automated checks
 
 1. Unit tests (validation, money, time, navigation, translation parity) all pass.
-2. The colour check, translation check and logical-property check pass, and each fails against its bad-input fixtures.
+2. The token check (colours and arbitrary size, spacing and radius values), translation check (including no Arabic-Indic digits) and logical-property check pass, and each fails against its bad-input fixtures.
 3. Playwright: gallery and shell at 3 widths by 2 languages: no overflow, correct `dir` and `lang`, 44px targets, axe clean, language persists after reload. The language-memory test picks English, opens a fresh page at `/` and expects English, and an English browser with no saved choice still gets Arabic.
 4. Production build: `/gallery` and `/en/gallery` return 404 and the site disallows crawling of non-production deployments.
 
 ## Expected outcomes
+
+- `/` shows the product name, the language switcher and one short line, and is `noindex` while `SITE_LAUNCHED` is not `true`.
+- After using the switcher the new language is visible within 1 second with no text left in the old language.
+- No interactive control is smaller than 44 by 44 pixels, including controls inside table rows.
 
 - First visit with an English browser opens Arabic.
 - Mobile `٠١٠١٢٣٤٥٦٧٨`, `+20 101 234 5678` and `01012345678` all normalise to `+201012345678` and show as `01012345678`.

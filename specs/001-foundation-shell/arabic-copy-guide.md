@@ -108,9 +108,10 @@ The sidebar says «العملاء». «عملاؤك» is used only inside senten
 | awaiting | بانتظار الدفع | Awaiting payment |
 | review | قيد المراجعة | Under review |
 | confirmed | مؤكد | Confirmed |
-| rejected | إيصال غير مطابق | Receipt does not match |
-| expired | منتهي | Expired |
+| receipt mismatch | إيصال غير مطابق | Receipt does not match |
+| expired | انتهت المهلة | Expired |
 | cancelled | ملغي | Cancelled |
+| completed | مكتمل | Completed |
 
 A standalone pill agrees with the booking («حجز»), which is masculine, so these forms stand. Where a
 sentence names the session («جلسة»), agree with it: «جلسة مؤكدة».
@@ -143,6 +144,8 @@ Each language is named in its own language, in both directions.
 7. Empty favorites reads «يمكنك إضافة مختصين من صفحة الدليل».
 8. Professional bottom bar says «الحجوزات»; the sidebar says «الحجوزات والإيصالات».
 9. Approved as written, with no change requested: «يمكنك» in headings and sentences, masculine status words describing «حجز», and «موبايل» for the phone label.
+
+10. Status pills are exactly seven: «بانتظار الدفع»، «قيد المراجعة»، «مؤكد»، «إيصال غير مطابق»، «انتهت المهلة»، «ملغي»، «مكتمل». «مكتمل» as the label of a full day and «إجازة» belong to the week strip, not to the pill. (Expired changed from «منتهي» to match the design screens.)
 
 ## What happens after approval
 

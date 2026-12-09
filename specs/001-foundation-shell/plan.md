@@ -63,7 +63,7 @@ navigation entry (5 client, 8 professional), 2 locales.
 | V. Private by default | N/A | No data, documents or authorisation in this slice |
 | VI. One validation module | Pass | `src/lib/validation/` is the only place rules are defined; messages live in the translation files under one namespace and a test asserts every rule code has both languages (R-05) |
 | VII. Design-system only | Pass (decided 2026-12-09) | New patterns are required (gaps G1 to G25) but `design-system/` is frozen. Per R-09 the owner approved the gaps in `design-system-gaps.md`; approved values enter the theme file and the frozen snapshot is not edited |
-| VIII. Accessible | Pass (decided 2026-12-09) | The design system's own audit shows contrast failures (hint grey 4.4:1, field edge 1.7:1, white on sage 2.6:1). Owner approved hint grey #5F6B65, field edge #828C86 and text on sage #14281E (G19). axe checks run in Playwright |
+| VIII. Accessible | Pass (decided 2026-12-09) | 36px is a non-interactive row height only; every control keeps a 44px hit area.  The design system's own audit shows contrast failures (hint grey 4.4:1, field edge 1.7:1, white on sage 2.6:1). Owner approved hint grey #5F6B65, field edge #828C86 and text on sage #14281E (G19). axe checks run in Playwright |
 | IX. Business rules tested | Pass | This slice has no booking rules; validation, money and time rules are tested. Test harness is in place for later slices |
 | X. Rules change at the source | Pass | The mobile and login-identifier rules come from the spec and brief; no rule is invented in code |
 
@@ -98,7 +98,7 @@ Tailwind and lint scans are limited to `src/` so the frozen folders are never re
 
 ```text
 package.json  tsconfig.json  next.config.ts  postcss.config.mjs
-vitest.config.ts  playwright.config.ts  eslint.config.mjs  .env.example
+vitest.config.ts  playwright.config.ts  eslint.config.mjs  .env.example  .github/workflows/ci.yml
 brief.md  commission.md                       # live rule files (unchanged)
 design/  design-system/  prototype-reference/ # frozen (never edited, never imported)
 
@@ -107,13 +107,14 @@ messages/
 └── en.json
 
 scripts/
-├── check-colours.mjs          # fails on hard-coded colour values outside the theme file
+├── check-tokens.mjs           # fails on hard-coded colours and arbitrary size/spacing/radius values outside the theme file
 ├── check-translations.mjs     # fails on missing, empty, unused or mismatched keys
 └── check-logical-props.mjs    # fails on physical-direction utilities (ml-, pl-, left-, text-left)
 
 src/
 ├── middleware.ts              # locale routing and remembered choice only; no data
 ├── i18n/
+│   ├── locale-cookie.ts       # parse and build the language cookie
 │   ├── routing.ts             # locales [ar, en], default ar, Accept-Language never read
 │   ├── request.ts
 │   └── navigation.ts          # locale-aware Link, usePathname, useRouter
@@ -122,12 +123,12 @@ src/
 │   └── tokens.ts              # token names for tests
 ├── styles/
 │   └── globals.css
-├── assets/fonts/              # Noto Sans Arabic, Noto Sans, icon font (woff2, OFL)
+├── assets/fonts/              # Noto Sans Arabic, Noto Sans, icon font (woff2, OFL) and LICENSE.md
 ├── app/
-│   ├── robots.ts              # disallows everything outside production
+│   ├── robots.ts              # disallows everything unless production and SITE_LAUNCHED=true
 │   └── [locale]/
 │       ├── layout.tsx         # lang, dir, fonts, provider
-│       ├── page.tsx           # placeholder home
+│       ├── page.tsx           # minimal home: name, language switcher, one short line; noindex until launch
 │       ├── (client)/          # client shell; 5 placeholder pages
 │       ├── (professional)/    # professional shell; 8 placeholder pages
 │       └── gallery/           # dev and preview only; production returns not-found
@@ -147,6 +148,7 @@ src/
     └── gallery-gate.ts        # dev/preview detection
 
 tests/
+├── fixtures/                  # bad and good inputs for the three check scripts
 ├── unit/                      # validation, money, time, nav config, translation parity, check scripts
 └── e2e/                       # gallery and shell: widths, locales, overflow, axe, targets; language-memory.spec.ts
 ```

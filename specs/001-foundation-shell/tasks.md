@@ -11,7 +11,7 @@ description: "Task list for the foundation shell and shared building blocks"
 
 **Tests**: Included. The spec requires automated tests for validation, dates and money (FR-031), a build-failing colour check and translation check (SC-005, SC-007), and a language-memory test.
 
-**Organization**: Tasks are grouped by user story. Phases are in dependency order, not strictly priority order: User Story 5 (helpers) comes before 4 and 3 because the week strip in User Story 1 needs its week helper.
+**Organization**: Tasks are grouped by user story. The money and time helpers (the core of User Story 5) are in Phase 2 because the week strip in User Story 1 needs them.
 
 ## Format: `[ID] [P?] [Story] Description`
 
@@ -22,11 +22,11 @@ description: "Task list for the foundation shell and shared building blocks"
 ## Phase 1: Setup (Shared Infrastructure)
 
 **Purpose**: Create the project at the repository root without touching `brief.md`, `commission.md`, `design/`, `design-system/` or `prototype-reference/`.
-- [ ] T001 Create the Next.js (App Router) TypeScript project at the repository root with `package.json`, strict `tsconfig.json`, `next.config.ts`, `postcss.config.mjs`, `eslint.config.mjs`, `.gitignore` and `.env.example`, using the current stable majors of Next.js, React, Tailwind CSS and next-intl, and `src/` as the source folder. Do not overwrite any existing file.
+- [ ] T001 Create the Next.js (App Router) TypeScript project at the repository root with `package.json`, strict `tsconfig.json`, `next.config.ts`, `postcss.config.mjs`, `eslint.config.mjs`, `.gitignore` and `.env.example` (containing `SITE_LAUNCHED=false`), using the current stable majors of Next.js, React, Tailwind CSS and next-intl, and `src/` as the source folder. Do not overwrite any existing file.
 - [ ] T002 Verify R-02 against each installed package's release notes: its documented minimum browsers fall inside the support matrix (last two versions of Chrome, Edge, Firefox and Samsung Internet; Safari on iOS 16.4 and later) and the logical utilities `ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `border-s`, `rounded-s`, `text-start` exist. Record versions and the finding under R-02 in `specs/001-foundation-shell/research.md`. If any package is outside the matrix, STOP and report it; do not pin an older major without asking.
 - [ ] T003 [P] Add Vitest with `vitest.config.ts` and a `test` script; tests live in `tests/unit/`.
 - [ ] T004 [P] Add Playwright with `playwright.config.ts`: projects for Chromium, Firefox and WebKit with an iPhone profile; a web server start command; and `tests/e2e/helpers.ts` exporting the viewport sizes 360, 768 and 1280 and the two locales.
-- [ ] T005 Add `package.json` scripts `dev`, `build`, `lint`, `typecheck`, `test`, `test:e2e`, `check:colours`, `check:translations`, `check:logical`, and `check` which runs all three checks, lint, typecheck and unit tests.
+- [ ] T005 Add `package.json` scripts `dev`, `build`, `lint`, `typecheck`, `test`, `test:e2e`, `check:tokens`, `check:translations`, `check:logical`, and `check` which runs all three checks, lint, typecheck and unit tests.
 - [ ] T006 [P] Add `.github/workflows/ci.yml` running `check`, a production build, and `test:e2e` on pull requests (skip this task if the repository is not hosted on GitHub; tell the owner).
 
 ---
@@ -35,7 +35,7 @@ description: "Task list for the foundation shell and shared building blocks"
 
 **Purpose**: Tokens, fonts, language routing, translation files and the three build-failing checks. No user story can start until this phase is done.
 **CRITICAL**: No user story work can begin until this phase is complete.
-- [ ] T007 Write `src/theme/theme.css` as the only place colour values exist: an `@theme` block with the design-system token block (colour, status pairs, type scale, spacing, radius, control heights, elevation) from `design-system/sakina-design-system.html`, using the design-system names, the approved contrast values (hint `#5F6B65`, field edge `#828C86`, text on sage `#14281E`), one light theme only (FR-003), and breakpoints 360, 768 and 1280.
+- [ ] T007 Write `src/theme/theme.css` as the only place colour values exist (data-model.md `Design token.value`): an `@theme` block with the design-system token block (colour, status pairs, type scale, spacing, radius, control heights, elevation) from `design-system/sakina-design-system.html`, using the design-system names, the approved contrast values (hint `#5F6B65`, field edge `#828C86`, text on sage `#14281E`), one light theme only (FR-003), and breakpoints 360, 768 and 1280.
 - [ ] T008 [P] Create `src/theme/tokens.ts` listing every token name, for tests only, and add `tests/unit/tokens.test.ts` asserting each name exists in `theme.css`.
 - [ ] T009 Write `src/styles/globals.css` with base styles, the 2px primary focus ring with 2px offset, reduced-motion handling, a tabular-figures utility, and a 44px touch-target utility; no colour literals.
 - [ ] T010 [P] Add self-hosted Noto Sans Arabic and Noto Sans (weights 400, 500, 600, Arabic and Latin subsets, `font-display: swap`) and the subset Material Symbols Outlined file under `src/assets/fonts/`, with `src/assets/fonts/LICENSE.md` noting the SIL Open Font License; wire them with the framework's local-font loader and preload the Arabic file.
@@ -45,10 +45,18 @@ description: "Task list for the foundation shell and shared building blocks"
 - [ ] T014 Create `src/app/[locale]/layout.tsx` setting `<html lang dir>` from the locale, applying the fonts, loading messages and the provider, and disabling any runtime fallback to a missing key in development.
 - [ ] T015 [P] Create `src/components/ui/Ltr.tsx` (left-to-right span for times, codes, handles; FR-009) and `src/components/ui/Icon.tsx` (icon font glyph that mirrors only the glyphs on the gap G17 list: chevrons, arrows, back, forward, send).
 - [ ] T016 Create `src/config/navigation.ts` with the client entries (5, all on the bar) and professional entries (8: calendar, bookings, clients on the bar; professional profile, working hours, referral links, commission and statements, settings and policies in More), with `id`, `icon`, `labelKey`, `href`, `area`, `placement` per data-model.md `Navigation entry.placement`, and add `tests/unit/navigation.test.ts` asserting those counts and placements.
-- [ ] T017 Write `scripts/check-colours.mjs` per research R-08: scan `src/` except `src/theme/theme.css` and fail on hex literals, `rgb()`, `rgba()`, `hsl()`, `hwb()`, `oklch()`, `color()`, named colours in style contexts and Tailwind arbitrary colour classes; add `tests/unit/check-colours.test.ts` with passing and failing fixtures under `tests/fixtures/colours/`.
-- [ ] T018 [P] Write `scripts/check-translations.mjs` per research R-07: fail on a key missing from either language, an empty value, differing placeholders, or a key used in `src/` but missing; apply the unused-key rule only to the namespaces `common`, `shell`, `nav`, `ui`, `gallery`, `validation` (one config constant); add `tests/unit/check-translations.test.ts` with fixtures under `tests/fixtures/translations/`.
+- [ ] T017 Write `scripts/check-tokens.mjs` per research R-08: scan `src/` except `src/theme/theme.css` and fail on hex literals, `rgb()`, `rgba()`, `hsl()`, `hwb()`, `oklch()`, `color()`, named colours in style contexts, Tailwind arbitrary colour classes, and arbitrary type-size, spacing, radius and size classes (for example `text-[17px]`, `p-[13px]`, `rounded-[18px]`, `h-[38px]`) that are not backed by a token; add `tests/unit/check-tokens.test.ts` with passing and failing fixtures under `tests/fixtures/tokens/`.
+- [ ] T018 [P] Write `scripts/check-translations.mjs` per research R-07: fail on a key missing from either language, an empty value, differing placeholders, an Arabic-Indic or Eastern Arabic-Indic digit in any value of either file (FR-008), or a key used in `src/` but missing; apply the unused-key rule only to the namespaces `common`, `shell`, `nav`, `ui`, `gallery`, `validation` (one config constant); add `tests/unit/check-translations.test.ts` with fixtures under `tests/fixtures/translations/`.
 - [ ] T019 [P] Write `scripts/check-logical-props.mjs` per research R-08: fail on `ml-`, `mr-`, `pl-`, `pr-`, `left-`, `right-`, `text-left`, `text-right`, `border-l`, `border-r`, `rounded-l`, `rounded-r`, `float-left`, `float-right` in `src/`; add `tests/unit/check-logical-props.test.ts` with fixtures.
 - [ ] T020 [P] Add `tests/unit/no-third-party-fonts.test.ts` failing if `https://fonts.` or any other external font or icon URL appears in `src/`.
+
+### Dates and money helpers (the core of User Story 5; placed here because the week strip needs them)
+
+- [ ] T021 [P] Write `tests/unit/money.test.ts` for `src/lib/money.ts` against data-model.md `Money amount.piastres`: zero, one piastre, very large safe integers, rejection of non-integers and unsafe integers, every whole pound from 0 to 100000 round-trips exactly, decimal-string parsing (`"135"`, `"135.50"`), Arabic display `135 جنيه`, English `EGP 135`, compact Arabic `135 ج.م`, Western digits, negative values shown with a sign.
+- [ ] T022 [P] Write `tests/unit/time.test.ts` for `src/lib/time.ts` against data-model.md `Cairo calendar day.date` and `Cairo calendar day.weekStart`: winter and summer Cairo offsets differ, both daylight-saving transition days (find the 2026 transition dates from the zone database, do not hard-code the offsets), days of 23 and 25 hours, Sunday-start week, month and year boundaries, `shiftWeek` by calendar days, Arabic and English date and 12-hour time formats with Western digits, en-dash ranges, and that Node has full ICU data.
+- [ ] T023 [P] Create `src/lib/money.ts` per `contracts/money-time-helpers.md`: `poundsToPiastres` (parses a decimal string, no floating point), `formatMoney`, `formatMoneyCompact`, and sign handling; throws on non-integer piastres (data-model.md `Money amount.piastres`).
+- [ ] T024 [P] Create `src/lib/time.ts` per `contracts/money-time-helpers.md`: `cairoDay`, `formatDate`, `formatTime`, `formatTimeRange`, implementing data-model.md `Cairo calendar day.date`, using `Intl.DateTimeFormat` with `timeZone: "Africa/Cairo"` and the `latn` numbering system, no date library.
+- [ ] T025 Add `weekOf` and `shiftWeek` to `src/lib/time.ts` (data-model.md `Cairo calendar day.weekStart`: Sunday start, by calendar days, never by adding 24 hours); needs `T024`.
 
 ---
 
@@ -59,32 +67,32 @@ description: "Task list for the foundation shell and shared building blocks"
 
 ### Tests for User Story 1
 
-- [ ] T021 [P] [US1] Write `tests/e2e/gallery.spec.ts`: for each of 3 widths and 2 locales, assert correct `lang` and `dir`, every section listed in `contracts/ui-components.md` is present with its states, `scrollWidth <= clientWidth`, every interactive element is at least 44 by 44, and `@axe-core/playwright` reports no violations.
-- [ ] T022 [P] [US1] Write `tests/e2e/gallery-gate.spec.ts`, run against a production-mode build: `/gallery` and `/en/gallery` return 404, and non-production deployments disallow crawling in `robots.txt` (FR-023a).
+- [ ] T026 [P] [US1] Write `tests/e2e/gallery.spec.ts`: for each of 3 widths and 2 locales, assert correct `lang` and `dir`, every section listed in `contracts/ui-components.md` is present with its states, `scrollWidth <= clientWidth`, every interactive element is at least 44 by 44, `@axe-core/playwright` reports no violations, long-label states render without clipping, and mirroring is correct (in Arabic the sidebar is at the right, the week strip's first day is at the right and its previous arrow points right, chevrons and back arrows point toward the start edge; the reverse in English).
+- [ ] T027 [P] [US1] Write `tests/e2e/gallery-gate.spec.ts`, run against a production-mode build: `/gallery` and `/en/gallery` return 404, and `robots.txt` disallows all paths while `SITE_LAUNCHED` is not `true` (FR-023a).
 
 ### Implementation for User Story 1
 
-- [ ] T023 [P] [US1] Create `src/components/ui/Button.tsx`: variants primary, ghost, clay-outline, clay-filled; heights 52, 44, 36; icon; loading; disabled; renders a link when given `href` (never a button inside a link).
-- [ ] T024 [P] [US1] Create `src/components/ui/Field.tsx`: visible label, hint, required mark, error line, disabled; default, focus, filled, error states; error appears after blur or submit, never on the first keystroke; 16px radius, `--field` edge.
-- [ ] T025 [P] [US1] Create `src/components/ui/Dropdown.tsx`: custom listbox (no native select), 52px closed field, open list with about four visible rows then scroll, roving focus, arrow keys, type-ahead, Escape closes, error state, empty and long-option handling, chevron at the end edge.
-- [ ] T026 [P] [US1] Create `src/components/ui/Checkbox.tsx`: 24px mark in a 44px hit area, checked, focus, disabled, error.
-- [ ] T027 [P] [US1] Create `src/components/ui/Radio.tsx`: grouped radio with arrow-key navigation, 44px hit area, checked, focus, disabled, error.
-- [ ] T028 [P] [US1] Create `src/components/ui/Toggle.tsx`: 52 by 32 switch with visible on/off text (never colour alone), `role="switch"`, focus, disabled.
-- [ ] T029 [P] [US1] Create `src/components/ui/Textarea.tsx`: same states as Field, counter `n / max` at the end edge announced politely, counter turns clay-deep at the limit.
-- [ ] T030 [P] [US1] Create `src/components/ui/FileUpload.tsx`: dashed edge, label, hint with accepted types and size, selected file name and size, remove, error, disabled; native input kept inside the labelled field for keyboard and assistive technology.
-- [ ] T031 [P] [US1] Create `src/components/ui/Dialog.tsx`: modal with dimmed overlay, focus trap, Escape and overlay close, 28px radius; destructive action at the start side, cancel and save at the end side; becomes a bottom sheet below 768 (also the base of the More sheet).
-- [ ] T032 [P] [US1] Create `src/components/ui/Stepper.tsx`: steps with done, current, upcoming states; horizontal at desktop and vertical on mobile; mirrors with direction.
-- [ ] T033 [P] [US1] Create `src/components/ui/SegmentedControl.tsx`: two or three exclusive options, 44px high, arrow keys move selection, disabled.
-- [ ] T034 [P] [US1] Create `src/components/ui/StatusPill.tsx`: sizes 26 and 34, statuses awaiting, review, confirmed, rejected, expired, cancelled using the status colour pairs, text always shown with colour.
-- [ ] T035 [P] [US1] Create `src/components/ui/Card.tsx`: tones white (24px radius, 1px border), info (sand, 16px, no border) and hero (deep green).
-- [ ] T036 [P] [US1] Create `src/components/ui/Alert.tsx`: tones success, info, warning, blocking; optional action button at the end edge (wraps below on mobile); a variant with no close button that is never dismissible; correct live-region role per tone.
-- [ ] T037 [P] [US1] Create `src/components/ui/Table.tsx`: desktop table with tabular figures; below 768 each row becomes a stacked card with the first column as title and label/value pairs, from one markup.
-- [ ] T038 [US1] Create `src/components/ui/WeekStrip.tsx`: seven Sunday-start tiles (16px radius) with weekday, number and slots pill; states selected, full, day off, past, today, first week (previous arrow disabled); arrows mirror with direction; below 768 the strip scrolls inside its own container with the selected day kept in view and tiles at least 44 wide. Depends on `T053` for the Cairo week; write `T054` first.
-- [ ] T039 [P] [US1] Create `src/components/gallery/Section.tsx`, `StateGrid.tsx` and `DirectionFrame.tsx` (renders a component in a forced `dir` so both directions can be seen on one page).
-- [ ] T040 [P] [US1] Add the `gallery` namespace to `messages/ar.json` and `messages/en.json`: section titles, state names and sample copy for every component, following the approved copy guide.
-- [ ] T041 [US1] Create `src/app/[locale]/gallery/page.tsx` rendering every component and every state from one typed list, so the Playwright test and the page cannot drift apart; no booking, billing, account or database feature (FR-024).
-- [ ] T042 [US1] Create `src/lib/gallery-gate.ts` (development or preview detection) and make the gallery return not-found otherwise; add `src/app/robots.ts` disallowing everything outside production, `noindex, nofollow` metadata on the gallery, and an `X-Robots-Tag` header in `next.config.ts` (FR-023a).
-- [ ] T043 [US1] While building US1, record every pattern the design system lacks in `specs/001-foundation-shell/design-system-gaps.md` (FR-022); do not invent a pattern in a component. Report any new gap to the owner before continuing.
+- [ ] T028 [P] [US1] Create `src/components/ui/Button.tsx`: variants primary, ghost, clay-outline, clay-filled; heights 52 and 44 only (no interactive control is smaller than 44px; 36px exists only as a non-interactive dense row height); icon; loading; disabled; renders a link when given `href` (never a button inside a link).
+- [ ] T029 [P] [US1] Create `src/components/ui/Field.tsx`: visible label, hint, required mark, error line, disabled; default, focus, filled, error states; error appears after blur or submit, never on the first keystroke; 16px radius, `--field` edge.
+- [ ] T030 [P] [US1] Create `src/components/ui/Dropdown.tsx`: custom listbox (no native select), 52px closed field, open list with about four visible rows then scroll, roving focus, arrow keys, type-ahead, Escape closes, error state, empty and long-option handling, chevron at the end edge.
+- [ ] T031 [P] [US1] Create `src/components/ui/Checkbox.tsx`: 24px mark in a 44px hit area, checked, focus, disabled, error.
+- [ ] T032 [P] [US1] Create `src/components/ui/Radio.tsx`: grouped radio with arrow-key navigation, 44px hit area, checked, focus, disabled, error.
+- [ ] T033 [P] [US1] Create `src/components/ui/Toggle.tsx`: 52 by 32 switch with visible on/off text (never colour alone), `role="switch"`, focus, disabled.
+- [ ] T034 [P] [US1] Create `src/components/ui/Textarea.tsx`: same states as Field, counter `n / max` at the end edge announced politely, counter turns clay-deep at the limit.
+- [ ] T035 [P] [US1] Create `src/components/ui/FileUpload.tsx`: dashed edge, label, hint with accepted types and size, selected file name and size, remove, error, disabled; native input kept inside the labelled field for keyboard and assistive technology.
+- [ ] T036 [P] [US1] Create `src/components/ui/Dialog.tsx`: modal with dimmed overlay, focus trap, Escape and overlay close, 28px radius; destructive action at the start side, cancel and save at the end side; becomes a bottom sheet below 768 (also the base of the More sheet).
+- [ ] T037 [P] [US1] Create `src/components/ui/Stepper.tsx`: steps with done, current, upcoming states; horizontal at desktop and vertical on mobile; mirrors with direction.
+- [ ] T038 [P] [US1] Create `src/components/ui/SegmentedControl.tsx`: two or three exclusive options, 44px high, arrow keys move selection, disabled.
+- [ ] T039 [P] [US1] Create `src/components/ui/StatusPill.tsx`: sizes 26 and 34, exactly seven statuses with these Arabic labels from the translation file: awaiting «بانتظار الدفع», review «قيد المراجعة», confirmed «مؤكد», receipt mismatch «إيصال غير مطابق», expired «انتهت المهلة», cancelled «ملغي», completed «مكتمل»; four tones (neutral, ok, warn, bad) following the design system's status colour pairs, all four shown in the gallery; text always shown with colour. «مكتمل» for a full day and «إجازة» belong to the week strip, not to this component.
+- [ ] T040 [P] [US1] Create `src/components/ui/Card.tsx`: tones white (24px radius, 1px border), info (sand, 16px, no border) and hero (deep green).
+- [ ] T041 [P] [US1] Create `src/components/ui/Alert.tsx`: tones success, info, warning, blocking; optional action button at the end edge (wraps below on mobile); a variant with no close button that is never dismissible; correct live-region role per tone.
+- [ ] T042 [P] [US1] Create `src/components/ui/Table.tsx`: desktop table with tabular figures and a 36px dense row height that is non-interactive only (every control inside a row, such as a button, link or checkbox, keeps a 44px hit area); below 768 each row becomes a stacked card with the first column as title and label/value pairs, from one markup.
+- [ ] T043 [US1] Create `src/components/ui/WeekStrip.tsx`: seven Sunday-start tiles (16px radius) with weekday, number and slots pill; states selected, full day («مكتمل» as the tile's own label), day off («عطلة» or «إجازة» as the design system specifies), past, today, first week (previous arrow disabled); these labels are the tile's, not StatusPill's; arrows mirror with direction; below 768 the strip scrolls inside its own container with the selected day kept in view and tiles at least 44 wide. Depends on `T024` for the Cairo week; write `T025` first.
+- [ ] T044 [P] [US1] Create `src/components/gallery/Section.tsx`, `StateGrid.tsx` and `DirectionFrame.tsx` (renders a component in a forced `dir` so both directions can be seen on one page).
+- [ ] T045 [P] [US1] Add the `gallery` namespace to `messages/ar.json` and `messages/en.json`: section titles, state names and sample copy for every component, following the approved copy guide.
+- [ ] T046 [US1] Create `src/app/[locale]/gallery/page.tsx` rendering every component and every state from one typed list that includes long-label states for buttons, pills, navigation entries and dropdown options, so the Playwright test and the page cannot drift apart; no booking, billing, account or database feature (FR-024).
+- [ ] T047 [US1] Create `src/lib/gallery-gate.ts` (development or preview detection) and make the gallery return not-found otherwise; add `src/app/robots.ts` disallowing every path unless the build is production and `SITE_LAUNCHED` is `true`, `noindex, nofollow` metadata on the gallery, and an `X-Robots-Tag` header in `next.config.ts` (FR-001, FR-023a).
+- [ ] T048 [US1] While building US1, record every pattern the design system lacks in `specs/001-foundation-shell/design-system-gaps.md` (FR-022); do not invent a pattern in a component. Report any new gap to the owner before continuing.
 **Checkpoint**: The gallery works at three widths in both languages through the two URLs.
 
 ---
@@ -96,36 +104,31 @@ description: "Task list for the foundation shell and shared building blocks"
 
 ### Tests for User Story 2
 
-- [ ] T044 [US2] Write `tests/e2e/language-memory.spec.ts` per research R-13: (1) a fresh context sending `Accept-Language: en` opens `/` in Arabic; (2) the switcher picks English, lands on `/en` and sets the cookie to `en`; (3) a new page in that context at `/` opens in English (`lang="en"`, `dir="ltr"`); (4) a fresh context with no cookie and an English browser still opens Arabic; (5) a cookie holding an unsupported value opens Arabic. Run it before any fix and record which steps fail.
-- [ ] T045 [P] [US2] Write `tests/unit/locale-cookie.test.ts` for a pure helper that parses the cookie value: `ar` and `en` accepted; empty, unknown and malformed values return `ar`.
+- [ ] T049 [US2] Write `tests/e2e/language-memory.spec.ts` per research R-13: (1) a fresh context sending `Accept-Language: en` opens `/` in Arabic; (2) the switcher picks English, lands on `/en` and sets the cookie to `en`; (3) a new page in that context at `/` opens in English (`lang="en"`, `dir="ltr"`); (4) a fresh context with no cookie and an English browser still opens Arabic; (5) a cookie holding an unsupported value opens Arabic. Run it before any fix and record which steps fail.
+- [ ] T050 [P] [US2] Write `tests/unit/locale-cookie.test.ts` for a pure helper that parses the cookie value: `ar` and `en` accepted; empty, unknown and malformed values return `ar`.
+- [ ] T051 [P] [US2] Write `tests/e2e/language-switch-speed.spec.ts` (SC-004): after using the switcher on the gallery, the new language is visible and `dir` has flipped within 1 second, and no visible text node still shows a string of the previous language (compare against the other locale's message values).
+- [ ] T052 [P] [US2] Write `tests/e2e/home.spec.ts`: `/` and `/en` show the product name, the language switcher and exactly one short line; the page carries `noindex`; `robots.txt` disallows all while `SITE_LAUNCHED` is not `true`; a first visit opens in Arabic.
 
 ### Implementation for User Story 2
 
-- [ ] T046 [P] [US2] Create `src/i18n/locale-cookie.ts` (parse and build the `NEXT_LOCALE` cookie: one year, `SameSite=Lax`, values `ar` or `en` only).
-- [ ] T047 [US2] Create `src/components/shell/LanguageSwitcher.tsx`: segmented control with each language named in its own language (العربية, English), keeps the current path, writes the cookie on every switch including back to Arabic, operable by keyboard and touch.
-- [ ] T048 [US2] Run `T044`. If step 3 fails because the cookie is ignored while locale detection is off, implement the fallback in `src/middleware.ts` described in research R-10 (read the cookie before next-intl, redirect an unprefixed request to `/en` when the cookie says `en`, never read `Accept-Language`), then rerun until all five steps pass. Record the outcome under R-10 in `research.md`.
-- [ ] T049 [US2] Add the language switcher to the gallery page header and confirm `T021` still passes after switching language with it rather than by URL.
+- [ ] T053 [P] [US2] Create `src/i18n/locale-cookie.ts` (parse and build the `NEXT_LOCALE` cookie: one year, `SameSite=Lax`, values `ar` or `en` only).
+- [ ] T054 [US2] Create `src/components/shell/LanguageSwitcher.tsx`: segmented control with each language named in its own language (العربية, English), keeps the current path, writes the cookie on every switch including back to Arabic, operable by keyboard and touch.
+- [ ] T055 [US2] Run `T049`. If step 3 fails because the cookie is ignored while locale detection is off, implement the fallback in `src/middleware.ts` described in research R-10 (read the cookie before next-intl, redirect an unprefixed request to `/en` when the cookie says `en`, never read `Accept-Language`), then rerun until all five steps pass. Record the outcome under R-10 in `research.md`.
+- [ ] T056 [US2] Add the language switcher to the gallery page header and confirm `T026` still passes after switching language with it rather than by URL.
+- [ ] T057 [US2] Create `src/app/[locale]/page.tsx` as the minimal production home page (FR-001): the product name, the language switcher (`T054`) and one short line, all from the `common` namespace in both languages (draft the line from the approved copy guide; the owner confirms it in `T082`); `noindex` metadata until `SITE_LAUNCHED` is `true`; no link to the gallery.
 **Checkpoint**: Stories 1 and 2 together give the P1 deliverable.
 
 ---
 
 ## Phase 5: User Story 5 - Dates and money display correctly for Egypt (Priority: P2)
 
-**Goal**: Cairo time and EGP money helpers, correct in both languages. Placed before US3 and US4 because `T054` is needed by the week strip in US1; run `T054` and `T052` as soon as Phase 2 is done.
-**Independent Test**: Run `tests/unit/money.test.ts` and `tests/unit/time.test.ts`.
+**Goal**: Cairo time and EGP money helpers, correct in both languages. The helpers and their unit tests are built in Phase 2; this phase adds their gallery examples and browser checks.
+**Independent Test**: Run `tests/unit/money.test.ts` and `tests/unit/time.test.ts` (Phase 2), then `tests/e2e/gallery-money.spec.ts`.
 
-### Tests for User Story 5
+### Gallery additions for User Story 5
 
-- [ ] T050 [P] [US5] Write `tests/unit/money.test.ts` for `src/lib/money.ts` against data-model.md `Money amount.piastres`: zero, one piastre, very large safe integers, rejection of non-integers and unsafe integers, every whole pound from 0 to 100000 round-trips exactly, decimal-string parsing (`"135"`, `"135.50"`), Arabic display `135 جنيه`, English `EGP 135`, compact Arabic `135 ج.م`, Western digits, negative values shown with a sign.
-- [ ] T051 [P] [US5] Write `tests/unit/time.test.ts` for `src/lib/time.ts` against data-model.md `Cairo calendar day.date` and `Cairo calendar day.weekStart`: winter and summer Cairo offsets differ, both daylight-saving transition days (find the 2026 transition dates from the zone database, do not hard-code the offsets), days of 23 and 25 hours, Sunday-start week, month and year boundaries, `shiftWeek` by calendar days, Arabic and English date and 12-hour time formats with Western digits, en-dash ranges, and that Node has full ICU data.
-
-### Implementation for User Story 5
-
-- [ ] T052 [P] [US5] Create `src/lib/money.ts` per `contracts/money-time-helpers.md`: `poundsToPiastres` (parses a decimal string, no floating point), `formatMoney`, `formatMoneyCompact`, and sign handling; throws on non-integer piastres (data-model.md `Money amount.piastres`).
-- [ ] T053 [P] [US5] Create `src/lib/time.ts` per `contracts/money-time-helpers.md`: `cairoDay`, `formatDate`, `formatTime`, `formatTimeRange`, using `Intl.DateTimeFormat` with `timeZone: "Africa/Cairo"` and the `latn` numbering system, no date library.
-- [ ] T054 [US5] Add `weekOf` and `shiftWeek` to `src/lib/time.ts` (Sunday start, by calendar days, never by adding 24 hours); needs `T053`.
-- [ ] T055 [US5] Add to the gallery a price entry field using `formatMoneyCompact` (Arabic `ج.م` only here) and a money and time showcase section with `Ltr` spans, wired to `T041` and the gallery messages.
-- [ ] T056 [US5] Extend `T021` (or add `tests/e2e/gallery-money.spec.ts`) asserting the gallery shows `135 جنيه` in Arabic, `EGP 135` in English, `135 ج.م` inside the price field, and a time inside Arabic text reads left to right.
+- [ ] T058 [US5] Add to the gallery a price entry field using `formatMoneyCompact` (Arabic `ج.م` only here) and a money and time showcase section with `Ltr` spans, wired to `T046` and the gallery messages.
+- [ ] T059 [US5] Extend `T026` (or add `tests/e2e/gallery-money.spec.ts`) asserting the gallery shows `135 جنيه` in Arabic, `EGP 135` in English, `135 ج.م` inside the price field, and a time inside Arabic text reads left to right.
 **Checkpoint**: Helpers are tested and visible in the gallery.
 
 ---
@@ -137,17 +140,17 @@ description: "Task list for the foundation shell and shared building blocks"
 
 ### Tests for User Story 4
 
-- [ ] T057 [P] [US4] Write `tests/unit/validation/rules.test.ts` against data-model.md `Validation rule.name` and `Validation rule.code`: required, email, mobile (accepts 010, 011, 012, 015; accepts `+20` and `0020` forms; converts Arabic-Indic digits; rejects 013, 014, 016, wrong lengths and letters; output `+201XXXXXXXXX`; display `01XXXXXXXXX`), loginIdentifier (email or mobile), password (at least 8 characters with a letter and a digit).
-- [ ] T058 [P] [US4] Write `tests/unit/validation/messages.test.ts`: every error code maps through `messageKey` to a non-empty entry in both `messages/ar.json` and `messages/en.json`, and the `validation` namespace has no extra keys.
+- [ ] T060 [P] [US4] Write `tests/unit/validation/rules.test.ts` against data-model.md `Validation rule.name` and `Validation rule.code`: required, email, mobile (accepts 010, 011, 012, 015; accepts `+20` and `0020` forms; converts Arabic-Indic digits; rejects 013, 014, 016, the `0020` prefix, wrong lengths and letters; output `+201XXXXXXXXX`; display `01XXXXXXXXX`), loginIdentifier (email or mobile), password (at least 8 characters with a letter and a digit).
+- [ ] T061 [P] [US4] Write `tests/unit/validation/messages.test.ts`: every error code maps through `messageKey` to a non-empty entry in both `messages/ar.json` and `messages/en.json`, and the `validation` namespace has no extra keys.
 
 ### Implementation for User Story 4
 
-- [ ] T059 [P] [US4] Create `src/lib/validation/normalise-phone.ts` with `normaliseMobile` (single entry point for login lookup, uniqueness and storage) and `displayMobile`, per `contracts/validation-module.md`.
-- [ ] T060 [P] [US4] Create `src/lib/validation/rules/required.ts`, `email.ts`, `mobile.ts`, `login-identifier.ts` and `password.ts`; each is a pure function returning `{ ok: true, value }` or `{ ok: false, code }`.
-- [ ] T061 [US4] Create `src/lib/validation/codes.ts` and `src/lib/validation/index.ts` exposing `validate(rule, value)`, `messageKey(code)` and the rule list; no rule is defined anywhere else in the codebase.
-- [ ] T062 [US4] Complete the `validation` namespace in `messages/ar.json` and `messages/en.json` for every code, following the approved copy guide.
-- [ ] T063 [US4] Connect `T024` to the module: the gallery's field examples (email, mobile, login identifier, password) show the error state with the message in the current language after leaving the field or on submit, using the design-system error styling.
-- [ ] T064 [US4] Add to `T021` (or `tests/e2e/gallery-validation.spec.ts`) an assertion that an invalid value shows the matching Arabic message in Arabic and English message in English, and that nothing shows on the first keystroke.
+- [ ] T062 [P] [US4] Create `src/lib/validation/normalise-phone.ts` with `normaliseMobile` (single entry point for login lookup, uniqueness and storage) and `displayMobile`, per `contracts/validation-module.md`: accepts `+20` or the local form with a leading 0 and no other prefix, implementing data-model.md `Validation rule.name` (mobile).
+- [ ] T063 [P] [US4] Create `src/lib/validation/rules/required.ts`, `email.ts`, `mobile.ts`, `login-identifier.ts` and `password.ts`; each implements data-model.md `Validation rule.name` and returns a `Validation rule.code`; each is a pure function returning `{ ok: true, value }` or `{ ok: false, code }`.
+- [ ] T064 [US4] Create `src/lib/validation/codes.ts` and `src/lib/validation/index.ts` exposing `validate(rule, value)`, `messageKey(code)` and the rule list; the codes are the values of data-model.md `Validation rule.code`; no rule is defined anywhere else in the codebase.
+- [ ] T065 [US4] Complete the `validation` namespace in `messages/ar.json` and `messages/en.json` for every code, following the approved copy guide.
+- [ ] T066 [US4] Connect `T029` to the module: the gallery's field examples (email, mobile, login identifier, password) show the error state with the message in the current language after leaving the field or on submit, using the design-system error styling.
+- [ ] T067 [US4] Add to `T026` (or `tests/e2e/gallery-validation.spec.ts`) an assertion that an invalid value shows the matching Arabic message in Arabic and English message in English, and that nothing shows on the first keystroke.
 
 ---
 
@@ -158,53 +161,53 @@ description: "Task list for the foundation shell and shared building blocks"
 
 ### Tests for User Story 3
 
-- [ ] T065 [P] [US3] Write `tests/e2e/shell.spec.ts` for the client area and the professional area at 360, 768, 1279, 1280 and 1440 in both locales: sidebar from 1280 on the right in Arabic and left in English; bottom bar from 360 to 1279; client bar shows 5 items; professional bar shows calendar, bookings, clients and More; More sheet holds the other 5; the active item is marked in the bar, sidebar and More sheet, and More is active when the page is one of its entries; header collapses to a menu below 768 with the switcher inside; keyboard tab order is logical with visible focus; no horizontal scroll; axe clean.
+- [ ] T068 [P] [US3] Write `tests/e2e/shell.spec.ts` for the client area and the professional area at 360, 768, 1279, 1280 and 1440 in both locales: sidebar from 1280 on the right in Arabic and left in English; bottom bar from 360 to 1279; client bar shows 5 items; professional bar shows calendar, bookings, clients and More; More sheet holds the other 5; the active item is marked in the bar, sidebar and More sheet, and More is active when the page is one of its entries; header collapses to a menu below 768 with the switcher inside; keyboard tab order is logical with visible focus; no horizontal scroll; axe clean.
 
 ### Implementation for User Story 3
 
-- [ ] T066 [P] [US3] Create `src/components/shell/Header.tsx` and `HeaderMenu.tsx`: logo, links and the language switcher at 768 and up; below 768 a menu button opening a sheet that holds the links and the switcher.
-- [ ] T067 [P] [US3] Create `src/components/shell/Sidebar.tsx`: 260px for clients and 240px for professionals at the inline start, logo, entries, active entry as a white pill with a 1px border and deep-green text; the professional sidebar labels the bookings entry «الحجوزات والإيصالات» through the translation file.
-- [ ] T068 [P] [US3] Create `src/components/shell/BottomBar.tsx`: client 5 items, professional 4 (calendar, bookings, clients, More), 64px plus safe-area inset, 44px targets, active indicator; the professional bar labels bookings «الحجوزات».
-- [ ] T069 [US3] Create `src/components/shell/MoreSheet.tsx` on `T031`: lists the 5 professional entries from `T016`, closes on selection, Escape and overlay; the More item shows active when the current page is one of its entries.
-- [ ] T070 [US3] Create `src/components/shell/ClientShell.tsx` and `ProfessionalShell.tsx` composing header, sidebar (from 1280) and bottom bar (below 1280) from `T016`, with the main padding from the design system.
-- [ ] T071 [US3] Create `src/app/[locale]/(client)/layout.tsx` and five placeholder pages (profile, new booking, favorites, next session, booking history), each a heading and a one-line placeholder from translation keys, with no feature behind them.
-- [ ] T072 [US3] Create `src/app/[locale]/(professional)/layout.tsx` and eight placeholder pages (calendar, bookings, clients, professional profile, working hours, referral links, commission and statements, settings and policies), same rules.
-- [ ] T073 [P] [US3] Add `shell` and `nav` entries for the placeholder pages and shell controls to `messages/ar.json` and `messages/en.json`, following the approved copy guide (professional never the subject of a sentence; «العملاء» as the sidebar entry).
-- [ ] T074 [US3] Add the shell pages to the overflow, target-size and axe checks in `T021`'s helper so they run on every page at all three widths.
+- [ ] T069 [P] [US3] Create `src/components/shell/Header.tsx` and `HeaderMenu.tsx`: logo, links and the language switcher at 768 and up; below 768 a menu button opening a sheet that holds the links and the switcher.
+- [ ] T070 [P] [US3] Create `src/components/shell/Sidebar.tsx`: 260px for clients and 240px for professionals at the inline start, logo, entries, active entry as a white pill with a 1px border and deep-green text; the professional sidebar labels the bookings entry «الحجوزات والإيصالات» through the translation file.
+- [ ] T071 [P] [US3] Create `src/components/shell/BottomBar.tsx`: client 5 items, professional 4 (calendar, bookings, clients, More), 64px plus safe-area inset, 44px targets, active indicator; the professional bar labels bookings «الحجوزات».
+- [ ] T072 [US3] Create `src/components/shell/MoreSheet.tsx` on `T036`: lists the 5 professional entries from `T016`, closes on selection, Escape and overlay; the More item shows active when the current page is one of its entries.
+- [ ] T073 [US3] Create `src/components/shell/ClientShell.tsx` and `ProfessionalShell.tsx` composing header, sidebar (from 1280) and bottom bar (below 1280) from `T016`, with the main padding from the design system.
+- [ ] T074 [US3] Create `src/app/[locale]/(client)/layout.tsx` and five placeholder pages (profile, new booking, favorites, next session, booking history), each a heading and a one-line placeholder from translation keys, with no feature behind them.
+- [ ] T075 [US3] Create `src/app/[locale]/(professional)/layout.tsx` and eight placeholder pages (calendar, bookings, clients, professional profile, working hours, referral links, commission and statements, settings and policies), same rules.
+- [ ] T076 [P] [US3] Add `shell` and `nav` entries for the placeholder pages and shell controls to `messages/ar.json` and `messages/en.json`, following the approved copy guide (professional never the subject of a sentence; «العملاء» as the sidebar entry).
+- [ ] T077 [US3] Add the shell pages to the overflow, target-size and axe checks in `T026`'s helper so they run on every page at all three widths.
 
 ---
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T075 Run `npm run check` and fix everything: colour, translation, logical-property checks, lint, typecheck and unit tests all pass with zero hard-coded colours in `src/`.
-- [ ] T076 [P] Add a Playwright pass at in-between and extreme widths (320, 600, 1024, 1920) for the gallery and shell asserting no horizontal page scroll and no clipped content.
-- [ ] T077 [P] Add a Playwright check at 200% text zoom on the gallery and shell asserting the layout stays usable (no overflow, controls reachable).
-- [ ] T078 Run the full e2e suite on Chromium, Firefox and the WebKit iPhone profile and fix engine-specific failures; note in `research.md` R-13 that Samsung Internet and real iOS 16.4 devices are not covered by CI.
-- [ ] T079 Ask the owner to review `messages/ar.json` against `specs/001-foundation-shell/arabic-copy-guide.md` (verbal-noun buttons, «يمكنك», no professional as sentence subject, «بيان», «العملاء» in the sidebar); fix findings.
-- [ ] T080 Update `specs/001-foundation-shell/design-system-gaps.md` with any gap found during the build and its resolution; re-run the Constitution Check in `plan.md` and note the result.
-- [ ] T081 Walk through `specs/001-foundation-shell/quickstart.md` end to end on a clean checkout and fix any step that does not match.
+- [ ] T078 Run `npm run check` and fix everything: colour, translation, logical-property checks, lint, typecheck and unit tests all pass with zero hard-coded colours in `src/`.
+- [ ] T079 [P] Add a Playwright pass at in-between and extreme widths (320, 600, 1024, 1920) for the gallery and shell asserting no horizontal page scroll and no clipped content.
+- [ ] T080 [P] Add a Playwright check at 200% text zoom on the gallery and shell asserting the layout stays usable (no overflow, controls reachable).
+- [ ] T081 Run the full e2e suite on Chromium, Firefox and the WebKit iPhone profile and fix engine-specific failures; note in `research.md` R-13 that Samsung Internet and real iOS 16.4 devices are not covered by CI.
+- [ ] T082 Ask the owner to review `messages/ar.json` against `specs/001-foundation-shell/arabic-copy-guide.md` (verbal-noun buttons, «يمكنك», no professional as sentence subject, «بيان», «العملاء» in the sidebar); fix findings.
+- [ ] T083 Update `specs/001-foundation-shell/design-system-gaps.md` with any gap found during the build and its resolution; re-run the Constitution Check in `plan.md` and note the result.
+- [ ] T084 Walk through `specs/001-foundation-shell/quickstart.md` end to end on a clean checkout and fix any step that does not match.
 
 ---
 
 ## Dependencies & Execution Order
 
 - **Phase 1 (Setup)** has no dependency. `T002` blocks everything after it if a package falls outside the browser matrix.
-- **Phase 2 (Foundational)** blocks all stories. Inside it: `T007` before `T009`; `T011` before `T012` and `T014`; `T013` before the translation check can pass.
-- **User Story 5** needs only Phase 2. Do `T053`, `T054` and `T052` early: `T038` (US1) depends on `T054`.
-- **User Story 1** needs Phase 2 and, for the week strip, `T054`. Every other US1 component is independent.
-- **User Story 2** needs Phase 2 and the shell pieces it touches (`T041` for the gallery header). `T048` may change `T012`.
-- **User Story 4** needs Phase 2; `T063` needs `T024` and `T041`.
-- **User Story 3** needs Phase 2, `T031` (More sheet), `T016` and `T047`.
+- **Phase 2 (Foundational)** blocks all stories. It includes the money and time helpers. Inside it: `T007` before `T009`; `T011` before `T012` and `T014`; `T013` before the translation check can pass.
+- **User Story 5**'s helpers and tests (`T021` to `T025`) are in Phase 2 because `T043` (US1) depends on `T025`. The story's own phase holds only the gallery additions `T058` and `T059`.
+- **User Story 1** needs Phase 2, which now includes `T025` for the week strip. Every US1 component is independent of the others.
+- **User Story 2** needs Phase 2 and the shell pieces it touches (`T046` for the gallery header). `T055` may change `T012`.
+- **User Story 4** needs Phase 2; `T066` needs `T029` and `T046`.
+- **User Story 3** needs Phase 2, `T036` (More sheet), `T016` and `T054`.
 - **Polish** runs last.
 
 ## Parallel Execution Examples
 
-- After Phase 2: `T023` to `T035` (every UI component, one file each) can run together.
-- Tests per story (`T021`, `T022`, `T050`, `T051`, `T057`, `T058`) are independent files.
-- `T066`, `T067`, `T068` can run together once `T016` exists.
+- After Phase 2: `T028` to `T040` (every UI component, one file each) can run together.
+- Tests per story (`T026`, `T027`, `T021`, `T022`, `T060`, `T061`) are independent files.
+- `T069`, `T070`, `T071` can run together once `T016` exists.
 
 ## Implementation Strategy
 
 1. **MVP**: Phases 1 and 2, then User Story 1 and User Story 2 (both P1): a running app with the gallery and the remembered language. Stop and review with the owner.
-2. Add User Story 5 helpers (needed by the week strip, so start them with US1), then User Story 4 and User Story 3.
+2. Add the User Story 5 gallery additions, then User Story 4 and User Story 3.
 3. Finish with Polish. Each checkpoint is demonstrable on its own.

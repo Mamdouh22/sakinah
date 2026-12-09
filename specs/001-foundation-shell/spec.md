@@ -124,7 +124,7 @@ Wherever a date, time or price appears, it uses Cairo time, the Egyptian pound a
 
 **Project and tokens**
 
-- **FR-001**: The system MUST run as a web app that opens to the component gallery and the placeholder shell pages.
+- **FR-001**: The system MUST run as a web app with a minimal home page at `/` (the product name, the language switcher and one short line), marked noindex until launch, and placeholder shell pages. The component gallery MUST be reachable only in development and preview builds (FR-023a).
 - **FR-002**: The system MUST define every colour, type size, spacing, radius and size value once as a design token taken from the design system and the prototype stylesheet, and every component MUST use only those tokens. No colour is hard-coded.
 - **FR-003**: The system MUST provide one light theme only.
 
@@ -138,8 +138,7 @@ Wherever a date, time or price appears, it uses Cairo time, the Egyptian pound a
 - **FR-007d**: Arabic copy MUST avoid singular role nouns for people. It addresses the user through «حسابك» and «ملفك», uses «عملاؤك» only inside sentences, and uses the plural «المختصون» where a role noun is needed. A group noun that implies Sakinah provides the sessions MUST NOT be used.
 - **FR-007b**: All Arabic copy MUST follow the approved Arabic copy guide ([arabic-copy-guide.md](arabic-copy-guide.md), approved 2026-12-09), which states the rules in FR-007a, FR-007d and FR-007e with approved examples for buttons, navigation, hints, errors, alerts, status pills and headings. A change to a rule is made in the guide and in this spec together.
 - **FR-007e**: Arabic copy MUST NOT make a professional the subject of a sentence; it uses a noun or the passive instead. Arabic copy MUST use «بيان» for the commission statement, and the rejected-receipt status MUST read «إيصال غير مطابق».
-- **FR-007c**: The system MUST support the browsers listed in the Assumptions, and all acceptance checks MUST pass on them.
-- **FR-008**: The system MUST show digits as Western digits in both languages.
+- **FR-008**: The system MUST show digits as Western digits in both languages, and the translation files MUST contain no Arabic-Indic digits, checked automatically.
 - **FR-009**: Times, codes and handles shown inside Arabic text MUST stay left-to-right.
 - **FR-010**: The system MUST report a missing or empty translation in either language as a failure in automated checks.
 
@@ -157,12 +156,12 @@ Wherever a date, time or price appears, it uses Cairo time, the Egyptian pound a
 - **FR-015**: The system MUST provide buttons in every variant and state the design system defines.
 - **FR-016**: The system MUST provide text fields and other form fields with visible labels, hint text, and default, focus, disabled and error states.
 - **FR-017**: The system MUST provide a custom dropdown. Browser-native select, date and time pickers MUST NOT be used.
-- **FR-018**: The system MUST provide status pills for every booking and review status the design system defines, with colour and text together, never colour alone.
+- **FR-018**: The system MUST provide status pills for exactly these seven statuses: awaiting «بانتظار الدفع», review «قيد المراجعة», confirmed «مؤكد», receipt mismatch «إيصال غير مطابق», expired «انتهت المهلة», cancelled «ملغي» and completed «مكتمل». Pills MUST come in four tones (neutral, ok, warn, bad), all shown in the gallery, with colour and text together, never colour alone. «مكتمل» as the label of a full day and «إجازة» belong to the week strip, not to the status pill.
 - **FR-019**: The system MUST provide cards and alerts in each tone the design system defines. Alerts MUST also come in a variant with an action button and a variant that cannot be dismissed.
 - **FR-020**: The system MUST provide a calendar week strip that starts on Sunday, mirrors with direction and works by touch.
 - **FR-020a**: The system MUST provide a checkbox, a radio, a toggle, a textarea with a character counter, a file upload field, a dialog, a stepper, a segmented control, and a table that becomes stacked cards on mobile widths. Each MUST meet FR-021 and show all of its states in the gallery.
 - **FR-020b**: The heat month, timeline, star rating and favorite heart are out of scope for this slice.
-- **FR-021**: Every component MUST be operable by keyboard and touch, have labelled controls, show a visible focus indicator, and have touch targets of at least 44 pixels.
+- **FR-021**: Every component MUST be operable by keyboard and touch, have labelled controls, show a visible focus indicator, and have touch targets of at least 44 pixels. 36 pixels is allowed only as a non-interactive dense row height; every button and every control inside a row keeps a 44-pixel hit area.
 - **FR-022**: Where the design system lacks a pattern or a mobile or left-to-right variant a component needs, the gap MUST be recorded and raised for the design system to be updated first, not invented in the component.
 
 **Gallery**
@@ -175,7 +174,7 @@ Wherever a date, time or price appears, it uses Cairo time, the Egyptian pound a
 
 - **FR-025**: The system MUST hold all validation rules in one shared module, each with a message in Arabic and in English, and no other place may define a rule.
 - **FR-026**: The module MUST include the rules the brief fixes for this slice's field types: Egyptian mobile number, email, password (at least 8 characters with letters and digits), required values, and a login identifier. Further rules are added by later slices in the same module.
-- **FR-026a**: The Egyptian mobile rule MUST accept 11 digits starting 010, 011, 012 or 015, and MUST also accept the same number with the +20 prefix. It MUST convert Arabic digits to Western digits before checking, and MUST produce one normalised form for storage whatever form was typed: `+201XXXXXXXXX`. Users MUST see the local form `01XXXXXXXXX`. Normalisation MUST happen at a single entry point, and the login lookup, the uniqueness check and every stored value MUST use that same normalised form.
+- **FR-026a**: The Egyptian mobile rule MUST accept 11 digits starting 010, 011, 012 or 015, and MUST also accept the same number with the +20 prefix or in the local form with a leading 0, and no other prefix. It MUST convert Arabic digits to Western digits before checking, and MUST produce one normalised form for storage whatever form was typed: `+201XXXXXXXXX`. Users MUST see the local form `01XXXXXXXXX`. Normalisation MUST happen at a single entry point, and the login lookup, the uniqueness check and every stored value MUST use that same normalised form.
 - **FR-026b**: The login identifier rule MUST accept either a valid email or a valid Egyptian mobile number, and reject anything else with a message in the current language.
 - **FR-027**: Validation messages MUST appear in the language the user currently has selected and use the error styling of the design system.
 
@@ -185,6 +184,10 @@ Wherever a date, time or price appears, it uses Cairo time, the Egyptian pound a
 - **FR-029**: The system MUST store and calculate money only as whole piastres. Conversion to and from pounds MUST be exact, with no floating-point rounding errors.
 - **FR-030**: The system MUST display money with Western digits and the currency wording of the current language: the amount followed by «جنيه» in Arabic (for example «135 جنيه») and "EGP" in English.
 - **FR-030a**: The money helper MUST also provide a compact variant that writes «ج.م» in Arabic, and it MUST be used only inside the price entry field. English keeps "EGP" in the compact variant.
+
+**Browser support**
+
+- **FR-007c**: The system MUST work in the last two versions of Chrome, Edge, Firefox and Samsung Internet, and in Safari on iOS 16.4 and later. Automated acceptance checks run in Chromium, Firefox and WebKit (with an iPhone profile) as stand-ins; Samsung Internet and real iOS devices are not covered by automated checks.
 
 **Tests**
 
@@ -208,7 +211,7 @@ Wherever a date, time or price appears, it uses Cairo time, the Egyptian pound a
 - **SC-004**: Switching language changes every visible string and mirrors the layout in under 1 second, with no string left in the previous language.
 - **SC-005**: Every visible string has both an Arabic and an English entry; an automated check reports zero missing entries.
 - **SC-006**: Every interactive control can be reached and operated by keyboard alone, and every touch target is at least 44 pixels.
-- **SC-007**: An automated check fails the build on any hard-coded colour value in the product code, and passes with zero. A review of all shared components finds zero patterns absent from the design system.
+- **SC-007**: An automated check fails the build on any hard-coded colour value, and on any arbitrary type-size, spacing, radius or size value not backed by a token, in the product code, and passes with zero. A review of all shared components finds zero patterns absent from the design system.
 - **SC-008**: Validation, date and money tests all pass, including clock-change dates, with zero rounding differences on an exhaustive set of whole-pound and piastre conversions.
 - **SC-009**: The owner can review the full component set in both languages, directions and widths from one page in a single sitting without developer help.
 
@@ -216,7 +219,7 @@ Wherever a date, time or price appears, it uses Cairo time, the Egyptian pound a
 
 - The technology stack is fixed by the brief and the constitution and is chosen in the planning step, not here.
 - The design system and the prototype stylesheet are the source for tokens. Where they differ, the design system wins and the difference is noted for the owner.
-- The design system does not yet cover left-to-right layouts, mobile variants, a language switcher, or gender-neutral wording (brief section 10). The foundation slice needs these and raises each gap per FR-022; the owner decides each before components depend on them.
+- The design system does not yet cover left-to-right layouts, mobile variants, a language switcher, or gender-neutral wording (brief section 10). The foundation slice needs these and raised each gap per FR-022; the owner decided all of them on 2026-12-09 (see design-system-gaps.md).
 - Arabic and English copy for the gallery is written fresh in neutral wording; prototype Arabic wording is used for reference only.
 - The shell navigation lists only entries for slices that exist later and leads to placeholder pages; none is functional.
 - The gallery is a reference page for the owner and team. It is available only in development and preview builds.

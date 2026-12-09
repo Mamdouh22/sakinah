@@ -17,7 +17,7 @@ Location: `src/lib/validation/`. The only place validation rules are defined.
 |------|--------|-----------------|
 | required | non-empty after trim | `required` |
 | email | one `@`, non-empty local part and dotted domain, no spaces | `email.invalid` |
-| mobile | 11 digits starting 010, 011, 012 or 015; also with `+20` or `0020` prefix and the leading 0 dropped; Arabic digits converted first | `mobile.invalid` |
+| mobile | 11 digits starting 010, 011, 012 or 015; also with the `+20` prefix and the leading 0 dropped; no other prefix (so `0020…` fails); Arabic digits converted first | `mobile.invalid` |
 | loginIdentifier | valid email or valid mobile | `loginIdentifier.invalid` |
 | password | 8 or more characters with at least one letter and one digit | `password.tooShort`, `password.needsLetterAndDigit` |
 
