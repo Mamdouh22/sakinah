@@ -1,0 +1,27 @@
+{
+  "common": {},
+  "shell": {},
+  "nav": {
+    "client": {
+      "profile": "ملفك",
+      "newBooking": "حجز جلسة جديدة",
+      "favorites": "المفضلة",
+      "nextSession": "جلستك القادمة",
+      "history": "سجل الحجوزات"
+    },
+    "pro": {
+      "calendar": "التقويم",
+      "bookingsBar": "الحجوزات",
+      "bookingsSidebar": "الحجوزات والإيصالات",
+      "clients": "العملاء",
+      "profile": "الملف المهني",
+      "hours": "أوقات العمل",
+      "referrals": "روابط الإحالة",
+      "billing": "العمولة والبيانات",
+      "settings": "الإعدادات والسياسات"
+    }
+  },
+  "ui": {},
+  "gallery": {},
+  "validation": {}
+}

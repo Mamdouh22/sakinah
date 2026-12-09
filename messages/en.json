@@ -1,0 +1,27 @@
+{
+  "common": {},
+  "shell": {},
+  "nav": {
+    "client": {
+      "profile": "Your profile",
+      "newBooking": "Book a new session",
+      "favorites": "Favorites",
+      "nextSession": "Your next session",
+      "history": "Booking history"
+    },
+    "pro": {
+      "calendar": "Calendar",
+      "bookingsBar": "Bookings",
+      "bookingsSidebar": "Bookings and receipts",
+      "clients": "Clients",
+      "profile": "Professional profile",
+      "hours": "Working hours",
+      "referrals": "Referral links",
+      "billing": "Commission and statements",
+      "settings": "Settings and policies"
+    }
+  },
+  "ui": {},
+  "gallery": {},
+  "validation": {}
+}
