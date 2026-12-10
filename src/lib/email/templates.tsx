@@ -130,3 +130,21 @@ export async function confirmEmailMessage(input: { to: string; locale: Locale; l
   });
   return { to: input.to, subject, html, text };
 }
+
+/** The reset email (T071): sent to the account's email only, with the one-hour, single-use validity line. */
+export async function resetPasswordMessage(input: { to: string; locale: Locale; link: string }): Promise<EmailMessage> {
+  const { subject, html, text } = await renderEmail(input.locale, {
+    subjectKey: "reset.subject",
+    bodyKey: "reset.body",
+    buttonKey: "reset.button",
+    validityKey: "reset.validity",
+    link: input.link,
+  });
+  return { to: input.to, subject, html, text };
+}
+
+/** The "password changed" notice (T071): no link and no password; the not-requested line points the person to reset again. */
+export async function passwordChangedMessage(input: { to: string; locale: Locale }): Promise<EmailMessage> {
+  const { subject, html, text } = await renderEmail(input.locale, { subjectKey: "changed.subject", bodyKey: "changed.body" });
+  return { to: input.to, subject, html, text };
+}

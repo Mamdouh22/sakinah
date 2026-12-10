@@ -68,3 +68,5 @@ sign in with the mobile number, sign out, use forgot password with the mobile nu
 signed in as a client and check you are sent back to your own area. Time each of the three journeys from the
 success criteria (create and confirm, sign in on a phone, recover a password) and note the times against SC-001 to
 SC-003.
+
+**Stage 6, US3 (2026-12-11).** No migration was needed: reset uses the existing `account_tokens`, `rate_limits` and `app_sessions` tables. `tests/e2e/auth-reset.spec.ts` (Chrome only) ran against the live project with `@example.test` accounts only and passed: reset by email and by mobile in Arabic and English, the newer link replacing the older, a typing mistake not using the link up, the link used once, an unconfirmed account becoming confirmed, a password typed in Arabic-Indic digits working with Western digits, the neutral answer for an unknown address (no email sent), sessions ending, and a reset while signed in as another account leaving that session untouched. It clears only the two `reset_*` counters in `rate_limits`. One new Arabic draft string, `auth.linkInvalidPage.resetIntro`, is waiting for the owner's review in T078.

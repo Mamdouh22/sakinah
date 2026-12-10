@@ -2,12 +2,14 @@ import "server-only";
 import { after } from "next/server";
 import { db } from "@/lib/db/client";
 import { getEnv } from "@/lib/env";
-import { confirmEmailLink } from "@/lib/email/links";
+import { confirmEmailLink, resetPasswordLink } from "@/lib/email/links";
 import { sendEmail } from "@/lib/email/send";
-import { confirmEmailMessage } from "@/lib/email/templates";
+import { confirmEmailMessage, passwordChangedMessage, resetPasswordMessage } from "@/lib/email/templates";
+import { sql } from "drizzle-orm";
 import { logError } from "@/lib/log";
 import { now } from "./clock";
 import type { ConfirmDeps } from "./confirm-email";
+import type { ResetAuth, ResetDeps } from "./password-reset";
 import { requestOrigin } from "./request-origin";
 import type { SignInDeps } from "./sign-in";
 import type { AuthAdmin, SignUpDeps } from "./sign-up";
@@ -78,5 +80,51 @@ export async function signInDeps(): Promise<SignInDeps> {
     now,
     originAddress: await requestOrigin(),
     auth: { signIn: signInWithPassword },
+  };
+}
+
+/** Reset: sets the password and confirms the email in one call, which also ends the person's Supabase sessions (research R-07 b). */
+function resetAuth(): ResetAuth {
+  const admin = adminClient();
+  return {
+    async setPasswordAndConfirm(id, password) {
+      const { error } = await admin.auth.admin.updateUserById(id, { password, email_confirm: true });
+      if (error) logError("auth_set_password_failed", error, { status: error.status });
+      return !error;
+    },
+    async endAllSessions(id) {
+      // Belt and braces (R-07 c): the call above already removes them; this makes sure none is left. A failure here is logged only.
+      try {
+        await db().execute(sql`delete from auth.sessions where user_id = ${id}`);
+      } catch (error) {
+        logError("auth_end_sessions_failed", error);
+      }
+    },
+  };
+}
+
+/** Sends the reset email after the response, so timing never shows whether an account exists. */
+function queueReset(message: { to: string; token: string; locale: "ar" | "en" }): void {
+  const baseUrl = getEnv().APP_BASE_URL;
+  after(async () => {
+    await sendEmail(await resetPasswordMessage({ to: message.to, locale: message.locale, link: resetPasswordLink(baseUrl, message.locale, message.token) }));
+  });
+}
+
+function queueChanged(message: { to: string; locale: "ar" | "en" }): void {
+  after(async () => {
+    await sendEmail(await passwordChangedMessage(message));
+  });
+}
+
+export async function resetDeps(): Promise<ResetDeps> {
+  return {
+    db: db(),
+    hmacSecret: getEnv().RATE_LIMIT_HMAC_SECRET,
+    now,
+    originAddress: await requestOrigin(),
+    auth: resetAuth(),
+    queueReset,
+    queueChanged,
   };
 }

@@ -320,7 +320,8 @@
     "linkInvalidPage": {
       "title": "This link is no longer valid",
       "submit": "Send a new link",
-      "intro": "Enter your email address and a new link will be sent."
+      "intro": "Enter your email address and a new link will be sent.",
+      "resetIntro": "Enter your email or mobile number and a new link will be sent to the email on the account."
     },
     "genericError": "Something went wrong. Please try again.",
     "checkEmailPage": {

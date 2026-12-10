@@ -247,3 +247,17 @@ export async function sessionRows(accountId: string): Promise<{ total: number; r
     await sql.end({ timeout: 5 });
   }
 }
+
+/**
+ * Clears the password-reset counters (only the two reset buckets) in the development project, so that repeated test
+ * runs from one address do not pause each other. Does nothing when the environment is incomplete.
+ */
+export async function clearResetLimits(): Promise<void> {
+  if (!authEnvIsComplete()) return;
+  const sql = database();
+  try {
+    await sql`delete from public.rate_limits where bucket in ('reset_identifier', 'reset_origin')`;
+  } finally {
+    await sql.end({ timeout: 5 });
+  }
+}

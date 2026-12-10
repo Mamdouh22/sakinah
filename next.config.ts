@@ -7,10 +7,10 @@ const launched = process.env.SITE_LAUNCHED === "true";
 
 // Pages of the accounts slice are never cached, and the pages that carry a link token also never send the address on
 // (contracts/routes-and-guards.md, 'Security headers and caching'; research R-05). Arabic has no prefix, English is /en.
-const AUTH_PATHS = ["/sign-in", "/sign-up", "/sign-up/check-email", "/confirm-email"];
+const AUTH_PATHS = ["/sign-in", "/sign-up", "/sign-up/check-email", "/confirm-email", "/forgot-password", "/reset-password"];
 // The three role areas are never cached either, so the back button cannot reopen a page after sign-out.
 const AREA_PATHS = ["/client/:path*", "/pro/:path*", "/admin/:path*"];
-const TOKEN_PATHS = ["/confirm-email"];
+const TOKEN_PATHS = ["/confirm-email", "/reset-password"];
 const withLocales = (paths: string[]) => paths.flatMap((path) => [path, `/en${path}`]);
 
 const nextConfig: NextConfig = {

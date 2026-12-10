@@ -8,9 +8,10 @@ import { db } from "@/lib/db/client";
 import { now } from "./clock";
 import { confirmEmailCore, resendConfirmationCore, type ConfirmResult, type ResendResult } from "./confirm-email";
 import { SK_MODE_COOKIE } from "./cookies";
-import { confirmDeps, signInDeps, signUpDeps } from "./deps";
+import { confirmDeps, resetDeps, signInDeps, signUpDeps } from "./deps";
 import { verifiedLogin } from "./guards";
 import { withLocalePrefix } from "./guard-rules";
+import { completePasswordResetCore, requestPasswordResetCore, type CompleteResetResult, type RequestResetResult } from "./password-reset";
 import { revokeSession } from "./sessions";
 import { signInCore, type SignInResult } from "./sign-in";
 import { signUpCore, type SignUpResult } from "./sign-up";
@@ -64,4 +65,23 @@ export async function signOut(locale: string): Promise<void> {
   }
   (await cookies()).delete(SK_MODE_COOKIE);
   redirect({ href: "/sign-in", locale: isLocale(locale) ? locale : "ar" });
+}
+
+/**
+ * Asks for a reset link (T070). Always the same answer for any valid input, and at least 600 ms for any input. The link
+ * goes to the account's email only. Nothing in the answer says whether an account matched.
+ */
+export async function requestPasswordReset(input: Record<string, unknown>): Promise<RequestResetResult> {
+  return withTimeFloor(async () => requestPasswordResetCore(await resetDeps(), input ?? {}));
+}
+
+/**
+ * Saves the new password (T070). On success it redirects to sign-in with the `passwordSaved` notice and does not sign the
+ * person in; it does not touch whatever session this browser has for another account. Otherwise it returns a code only.
+ */
+export async function completePasswordReset(input: Record<string, unknown>): Promise<Exclude<CompleteResetResult, { ok: true }>> {
+  const data = input ?? {};
+  const result = await completePasswordResetCore(await resetDeps(), data);
+  if (result.ok) redirect({ href: { pathname: "/sign-in", query: { notice: "passwordSaved" } }, locale: isLocale(data.locale) ? data.locale : "ar" });
+  return result as Exclude<CompleteResetResult, { ok: true }>;
 }
