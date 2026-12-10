@@ -7,6 +7,11 @@ export const ERROR_CODES = [
   "loginIdentifier.invalid",
   "password.tooShort",
   "password.needsLetterAndDigit",
+  "password.mismatch",
+  "name.tooShort",
+  "name.lettersOnly",
+  "name.twoWords",
+  "terms.required",
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

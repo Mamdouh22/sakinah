@@ -23,6 +23,10 @@ import { Textarea } from "@/components/ui/Textarea";
 import { Toggle } from "@/components/ui/Toggle";
 import { WeekStrip } from "@/components/ui/WeekStrip";
 import { LanguageSwitcher } from "@/components/shell/LanguageSwitcher";
+import { CheckRow } from "@/components/auth/CheckRow";
+import { FormAlert } from "@/components/auth/FormAlert";
+import { IdentifierField } from "@/components/auth/IdentifierField";
+import { PasswordField } from "@/components/auth/PasswordField";
 import { DirectionFrame } from "./DirectionFrame";
 import { PriceField } from "./PriceField";
 import { ValidatedField } from "./ValidatedField";
@@ -51,6 +55,9 @@ export function GalleryContent({ locale }: { locale: Locale }) {
     withAction: t("states.withAction"), cannotDismiss: t("states.cannotDismiss"), responsive: t("states.responsive"),
     money: t("states.money"), priceField: t("states.priceField"), time: t("states.time"),
     email: t("states.email"), mobile: t("states.mobile"), loginIdentifier: t("states.loginIdentifier"), password: t("states.password"),
+    shown: t("states.shown"), paused: t("states.paused"), unconfirmed: t("states.unconfirmed"), alreadyRegistered: t("states.alreadyRegistered"),
+    linkInvalid: t("states.linkInvalid"), sessionEnded: t("states.sessionEnded"), passwordSaved: t("states.passwordSaved"),
+    emailConfirmed: t("states.emailConfirmed"), checkEmail: t("states.checkEmail"), terms: t("states.terms"),
     firstWeek: t("states.firstWeek"), forcedLtr: t("states.forcedLtr"), forcedRtl: t("states.forcedRtl"),
   };
   const title = {
@@ -58,6 +65,7 @@ export function GalleryContent({ locale }: { locale: Locale }) {
     radio: t("sections.radio"), toggle: t("sections.toggle"), textarea: t("sections.textarea"), fileUpload: t("sections.fileUpload"),
     dialog: t("sections.dialog"), stepper: t("sections.stepper"), segmented: t("sections.segmented"), statusPill: t("sections.statusPill"),
     validation: t("sections.validation"), moneyTime: t("sections.moneyTime"), card: t("sections.card"), alert: t("sections.alert"), table: t("sections.table"), weekStrip: t("sections.weekStrip"), mirror: t("sections.mirror"),
+    passwordField: t("sections.passwordField"), identifierField: t("sections.identifierField"), formAlert: t("sections.formAlert"), checkRow: t("sections.checkRow"),
   };
   const status: Record<PillStatus, string> = {
     awaiting: u("status.awaiting"), review: u("status.review"), confirmed: u("status.confirmed"), mismatch: u("status.mismatch"),
@@ -299,6 +307,44 @@ export function GalleryContent({ locale }: { locale: Locale }) {
           <State id="validation:mobile" caption={cap.mobile}><ValidatedField rule="mobile" type="tel" ltr autoComplete="tel" label={t("sample.mobileLabel")} hint={t("sample.mobileHint")} /></State>
           <State id="validation:loginIdentifier" caption={cap.loginIdentifier}><ValidatedField rule="loginIdentifier" ltr autoComplete="username" label={t("sample.fieldLabel")} /></State>
           <State id="validation:password" caption={cap.password}><ValidatedField rule="password" type="password" ltr autoComplete="new-password" label={t("sample.passwordLabel")} hint={t("sample.passwordHint")} /></State>
+        </StateGrid>
+      </Section>
+
+      <Section id="passwordField" title={title.passwordField}>
+        <StateGrid>
+          <State id="passwordField:default" caption={cap.default}><PasswordField name="gallery-password" autoComplete="new-password" /></State>
+          <State id="passwordField:shown" caption={cap.shown}><PasswordField name="gallery-password-shown" autoComplete="new-password" defaultValue="Sakinah2026" /></State>
+          <State id="passwordField:error" caption={cap.error}><PasswordField name="gallery-password-error" autoComplete="new-password" error={v("password.needsLetterAndDigit")} showError defaultValue="sakinahsakinah" /></State>
+        </StateGrid>
+      </Section>
+
+      <Section id="identifierField" title={title.identifierField}>
+        <StateGrid>
+          <State id="identifierField:default" caption={cap.default}><IdentifierField name="gallery-identifier" /></State>
+          <State id="identifierField:filled" caption={cap.filled}><IdentifierField name="gallery-identifier-filled" defaultValue="name@example.com" /></State>
+          <State id="identifierField:error" caption={cap.error}><IdentifierField name="gallery-identifier-error" defaultValue="name@" showError /></State>
+        </StateGrid>
+      </Section>
+
+      <Section id="formAlert" title={title.formAlert}>
+        <StateGrid>
+          <State id="formAlert:paused" caption={cap.paused}><FormAlert state="paused" retryInMinutes={15} /></State>
+          <State id="formAlert:unconfirmed" caption={cap.unconfirmed}><FormAlert state="unconfirmed" onResend={() => {}} /></State>
+          <State id="formAlert:alreadyRegistered" caption={cap.alreadyRegistered}><FormAlert state="alreadyRegistered" taken="email" onResend={() => {}} /></State>
+          <State id="formAlert:linkInvalid" caption={cap.linkInvalid}><FormAlert state="linkInvalid" onNewLink={() => {}} /></State>
+          <State id="formAlert:sessionEnded" caption={cap.sessionEnded}><FormAlert state="sessionEnded" /></State>
+          <State id="formAlert:passwordSaved" caption={cap.passwordSaved}><FormAlert state="passwordSaved" /></State>
+          <State id="formAlert:emailConfirmed" caption={cap.emailConfirmed}><FormAlert state="emailConfirmed" /></State>
+          <State id="formAlert:checkEmail" caption={cap.checkEmail}><FormAlert state="checkEmail" email="name@example.com" /></State>
+        </StateGrid>
+      </Section>
+
+      <Section id="checkRow" title={title.checkRow}>
+        <StateGrid>
+          <State id="checkRow:unchecked" caption={cap.unchecked}><CheckRow phrase="staySignedIn" name="gallery-stay" /></State>
+          <State id="checkRow:checked" caption={cap.checked}><CheckRow phrase="staySignedIn" name="gallery-stay-checked" defaultChecked /></State>
+          <State id="checkRow:terms" caption={cap.terms}><CheckRow phrase="acceptTerms" name="gallery-terms" links={{ terms: "/terms", privacy: "/privacy" }} /></State>
+          <State id="checkRow:error" caption={cap.error}><CheckRow phrase="acceptTerms" name="gallery-terms-error" links={{ terms: "/terms", privacy: "/privacy" }} error={v("terms.required")} /></State>
         </StateGrid>
       </Section>
 

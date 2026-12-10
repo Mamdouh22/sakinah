@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796921336119,
+      "tag": "0000_accounts_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796921338454,
+      "tag": "0001_constraints_rls",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796921341050,
+      "tag": "0002_cron_jobs",
+      "breakpoints": true
+    }
+  ]
+}

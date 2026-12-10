@@ -187,6 +187,13 @@ Sakinah never holds the money, so a refund is always the professional transferri
 
 ### Accounts and security
 - Passwords: at least 8 characters with letters and digits. **Sign up requires both email and Egyptian mobile number. Login is mobile + password or email + password. No SMS or WhatsApp codes in the MVP.** Email is always on file, so verification, password reset and every confirmation go to the email. The mobile number is a second login identifier and a contact detail, not verified. Facebook/Google login is later. [Decided]
+- An account whose email has not been confirmed is deleted automatically 7 days after it was created, by a daily scheduled job. This frees the email and mobile number, so no one can hold another person's details by signing up and never confirming. A confirmed account is never affected. [Decided 10 December 2026]
+- **Sign-in, session and link rules** [Decided 10 December 2026; same wording as `specs/002-accounts-sign-in/spec.md`]:
+  - A confirmation link MUST work once, expire after 24 hours, and be replaced by any newer one.
+  - A person whose email is unconfirmed MUST NOT be able to sign in. They MUST be told why and offered a resend.
+  - The system MUST pause sign-in attempts for an identifier for 15 minutes after 5 failures within 15 minutes, and for an origin for 15 minutes after 20 failures within 15 minutes. A correct password during a pause MUST NOT bypass it. The pause MUST apply identically to identifiers with no account. The failure count MUST clear on a successful sign-in or completed password reset. The message MUST be the same in every case and link to password reset.
+  - Sign-in MUST offer a "Stay signed in" tick box, unticked by default, on the sign-in screen. Unticked, the session MUST end when the browser closes or after 12 hours without activity. Ticked, it MUST last up to 30 days. For admin team accounts the tick box MUST be ignored (the screen cannot know the role before sign-in) and their session MUST end after 8 hours without activity. A session MUST also end on sign-out or password reset. When a session has expired, the person MUST be sent to sign in and then back to the area they were opening.
+  - A reset link MUST work once, expire after one hour, and be replaced by any newer one. Requests MUST be rate limited.
 - Deleting an account is blocked while the client has an upcoming session, and requires the password and a confirmation tick.
 - Client notes and receipts are visible only to the therapist who owns the booking. The internal reviewer sees therapist documents; documents are never public.
 
@@ -199,7 +206,7 @@ The prototype keeps every rule in one place (`prototype-reference/sakina-store.j
 - **Name:** at least 3 characters, letters only (Arabic or Latin), at least two words.
 - **Mobile:** Egyptian format, 11 digits, starts with 010, 011, 012 or 015. Arabic-Indic digits are converted to Western digits.
 - **Email:** standard format. Required on every booking and sign-up.
-- **Password:** 8 or more characters, letters and digits.
+- **Password:** 8 or more characters, letters and digits. Arabic-Indic (٠-٩) and Eastern Arabic-Indic (۰-۹) digits in a password MUST be converted to Western digits (0-9) when the password is set (sign-up, reset), compared with its confirmation, and checked at sign-in, so the same password works from any keyboard. The "at least one digit" rule counts the converted digits. Nothing else in the password is changed (no trimming, no case change).
 - **Booking code:** `TH-` plus 5 letters or digits.
 - **Receipt file:** JPG, PNG or PDF, at most 5 MB.
 - **Licence number:** 2–5 letters, optional dash, 3–8 digits (e.g. `PSY-12345`).

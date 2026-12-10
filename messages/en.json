@@ -83,7 +83,11 @@
       "weekStrip": "Week strip",
       "mirror": "Direction mirroring",
       "validation": "Input validation",
-      "moneyTime": "Money and times"
+      "moneyTime": "Money and times",
+      "passwordField": "Password field",
+      "identifierField": "Email or mobile field",
+      "formAlert": "Form alerts",
+      "checkRow": "Check rows"
     },
     "states": {
       "default": "Default",
@@ -132,7 +136,17 @@
       "password": "Password",
       "money": "Amounts",
       "priceField": "Price field",
-      "time": "Times"
+      "time": "Times",
+      "shown": "Password shown",
+      "paused": "Paused",
+      "unconfirmed": "Email not confirmed",
+      "alreadyRegistered": "Already registered",
+      "linkInvalid": "Link no longer valid",
+      "sessionEnded": "Session ended",
+      "passwordSaved": "Password saved",
+      "emailConfirmed": "Email confirmed",
+      "checkEmail": "Check your email",
+      "terms": "With links"
     },
     "sample": {
       "primary": "Book a session",
@@ -223,7 +237,116 @@
     },
     "password": {
       "tooShort": "The password must be at least 8 characters",
-      "needsLetterAndDigit": "The password needs both letters and digits"
+      "needsLetterAndDigit": "The password needs both letters and digits",
+      "mismatch": "The two passwords do not match"
+    },
+    "name": {
+      "tooShort": "The name must be at least 3 characters",
+      "lettersOnly": "The name can contain letters only",
+      "twoWords": "Please enter the full name, at least two words"
+    },
+    "terms": {
+      "required": "Please accept the terms and privacy policy to continue"
     }
+  },
+  "auth": {
+    "invalidCredentials": "The details don't match. Please check and try again.",
+    "emailNotConfirmed": "The email needs to be confirmed first.",
+    "resendConfirmation": "Send a new confirmation email",
+    "paused": "Too many attempts. Try again in {wait}, or reset your password.",
+    "waitMinutes": "{minutes} minutes",
+    "waitHour": "1 hour",
+    "cooldown": "Please wait a minute before asking again.",
+    "emailTaken": "This email is already registered.",
+    "mobileTaken": "This mobile number is already registered.",
+    "checkEmail": "A confirmation email was sent to {email}. Please open the link in it.",
+    "confirmationResent": "If this account still needs confirming, a new email was sent.",
+    "emailConfirmed": "The email is confirmed. You can sign in now.",
+    "resetSent": "If an account matches, a link to choose a new password was sent to its email.",
+    "linkInvalid": "This link is no longer valid. You can ask for a new one.",
+    "passwordSaved": "The password was saved. You can sign in now.",
+    "sessionExpired": "The session ended. Please sign in again.",
+    "staySignedIn": "Stay signed in on this device",
+    "forgotPassword": "Forgot your password?",
+    "signOut": "Sign out",
+    "fields": {
+      "fullName": "Full name",
+      "email": "Email",
+      "mobile": "Mobile number",
+      "identifier": "Email or mobile number",
+      "identifierPlaceholder": "name@example.com or 01012345678",
+      "password": "Password",
+      "passwordConfirm": "Confirm password",
+      "newPassword": "New password",
+      "newPasswordConfirm": "Confirm new password",
+      "passwordHint": "At least 8 characters, with letters and digits",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password"
+    },
+    "acceptTerms": "I accept the <terms>terms</terms> and the <privacy>privacy policy</privacy>",
+    "actions": {
+      "signIn": "Sign in",
+      "resetPassword": "Reset password",
+      "newLink": "Ask for a new link"
+    },
+    "signIn": {
+      "title": "Sign in",
+      "submit": "Sign in",
+      "noAccount": "No account yet?",
+      "createAccount": "Create an account"
+    },
+    "signUp": {
+      "title": "Create an account",
+      "submit": "Create an account",
+      "haveAccount": "Already have an account?",
+      "signIn": "Sign in"
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "intro": "Enter your email or mobile number. The link is sent to the email on the account.",
+      "submit": "Send the link",
+      "back": "Back to sign in"
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "intro": "Enter the new password twice.",
+      "submit": "Save password"
+    },
+    "confirm": {
+      "title": "Confirm your email",
+      "intro": "Press the button to finish confirming the email.",
+      "button": "Confirm email"
+    },
+    "linkInvalidPage": {
+      "title": "This link is no longer valid",
+      "submit": "Send a new link"
+    }
+  },
+  "areas": {
+    "client": "Your account",
+    "pro": "Workspace",
+    "admin": "Sakinah team"
+  },
+  "email": {
+    "confirm": {
+      "subject": "Confirm your email for Sakinah",
+      "body": "Please confirm your email to finish creating the account.",
+      "button": "Confirm email",
+      "validity": "The link works for 24 hours."
+    },
+    "reset": {
+      "subject": "Reset your Sakinah password",
+      "body": "A request was made to choose a new password for this account.",
+      "button": "Choose a new password",
+      "validity": "The link works for 1 hour and only once."
+    },
+    "changed": {
+      "subject": "Your Sakinah password was changed",
+      "body": "The password for this account was changed. If this was not requested, please reset the password now and contact support."
+    },
+    "notRequested": "If this was not requested, you can ignore this email.",
+    "linkFallback": "If the button does not work, copy this link into the browser:",
+    "support": "Need help? Contact support: {contact}",
+    "supportContactPlaceholder": "[support contact]"
   }
 }

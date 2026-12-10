@@ -1,0 +1,119 @@
+import { createTranslator } from "next-intl";
+import { directionOf, type Locale } from "@/i18n/routing";
+import { EMAIL_TOKENS as k } from "@/theme/tokens";
+
+/**
+ * The shared email frame (G39, contracts/email-messages.md): one column at most 560 wide, the name at the top, one card,
+ * one button with a visible text link below it, the validity line, the "not requested" line, a support line and a
+ * footer. Colours, type and sizes come from src/theme/tokens.ts, because email programs do not support CSS variables.
+ * Text comes from the `email` namespace of the translation files. The HTML is built as text (no React renderer), with
+ * every value escaped. A plain-text copy with the full link is always produced.
+ *
+ * The three emails themselves (confirm, reset, password changed) are added with their screens and use `renderEmail`.
+ */
+
+type Messages = Record<string, unknown>;
+
+const loaders: Record<Locale, () => Promise<{ default: Messages }>> = {
+  ar: () => import("../../../messages/ar.json"),
+  en: () => import("../../../messages/en.json"),
+};
+
+/** Translator for one language, outside any request (emails are built after the response). */
+export async function emailTranslators(locale: Locale) {
+  const messages = (await loaders[locale]()).default;
+  return {
+    email: createTranslator({ locale, messages, namespace: "email" } as never) as (key: string, values?: Record<string, string>) => string,
+    common: createTranslator({ locale, messages, namespace: "common" } as never) as (key: string, values?: Record<string, string>) => string,
+  };
+}
+
+const escapeHtml = (value: string) =>
+  value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+export type FrameParts = {
+  locale: Locale;
+  appName: string;
+  subject: string;
+  body: string;
+  /** The one primary button. Left out for the "password changed" notice, which has no link. */
+  button?: { label: string; link: string };
+  linkFallback: string;
+  validity?: string;
+  notRequested: string;
+  support: string;
+};
+
+export function renderFrame(parts: FrameParts): { subject: string; html: string; text: string } {
+  const dir = directionOf(parts.locale);
+  const start = dir === "rtl" ? "right" : "left"; // physical-ok: email programs need physical alignment
+  const font = `font-family:${k.font};`;
+  const muted = `color:${k.colour.ink3};font-size:${k.fontSize.caption};line-height:1.6;`;
+
+  const button = parts.button
+    ? `<tr><td style="padding:${k.space.s5} 0 ${k.space.s3} 0;">
+        <a href="${escapeHtml(parts.button.link)}" style="display:inline-block;min-height:${k.size.touch};line-height:${k.size.primary};padding:0 ${k.space.s5};background:${k.colour.primary};color:${k.colour.white};${font}font-size:${k.fontSize.ui};font-weight:500;text-decoration:none;border-radius:${k.radius.card};">${escapeHtml(parts.button.label)}</a>
+      </td></tr>
+      <tr><td style="${muted}${font}padding-bottom:${k.space.s4};">${escapeHtml(parts.linkFallback)}<br><a href="${escapeHtml(parts.button.link)}" style="color:${k.colour.deep};word-break:break-all;">${escapeHtml(parts.button.link)}</a></td></tr>`
+    : "";
+
+  const validity = parts.validity ? `<tr><td style="${muted}${font}padding-bottom:${k.space.s2};">${escapeHtml(parts.validity)}</td></tr>` : "";
+
+  const html = `<!doctype html>
+<html lang="${parts.locale}" dir="${dir}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(parts.subject)}</title></head>
+<body style="margin:0;padding:0;background:${k.colour.canvas};">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="${dir}" style="background:${k.colour.canvas};">
+<tr><td align="center" style="padding:${k.space.s5} ${k.space.s4};">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="${dir}" style="max-width:${k.size.emailMax};text-align:${start};">
+    <tr><td style="padding:0 0 ${k.space.s4} 0;${font}font-size:${k.fontSize.card};font-weight:600;color:${k.colour.deep};">${escapeHtml(parts.appName)}</td></tr>
+    <tr><td style="background:${k.colour.white};border:1px solid ${k.colour.border};border-radius:${k.radius.card};padding:${k.space.s5};">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="${dir}" style="text-align:${start};">
+        <tr><td style="${font}font-size:${k.fontSize.body};line-height:1.6;color:${k.colour.ink};">${escapeHtml(parts.body)}</td></tr>
+        ${button}
+        ${validity}
+        <tr><td style="${muted}${font}padding-bottom:${k.space.s2};">${escapeHtml(parts.notRequested)}</td></tr>
+        <tr><td style="${muted}${font}">${escapeHtml(parts.support)}</td></tr>
+      </table>
+    </td></tr>
+    <tr><td style="padding:${k.space.s4} 0 0 0;${muted}${font}">${escapeHtml(parts.appName)}</td></tr>
+  </table>
+</td></tr>
+</table>
+</body>
+</html>`;
+
+  const lines = [parts.appName, "", parts.body];
+  if (parts.button) lines.push("", `${parts.button.label}:`, parts.button.link);
+  if (parts.validity) lines.push("", parts.validity);
+  lines.push("", parts.notRequested, parts.support);
+  return { subject: parts.subject, html, text: lines.join("\n") };
+}
+
+export type EmailSpec = {
+  /** Keys inside the `email` namespace, for example "confirm.subject". */
+  subjectKey: string;
+  bodyKey: string;
+  buttonKey?: string;
+  validityKey?: string;
+  /** Required when `buttonKey` is given. The full link, built with the locale-prefix rule. */
+  link?: string;
+};
+
+/** Builds one email in one language from the translation files. */
+export async function renderEmail(locale: Locale, spec: EmailSpec) {
+  const { email, common } = await emailTranslators(locale);
+  const button = spec.buttonKey && spec.link ? { label: email(spec.buttonKey), link: spec.link } : undefined;
+  return renderFrame({
+    locale,
+    appName: common("appName"),
+    subject: email(spec.subjectKey),
+    body: email(spec.bodyKey),
+    button,
+    linkFallback: email("linkFallback"),
+    validity: spec.validityKey ? email(spec.validityKey) : undefined,
+    notRequested: email("notRequested"),
+    // The contact details are not supplied yet, so the support line shows the translated placeholder.
+    support: email("support", { contact: email("supportContactPlaceholder") }),
+  });
+}

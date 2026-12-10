@@ -1,0 +1,58 @@
+# Quickstart: Proving Accounts and Sign-In Work
+
+Prerequisite: [owner-setup.md](owner-setup.md) parts A and B done, `npm install` run. Rules and numbers are in
+[contracts/](contracts/); data in [data-model.md](data-model.md).
+
+## Automated checks (day to day)
+
+| Command | Proves |
+|---------|--------|
+| `npm test` | Policy rules (rate limits, sessions, token lifetimes, safe `next`, landing by role, neutral failures, sign-up ignores `role`), validation module additions, and repository SQL on PGlite (unique email and mobile under a race, atomic single-use token, token replacement, rate-limit upsert and clearing) |
+| `npm run check` | Colours (including emails), translations in both languages, logical properties, lint, types, unit tests |
+| `npx playwright test --project=chromium tests/e2e/auth-*.spec.ts` | The flows below in Chrome, at 360, 768 and 1280, in Arabic and English, with an accessibility scan |
+
+Firefox and WebKit are not run for this slice. Only the tests related to the change are run day to day.
+
+## Flows the e2e tests cover (each maps to the spec)
+
+1. **Sign up and confirm** (US1): fill the form at 360 in Arabic; get the "check your email" screen; read the email
+   through the dev mailbox route; open the link, tap **Confirm email**; land on sign-in with the confirmed notice.
+   Repeat in English.
+2. **Missing email or mobile, weak password, mismatch, no terms tick** (US1): each shows its own message under the
+   field; no account is created.
+3. **Already registered** (US1, Q1): email, mobile, both, with sign in, reset, and resend links; unconfirmed account
+   also offers resend.
+4. **Sign in by email and by mobile** (US2): `01012345678`, `+201012345678` and Arabic-Indic digits reach the same
+   account.
+5. **Role landing and refusal** (US2, US5): a client, a professional and the admin (the last two created by a test
+   helper with the secret key) each land in their own area; each is redirected away from the others' paths; a
+   signed-out visitor is sent to sign-in with `next`.
+6. **Neutral failures** (US2): wrong password, unknown email, unknown mobile show the same message.
+7. **Unconfirmed sign-in** (US2): correct password blocked with the confirm message and a resend control.
+8. **Pause after 5 failures** (US2): the 5th failure pauses; a correct password during the pause shows the same
+   message; an unknown identifier pauses the same way. The test then moves the test clock forward 15 minutes
+   (`POST /api/dev/clock`, development server only) and sign-in works again. The clock route is not found in the
+   production build (R-16).
+9. **Forgot password from email and from mobile** (US3): both send one email to the account address; the screen
+   says the same thing for an unknown identifier; the link sets a new password, the old one stops working, other
+   sessions end, the link cannot be reused, and a "changed" email arrives.
+10. **Expired and replaced links** (US1, US3): a second request makes the first link invalid.
+11. **Stay signed in** (US2): unticked, the session cookie has no expiry; ticked, it lasts 30 days. Idle limits are
+    proven by the Vitest tests with an injected clock.
+12. **Sign out** (US2): the area closes and the back button does not reopen it.
+13. **Screens** (US4): no horizontal scroll at 360/768/1280 in both languages, 44px targets, labelled fields, axe
+    with no serious findings, language switch keeps the form's direction right.
+14. **No SMS or WhatsApp** (SC-010): a check that no such provider or code path exists.
+
+15. **Confirm and reset links while signed in as someone else** (US1, US3): both pages open and act on the right
+    account; the signed-in session is unchanged; sign-in, sign-up and forgot-password redirect a signed-in visitor.
+16. **Nothing sensitive in output** (FR-038): no password, token or token URL in the browser console, in any error
+    screen, or in server log output during the flows (R-15).
+
+## Manual check by the owner
+
+Run `npm run dev`, then in a normal Chrome window: sign up in Arabic, read the email at `/dev/mailbox`, confirm,
+sign in with the mobile number, sign out, use forgot password with the mobile number. Then open `/admin` while
+signed in as a client and check you are sent back to your own area. Time each of the three journeys from the
+success criteria (create and confirm, sign in on a phone, recover a password) and note the times against SC-001 to
+SC-003.

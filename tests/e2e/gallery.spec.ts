@@ -160,6 +160,47 @@ for (const vp of VIEWPORTS) {
         await page.keyboard.press("Escape");
         await expect(page.getByRole("dialog")).toBeHidden();
       });
+
+      test("account components: show and hide password, left-to-right values at the start edge, polite alerts with 44px links", async ({ page }) => {
+        // password field (G32): hidden by default, the button sits at the end edge and keeps a 44px target
+        const field = page.locator('[data-gallery-state="passwordField:shown"]');
+        const input = field.locator("input");
+        const toggle = field.getByRole("button");
+        await expect(input).toHaveAttribute("type", "password");
+        await expect(input).toHaveAttribute("dir", "ltr");
+        await expect(toggle).toHaveAttribute("aria-pressed", "false");
+        await toggle.click();
+        await expect(input).toHaveAttribute("type", "text");
+        await expect(toggle).toHaveAttribute("aria-pressed", "true");
+        const [t, i] = [await toggle.boundingBox(), await input.boundingBox()];
+        expect(t!.width).toBeGreaterThanOrEqual(43.5);
+        expect(t!.height).toBeGreaterThanOrEqual(43.5);
+        if (loc.dir === "rtl") expect(t!.x + t!.width / 2).toBeLessThan(i!.x + i!.width / 2);
+        else expect(t!.x + t!.width / 2).toBeGreaterThan(i!.x + i!.width / 2);
+        // the rule hint is replaced by the error text (G33)
+        const bad = page.locator('[data-gallery-state="passwordField:error"]');
+        await expect(bad.locator("[id$='-error']")).toHaveCount(1);
+        await expect(bad.locator("[id$='-hint']")).toHaveCount(0);
+        await expect(page.locator('[data-gallery-state="passwordField:default"] [id$="-hint"]')).toHaveCount(1);
+
+        // identifier field (G31): the value is left to right and sits at the start edge of the page
+        const identifier = page.locator('[data-gallery-state="identifierField:filled"] input');
+        await expect(identifier).toHaveAttribute("dir", "ltr");
+        expect(await identifier.evaluate((el) => getComputedStyle(el).textAlign)).toBe(loc.dir === "rtl" ? "end" : "start");
+
+        // state alerts (G36): every one is announced politely; links are 44px high
+        const states = ["paused", "unconfirmed", "alreadyRegistered", "linkInvalid", "sessionEnded", "passwordSaved", "emailConfirmed", "checkEmail"];
+        for (const state of states) await expect(page.locator(`[data-gallery-state="formAlert:${state}"] [aria-live="polite"]`)).toHaveCount(1);
+        const linkHeights = await page.locator("[data-gallery-state^='formAlert:'] [data-alert-links] a, [data-gallery-state^='formAlert:'] [data-alert-links] button").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
+        expect(linkHeights.length).toBeGreaterThanOrEqual(5);
+        for (const h of linkHeights) expect(h).toBeGreaterThanOrEqual(43.5);
+
+        // check rows (G34): the terms row has two links, each 44px high
+        const links = page.locator('[data-gallery-state="checkRow:terms"] a');
+        await expect(links).toHaveCount(2);
+        for (const h of await links.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height))) expect(h).toBeGreaterThanOrEqual(43.5);
+        expect(await hasHorizontalOverflow(page)).toBe(false);
+      });
     });
   }
 }

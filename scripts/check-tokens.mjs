@@ -1,5 +1,5 @@
 // Fails the build on hard-coded colours and on arbitrary size, spacing, radius or type values
-// that are not backed by a token. src/theme/theme.css is the only file allowed to hold values.
+// that are not backed by a token. src/theme/theme.css and src/theme/tokens.ts (the email copy of the values, kept equal by a test) are the only files allowed to hold values.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -48,11 +48,11 @@ const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv
 if (isMain) {
   const root = fileURLToPath(new URL("..", import.meta.url));
   const src = join(root, "src");
-  const theme = join("src", "theme", "theme.css");
+  const themeFiles = new Set([join("src", "theme", "theme.css"), join("src", "theme", "tokens.ts")]);
   let failed = 0;
   for (const file of walk(src)) {
     const rel = relative(root, file);
-    if (rel === theme) continue;
+    if (themeFiles.has(rel)) continue;
     for (const v of findViolations(readFileSync(file, "utf8"))) {
       console.error(`${rel.split(sep).join("/")}:${v.line}  ${v.rule}: ${v.match}`);
       failed++;

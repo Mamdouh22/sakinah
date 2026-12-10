@@ -133,6 +133,71 @@ sentence names the session («جلسة»), agree with it: «جلسة مؤكدة�
 
 Each language is named in its own language, in both directions.
 
+## Accounts and sign-in strings (drafts, 2026-12-10)
+
+**Status**: Drafts for the accounts slice, taken from `specs/002-accounts-sign-in/contracts/`. **Pending owner review**; do not treat as approved. They follow the rules above. Kept as written by the owner's decision: «مسجّل بالفعل» (it describes the email or number, not the reader) and «نسيت كلمة المرور؟».
+
+### Screen and form messages
+
+| Key | Write | English |
+|-----|-------|---------|
+| auth.invalidCredentials | بيانات الدخول غير صحيحة. يرجى المراجعة والمحاولة مرة أخرى. | The details don't match. Please check and try again. |
+| auth.emailNotConfirmed | يلزم تأكيد البريد الإلكتروني أولًا. | The email needs to be confirmed first. |
+| auth.resendConfirmation | إرسال رسالة تأكيد جديدة | Send a new confirmation email |
+| auth.paused | تعذّر المتابعة بسبب كثرة المحاولات. يمكنك المحاولة بعد {wait}، أو إعادة تعيين كلمة المرور. | Too many attempts. Try again in {wait}, or reset your password. |
+| auth.waitMinutes | {minutes} دقيقة | {minutes} minutes |
+| auth.waitHour | ساعة واحدة | 1 hour |
+| auth.cooldown | يرجى الانتظار دقيقة قبل المحاولة مرة أخرى. | Please wait a minute before asking again. |
+| auth.emailTaken | هذا البريد الإلكتروني مسجّل بالفعل. | This email is already registered. |
+| auth.mobileTaken | رقم الموبايل هذا مسجّل بالفعل. | This mobile number is already registered. |
+| auth.checkEmail | تم إرسال رسالة التأكيد إلى {email}. يرجى فتح الرابط الموجود فيها. | A confirmation email was sent to {email}. Please open the link in it. |
+| auth.confirmationResent | إذا كان الحساب بحاجة إلى تأكيد، فقد تم إرسال رسالة جديدة. | If this account still needs confirming, a new email was sent. |
+| auth.emailConfirmed | تم تأكيد البريد الإلكتروني. يمكنك تسجيل الدخول الآن. | The email is confirmed. You can sign in now. |
+| auth.resetSent | إذا وُجد حساب مطابق، فقد تم إرسال رابط اختيار كلمة مرور جديدة إلى بريده الإلكتروني. | If an account matches, a link to choose a new password was sent to its email. |
+| auth.linkInvalid | هذا الرابط غير صالح أو انتهت مدته. يمكنك طلب رابط جديد. | This link is no longer valid. You can ask for a new one. |
+| auth.passwordSaved | تم حفظ كلمة المرور. يمكنك تسجيل الدخول الآن. | The password was saved. You can sign in now. |
+| auth.sessionExpired | انتهت جلسة الدخول. يرجى تسجيل الدخول مرة أخرى. | The session ended. Please sign in again. |
+| auth.staySignedIn | حفظ الدخول على هذا الجهاز | Stay signed in on this device |
+| auth.forgotPassword | نسيت كلمة المرور؟ | Forgot your password? |
+
+### Area names on the landing pages
+
+| Area | Write | English |
+|------|-------|---------|
+| Client | حسابك | Your account |
+| Professional | مساحة العمل | Workspace |
+| Admin | فريق سكينة | Sakinah team |
+
+### Emails
+
+| Part | Write | English |
+|------|-------|---------|
+| Confirm, subject | تأكيد البريد الإلكتروني في سكينة | Confirm your email for Sakinah |
+| Confirm, body | يرجى تأكيد البريد الإلكتروني لإتمام إنشاء الحساب. | Please confirm your email to finish creating the account. |
+| Confirm, button | تأكيد البريد الإلكتروني | Confirm email |
+| Confirm, validity | الرابط صالح لمدة 24 ساعة. | The link works for 24 hours. |
+| Reset, subject | إعادة تعيين كلمة المرور في سكينة | Reset your Sakinah password |
+| Reset, body | تم طلب اختيار كلمة مرور جديدة لهذا الحساب. | A request was made to choose a new password for this account. |
+| Reset, button | اختيار كلمة مرور جديدة | Choose a new password |
+| Reset, validity | الرابط صالح لمدة ساعة واحدة ولمرة واحدة فقط. | The link works for 1 hour and only once. |
+| Changed, subject | تم تغيير كلمة المرور في سكينة | Your Sakinah password was changed |
+| Changed, body | تم تغيير كلمة المرور لهذا الحساب. إذا لم يتم ذلك بطلب منك، يرجى إعادة تعيين كلمة المرور فورًا والتواصل مع الدعم. | The password for this account was changed. If this was not requested, please reset the password now and contact support. |
+| Not requested | إذا لم يتم طلب ذلك، يمكنك تجاهل هذه الرسالة. | If this was not requested, you can ignore this email. |
+
+### Validation messages for the new codes (drafts, 2026-12-10, pending owner review)
+
+| Key | Write | English |
+|-----|-------|---------|
+| validation.name.tooShort | الاسم يجب ألا يقل عن 3 أحرف | The name must be at least 3 characters |
+| validation.name.lettersOnly | الاسم يجب أن يحتوي على حروف فقط | The name can contain letters only |
+| validation.name.twoWords | يرجى إدخال الاسم بالكامل، كلمتان على الأقل | Please enter the full name, at least two words |
+| validation.password.mismatch | كلمتا المرور غير متطابقتين | The two passwords do not match |
+| validation.terms.required | يرجى الموافقة على الشروط وسياسة الخصوصية للمتابعة | Please accept the terms and privacy policy to continue |
+
+### Screen labels and buttons (drafts, 2026-12-10, pending owner review)
+
+The field labels, button text, page titles and email footer lines for the six screens are in `messages/ar.json` under `auth`, `areas` and `email`. They follow the rules above (verbal nouns on buttons, «يرجى» for requests, no role nouns). The support line shows «[وسيلة التواصل مع الدعم]» until the contact details are supplied.
+
 ## Decisions (2026-12-09)
 
 1. Plural is «المختصون»; directory title «المختصون المتاحون». «فريق الدعم النفسي» is rejected.

@@ -1,9 +1,9 @@
 "use client";
 
-import type { InputHTMLAttributes } from "react";
+import type { InputHTMLAttributes, ReactNode } from "react";
 import { Icon } from "./Icon";
 
-type Props = { label: string; error?: string; forceFocus?: boolean } & Omit<InputHTMLAttributes<HTMLInputElement>, "type">;
+type Props = { label: ReactNode; error?: string; forceFocus?: boolean } & Omit<InputHTMLAttributes<HTMLInputElement>, "type">;
 
 /** 24px mark inside a 44px hit area. */
 export function Checkbox({ label, error, className = "", disabled, forceFocus, ...rest }: Props) {
