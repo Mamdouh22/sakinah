@@ -35,6 +35,10 @@ and mobile number.
 **Verify**: that admin user creation still works with public sign-up off (documented behaviour; test in step 10 of
 [owner-setup.md](owner-setup.md)).
 
+**Result (T037, 2026-12-10, live project)**: confirmed. With sign-up off, `auth.admin.createUser` with the secret key
+works (also with an `@example.test` address, confirmed or not), and a public `signUp` with the publishable key is
+refused with `signup_disabled` (status 422). Only our server can create users.
+
 ## R-03. Profile table linked to the Supabase user
 
 **Decision**: `profiles.id` is the Supabase user id, a foreign key to `auth.users(id)` with delete cascade. Name,
@@ -62,6 +66,12 @@ FR-005 even under two simultaneous sign-ups.
 **Verify**: that a wrong password for an account whose email is unconfirmed returns the same error as for an
 unknown account, and that "email not confirmed" appears only after a correct password. A Vitest integration
 check against the real project's behaviour is part of the first e2e run.
+
+**Result (T037, 2026-12-10, live project)**: confirmed. For an unconfirmed account, a wrong password returns
+`invalid_credentials` ("Invalid login credentials", status 400), identical to an unknown account and to a wrong
+password on a confirmed account. Only the correct password returns `email_not_confirmed` ("Email not confirmed",
+status 400). So the sign-in code can map `email_not_confirmed` to the confirm message with no leak of whether an
+account exists. Match on the `code` field, not the message text.
 
 ## R-05. Confirmation and reset links are our own tokens
 
@@ -118,6 +128,14 @@ A password reset revokes every row for the account and removes its Supabase sess
 supported call to end all of one user's sessions; fallback is deleting that user's rows in `auth.sessions`
 through the direct connection).
 
+**Result (T037, 2026-12-10, live project)**: three ways work, so the fallback is not needed. (a) The supported call
+`auth.admin.signOut(accessToken, "global")` removes every session of that user, but it needs one of their access
+tokens, which a reset request does not have. (b) Setting a new password with `auth.admin.updateUserById` already
+removes all of that user's rows in `auth.sessions` by itself; the old refresh token then fails with
+`refresh_token_not_found`. This is what the reset action does, so no extra call is required, and our own
+`app_sessions` rows are still revoked by our code. (c) Deleting the user's rows in `auth.sessions` over the direct
+connection also works, with the same effect on the refresh token. Use (b), and keep (c) as a belt-and-braces step.
+
 **Rationale**: Supabase's inactivity timeout and time-box are project-wide and, to our understanding, paid-plan
 features. They cannot express "admin 8 hours, ticked 30 days". Our table is the authority, so a stolen refresh
 token is useless once our rules end the session.
@@ -134,6 +152,10 @@ token is useless once our rules end the session.
 and makes the "already registered" message a dead end for them. Seven days gives a real owner time to confirm.
 
 **Status**: Decided by the owner on 2026-12-10. Recorded as a rule in `brief.md` section 7 (Accounts and security).
+
+**Result (T037, 2026-12-10, live project)**: confirmed. A real `pg_cron` run (as the `postgres` user, the same user
+the `purge-unconfirmed` job runs as) deleted an unconfirmed user created 8 days ago directly from `auth.users`
+(`DELETE 1`), and the profile, token and app-session rows of that user were gone by cascade.
 
 ## R-09. Missing validation rules go into the shared module
 
