@@ -127,8 +127,8 @@ description: "Task list for the foundation shell and shared building blocks"
 
 ### Gallery additions for User Story 5
 
-- [ ] T058 [US5] Add to the gallery a price entry field using `formatMoneyCompact` (Arabic `ج.م` only here) and a money and time showcase section with `Ltr` spans, wired to `T046` and the gallery messages.
-- [ ] T059 [US5] Extend `T026` (or add `tests/e2e/gallery-money.spec.ts`) asserting the gallery shows `135 جنيه` in Arabic, `EGP 135` in English, `135 ج.م` inside the price field, and a time inside Arabic text reads left to right.
+- [X] T058 [US5] Add to the gallery a price entry field using `formatMoneyCompact` (Arabic `ج.م` only here) and a money and time showcase section with `Ltr` spans, wired to `T046` and the gallery messages.
+- [X] T059 [US5] Extend `T026` (or add `tests/e2e/gallery-money.spec.ts`) asserting the gallery shows `135 جنيه` in Arabic, `EGP 135` in English, `135 ج.م` inside the price field, and a time inside Arabic text reads left to right.
 **Checkpoint**: Helpers are tested and visible in the gallery.
 
 ---

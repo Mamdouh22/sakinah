@@ -74,7 +74,8 @@
       "table": "Table",
       "weekStrip": "Week strip",
       "mirror": "Direction mirroring",
-      "validation": "Input validation"
+      "validation": "Input validation",
+      "moneyTime": "Money and times"
     },
     "states": {
       "default": "Default",
@@ -120,7 +121,10 @@
       "email": "Email",
       "mobile": "Mobile number",
       "loginIdentifier": "Email or mobile number",
-      "password": "Password"
+      "password": "Password",
+      "money": "Amounts",
+      "priceField": "Price field",
+      "time": "Times"
     },
     "sample": {
       "primary": "Book a session",
@@ -191,7 +195,12 @@
       "mobileLabel": "Mobile number",
       "mobileHint": "An Egyptian mobile number, for example 01012345678",
       "passwordLabel": "Password",
-      "passwordHint": "At least 8 characters, with letters and digits"
+      "passwordHint": "At least 8 characters, with letters and digits",
+      "priceLabel": "Session price",
+      "priceHint": "The amount in Egyptian pounds",
+      "priceError": "Please enter a valid amount",
+      "dateLabel": "Date",
+      "deadline": "You can upload the receipt until <ltr>{time}</ltr>"
     }
   },
   "validation": {

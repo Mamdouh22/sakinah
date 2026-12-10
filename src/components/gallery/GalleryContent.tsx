@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { Locale } from "@/i18n/routing";
 import { formatMoney } from "@/lib/money";
-import { formatTime } from "@/lib/time";
+import { formatDate, formatTime, formatTimeRange } from "@/lib/time";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -24,6 +24,7 @@ import { Toggle } from "@/components/ui/Toggle";
 import { WeekStrip } from "@/components/ui/WeekStrip";
 import { LanguageSwitcher } from "@/components/shell/LanguageSwitcher";
 import { DirectionFrame } from "./DirectionFrame";
+import { PriceField } from "./PriceField";
 import { ValidatedField } from "./ValidatedField";
 import { Section, State, StateGrid } from "./Section";
 
@@ -48,6 +49,7 @@ export function GalleryContent({ locale }: { locale: Locale }) {
     allStatuses: t("states.allStatuses"), allTones: t("states.allTones"), white: t("states.white"), info: t("states.info"),
     hero: t("states.hero"), success: t("states.success"), warning: t("states.warning"), blocking: t("states.blocking"),
     withAction: t("states.withAction"), cannotDismiss: t("states.cannotDismiss"), responsive: t("states.responsive"),
+    money: t("states.money"), priceField: t("states.priceField"), time: t("states.time"),
     email: t("states.email"), mobile: t("states.mobile"), loginIdentifier: t("states.loginIdentifier"), password: t("states.password"),
     firstWeek: t("states.firstWeek"), forcedLtr: t("states.forcedLtr"), forcedRtl: t("states.forcedRtl"),
   };
@@ -55,7 +57,7 @@ export function GalleryContent({ locale }: { locale: Locale }) {
     button: t("sections.button"), field: t("sections.field"), dropdown: t("sections.dropdown"), checkbox: t("sections.checkbox"),
     radio: t("sections.radio"), toggle: t("sections.toggle"), textarea: t("sections.textarea"), fileUpload: t("sections.fileUpload"),
     dialog: t("sections.dialog"), stepper: t("sections.stepper"), segmented: t("sections.segmented"), statusPill: t("sections.statusPill"),
-    validation: t("sections.validation"), card: t("sections.card"), alert: t("sections.alert"), table: t("sections.table"), weekStrip: t("sections.weekStrip"), mirror: t("sections.mirror"),
+    validation: t("sections.validation"), moneyTime: t("sections.moneyTime"), card: t("sections.card"), alert: t("sections.alert"), table: t("sections.table"), weekStrip: t("sections.weekStrip"), mirror: t("sections.mirror"),
   };
   const status: Record<PillStatus, string> = {
     awaiting: u("status.awaiting"), review: u("status.review"), confirmed: u("status.confirmed"), mismatch: u("status.mismatch"),
@@ -297,6 +299,24 @@ export function GalleryContent({ locale }: { locale: Locale }) {
           <State id="validation:mobile" caption={cap.mobile}><ValidatedField rule="mobile" type="tel" ltr autoComplete="tel" label={t("sample.mobileLabel")} hint={t("sample.mobileHint")} /></State>
           <State id="validation:loginIdentifier" caption={cap.loginIdentifier}><ValidatedField rule="loginIdentifier" ltr autoComplete="username" label={t("sample.fieldLabel")} /></State>
           <State id="validation:password" caption={cap.password}><ValidatedField rule="password" type="password" ltr autoComplete="new-password" label={t("sample.passwordLabel")} hint={t("sample.passwordHint")} /></State>
+        </StateGrid>
+      </Section>
+
+      <Section id="moneyTime" title={title.moneyTime}>
+        <StateGrid>
+          <State id="moneyTime:money" caption={cap.money}>
+            <ul className="m-0 flex list-none flex-col gap-1 p-0" data-testid="money-list">
+              {[0, 13500, 13550, 125000000].map((p) => <li key={p} data-piastres={p}>{formatMoney(p, locale)}</li>)}
+            </ul>
+          </State>
+          <State id="moneyTime:priceField" caption={cap.priceField}>
+            <PriceField locale={locale} label={t("sample.priceLabel")} hint={t("sample.priceHint")} error={t("sample.priceError")} initial={13500} />
+          </State>
+          <State id="moneyTime:time" caption={cap.time}>
+            <p className="m-0 mb-2">{t("sample.dateLabel")}: {formatDate("2026-12-10T08:00:00Z", locale)}</p>
+            <p className="m-0 mb-2" data-testid="time-range">{t("sample.colTime")}: <Ltr>{formatTimeRange("2026-12-10T08:00:00Z", "2026-12-10T08:50:00Z", locale)}</Ltr></p>
+            <p className="m-0" data-testid="deadline">{t.rich("sample.deadline", { time: formatTime("2026-12-10T20:00:00Z", locale), ltr: (chunks) => <Ltr>{chunks}</Ltr> })}</p>
+          </State>
         </StateGrid>
       </Section>
 

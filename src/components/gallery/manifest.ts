@@ -19,6 +19,7 @@ export const GALLERY_SECTIONS = {
   card: ["white", "info", "hero"],
   alert: ["success", "info", "warning", "blocking", "withAction", "cannotDismiss"],
   validation: ["email", "mobile", "loginIdentifier", "password"],
+  moneyTime: ["money", "priceField", "time"],
   table: ["responsive"],
   weekStrip: ["firstWeek"],
   mirror: ["forcedLtr", "forcedRtl"],
