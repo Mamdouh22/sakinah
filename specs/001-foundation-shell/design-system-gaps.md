@@ -65,11 +65,11 @@ Each gap has the approved answer.
 
 ## Found while building the gallery (2026-12-09)
 
-Patterns the design system does not specify. I chose the smallest behaviour that fits the approved rules and did not invent a new visual pattern. The owner confirms or changes each.
+Patterns the design system does not specify. **G26 to G29 are approved by the owner (2026-12-10) with the rules below.**
 
-| # | Pattern | Design system | What I did | Owner to confirm |
-|---|---------|---------------|------------|------------------|
-| G26 | Dropdown with no options | Not specified | The open list shows one disabled, non-selectable row with the caption «لا توجد خيارات» / "No options", 44px high, same text colour as a disabled field | Wording and whether an empty dropdown should be disabled instead |
-| G27 | Dropdown option longer than the field | Not specified | The option wraps onto several lines inside the list; the list keeps its four-row height and scrolls; the closed field also wraps | Whether long options should truncate with an ellipsis instead |
-| G28 | Toggle on/off text | Not specified; colour alone is not allowed | Visible text beside the switch: «مفعّل» / «متوقف» and "On" / "Off" | Wording |
-| G29 | Loading state on a button | Not specified | The label changes to a progress wording («جارٍ الحفظ» / "Saving"), the button keeps its size and is not pressable | Wording and whether a spinner icon is wanted |
+| # | Pattern | Design system | Approved rule |
+|---|---------|---------------|---------------|
+| G26 | Dropdown with no options | Not specified | An empty dropdown shows a translated message in the open list: one disabled, non-selectable row, 44px high («لا توجد خيارات» / "No options") |
+| G27 | Dropdown option longer than the field | Not specified | A long option wraps onto several lines; the list keeps its height and scrolls; the closed field wraps too |
+| G28 | Toggle on/off text | Not specified; colour alone is not allowed | The toggle shows visible on/off text beside the switch («مفعّل» / «متوقف», "On" / "Off") |
+| G29 | Loading state on a button | Not specified | A loading button is disabled, shows a spinner, keeps a fixed width (the label stays in place, so the button does not change size) and carries `aria-busy="true"` |

@@ -119,7 +119,7 @@ export function GalleryContent({ locale }: { locale: Locale }) {
           <State id="button:hover" caption={cap.hover}><Button forceState="hover" variant="ghost">{t("sample.ghost")}</Button></State>
           <State id="button:focus" caption={cap.focus}><Button forceState="focus" variant="clayOutline">{t("sample.clayOutline")}</Button></State>
           <State id="button:disabled" caption={cap.disabled}><Button disabled variant="clayFilled">{t("sample.clayFilled")}</Button></State>
-          <State id="button:loading" caption={cap.loading}><Button loading>{t("sample.loadingLabel")}</Button></State>
+          <State id="button:loading" caption={cap.loading}><Button loading>{t("sample.primary")}</Button></State>
           <State id="button:longLabel" caption={cap.longLabel}><Button size="md" className="w-full">{t("sample.longButton")}</Button></State>
         </StateGrid>
       </Section>

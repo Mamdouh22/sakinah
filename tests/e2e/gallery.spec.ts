@@ -50,6 +50,19 @@ for (const vp of VIEWPORTS) {
         expect(small).toEqual([]);
       });
 
+      test("a loading button is disabled, busy, shows a spinner and keeps its width", async ({ page }) => {
+        const loading = page.locator('[data-gallery-state="button:loading"] button');
+        const normal = page.locator('[data-gallery-state="button:default"] button');
+        await expect(loading).toBeDisabled();
+        await expect(loading).toHaveAttribute("aria-busy", "true");
+        await expect(loading.locator(".animate-spin")).toHaveCount(1);
+        await expect(loading).toHaveAccessibleName(await normal.innerText()); // the label is still there for assistive technology
+        const [a, b] = [await loading.boundingBox(), await normal.boundingBox()];
+        expect(Math.round(a!.width)).toBe(Math.round(b!.width));
+        expect(Math.round(a!.height)).toBe(Math.round(b!.height));
+        await expect(normal).not.toHaveAttribute("aria-busy", "true");
+      });
+
       test("long labels are not clipped", async ({ page }) => {
         const clipped = await page.evaluate(() => {
           const out: string[] = [];

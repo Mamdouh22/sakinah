@@ -27,7 +27,7 @@ description: "Task list for the foundation shell and shared building blocks"
 - [X] T003 [P] Add Vitest with `vitest.config.ts` and a `test` script; tests live in `tests/unit/`.
 - [X] T004 [P] Add Playwright with `playwright.config.ts`: projects for Chromium, Firefox and WebKit with an iPhone profile; a web server start command; and `tests/e2e/helpers.ts` exporting the viewport sizes 360, 768 and 1280 and the two locales.
 - [X] T005 Add `package.json` scripts `dev`, `build`, `lint`, `typecheck`, `test`, `test:e2e`, `check:tokens`, `check:translations`, `check:logical`, and `check` which runs all three checks, lint, typecheck and unit tests.
-- [ ] T006 (skipped: no git remote) [P] Add `.github/workflows/ci.yml` running `check`, a production build, and `test:e2e` on pull requests (skip this task if the repository is not hosted on GitHub; tell the owner).
+- [ ] T006 (deferred: no remote repository yet) [P] Add `.github/workflows/ci.yml` running `check`, a production build, and `test:e2e` on pull requests (skip this task if the repository is not hosted on GitHub; tell the owner).
 
 ---
 
@@ -179,13 +179,15 @@ description: "Task list for the foundation shell and shared building blocks"
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T078 Run `npm run check` and fix everything: colour, translation, logical-property checks, lint, typecheck and unit tests all pass with zero hard-coded colours in `src/`.
-- [ ] T079 [P] Add a Playwright pass at in-between and extreme widths (320, 600, 1024, 1920) for the gallery and shell asserting no horizontal page scroll and no clipped content.
-- [ ] T080 [P] Add a Playwright check at 200% text zoom on the gallery and shell asserting the layout stays usable (no overflow, controls reachable).
-- [ ] T081 Run the full e2e suite on Chromium, Firefox and the WebKit iPhone profile and fix engine-specific failures; note in `research.md` R-13 that Samsung Internet and real iOS 16.4 devices are not covered by CI.
-- [ ] T082 Ask the owner to review `messages/ar.json` against `specs/001-foundation-shell/arabic-copy-guide.md` (verbal-noun buttons, «يمكنك», no professional as sentence subject, «بيان», «العملاء» in the sidebar); fix findings.
-- [ ] T083 Update `specs/001-foundation-shell/design-system-gaps.md` with any gap found during the build and its resolution; re-run the Constitution Check in `plan.md` and note the result.
-- [ ] T084 Walk through `specs/001-foundation-shell/quickstart.md` end to end on a clean checkout and fix any step that does not match.
+**Deferred (2026-12-10): no remote repository yet.** The foundation is accepted without this phase; T078 to T084 stay open until the owner asks for them.
+
+- [ ] T078 (deferred: no remote repository yet) Run `npm run check` and fix everything: colour, translation, logical-property checks, lint, typecheck and unit tests all pass with zero hard-coded colours in `src/`.
+- [ ] T079 (deferred: no remote repository yet) [P] Add a Playwright pass at in-between and extreme widths (320, 600, 1024, 1920) for the gallery and shell asserting no horizontal page scroll and no clipped content.
+- [ ] T080 (deferred: no remote repository yet) [P] Add a Playwright check at 200% text zoom on the gallery and shell asserting the layout stays usable (no overflow, controls reachable).
+- [ ] T081 (deferred: no remote repository yet) Run the full e2e suite on Chromium, Firefox and the WebKit iPhone profile and fix engine-specific failures; note in `research.md` R-13 that Samsung Internet and real iOS 16.4 devices are not covered by CI.
+- [ ] T082 (deferred: no remote repository yet) Ask the owner to review `messages/ar.json` against `specs/001-foundation-shell/arabic-copy-guide.md` (verbal-noun buttons, «يمكنك», no professional as sentence subject, «بيان», «العملاء» in the sidebar); fix findings.
+- [ ] T083 (deferred: no remote repository yet) Update `specs/001-foundation-shell/design-system-gaps.md` with any gap found during the build and its resolution; re-run the Constitution Check in `plan.md` and note the result.
+- [ ] T084 (deferred: no remote repository yet) Walk through `specs/001-foundation-shell/quickstart.md` end to end on a clean checkout and fix any step that does not match.
 
 ---
 

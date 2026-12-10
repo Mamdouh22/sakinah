@@ -41,15 +41,18 @@ export function Button({
   ...rest
 }: Props) {
   const inactive = disabled || loading;
-  const cls = `focus-ring inline-flex items-center justify-center gap-2 rounded-pill border-0 text-ui font-medium text-center no-underline transition-colors ${VARIANT[variant]} ${SIZE[size]} ${DISABLED} ${className}`;
+  const cls = `focus-ring relative inline-flex items-center justify-center gap-2 rounded-pill border-0 text-ui font-medium text-center no-underline transition-colors ${VARIANT[variant]} ${SIZE[size]} ${DISABLED} ${className}`;
+  // While loading, the label stays in place (invisible, still read by assistive technology) so the width never changes,
+  // and the spinner is centred over it.
   const content = (
     <>
       {loading ? (
-        <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-current border-e-transparent" />
-      ) : icon ? (
-        <Icon name={icon} />
+        <span aria-hidden="true" className="absolute size-4 animate-spin rounded-full border-2 border-current border-e-transparent" />
       ) : null}
-      <span>{children}</span>
+      <span className={`inline-flex items-center justify-center gap-2 ${loading ? "opacity-0" : ""}`}>
+        {icon ? <Icon name={icon} /> : null}
+        <span>{children}</span>
+      </span>
     </>
   );
   if (href && !inactive) {
@@ -64,6 +67,7 @@ export function Button({
       type={type}
       className={cls}
       aria-disabled={inactive || undefined}
+      disabled={loading || undefined}
       aria-busy={loading || undefined}
       data-force={forceState}
       {...rest}
