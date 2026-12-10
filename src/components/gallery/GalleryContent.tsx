@@ -70,7 +70,7 @@ export function GalleryContent({ locale }: { locale: Locale }) {
   });
   const longOne: DropdownOption[] = [{ value: "long", label: t("sample.longOption"), text: t("sample.longOption") }, ...minutes];
   const counter = (count: number, max: number) => u("counter", { count, max });
-  const file = { name: "receipt-2026-12-09.png", size: 184320 };
+  const file = { name: "scan-of-the-receipt-from-the-bank-app-2026-12-09.png", size: 184320 };
   const fileProps = {
     label: t("sample.fileLabel"), hint: t("sample.fileHint"), chooseLabel: u("chooseFile"), removeLabel: u("removeFile"),
     errorTooLarge: u("fileTooLarge"), errorWrongType: u("fileWrongType"), accept: "image/png,image/jpeg", maxBytes: 5 * 1024 * 1024,
@@ -228,8 +228,8 @@ export function GalleryContent({ locale }: { locale: Locale }) {
 
       <Section id="stepper" title={title.stepper}>
         <StateGrid>
-          <State id="stepper:horizontal" caption={cap.horizontal} wide><Stepper label={t("sample.stepperLabel")} steps={steps(1)} /></State>
-          <State id="stepper:vertical" caption={cap.vertical}><div className="flex flex-col"><Stepper label={t("sample.stepperLabel")} steps={steps(2)} /></div></State>
+          <State id="stepper:horizontal" caption={cap.horizontal} wide><Stepper layout="horizontal" label={t("sample.stepperLabel")} steps={steps(1)} /></State>
+          <State id="stepper:vertical" caption={cap.vertical}><div className="flex flex-col"><Stepper layout="vertical" label={t("sample.stepperLabel")} steps={steps(2)} /></div></State>
         </StateGrid>
       </Section>
 

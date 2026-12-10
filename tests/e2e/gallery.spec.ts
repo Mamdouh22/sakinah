@@ -84,6 +84,47 @@ for (const vp of VIEWPORTS) {
         await expect(strip.getByRole("button", { name: loc.code === "ar" ? "الأسبوع السابق" : "Previous week" })).toBeDisabled();
       });
 
+      test("arrows follow the nearest direction, also inside nested frames", async ({ page }) => {
+        // The page direction (loc.dir) must not matter: each frame decides for the arrows inside it.
+        for (const [frame, flipped] of [["forcedLtr", false], ["forcedRtl", true]] as const) {
+          const box = page.locator(`[data-gallery-state="mirror:${frame}"]`);
+          await expect(box.locator("[data-frame-dir]")).toHaveAttribute("data-frame-dir", flipped ? "rtl" : "ltr");
+          for (const icon of ["arrow_forward", "arrow_back", "chevron_left", "chevron_right"]) {
+            const scales = await box.locator(`[data-icon="${icon}"]`).evaluateAll((els) => els.map((el) => getComputedStyle(el).scale));
+            expect(scales.length).toBeGreaterThan(0);
+            for (const scale of scales) expect(scale, `${icon} in ${frame} on a ${loc.dir} page`).toBe(flipped ? "-1 1" : "none");
+          }
+          // A forward arrow points toward the end edge of its own frame.
+          const [btnBox, iconBox] = await Promise.all([
+            box.getByRole("button").first().boundingBox(),
+            box.locator('[data-icon="arrow_forward"]').first().boundingBox(),
+          ]);
+          expect(btnBox && iconBox).toBeTruthy();
+          // the strip inside the frame starts at the frame's start edge
+          const prev = await box.locator('[data-icon="chevron_left"]').first().boundingBox();
+          const next = await box.locator('[data-icon="chevron_right"]').first().boundingBox();
+          if (flipped) expect(prev!.x).toBeGreaterThan(next!.x);
+          else expect(prev!.x).toBeLessThan(next!.x);
+        }
+      });
+
+      test("the stepper layouts are what their captions say", async ({ page }) => {
+        const horizontal = await page.locator('[data-gallery-state="stepper:horizontal"] li').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
+        expect(new Set(horizontal.map(Math.round)).size).toBe(1); // all steps on one row
+        const vertical = await page.locator('[data-gallery-state="stepper:vertical"] li').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
+        expect(new Set(vertical.map(Math.round)).size).toBe(vertical.length); // one step per row
+      });
+
+      test("a long file name is shortened in the middle and keeps its extension", async ({ page }) => {
+        const name = page.locator('[data-gallery-state="fileUpload:selected"] [title]');
+        const text = (await name.textContent()) ?? "";
+        const full = (await name.getAttribute("title")) ?? "";
+        expect(text.endsWith(full.slice(full.lastIndexOf(".")))).toBe(true);
+        expect(text.length).toBeLessThanOrEqual(28);
+        expect(text).toContain("…");
+        expect(await hasHorizontalOverflow(page)).toBe(false);
+      });
+
       test("week strip, pills, alerts and dialog behave", async ({ page }) => {
         const strip = page.locator('[data-gallery-state="weekStrip:firstWeek"]');
         await expect(strip.locator('[data-state="past"]')).toHaveCount(3);

@@ -34,7 +34,7 @@ export function Toggle({ label, onLabel, offLabel, checked, onChange, disabled, 
         aria-hidden="true"
         className={`flex h-8 w-13 shrink-0 items-center rounded-pill p-1 transition-colors ${on ? "bg-primary" : "bg-field"} ${disabled ? "opacity-50" : ""}`}
       >
-        <span className={`size-6 rounded-pill bg-white transition-transform ${on ? "ltr:translate-x-5 rtl:-translate-x-5" : ""}`} />
+        <span className={`size-6 rounded-pill bg-white transition-transform ${on ? "dir-ltr:translate-x-5 dir-rtl:-translate-x-5" : ""}`} />
       </span>
       <span className="text-body">{label}</span>
       <span className="text-ui font-medium text-ink-2">{on ? onLabel : offLabel}</span>

@@ -55,6 +55,11 @@
 }
 
 /* Forced states let the gallery show hover and focus without a pointer. */
+/* dir-rtl: and dir-ltr: follow the NEAREST ancestor direction, so an arrow inside a nested dir="ltr" frame
+   does not flip. Tailwind's own rtl: and ltr: follow the page language and are not used (check-logical-props).
+   :dir() is in Safari 16.4 and later. */
+@custom-variant dir-rtl (&:dir(rtl));
+@custom-variant dir-ltr (&:dir(ltr));
 @custom-variant force-hover (&:where(:hover, [data-force="hover"]));
 @custom-variant force-focus (&:where(:focus-visible, [data-force="focus"]));
 

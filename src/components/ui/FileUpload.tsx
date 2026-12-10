@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
+import { shortenFileName } from "@/lib/file-name";
 import { Icon } from "./Icon";
 
 type Props = {
@@ -56,8 +57,9 @@ export function FileUpload({ label, hint, chooseLabel, removeLabel, errorTooLarg
           <div className="flex min-h-touch items-center justify-between gap-3">
             <span className="flex min-w-0 items-center gap-2">
               <Icon name="description" className="shrink-0 text-ink-3" />
-              <span className="min-w-0 break-all text-ui text-ink">
-                <span dir="ltr" className="inline-block">{file.name}</span>
+              <span className="min-w-0 text-ui text-ink">
+                <span className="sr-only">{file.name}</span>
+                <span dir="ltr" aria-hidden="true" title={file.name} className="inline-block">{shortenFileName(file.name)}</span>
                 <span className="ms-2 text-caption text-ink-3" dir="ltr">{size(file.size)}</span>
               </span>
             </span>

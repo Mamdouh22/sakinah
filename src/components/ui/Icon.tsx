@@ -22,7 +22,7 @@ export function isMirroredIcon(name: string): boolean {
 }
 
 export function Icon({ name, className = "" }: { name: string; className?: string }) {
-  const flip = isMirroredIcon(name) ? "rtl:-scale-x-100" : "";
+  const flip = isMirroredIcon(name) ? "dir-rtl:-scale-x-100" : "";
   return (
     <span
       aria-hidden="true"
