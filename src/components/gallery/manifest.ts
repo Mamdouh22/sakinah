@@ -18,6 +18,7 @@ export const GALLERY_SECTIONS = {
   statusPill: ["allStatuses", "allTones", "longLabel"],
   card: ["white", "info", "hero"],
   alert: ["success", "info", "warning", "blocking", "withAction", "cannotDismiss"],
+  validation: ["email", "mobile", "loginIdentifier", "password"],
   table: ["responsive"],
   weekStrip: ["firstWeek"],
   mirror: ["forcedLtr", "forcedRtl"],

@@ -140,17 +140,17 @@ description: "Task list for the foundation shell and shared building blocks"
 
 ### Tests for User Story 4
 
-- [ ] T060 [P] [US4] Write `tests/unit/validation/rules.test.ts` against data-model.md `Validation rule.name` and `Validation rule.code`: required, email, mobile (accepts 010, 011, 012, 015; accepts `+20` and `0020` forms; converts Arabic-Indic digits; rejects 013, 014, 016, the `0020` prefix, wrong lengths and letters; output `+201XXXXXXXXX`; display `01XXXXXXXXX`), loginIdentifier (email or mobile), password (at least 8 characters with a letter and a digit).
-- [ ] T061 [P] [US4] Write `tests/unit/validation/messages.test.ts`: every error code maps through `messageKey` to a non-empty entry in both `messages/ar.json` and `messages/en.json`, and the `validation` namespace has no extra keys.
+- [X] T060 [P] [US4] Write `tests/unit/validation/rules.test.ts` against data-model.md `Validation rule.name` and `Validation rule.code`: required, email, mobile (accepts 010, 011, 012, 015; accepts `+20` and `0020` forms; converts Arabic-Indic digits; rejects 013, 014, 016, the `0020` prefix, wrong lengths and letters; output `+201XXXXXXXXX`; display `01XXXXXXXXX`), loginIdentifier (email or mobile), password (at least 8 characters with a letter and a digit).
+- [X] T061 [P] [US4] Write `tests/unit/validation/messages.test.ts`: every error code maps through `messageKey` to a non-empty entry in both `messages/ar.json` and `messages/en.json`, and the `validation` namespace has no extra keys.
 
 ### Implementation for User Story 4
 
-- [ ] T062 [P] [US4] Create `src/lib/validation/normalise-phone.ts` with `normaliseMobile` (single entry point for login lookup, uniqueness and storage) and `displayMobile`, per `contracts/validation-module.md`: accepts `+20` or the local form with a leading 0 and no other prefix, implementing data-model.md `Validation rule.name` (mobile).
-- [ ] T063 [P] [US4] Create `src/lib/validation/rules/required.ts`, `email.ts`, `mobile.ts`, `login-identifier.ts` and `password.ts`; each implements data-model.md `Validation rule.name` and returns a `Validation rule.code`; each is a pure function returning `{ ok: true, value }` or `{ ok: false, code }`.
-- [ ] T064 [US4] Create `src/lib/validation/codes.ts` and `src/lib/validation/index.ts` exposing `validate(rule, value)`, `messageKey(code)` and the rule list; the codes are the values of data-model.md `Validation rule.code`; no rule is defined anywhere else in the codebase.
-- [ ] T065 [US4] Complete the `validation` namespace in `messages/ar.json` and `messages/en.json` for every code, following the approved copy guide.
-- [ ] T066 [US4] Connect `T029` to the module: the gallery's field examples (email, mobile, login identifier, password) show the error state with the message in the current language after leaving the field or on submit, using the design-system error styling.
-- [ ] T067 [US4] Add to `T026` (or `tests/e2e/gallery-validation.spec.ts`) an assertion that an invalid value shows the matching Arabic message in Arabic and English message in English, and that nothing shows on the first keystroke.
+- [X] T062 [P] [US4] Create `src/lib/validation/normalise-phone.ts` with `normaliseMobile` (single entry point for login lookup, uniqueness and storage) and `displayMobile`, per `contracts/validation-module.md`: accepts `+20` or the local form with a leading 0 and no other prefix, implementing data-model.md `Validation rule.name` (mobile).
+- [X] T063 [P] [US4] Create `src/lib/validation/rules/required.ts`, `email.ts`, `mobile.ts`, `login-identifier.ts` and `password.ts`; each implements data-model.md `Validation rule.name` and returns a `Validation rule.code`; each is a pure function returning `{ ok: true, value }` or `{ ok: false, code }`.
+- [X] T064 [US4] Create `src/lib/validation/codes.ts` and `src/lib/validation/index.ts` exposing `validate(rule, value)`, `messageKey(code)` and the rule list; the codes are the values of data-model.md `Validation rule.code`; no rule is defined anywhere else in the codebase.
+- [X] T065 [US4] Complete the `validation` namespace in `messages/ar.json` and `messages/en.json` for every code, following the approved copy guide.
+- [X] T066 [US4] Connect `T029` to the module: the gallery's field examples (email, mobile, login identifier, password) show the error state with the message in the current language after leaving the field or on submit, using the design-system error styling.
+- [X] T067 [US4] Add to `T026` (or `tests/e2e/gallery-validation.spec.ts`) an assertion that an invalid value shows the matching Arabic message in Arabic and English message in English, and that nothing shows on the first keystroke.
 
 ---
 

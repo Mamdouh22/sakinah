@@ -51,8 +51,7 @@
     "dayFull": "Full",
     "dayOff": "Day off",
     "today": "Today",
-    "slots": "{count, plural, one {# slot} other {# slots}}",
-    "required": "This field is required"
+    "slots": "{count, plural, one {# slot} other {# slots}}"
   },
   "gallery": {
     "title": "Component gallery",
@@ -74,7 +73,8 @@
       "alert": "Alerts",
       "table": "Table",
       "weekStrip": "Week strip",
-      "mirror": "Direction mirroring"
+      "mirror": "Direction mirroring",
+      "validation": "Input validation"
     },
     "states": {
       "default": "Default",
@@ -116,7 +116,11 @@
       "responsive": "A table on large screens and stacked cards on mobile",
       "firstWeek": "First week",
       "forcedLtr": "Left to right",
-      "forcedRtl": "Right to left"
+      "forcedRtl": "Right to left",
+      "email": "Email",
+      "mobile": "Mobile number",
+      "loginIdentifier": "Email or mobile number",
+      "password": "Password"
     },
     "sample": {
       "primary": "Book a session",
@@ -182,8 +186,28 @@
       "rowOne": "One-to-one session",
       "rowTwo": "Follow-up session",
       "forward": "Continue",
-      "back": "Back"
+      "back": "Back",
+      "emailLabel": "Email",
+      "mobileLabel": "Mobile number",
+      "mobileHint": "An Egyptian mobile number, for example 01012345678",
+      "passwordLabel": "Password",
+      "passwordHint": "At least 8 characters, with letters and digits"
     }
   },
-  "validation": {}
+  "validation": {
+    "required": "This field is required",
+    "email": {
+      "invalid": "Please enter a valid email address"
+    },
+    "mobile": {
+      "invalid": "Please enter a valid 11-digit Egyptian mobile number"
+    },
+    "loginIdentifier": {
+      "invalid": "Please enter a valid email or mobile number"
+    },
+    "password": {
+      "tooShort": "The password must be at least 8 characters",
+      "needsLetterAndDigit": "The password needs both letters and digits"
+    }
+  }
 }

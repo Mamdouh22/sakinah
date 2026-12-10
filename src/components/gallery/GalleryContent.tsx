@@ -24,6 +24,7 @@ import { Toggle } from "@/components/ui/Toggle";
 import { WeekStrip } from "@/components/ui/WeekStrip";
 import { LanguageSwitcher } from "@/components/shell/LanguageSwitcher";
 import { DirectionFrame } from "./DirectionFrame";
+import { ValidatedField } from "./ValidatedField";
 import { Section, State, StateGrid } from "./Section";
 
 /** A fixed moment so the week strip looks the same on every run: Wednesday 9 December 2026. */
@@ -33,6 +34,7 @@ const STATUSES: PillStatus[] = ["awaiting", "review", "confirmed", "mismatch", "
 export function GalleryContent({ locale }: { locale: Locale }) {
   const t = useTranslations("gallery");
   const u = useTranslations("ui");
+  const v = useTranslations("validation");
   const [dialog, setDialog] = useState<null | "open" | "destructive" | "scrolling">(null);
 
   const cap = {
@@ -46,13 +48,14 @@ export function GalleryContent({ locale }: { locale: Locale }) {
     allStatuses: t("states.allStatuses"), allTones: t("states.allTones"), white: t("states.white"), info: t("states.info"),
     hero: t("states.hero"), success: t("states.success"), warning: t("states.warning"), blocking: t("states.blocking"),
     withAction: t("states.withAction"), cannotDismiss: t("states.cannotDismiss"), responsive: t("states.responsive"),
+    email: t("states.email"), mobile: t("states.mobile"), loginIdentifier: t("states.loginIdentifier"), password: t("states.password"),
     firstWeek: t("states.firstWeek"), forcedLtr: t("states.forcedLtr"), forcedRtl: t("states.forcedRtl"),
   };
   const title = {
     button: t("sections.button"), field: t("sections.field"), dropdown: t("sections.dropdown"), checkbox: t("sections.checkbox"),
     radio: t("sections.radio"), toggle: t("sections.toggle"), textarea: t("sections.textarea"), fileUpload: t("sections.fileUpload"),
     dialog: t("sections.dialog"), stepper: t("sections.stepper"), segmented: t("sections.segmented"), statusPill: t("sections.statusPill"),
-    card: t("sections.card"), alert: t("sections.alert"), table: t("sections.table"), weekStrip: t("sections.weekStrip"), mirror: t("sections.mirror"),
+    validation: t("sections.validation"), card: t("sections.card"), alert: t("sections.alert"), table: t("sections.table"), weekStrip: t("sections.weekStrip"), mirror: t("sections.mirror"),
   };
   const status: Record<PillStatus, string> = {
     awaiting: u("status.awaiting"), review: u("status.review"), confirmed: u("status.confirmed"), mismatch: u("status.mismatch"),
@@ -134,7 +137,7 @@ export function GalleryContent({ locale }: { locale: Locale }) {
           <State id="dropdown:closed" caption={cap.closed}><Dropdown label={t("sample.dropdownLabel")} options={minutes} placeholder={t("sample.dropdownPlaceholder")} /></State>
           <State id="dropdown:open" caption={cap.open}><div className="min-h-56"><Dropdown label={t("sample.dropdownLabel")} options={minutes} forceOpen /></div></State>
           <State id="dropdown:selected" caption={cap.selected}><Dropdown label={t("sample.dropdownLabel")} options={minutes} value="60" /></State>
-          <State id="dropdown:error" caption={cap.error}><Dropdown label={t("sample.dropdownLabel")} options={minutes} error={u("required")} placeholder={t("sample.dropdownPlaceholder")} /></State>
+          <State id="dropdown:error" caption={cap.error}><Dropdown label={t("sample.dropdownLabel")} options={minutes} error={v("required")} placeholder={t("sample.dropdownPlaceholder")} /></State>
           <State id="dropdown:disabled" caption={cap.disabled}><Dropdown label={t("sample.dropdownLabel")} options={minutes} disabled placeholder={t("sample.dropdownPlaceholder")} /></State>
           <State id="dropdown:longList" caption={cap.longList}><div className="min-h-72"><Dropdown label={t("sample.dropdownLabel")} options={many} forceOpen /></div></State>
           <State id="dropdown:empty" caption={cap.empty}><div className="min-h-32"><Dropdown label={t("sample.dropdownLabel")} options={[]} emptyLabel={t("sample.dropdownEmpty")} forceOpen /></div></State>
@@ -148,7 +151,7 @@ export function GalleryContent({ locale }: { locale: Locale }) {
           <State id="checkbox:checked" caption={cap.checked}><Checkbox label={t("sample.checkboxLabel")} defaultChecked /></State>
           <State id="checkbox:focus" caption={cap.focus}><Checkbox label={t("sample.checkboxLabel")} forceFocus /></State>
           <State id="checkbox:disabled" caption={cap.disabled}><Checkbox label={t("sample.checkboxLabel")} disabled /></State>
-          <State id="checkbox:error" caption={cap.error}><Checkbox label={t("sample.checkboxLabel")} error={u("required")} /></State>
+          <State id="checkbox:error" caption={cap.error}><Checkbox label={t("sample.checkboxLabel")} error={v("required")} /></State>
         </StateGrid>
       </Section>
 
@@ -169,7 +172,7 @@ export function GalleryContent({ locale }: { locale: Locale }) {
           <State id="radio:focus" caption={cap.focus}><Radio name="g-pay-c" label={t("sample.radioBank")} forceFocus /></State>
           <State id="radio:disabled" caption={cap.disabled}><Radio name="g-pay-d" label={t("sample.radioBank")} disabled /></State>
           <State id="radio:error" caption={cap.error}>
-            <RadioGroup legend={t("sample.radioLegend")} error={u("required")}>
+            <RadioGroup legend={t("sample.radioLegend")} error={v("required")}>
               <Radio name="g-pay-e" label={t("sample.radioBank")} error />
               <Radio name="g-pay-e" label={t("sample.radioWallet")} error />
             </RadioGroup>
@@ -191,7 +194,7 @@ export function GalleryContent({ locale }: { locale: Locale }) {
           <State id="textarea:default" caption={cap.default}><Textarea label={t("sample.textareaLabel")} hint={t("sample.textareaHint")} max={120} counterText={counter} /></State>
           <State id="textarea:nearLimit" caption={cap.nearLimit}><Textarea label={t("sample.textareaLabel")} max={80} counterText={counter} defaultValue={t("sample.textareaLong").slice(0, 70)} /></State>
           <State id="textarea:atLimit" caption={cap.atLimit}><Textarea label={t("sample.textareaLabel")} max={40} counterText={counter} defaultValue={t("sample.textareaLong").slice(0, 40)} /></State>
-          <State id="textarea:error" caption={cap.error}><Textarea label={t("sample.textareaLabel")} max={120} counterText={counter} error={u("required")} /></State>
+          <State id="textarea:error" caption={cap.error}><Textarea label={t("sample.textareaLabel")} max={120} counterText={counter} error={v("required")} /></State>
         </StateGrid>
       </Section>
 
@@ -285,6 +288,15 @@ export function GalleryContent({ locale }: { locale: Locale }) {
           <State id="alert:blocking" caption={cap.blocking}><Alert tone="blocking" title={t("sample.blockingTitle")}>{t("sample.blockingText")}</Alert></State>
           <State id="alert:withAction" caption={cap.withAction}><Alert tone="warning" title={t("sample.warningTitle")} action={{ label: t("sample.actionLabel") }}>{t("sample.warningText")}</Alert></State>
           <State id="alert:cannotDismiss" caption={cap.cannotDismiss}><Alert tone="blocking" dismissible dismissLabel={u("close")} title={t("sample.blockingTitle")} action={{ label: t("sample.payAction") }}>{t("sample.blockingText")}</Alert></State>
+        </StateGrid>
+      </Section>
+
+      <Section id="validation" title={title.validation}>
+        <StateGrid>
+          <State id="validation:email" caption={cap.email}><ValidatedField rule="email" type="email" ltr autoComplete="email" label={t("sample.emailLabel")} /></State>
+          <State id="validation:mobile" caption={cap.mobile}><ValidatedField rule="mobile" type="tel" ltr autoComplete="tel" label={t("sample.mobileLabel")} hint={t("sample.mobileHint")} /></State>
+          <State id="validation:loginIdentifier" caption={cap.loginIdentifier}><ValidatedField rule="loginIdentifier" ltr autoComplete="username" label={t("sample.fieldLabel")} /></State>
+          <State id="validation:password" caption={cap.password}><ValidatedField rule="password" type="password" ltr autoComplete="new-password" label={t("sample.passwordLabel")} hint={t("sample.passwordHint")} /></State>
         </StateGrid>
       </Section>
 
