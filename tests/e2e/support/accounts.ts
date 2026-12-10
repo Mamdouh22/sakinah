@@ -1,0 +1,177 @@
+import { randomBytes, randomInt } from "node:crypto";
+import { resolve } from "node:path";
+import { createClient } from "@supabase/supabase-js";
+import postgres from "postgres";
+
+/**
+ * End-to-end test accounts (tasks.md T038). Created with the Supabase secret key, already confirmed, with an email
+ * ending in @example.test. The password is generated at random for each account, kept in memory only, and never
+ * written to a file, a log or a report. Every account made here is deleted again.
+ *
+ * Nothing here runs unless .env.local is complete (authEnvIsComplete), so e2e runs that do not touch auth are unaffected.
+ */
+
+export type TestRole = "client" | "professional" | "admin";
+
+export type TestAccount = {
+  id: string;
+  email: string;
+  mobile: string;
+  /** In memory only. Never log it or write it anywhere. */
+  password: string;
+  role: TestRole;
+};
+
+/** Every test email starts with this and ends with TEST_DOMAIN. The cleanup deletes only emails of exactly this shape. */
+export const TEST_PREFIX = "e2e-";
+export const TEST_DOMAIN = "@example.test";
+
+const REQUIRED_NAMES = [
+  "SUPABASE_URL",
+  "SUPABASE_SECRET_KEY",
+  "DATABASE_DIRECT_URL",
+  "APP_BASE_URL",
+  "RATE_LIMIT_HMAC_SECRET",
+] as const;
+
+let envLoaded = false;
+
+/** Reads .env.local into process.env (silently, nothing is printed). A missing file is fine. */
+export function loadTestEnv(): void {
+  if (envLoaded) return;
+  envLoaded = true;
+  try {
+    process.loadEnvFile(resolve(process.cwd(), ".env.local"));
+  } catch {
+    // No .env.local: authEnvIsComplete() will say false.
+  }
+}
+
+function isUsable(value: string | undefined): boolean {
+  const v = (value ?? "").trim();
+  return v !== "" && !v.includes("YOUR_") && !v.startsWith("GENERATE_");
+}
+
+/** Names (never values) of the variables that are missing or still placeholders. */
+export function missingAuthEnv(source: Record<string, string | undefined> = process.env): string[] {
+  return REQUIRED_NAMES.filter((name) => !isUsable(source[name]));
+}
+
+/** True only when every variable the auth tests need is filled in. */
+export function authEnvIsComplete(): boolean {
+  loadTestEnv();
+  return missingAuthEnv().length === 0;
+}
+
+/** The message a skipped test shows. Names only, no values. */
+export function authSkipReason(): string {
+  loadTestEnv();
+  const missing = missingAuthEnv();
+  return missing.length === 0
+    ? ""
+    : `Skipped: .env.local is incomplete (${missing.join(", ")}). Fill it in as owner-setup.md describes to run this test.`;
+}
+
+/** Eight or more characters, letters and digits (brief section 8). A new one every call. */
+export function randomPassword(): string {
+  return `Tt${randomBytes(9).toString("hex")}`;
+}
+
+/** A normalised Egyptian mobile: +201, then 0, 1, 2 or 5, then eight digits. */
+export function randomMobile(): string {
+  const second = ["0", "1", "2", "5"][randomInt(4)];
+  let digits = "";
+  for (let i = 0; i < 8; i++) digits += String(randomInt(10));
+  return `+201${second}${digits}`;
+}
+
+export function randomTestEmail(role: TestRole): string {
+  return `${TEST_PREFIX}${role}-${randomBytes(6).toString("hex")}${TEST_DOMAIN}`;
+}
+
+const created: TestAccount[] = [];
+
+function adminApi() {
+  return createClient(process.env.SUPABASE_URL ?? "", process.env.SUPABASE_SECRET_KEY ?? "", {
+    auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
+  });
+}
+
+function database() {
+  return postgres(process.env.DATABASE_DIRECT_URL ?? "", { max: 1, prepare: false, onnotice: () => {} });
+}
+
+/** Creates one confirmed account with its profile row. Throws if the environment is incomplete. */
+export async function createTestAccount(
+  role: TestRole,
+  options: { fullName?: string; language?: "ar" | "en" } = {},
+): Promise<TestAccount> {
+  if (!authEnvIsComplete()) throw new Error(authSkipReason());
+
+  const account: Omit<TestAccount, "id"> = {
+    email: randomTestEmail(role),
+    mobile: randomMobile(),
+    password: randomPassword(),
+    role,
+  };
+
+  const { data, error } = await adminApi().auth.admin.createUser({
+    email: account.email,
+    password: account.password,
+    email_confirm: true,
+  });
+  if (error || !data.user) throw new Error(`Could not create the ${role} test account (${error?.message ?? "no user returned"}).`);
+  const id = data.user.id;
+
+  const sql = database();
+  try {
+    await sql`
+      insert into public.profiles (id, full_name, email, mobile, role, preferred_language, terms_accepted_at)
+      values (${id}, ${options.fullName ?? "Test Account"}, ${account.email}, ${account.mobile}, ${role}, ${options.language ?? "ar"}, now())
+    `;
+  } catch (e) {
+    // Do not leave a half-made account behind.
+    await adminApi().auth.admin.deleteUser(id);
+    throw new Error(`Could not create the profile of the ${role} test account (${e instanceof Error ? e.message : "unknown error"}).`);
+  } finally {
+    await sql.end({ timeout: 5 });
+  }
+
+  const full: TestAccount = { ...account, id };
+  created.push(full);
+  return full;
+}
+
+/** Deletes one test account. Deleting the auth user removes the profile, tokens and sessions by cascade. */
+export async function deleteTestAccount(account: Pick<TestAccount, "id" | "email">): Promise<void> {
+  if (!account.email.startsWith(TEST_PREFIX) || !account.email.endsWith(TEST_DOMAIN)) {
+    throw new Error("Refusing to delete an account that is not a test account.");
+  }
+  await adminApi().auth.admin.deleteUser(account.id);
+  const index = created.findIndex((a) => a.id === account.id);
+  if (index >= 0) created.splice(index, 1);
+}
+
+/** Deletes every account created through this module in this process. Call it in afterAll. */
+export async function deleteCreatedAccounts(): Promise<void> {
+  for (const account of [...created]) await deleteTestAccount(account);
+}
+
+/**
+ * Deletes every test account in the project, whoever made it (also leftovers of a crashed run). Used by the global
+ * teardown. Does nothing when the environment is incomplete. Matches only the exact test email shape.
+ */
+export async function deleteAllTestAccounts(): Promise<number> {
+  if (!authEnvIsComplete()) return 0;
+  const sql = database();
+  try {
+    const rows = await sql<{ id: string }[]>`
+      delete from auth.users
+      where email like ${`${TEST_PREFIX}%${TEST_DOMAIN}`}
+      returning id
+    `;
+    return rows.length;
+  } finally {
+    await sql.end({ timeout: 5 });
+  }
+}

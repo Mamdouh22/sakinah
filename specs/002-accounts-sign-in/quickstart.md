@@ -49,6 +49,14 @@ Firefox and WebKit are not run for this slice. Only the tests related to the cha
 16. **Nothing sensitive in output** (FR-038): no password, token or token URL in the browser console, in any error
     screen, or in server log output during the flows (R-15).
 
+## Notes: live project setup
+
+**Stage 3, T036 (2026-12-10).** `npm run db:migrate` was run against the owner's live project (`sakinah-dev`) and
+applied three migrations: `0000_accounts_tables`, `0001_constraints_rls`, `0002_cron_jobs`. Checked afterwards with
+a read-only query: the four tables `profiles`, `account_tokens`, `app_sessions` and `rate_limits` exist, each with
+row security on; four cron jobs are active: `purge-rate-limits` (`5 * * * *`), `purge-tokens` (`15 3 * * *`),
+`purge-app-sessions` (`30 3 * * *`) and `purge-unconfirmed` (`45 3 * * *`).
+
 ## Manual check by the owner
 
 Run `npm run dev`, then in a normal Chrome window: sign up in Arabic, read the email at `/dev/mailbox`, confirm,

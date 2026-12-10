@@ -10,6 +10,8 @@ export default defineConfig({
   timeout: 60_000,
   workers: process.env.CI ? 2 : 3,
   reporter: [["list"]],
+  // Deletes the e2e test accounts; does nothing when .env.local is incomplete (tests/e2e/support/accounts.ts).
+  globalTeardown: "./tests/e2e/support/global-teardown.ts",
   use: { baseURL: `http://localhost:${DEV_PORT}`, trace: "retain-on-failure" },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"], channel: process.env.PW_CHROMIUM_CHANNEL || undefined } },
