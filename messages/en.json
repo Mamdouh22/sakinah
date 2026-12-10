@@ -6,7 +6,15 @@
     "languageAr": "العربية",
     "languageEn": "English"
   },
-  "shell": {},
+  "shell": {
+    "mainNav": "Main navigation",
+    "moreNav": "More pages",
+    "menu": "Menu",
+    "close": "Close",
+    "more": "More",
+    "skip": "Skip to content",
+    "placeholder": "This page is being prepared"
+  },
   "nav": {
     "client": {
       "profile": "Your profile",

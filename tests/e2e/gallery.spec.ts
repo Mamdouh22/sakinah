@@ -22,10 +22,14 @@ for (const vp of VIEWPORTS) {
       });
 
       test("shows every section and every state from the manifest", async ({ page }) => {
-        for (const id of SECTION_IDS) await expect(page.locator(`[data-gallery-section="${id}"]`)).toHaveCount(1);
-        for (const state of ALL_STATES) await expect(page.locator(`[data-gallery-state="${state}"]`)).toHaveCount(1);
-        const onPage = await page.locator("[data-gallery-state]").count();
-        expect(onPage).toBe(SECTION_IDS.reduce((n, s) => n + GALLERY_SECTIONS[s].length, 0));
+        // One read of the page, so the check stays fast on slower engines.
+        const found = await page.evaluate(() => ({
+          sections: [...document.querySelectorAll("[data-gallery-section]")].map((e) => e.getAttribute("data-gallery-section")),
+          states: [...document.querySelectorAll("[data-gallery-state]")].map((e) => e.getAttribute("data-gallery-state")),
+        }));
+        expect(found.sections.sort()).toEqual([...SECTION_IDS].sort());
+        expect(found.states.sort()).toEqual([...ALL_STATES].sort());
+        expect(found.states.length).toBe(SECTION_IDS.reduce((n, s) => n + GALLERY_SECTIONS[s].length, 0));
       });
 
       test("does not scroll sideways", async ({ page }) => {

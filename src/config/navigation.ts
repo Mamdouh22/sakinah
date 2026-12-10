@@ -45,3 +45,13 @@ export const PROFESSIONAL_NAV: NavEntry[] = [
   { id: "billing", icon: "payments", labelKey: "pro.billing", href: "/pro/billing", area: "professional", placement: "more" },
   { id: "settings", icon: "settings", labelKey: "pro.settings", href: "/pro/settings", area: "professional", placement: "more" },
 ];
+
+/** An entry is active when the route is its page or one beneath it. `pathname` has no locale prefix. */
+export function isActive(entry: NavEntry, pathname: string): boolean {
+  return pathname === entry.href || pathname.startsWith(`${entry.href}/`);
+}
+
+/** The More button is active when the current page is any of the entries inside the More sheet. */
+export function isMoreActive(entries: NavEntry[], pathname: string): boolean {
+  return entries.some((e) => e.placement === "more" && isActive(e, pathname));
+}

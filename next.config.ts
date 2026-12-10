@@ -7,6 +7,8 @@ const launched = process.env.SITE_LAUNCHED === "true";
 
 const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
+  // The development indicator floats over the bottom corner and covers the bottom bar while testing.
+  devIndicators: false,
   async headers() {
     const noindex = { key: "X-Robots-Tag", value: "noindex, nofollow" };
     return [

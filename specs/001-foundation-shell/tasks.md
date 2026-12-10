@@ -161,19 +161,19 @@ description: "Task list for the foundation shell and shared building blocks"
 
 ### Tests for User Story 3
 
-- [ ] T068 [P] [US3] Write `tests/e2e/shell.spec.ts` for the client area and the professional area at 360, 768, 1279, 1280 and 1440 in both locales: sidebar from 1280 on the right in Arabic and left in English; bottom bar from 360 to 1279; client bar shows 5 items; professional bar shows calendar, bookings, clients and More; More sheet holds the other 5; the active item is marked in the bar, sidebar and More sheet, and More is active when the page is one of its entries; header collapses to a menu below 768 with the switcher inside; keyboard tab order is logical with visible focus; no horizontal scroll; axe clean.
+- [X] T068 [P] [US3] Write `tests/e2e/shell.spec.ts` for the client area and the professional area at 360, 768, 1279, 1280 and 1440 in both locales: sidebar from 1280 on the right in Arabic and left in English; bottom bar from 360 to 1279; client bar shows 5 items; professional bar shows calendar, bookings, clients and More; More sheet holds the other 5; the active item is marked in the bar, sidebar and More sheet, and More is active when the page is one of its entries; header collapses to a menu below 768 with the switcher inside; keyboard tab order is logical with visible focus; no horizontal scroll; axe clean.
 
 ### Implementation for User Story 3
 
-- [ ] T069 [P] [US3] Create `src/components/shell/Header.tsx` and `HeaderMenu.tsx`: logo, links and the language switcher at 768 and up; below 768 a menu button opening a sheet that holds the links and the switcher.
-- [ ] T070 [P] [US3] Create `src/components/shell/Sidebar.tsx`: 260px for clients and 240px for professionals at the inline start, logo, entries, active entry as a white pill with a 1px border and deep-green text; the professional sidebar labels the bookings entry «الحجوزات والإيصالات» through the translation file.
-- [ ] T071 [P] [US3] Create `src/components/shell/BottomBar.tsx`: client 5 items, professional 4 (calendar, bookings, clients, More), 64px plus safe-area inset, 44px targets, active indicator; the professional bar labels bookings «الحجوزات».
-- [ ] T072 [US3] Create `src/components/shell/MoreSheet.tsx` on `T036`: lists the 5 professional entries from `T016`, closes on selection, Escape and overlay; the More item shows active when the current page is one of its entries.
-- [ ] T073 [US3] Create `src/components/shell/ClientShell.tsx` and `ProfessionalShell.tsx` composing header, sidebar (from 1280) and bottom bar (below 1280) from `T016`, with the main padding from the design system.
-- [ ] T074 [US3] Create `src/app/[locale]/(client)/layout.tsx` and five placeholder pages (profile, new booking, favorites, next session, booking history), each a heading and a one-line placeholder from translation keys, with no feature behind them.
-- [ ] T075 [US3] Create `src/app/[locale]/(professional)/layout.tsx` and eight placeholder pages (calendar, bookings, clients, professional profile, working hours, referral links, commission and statements, settings and policies), same rules.
-- [ ] T076 [P] [US3] Add `shell` and `nav` entries for the placeholder pages and shell controls to `messages/ar.json` and `messages/en.json`, following the approved copy guide (professional never the subject of a sentence; «العملاء» as the sidebar entry).
-- [ ] T077 [US3] Add the shell pages to the overflow, target-size and axe checks in `T026`'s helper so they run on every page at all three widths.
+- [X] T069 [P] [US3] Create `src/components/shell/Header.tsx` and `HeaderMenu.tsx`: logo, links and the language switcher at 768 and up; below 768 a menu button opening a sheet that holds the links and the switcher.
+- [X] T070 [P] [US3] Create `src/components/shell/Sidebar.tsx`: 260px for clients and 240px for professionals at the inline start, logo, entries, active entry as a white pill with a 1px border and deep-green text; the professional sidebar labels the bookings entry «الحجوزات والإيصالات» through the translation file.
+- [X] T071 [P] [US3] Create `src/components/shell/BottomBar.tsx`: client 5 items, professional 4 (calendar, bookings, clients, More), 64px plus safe-area inset, 44px targets, active indicator; the professional bar labels bookings «الحجوزات».
+- [X] T072 [US3] Create `src/components/shell/MoreSheet.tsx` on `T036`: lists the 5 professional entries from `T016`, closes on selection, Escape and overlay; the More item shows active when the current page is one of its entries.
+- [X] T073 [US3] Create `src/components/shell/ClientShell.tsx` and `ProfessionalShell.tsx` composing header, sidebar (from 1280) and bottom bar (below 1280) from `T016`, with the main padding from the design system.
+- [X] T074 [US3] Create `src/app/[locale]/(client)/layout.tsx` and five placeholder pages (profile, new booking, favorites, next session, booking history), each a heading and a one-line placeholder from translation keys, with no feature behind them.
+- [X] T075 [US3] Create `src/app/[locale]/(professional)/layout.tsx` and eight placeholder pages (calendar, bookings, clients, professional profile, working hours, referral links, commission and statements, settings and policies), same rules.
+- [X] T076 [P] [US3] Add `shell` and `nav` entries for the placeholder pages and shell controls to `messages/ar.json` and `messages/en.json`, following the approved copy guide (professional never the subject of a sentence; «العملاء» as the sidebar entry).
+- [X] T077 [US3] Add the shell pages to the overflow, target-size and axe checks in `T026`'s helper so they run on every page at all three widths.  (done inside `tests/e2e/shell.spec.ts`, which runs those checks at five widths in both areas and both languages)
 
 ---
 

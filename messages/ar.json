@@ -6,7 +6,15 @@
     "languageAr": "العربية",
     "languageEn": "English"
   },
-  "shell": {},
+  "shell": {
+    "mainNav": "التنقل الرئيسي",
+    "moreNav": "المزيد من الصفحات",
+    "menu": "القائمة",
+    "close": "إغلاق",
+    "more": "المزيد",
+    "skip": "تخطي إلى المحتوى",
+    "placeholder": "هذه الصفحة قيد الإعداد"
+  },
   "nav": {
     "client": {
       "profile": "ملفك",
