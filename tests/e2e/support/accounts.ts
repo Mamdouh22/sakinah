@@ -175,3 +175,17 @@ export async function deleteAllTestAccounts(): Promise<number> {
     await sql.end({ timeout: 5 });
   }
 }
+
+/**
+ * Clears the sign-up and resend counters (only those buckets) in the development project, so that repeated test runs
+ * from one address do not pause each other. Does nothing when the environment is incomplete.
+ */
+export async function clearSignUpLimits(): Promise<void> {
+  if (!authEnvIsComplete()) return;
+  const sql = database();
+  try {
+    await sql`delete from public.rate_limits where bucket in ('signup_origin', 'signup_clash_origin', 'confirm_target')`;
+  } finally {
+    await sql.end({ timeout: 5 });
+  }
+}

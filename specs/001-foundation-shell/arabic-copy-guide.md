@@ -198,6 +198,23 @@ Each language is named in its own language, in both directions.
 
 The field labels, button text, page titles and email footer lines for the six screens are in `messages/ar.json` under `auth`, `areas` and `email`. They follow the rules above (verbal nouns on buttons, «يرجى» for requests, no role nouns). The support line shows «[وسيلة التواصل مع الدعم]» until the contact details are supplied.
 
+### Sign-up, check-email, link and placeholder-page strings (drafts, 2026-12-10, Stage 4 US1, pending owner review)
+
+Added while building the sign-up story. Neutral wording: nouns, «يرجى», «يمكنك»; no commands aimed at one gender.
+
+| Key | Write | English |
+|-----|-------|---------|
+| auth.genericError | حدث خطأ ما. يرجى المحاولة مرة أخرى. | Something went wrong. Please try again. |
+| auth.checkEmailPage.title | رسالة في بريدك الإلكتروني | Check your email |
+| auth.checkEmailPage.noAddress | لا يوجد عنوان بريد إلكتروني لعرضه. يمكنك البدء من صفحة إنشاء الحساب. | There is no email address to show. You can start from the sign-up page. |
+| auth.checkEmailPage.backToSignUp | العودة إلى إنشاء الحساب | Back to sign-up |
+| auth.linkInvalidPage.intro | يرجى إدخال البريد الإلكتروني ليتم إرسال رابط جديد. | Enter your email address and a new link will be sent. |
+| auth.legal.termsTitle | الشروط | Terms |
+| auth.legal.privacyTitle | سياسة الخصوصية | Privacy policy |
+| auth.legal.placeholder | سيتم نشر النص هنا قريبًا. | The text will be published here soon. |
+| auth.legal.back | رجوع | Back |
+| dev.mailbox.* | (development page only, never shown in production) | |
+
 ## Decisions (2026-12-09)
 
 1. Plural is «المختصون»; directory title «المختصون المتاحون». «فريق الدعم النفسي» is rejected.

@@ -319,7 +319,20 @@
     },
     "linkInvalidPage": {
       "title": "This link is no longer valid",
-      "submit": "Send a new link"
+      "submit": "Send a new link",
+      "intro": "Enter your email address and a new link will be sent."
+    },
+    "genericError": "Something went wrong. Please try again.",
+    "checkEmailPage": {
+      "title": "Check your email",
+      "noAddress": "There is no email address to show. You can start from the sign-up page.",
+      "backToSignUp": "Back to sign-up"
+    },
+    "legal": {
+      "termsTitle": "Terms",
+      "privacyTitle": "Privacy policy",
+      "placeholder": "The text will be published here soon.",
+      "back": "Back"
     }
   },
   "areas": {
@@ -348,5 +361,14 @@
     "linkFallback": "If the button does not work, copy this link into the browser:",
     "support": "Need help? Contact support: {contact}",
     "supportContactPlaceholder": "[support contact]"
+  },
+  "dev": {
+    "mailbox": {
+      "title": "Development mailbox",
+      "intro": "Messages written by the development email transport. This page does not exist in production.",
+      "empty": "No messages yet.",
+      "to": "To",
+      "sent": "Sent"
+    }
   }
 }

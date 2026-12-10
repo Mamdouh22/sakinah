@@ -5,6 +5,12 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const launched = process.env.SITE_LAUNCHED === "true";
 
+// Pages of the accounts slice are never cached, and the pages that carry a link token also never send the address on
+// (contracts/routes-and-guards.md, 'Security headers and caching'; research R-05). Arabic has no prefix, English is /en.
+const AUTH_PATHS = ["/sign-up", "/sign-up/check-email", "/confirm-email"];
+const TOKEN_PATHS = ["/confirm-email"];
+const withLocales = (paths: string[]) => paths.flatMap((path) => [path, `/en${path}`]);
+
 const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
   // The development indicator floats over the bottom corner and covers the bottom bar while testing.
@@ -12,6 +18,8 @@ const nextConfig: NextConfig = {
   async headers() {
     const noindex = { key: "X-Robots-Tag", value: "noindex, nofollow" };
     return [
+      ...withLocales(AUTH_PATHS).map((source) => ({ source, headers: [{ key: "Cache-Control", value: "no-store" }] })),
+      ...withLocales(TOKEN_PATHS).map((source) => ({ source, headers: [{ key: "Referrer-Policy", value: "no-referrer" }] })),
       // The gallery is never indexed, even after launch.
       { source: "/gallery", headers: [noindex] },
       { source: "/en/gallery", headers: [noindex] },

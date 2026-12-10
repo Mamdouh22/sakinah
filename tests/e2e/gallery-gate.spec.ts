@@ -10,6 +10,14 @@ test.describe("gallery gate in a production build", () => {
     });
   }
 
+  // The development mailbox shows emails with their links, so it exists only where the gallery exists (T047).
+  for (const path of ["/dev/mailbox", "/en/dev/mailbox", "/api/dev/mailbox?to=a%40example.test"]) {
+    test(`${path} is not found`, async ({ request }) => {
+      const res = await request.get(`${PROD_URL}${path}`);
+      expect(res.status()).toBe(404);
+    });
+  }
+
   test("robots.txt disallows everything while the site is not launched", async ({ request }) => {
     const res = await request.get(`${PROD_URL}/robots.txt`);
     expect(res.status()).toBe(200);

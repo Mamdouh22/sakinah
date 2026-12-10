@@ -7,7 +7,7 @@ import type { AppDb } from "@/lib/db/types";
 
 /**
  * Postgres inside the test process (no Docker, no network). It has a stub `auth.users` table, the generated migration
- * and 0001_constraints_rls.sql. It does NOT run 0002_cron_jobs.sql, which needs the pg_cron extension.
+ * and 0001_constraints_rls.sql. It does NOT run any migration that calls cron.schedule (0002 and 0003), which need the pg_cron extension.
  */
 const FOLDER = resolve(process.cwd(), "drizzle");
 
@@ -16,7 +16,7 @@ type Journal = { entries: { tag: string }[] };
 /** The migration files that run in the test database, in order. */
 export function testMigrationNames(): string[] {
   const journal = JSON.parse(readFileSync(resolve(FOLDER, "meta", "_journal.json"), "utf8")) as Journal;
-  return journal.entries.map((e) => e.tag).filter((tag) => !tag.includes("cron"));
+  return journal.entries.map((e) => e.tag).filter((tag) => !readFileSync(resolve(FOLDER, `${tag}.sql`), "utf8").includes("cron.schedule"));
 }
 
 export type TestDb = {

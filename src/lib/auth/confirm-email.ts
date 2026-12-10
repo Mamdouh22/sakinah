@@ -1,0 +1,83 @@
+import { isLocale, type Locale } from "@/i18n/routing";
+import { findProfileByEmail, findProfileByMobile } from "@/lib/auth/accounts";
+import { consumeToken, isTokenUsable, issueToken } from "@/lib/auth/tokens";
+import type { AppDb } from "@/lib/db/types";
+import { identifierKey } from "@/lib/rate-limit/keys";
+import { checkBuckets, recordEvent } from "@/lib/rate-limit/store";
+import { validate } from "@/lib/validation";
+import type { ErrorCode } from "@/lib/validation";
+
+/**
+ * Confirming an email address (T045, contracts/auth-actions.md `resendConfirmation` and `confirmEmail`).
+ * The pure cores take their dependencies as arguments so the unit tests can fake Supabase and the mailer.
+ */
+
+export type ConfirmAuth = {
+  /** Whether Supabase already has the email confirmed for this user. */
+  isConfirmed(id: string): Promise<boolean>;
+  /** Marks the email confirmed at Supabase. */
+  confirmEmail(id: string): Promise<boolean>;
+};
+
+export type ConfirmDeps = {
+  db: AppDb;
+  hmacSecret: string;
+  now: () => Date;
+  auth: ConfirmAuth;
+  queueConfirmation(message: { to: string; token: string; locale: Locale }): void;
+};
+
+export type ResendResult =
+  | { ok: true }
+  | { ok: false; code: "invalid"; fieldErrors: { identifier: ErrorCode } }
+  | { ok: false; code: "auth.cooldown" }
+  | { ok: false; code: "auth.paused"; retryInMinutes: number };
+
+/**
+ * Sends a new confirmation email when the identifier matches an account that still needs confirming. The answer is
+ * the same for any input that passes validation (neutral), and the limit is checked and counted from the typed
+ * text alone, before any lookup, so a known and an unknown address follow the same path.
+ */
+export async function resendConfirmationCore(deps: ConfirmDeps, input: Record<string, unknown>): Promise<ResendResult> {
+  const { db, hmacSecret, now } = deps;
+  const typed = typeof input.identifier === "string" ? input.identifier : "";
+  const locale: Locale = isLocale(input.locale) ? input.locale : "ar";
+
+  const empty = validate("required", typed);
+  const rule = empty.ok ? validate("loginIdentifier", typed) : empty;
+  if (!rule.ok) return { ok: false, code: "invalid", fieldErrors: { identifier: rule.code } };
+
+  const key = identifierKey(hmacSecret, typed);
+  const decision = await checkBuckets(db, [{ bucket: "confirm_target", keyHash: key }], now());
+  if (!decision.allowed) {
+    return decision.kind === "cooldown" ? { ok: false, code: "auth.cooldown" } : { ok: false, code: "auth.paused", retryInMinutes: decision.retryInMinutes };
+  }
+  await recordEvent(db, "confirm_target", key, now());
+
+  // A mobile number finds the account's email; an email finds it directly. The email always comes from our own record.
+  const isEmail = validate("email", typed).ok;
+  const profile = isEmail ? await findProfileByEmail(db, rule.value) : await findProfileByMobile(db, rule.value);
+  if (profile && !(await deps.auth.isConfirmed(profile.id))) {
+    const token = await issueToken(db, profile.id, "confirm_email", now());
+    deps.queueConfirmation({ to: profile.email, token, locale });
+  }
+  return { ok: true };
+}
+
+/** Whether the link on the confirm page is still good. Does not use it up. */
+export async function checkConfirmToken(db: AppDb, token: unknown, now: Date): Promise<boolean> {
+  return isTokenUsable(db, token, "confirm_email", now);
+}
+
+export type ConfirmResult = { ok: true } | { ok: false; code: "auth.linkInvalid" | "auth.genericError" };
+
+/**
+ * The button on the confirm page. The token is used up atomically first; only then is the email marked confirmed at
+ * Supabase. A used, expired, replaced or unknown token all give `auth.linkInvalid`.
+ */
+export async function confirmEmailCore(deps: ConfirmDeps, token: unknown): Promise<ConfirmResult> {
+  const consumed = await consumeToken(deps.db, token, "confirm_email", deps.now());
+  if (!consumed) return { ok: false, code: "auth.linkInvalid" };
+  const confirmed = await deps.auth.confirmEmail(consumed.accountId);
+  return confirmed ? { ok: true } : { ok: false, code: "auth.genericError" };
+}

@@ -17,5 +17,8 @@ export default defineConfig({
   test: {
     include: ["tests/unit/**/*.test.ts"],
     environment: "node",
+    // Each database test file starts its own in-process Postgres. Several starting at once on a busy computer can pass the 10 second default.
+    hookTimeout: 60_000,
+    testTimeout: 30_000,
   },
 });

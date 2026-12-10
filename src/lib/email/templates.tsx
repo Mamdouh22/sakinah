@@ -1,6 +1,7 @@
 import { createTranslator } from "next-intl";
 import { directionOf, type Locale } from "@/i18n/routing";
 import { EMAIL_TOKENS as k } from "@/theme/tokens";
+import type { EmailMessage } from "./types";
 
 /**
  * The shared email frame (G39, contracts/email-messages.md): one column at most 560 wide, the name at the top, one card,
@@ -9,7 +10,7 @@ import { EMAIL_TOKENS as k } from "@/theme/tokens";
  * Text comes from the `email` namespace of the translation files. The HTML is built as text (no React renderer), with
  * every value escaped. A plain-text copy with the full link is always produced.
  *
- * The three emails themselves (confirm, reset, password changed) are added with their screens and use `renderEmail`.
+ * The three emails themselves (confirm, reset, password changed) use `renderEmail`. The confirmation email is below.
  */
 
 type Messages = Record<string, unknown>;
@@ -116,4 +117,16 @@ export async function renderEmail(locale: Locale, spec: EmailSpec) {
     // The contact details are not supplied yet, so the support line shows the translated placeholder.
     support: email("support", { contact: email("supportContactPlaceholder") }),
   });
+}
+
+/** The confirmation email (T046): subject, body, button, validity and the not-requested line, all from the `email` namespace. */
+export async function confirmEmailMessage(input: { to: string; locale: Locale; link: string }): Promise<EmailMessage> {
+  const { subject, html, text } = await renderEmail(input.locale, {
+    subjectKey: "confirm.subject",
+    bodyKey: "confirm.body",
+    buttonKey: "confirm.button",
+    validityKey: "confirm.validity",
+    link: input.link,
+  });
+  return { to: input.to, subject, html, text };
 }
