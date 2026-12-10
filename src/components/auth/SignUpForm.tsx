@@ -6,7 +6,7 @@ import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Link, useRouter } from "@/i18n/navigation";
-import { resendConfirmation, signUp } from "@/lib/auth/actions";
+import { signUp } from "@/lib/auth/actions";
 import { fieldCodeKey, type FieldCode, type SignUpField } from "@/lib/auth/sign-up-codes";
 import { displayMobile, passwordConfirm, validate } from "@/lib/validation";
 import { CheckRow } from "./CheckRow";
@@ -50,8 +50,7 @@ export function SignUpForm() {
   const [values, setValues] = useState<Values>(EMPTY);
   const [submitted, setSubmitted] = useState(false);
   const [serverErrors, setServerErrors] = useState<Errors>({});
-  const [alert, setAlert] = useState<{ kind: "taken"; taken: "email" | "mobile" } | { kind: "paused"; minutes: number } | { kind: "generic" } | null>(null);
-  const [resendNote, setResendNote] = useState<string | null>(null);
+  const [alert, setAlert] = useState<{ kind: "paused"; minutes: number } | { kind: "generic" } | null>(null);
   const [pending, startTransition] = useTransition();
   const ready = useHydrated();
 
@@ -73,7 +72,6 @@ export function SignUpForm() {
     event.preventDefault();
     setSubmitted(true);
     setAlert(null);
-    setResendNote(null);
     if (Object.keys(clientErrors).length > 0) return;
     startTransition(async () => {
       const result = await signUp({
@@ -91,20 +89,9 @@ export function SignUpForm() {
         return;
       }
       if (result.code === "invalid") setServerErrors(result.fieldErrors);
-      else if (result.code === "taken") {
-        setServerErrors(result.fieldErrors);
-        setAlert({ kind: "taken", taken: result.fieldErrors.email ? "email" : "mobile" });
-      } else if (result.code === "auth.paused") setAlert({ kind: "paused", minutes: result.retryInMinutes });
-      else setAlert({ kind: "generic" });
-    });
-  }
-
-  function resend() {
-    startTransition(async () => {
-      const result = await resendConfirmation({ identifier: values.email, locale });
-      if (result.ok) setResendNote(t("auth.confirmationResent"));
-      else if (result.code === "auth.cooldown") setResendNote(t("auth.cooldown"));
+      else if (result.code === "taken") setServerErrors(result.fieldErrors); // message under the field only (US1 review)
       else if (result.code === "auth.paused") setAlert({ kind: "paused", minutes: result.retryInMinutes });
+      else setAlert({ kind: "generic" });
     });
   }
 
@@ -113,10 +100,8 @@ export function SignUpForm() {
   // method=post: if the browser ever sends the form itself, what was typed (a password) never goes into the address.
   return (
     <form noValidate method="post" onSubmit={onSubmit} className="flex flex-col gap-4" data-testid="sign-up-form" data-ready={ready}>
-      {alert?.kind === "taken" ? <FormAlert state="alreadyRegistered" taken={alert.taken} onResend={resend} /> : null}
       {alert?.kind === "paused" ? <FormAlert state="paused" retryInMinutes={alert.minutes} /> : null}
       {alert?.kind === "generic" ? <Alert tone="blocking" title={t("auth.genericError")} polite /> : null}
-      {resendNote ? <Alert tone="info" title={resendNote} polite /> : null}
 
       <Field
         label={t("auth.fields.fullName")}

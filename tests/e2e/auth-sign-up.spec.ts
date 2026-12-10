@@ -158,26 +158,21 @@ for (const { code, prefix, m } of LANGS) {
 }
 
 for (const { code, prefix, m } of LANGS) {
-  test(`flow 3: already registered email and mobile, with sign in, reset and resend links (${code})`, async ({ page }) => {
+  test(`flow 3: already registered email and mobile, message under the field only (${code})`, async ({ page }) => {
     const existing = await createTestAccount("client");
     await page.goto(`${prefix}/sign-up`);
-    const links = m.auth.actions;
 
-    // Email clash: message under the field and the alert with its links. The alert always offers the resend control: the
-    // sign-up answer must not reveal whether the other account is confirmed, and the resend answer is neutral anyway.
+    // Email clash: the message shows once, under the field only (owner decision from the US1 review: no alert).
     await fillForm(page, m, { email: existing.email.toUpperCase(), mobile: typed(randomMobile()), password: randomPassword() });
     await submit(page, m);
-    await expect(page.getByText(m.auth.emailTaken)).toHaveCount(2); // under the field and in the alert
-    const alertLinks = page.locator("[data-alert-links]");
-    await expect(alertLinks.getByRole("link", { name: links.signIn })).toBeVisible();
-    await expect(alertLinks.getByRole("link", { name: links.resetPassword })).toBeVisible();
-    await expect(alertLinks.getByRole("button", { name: m.auth.resendConfirmation })).toBeVisible();
+    await expect(page.getByText(m.auth.emailTaken)).toHaveCount(1);
+    await expect(page.locator("[data-alert-links]")).toHaveCount(0);
 
     // Mobile clash only (the email is changed to a free one).
     await page.getByLabel(m.auth.fields.email, { exact: true }).fill(randomTestEmail("client"));
     await page.getByLabel(m.auth.fields.mobile, { exact: true }).fill(typed(existing.mobile));
     await submit(page, m);
-    await expect(page.getByText(m.auth.mobileTaken)).toHaveCount(2);
+    await expect(page.getByText(m.auth.mobileTaken)).toHaveCount(1);
     await expect(page.getByText(m.auth.emailTaken)).toHaveCount(0);
 
     // Both: each code on its own field.
@@ -189,23 +184,6 @@ for (const { code, prefix, m } of LANGS) {
   });
 }
 
-test("flow 3: the resend control answers neutrally for an account that is still unconfirmed", async ({ page, context }) => {
-  const email = randomTestEmail("client");
-  const mobile = typed(randomMobile());
-  await page.goto("/en/sign-up");
-  await fillForm(page, en, { email, mobile, password: randomPassword() });
-  await submit(page, en);
-  await expect(page).toHaveURL(/check-email$/, SLOW);
-
-  const second = await context.newPage();
-  await second.goto("/en/sign-up");
-  await fillForm(second, en, { email, mobile: typed(randomMobile()), password: randomPassword() });
-  await submit(second, en);
-  await expect(second.getByText(en.auth.emailTaken)).toHaveCount(2);
-  await second.getByRole("button", { name: en.auth.resendConfirmation }).click();
-  // One email per minute: right after sign-up the answer is the cooldown, otherwise the neutral "sent" answer.
-  await expect(second.getByText(new RegExp(`${en.auth.cooldown}|${en.auth.confirmationResent}`.replace(/[.]/g, "\\.")))).toBeVisible();
-});
 
 test.describe("while signed in as another account (FR-030a)", () => {
   test.skip(!publishableKeyAvailable(), PUBLISHABLE_SKIP);
