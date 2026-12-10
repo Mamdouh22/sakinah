@@ -101,25 +101,27 @@ function database() {
   return postgres(process.env.DATABASE_DIRECT_URL ?? "", { max: 1, prepare: false, onnotice: () => {} });
 }
 
-/** Creates one confirmed account with its profile row. Throws if the environment is incomplete. */
+/** Creates one account (confirmed unless told otherwise) with its profile row. Throws if the environment is incomplete. */
 export async function createTestAccount(
   role: TestRole,
-  options: { fullName?: string; language?: "ar" | "en" } = {},
+  options: { fullName?: string; language?: "ar" | "en"; /** Default true. False leaves the email unconfirmed, like a fresh sign-up. */ confirmed?: boolean; /** Default: a random one. */ password?: string } = {},
 ): Promise<TestAccount> {
   if (!authEnvIsComplete()) throw new Error(authSkipReason());
 
   const account: Omit<TestAccount, "id"> = {
     email: randomTestEmail(role),
     mobile: randomMobile(),
-    password: randomPassword(),
+    password: options.password ?? randomPassword(),
     role,
   };
 
-  const { data, error } = await adminApi().auth.admin.createUser({
-    email: account.email,
-    password: account.password,
-    email_confirm: true,
-  });
+  // A dropped connection to the project is retried a few times; any other error is final.
+  let result = await adminApi().auth.admin.createUser({ email: account.email, password: account.password, email_confirm: options.confirmed ?? true });
+  for (let attempt = 1; attempt < 4 && result.error && /fetch failed|ETIMEDOUT|ECONNRESET|network/i.test(result.error.message); attempt++) {
+    await new Promise((done) => setTimeout(done, 1500 * attempt));
+    result = await adminApi().auth.admin.createUser({ email: account.email, password: account.password, email_confirm: options.confirmed ?? true });
+  }
+  const { data, error } = result;
   if (error || !data.user) throw new Error(`Could not create the ${role} test account (${error?.message ?? "no user returned"}).`);
   const id = data.user.id;
 
@@ -185,6 +187,62 @@ export async function clearSignUpLimits(): Promise<void> {
   const sql = database();
   try {
     await sql`delete from public.rate_limits where bucket in ('signup_origin', 'signup_clash_origin', 'confirm_target')`;
+  } finally {
+    await sql.end({ timeout: 5 });
+  }
+}
+
+/**
+ * Clears the sign-in counters (only the two sign-in buckets) in the development project, so that wrong-password tests
+ * from one address do not pause each other. Does nothing when the environment is incomplete.
+ */
+export async function clearSignInLimits(): Promise<void> {
+  if (!authEnvIsComplete()) return;
+  const sql = database();
+  try {
+    await sql`delete from public.rate_limits where bucket in ('signin_identifier', 'signin_origin')`;
+  } finally {
+    await sql.end({ timeout: 5 });
+  }
+}
+
+/** Writes the `app_sessions` row the guards look for, for a browser session built by tests/e2e/support/session.ts. */
+export async function seedAppSession(id: string, accountId: string, keepSignedIn = false): Promise<void> {
+  if (!authEnvIsComplete()) return;
+  const sql = database();
+  try {
+    await sql`
+      insert into public.app_sessions (id, account_id, keep_signed_in, created_at, last_seen_at)
+      values (${id}, ${accountId}, ${keepSignedIn}, now(), now())
+      on conflict (id) do nothing
+    `;
+  } finally {
+    await sql.end({ timeout: 5 });
+  }
+}
+
+/** Makes every open session of an account look idle for `hours` (moves `last_seen_at` back), without touching the test clock. */
+export async function ageSessions(accountId: string, hours: number): Promise<void> {
+  if (!authEnvIsComplete()) return;
+  const sql = database();
+  try {
+    await sql`
+      update public.app_sessions
+      set last_seen_at = now() - (${hours} * interval '1 hour'), created_at = least(created_at, now() - (${hours} * interval '1 hour'))
+      where account_id = ${accountId} and revoked_at is null
+    `;
+  } finally {
+    await sql.end({ timeout: 5 });
+  }
+}
+
+/** The state of an account's session rows, for assertions: how many exist and how many are revoked. */
+export async function sessionRows(accountId: string): Promise<{ total: number; revoked: number; keepSignedIn: boolean[] }> {
+  if (!authEnvIsComplete()) return { total: 0, revoked: 0, keepSignedIn: [] };
+  const sql = database();
+  try {
+    const rows = await sql<{ revoked_at: Date | null; keep_signed_in: boolean }[]>`select revoked_at, keep_signed_in from public.app_sessions where account_id = ${accountId}`;
+    return { total: rows.length, revoked: rows.filter((r) => r.revoked_at !== null).length, keepSignedIn: rows.map((r) => r.keep_signed_in) };
   } finally {
     await sql.end({ timeout: 5 });
   }

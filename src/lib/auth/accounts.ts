@@ -30,6 +30,11 @@ export async function findProfileByEmail(db: AppDb, email: string): Promise<Prof
   return row ?? null;
 }
 
+export async function findProfileById(db: AppDb, id: string): Promise<Profile | null> {
+  const [row] = await db.select().from(profiles).where(eq(profiles.id, id)).limit(1);
+  return row ?? null;
+}
+
 export async function findProfileByMobile(db: AppDb, mobile: string): Promise<Profile | null> {
   const [row] = await db.select().from(profiles).where(eq(profiles.mobile, mobile)).limit(1);
   return row ?? null;

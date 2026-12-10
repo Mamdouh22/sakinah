@@ -1,10 +1,20 @@
 "use server";
 
+import { cookies } from "next/headers";
+import { redirect as redirectToPath } from "next/navigation";
 import { redirect } from "@/i18n/navigation";
 import { isLocale } from "@/i18n/routing";
+import { db } from "@/lib/db/client";
+import { now } from "./clock";
 import { confirmEmailCore, resendConfirmationCore, type ConfirmResult, type ResendResult } from "./confirm-email";
-import { confirmDeps, signUpDeps } from "./deps";
+import { SK_MODE_COOKIE } from "./cookies";
+import { confirmDeps, signInDeps, signUpDeps } from "./deps";
+import { verifiedLogin } from "./guards";
+import { withLocalePrefix } from "./guard-rules";
+import { revokeSession } from "./sessions";
+import { signInCore, type SignInResult } from "./sign-in";
 import { signUpCore, type SignUpResult } from "./sign-up";
+import { serverClient } from "./supabase";
 import { withTimeFloor } from "./timing";
 
 /**
@@ -31,3 +41,27 @@ export async function confirmEmail(token: string, locale: string): Promise<Exclu
   return result as Exclude<ConfirmResult, { ok: true }>;
 }
 
+/**
+ * Sign in with an email or a mobile number (T061). On success it redirects to the landing path of the role, or to a
+ * valid `next` of the same role, and does not return. Otherwise it returns a code and field names only, never the
+ * typed values. Cookies are written inside the core, with the lifetime of the tick box (research R-07, R-12).
+ */
+export async function signIn(input: Record<string, unknown>): Promise<Exclude<SignInResult, { ok: true }>> {
+  const data = input ?? {};
+  const result = await signInCore(await signInDeps(), data);
+  if (result.ok) redirectToPath(withLocalePrefix(result.path, isLocale(data.locale) ? data.locale : "ar"));
+  return result as Exclude<SignInResult, { ok: true }>;
+}
+
+/** Ends this session only: revokes the row, signs out at Supabase, clears the cookies, goes to sign-in. */
+export async function signOut(locale: string): Promise<void> {
+  const login = await verifiedLogin();
+  if (login) await revokeSession(db(), login.sessionId, now());
+  try {
+    await (await serverClient()).auth.signOut({ scope: "local" });
+  } catch {
+    // The row is revoked already; the cookies are cleared below in any case.
+  }
+  (await cookies()).delete(SK_MODE_COOKIE);
+  redirect({ href: "/sign-in", locale: isLocale(locale) ? locale : "ar" });
+}

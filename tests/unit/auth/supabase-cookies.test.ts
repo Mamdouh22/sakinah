@@ -80,15 +80,22 @@ describe("Supabase stays on the server (research R-01)", () => {
   };
   const files = walk(join(process.cwd(), "src")).map((file) => ({ file: file.replace(process.cwd(), "").replace(/\\/g, "/"), text: readFileSync(file, "utf8") }));
 
-  it("only src/lib/auth/supabase.ts imports a Supabase package", () => {
+  it("only src/lib/auth/supabase.ts and the proxy's src/lib/auth/supabase-proxy.ts import a Supabase package", () => {
     const importing = files.filter((f) => /from\s+["']@supabase\//.test(f.text)).map((f) => f.file);
-    expect(importing).toEqual(["/src/lib/auth/supabase.ts"]);
+    expect(importing.sort()).toEqual(["/src/lib/auth/supabase-proxy.ts", "/src/lib/auth/supabase.ts"]);
+  });
+
+  it("the proxy file holds no secret key and is used by the proxy alone", () => {
+    const proxyFile = files.find((f) => f.file === "/src/lib/auth/supabase-proxy.ts")!;
+    expect(proxyFile.text).not.toMatch(/SECRET_KEY|getEnv|adminClient/);
+    const users = files.filter((f) => /supabase-proxy["']/.test(f.text)).map((f) => f.file);
+    expect(users).toEqual(["/src/proxy.ts"]);
   });
 
   it("no client component imports the Supabase clients, or anything marked server-only", () => {
     const clientFiles = files.filter((f) => /^\s*["']use client["']/.test(f.text));
     expect(clientFiles.length).toBeGreaterThan(5);
-    const offenders = clientFiles.filter((f) => /from\s+["']@\/lib\/auth\/supabase["']|from\s+["']@\/lib\/env["']|from\s+["']@\/lib\/db\/client["']|from\s+["']server-only["']|import\s+["']server-only["']/.test(f.text));
+    const offenders = clientFiles.filter((f) => /from\s+["']@\/lib\/auth\/supabase(?:-proxy)?["']|from\s+["']\.{1,2}\/(?:lib\/auth\/)?supabase(?:-proxy)?["']|from\s+["']@\/lib\/env["']|from\s+["']@\/lib\/db\/client["']|from\s+["']server-only["']|import\s+["']server-only["']/.test(f.text));
     expect(offenders.map((f) => f.file)).toEqual([]);
   });
 

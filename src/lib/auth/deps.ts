@@ -9,8 +9,9 @@ import { logError } from "@/lib/log";
 import { now } from "./clock";
 import type { ConfirmDeps } from "./confirm-email";
 import { requestOrigin } from "./request-origin";
+import type { SignInDeps } from "./sign-in";
 import type { AuthAdmin, SignUpDeps } from "./sign-up";
-import { adminClient } from "./supabase";
+import { adminClient, signInWithPassword } from "./supabase";
 
 /**
  * The real dependencies the cores are given: the database, the Supabase admin client and the mailer. This is the
@@ -67,4 +68,15 @@ export async function signUpDeps(): Promise<SignUpDeps> {
 
 export function confirmDeps(): ConfirmDeps {
   return { db: db(), hmacSecret: getEnv().RATE_LIMIT_HMAC_SECRET, now, auth: authAdmin(), queueConfirmation };
+}
+
+/** Sign-in: the database, the limits and the password check at Supabase. Cookies are written only on `commit`. */
+export async function signInDeps(): Promise<SignInDeps> {
+  return {
+    db: db(),
+    hmacSecret: getEnv().RATE_LIMIT_HMAC_SECRET,
+    now,
+    originAddress: await requestOrigin(),
+    auth: { signIn: signInWithPassword },
+  };
 }

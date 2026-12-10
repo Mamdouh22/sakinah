@@ -1,6 +1,7 @@
 import { HeaderMenu } from "./HeaderMenu";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { Logo } from "./Logo";
+import { SignOutButton } from "./SignOutButton";
 
 /**
  * Logo (below 1280; the sidebar carries it from 1280), then the language switcher from 768 up,
@@ -12,8 +13,11 @@ export function Header() {
       <div className="xl:invisible">
         <Logo />
       </div>
-      <div className="hidden md:block" data-shell="header-switcher">
-        <LanguageSwitcher />
+      <div className="hidden items-center gap-3 md:flex">
+        <div data-shell="header-switcher">
+          <LanguageSwitcher />
+        </div>
+        <SignOutButton />
       </div>
       <HeaderMenu />
     </header>

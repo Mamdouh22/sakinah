@@ -1,7 +1,14 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { CLIENT_NAV, PROFESSIONAL_NAV } from "../../src/config/navigation";
+import { authEnvIsComplete, authSkipReason } from "./support/accounts";
+import { PUBLISHABLE_SKIP, publishableKeyAvailable, signInContextAs } from "./support/session";
 import { LOCALES, hasHorizontalOverflow } from "./helpers";
+
+// The area pages are for signed-in people only (US2), so these tests run as a shared test account of the area's role.
+// Needs a complete .env.local; the tests skip with a message otherwise.
+test.skip(!authEnvIsComplete(), authSkipReason());
+test.skip(!publishableKeyAvailable(), PUBLISHABLE_SKIP);
 
 const WIDTHS = [360, 768, 1279, 1280, 1440] as const;
 const AREAS = [
@@ -10,6 +17,7 @@ const AREAS = [
 ] as const;
 
 async function open(page: Page, path: string, width: number) {
+  await signInContextAs(page.context(), /^(\/en)?\/pro(\/|$)/.test(path) ? "professional" : "client");
   await page.setViewportSize({ width, height: 900 });
   await page.goto(path);
   await page.waitForSelector("main");
@@ -105,9 +113,9 @@ for (const area of AREAS) {
           const bar = area.nav.filter((e) => e.placement === "bar").map((e) => e.id);
           const nav = sidebar ? area.nav.map((e) => e.id) : bar.concat(area.name === "professional" ? ["more"] : []);
           const expected = sidebar
-            ? ["skip", "logo", ...nav, "language"]
+            ? ["skip", "logo", ...nav, "language", "sign-out"]
             : width >= 768
-              ? ["skip", "logo", "language", ...nav]
+              ? ["skip", "logo", "language", "sign-out", ...nav]
               : ["skip", "logo", "menu-button", ...nav];
           const seen: string[] = [];
           for (let i = 0; i < expected.length; i++) {
@@ -115,7 +123,7 @@ for (const area of AREAS) {
             const info = await page.evaluate(() => {
               const el = document.activeElement as HTMLElement;
               const cs = getComputedStyle(el);
-              const id = el.getAttribute("data-nav") ?? el.getAttribute("data-shell") ?? (el.getAttribute("role") === "radio" ? "language" : el.tagName);
+              const id = el.getAttribute("data-nav") ?? el.getAttribute("data-shell") ?? (el.getAttribute("role") === "radio" ? "language" : (el.getAttribute("data-testid") ?? el.tagName));
               return { id, outline: parseFloat(cs.outlineWidth) > 0 && cs.outlineStyle !== "none" };
             });
             seen.push(info.id);

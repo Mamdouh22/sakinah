@@ -10,7 +10,7 @@ import {
   randomTestEmail,
 } from "./support/accounts";
 import { linkIn, waitForMessage } from "./support/mailbox";
-import { PUBLISHABLE_SKIP, publishableKeyAvailable, sessionCookies, signInResult } from "./support/session";
+import { PUBLISHABLE_SKIP, publishableKeyAvailable, sessionCookies, signInContext, signInResult } from "./support/session";
 import { hasHorizontalOverflow } from "./helpers";
 
 /**
@@ -218,7 +218,7 @@ test.describe("while signed in as another account (FR-030a)", () => {
 
   test("a signed-in visitor opening sign-up is sent to their own area", async ({ page, context, baseURL }) => {
     const b = await createTestAccount("client");
-    await context.addCookies(await sessionCookies(b.email, b.password, baseURL ?? "http://localhost:3000"));
+    await signInContext(context, b, baseURL ?? "http://localhost:3000"); // cookies and the session row of the guards
     await page.goto("/sign-up");
     await expect(page).toHaveURL(/\/client\/next-session$/);
     await page.goto("/en/sign-up");

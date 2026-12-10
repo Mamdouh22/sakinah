@@ -7,7 +7,9 @@ const launched = process.env.SITE_LAUNCHED === "true";
 
 // Pages of the accounts slice are never cached, and the pages that carry a link token also never send the address on
 // (contracts/routes-and-guards.md, 'Security headers and caching'; research R-05). Arabic has no prefix, English is /en.
-const AUTH_PATHS = ["/sign-up", "/sign-up/check-email", "/confirm-email"];
+const AUTH_PATHS = ["/sign-in", "/sign-up", "/sign-up/check-email", "/confirm-email"];
+// The three role areas are never cached either, so the back button cannot reopen a page after sign-out.
+const AREA_PATHS = ["/client/:path*", "/pro/:path*", "/admin/:path*"];
 const TOKEN_PATHS = ["/confirm-email"];
 const withLocales = (paths: string[]) => paths.flatMap((path) => [path, `/en${path}`]);
 
@@ -18,7 +20,7 @@ const nextConfig: NextConfig = {
   async headers() {
     const noindex = { key: "X-Robots-Tag", value: "noindex, nofollow" };
     return [
-      ...withLocales(AUTH_PATHS).map((source) => ({ source, headers: [{ key: "Cache-Control", value: "no-store" }] })),
+      ...withLocales([...AUTH_PATHS, ...AREA_PATHS]).map((source) => ({ source, headers: [{ key: "Cache-Control", value: "no-store" }] })),
       ...withLocales(TOKEN_PATHS).map((source) => ({ source, headers: [{ key: "Referrer-Policy", value: "no-referrer" }] })),
       // The gallery is never indexed, even after launch.
       { source: "/gallery", headers: [noindex] },

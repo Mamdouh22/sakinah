@@ -59,6 +59,8 @@ row security on; four cron jobs are active: `purge-rate-limits` (`5 * * * *`), `
 
 **Stage 4, T053 (2026-12-10).** `npm run db:migrate` applied `0003_purge_unconfirmed` to the live project. It re-schedules the same job name as `0002` (`purge-unconfirmed`, `45 3 * * *`, UTC) with the 7-day rule, so there is still exactly one job of that name. Checked with a read-only query of `cron.job`: the four jobs are listed and active, and the `purge-unconfirmed` command contains `email_confirmed_at IS NULL` and `7 days`.
 
+**Stage 5, US2 (2026-12-10).** No migration was needed: sign-in, sessions and the pause use the existing `profiles`, `app_sessions` and `rate_limits` tables. The Chrome e2e specs `auth-sign-in.spec.ts` and `auth-roles.spec.ts` ran against the live project with `@example.test` accounts only (created and deleted by the helper; the real admin account was never used). They clear only the two `signin_*` counters in `rate_limits` and move the test clock through `POST /api/dev/clock` (development server only, reset after each use).
+
 ## Manual check by the owner
 
 Run `npm run dev`, then in a normal Chrome window: sign up in Arabic, read the email at `/dev/mailbox`, confirm,
