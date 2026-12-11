@@ -78,7 +78,7 @@ account exists. Match on the `code` field, not the message text.
 **Decision**: A token is 32 random bytes, sent as base64url in the link. Only its SHA-256 hash is stored
 (`account_tokens`), with purpose, account, expiry and used time. Confirmation tokens last 24 hours, reset tokens
 1 hour. Creating a token of the same purpose for the same account deletes the older unused ones (newer replaces
-older). Consuming a token is one atomic `UPDATE … WHERE used_at IS NULL AND expires_at > now() RETURNING`, so
+older). Consuming a token is one atomic `UPDATE â€¦ WHERE used_at IS NULL AND expires_at > now() RETURNING`, so
 two clicks cannot both succeed.
 
 Supabase is told what happened through its admin API: confirm sets the email as confirmed; reset sets the new
@@ -333,3 +333,7 @@ are not part of this slice's day-to-day or its tasks.
 4. A direct database query was fast (first 656 ms including the connection, then about 95 ms), so this is not a Supabase cold start.
 
 **Notes**: Playwright has no `workers` setting per project, so the project runs first and alone instead. Playwright also runs a dependency project in full even when another file is named, so `playwright.config.ts` adds the dependency only for a run that names no file or names `auth-roles`. `--no-deps` skips it. Any new spec that signs in as several roles back to back goes into `MULTI_ROLE_SPECS` there.
+
+## Backlog (open items, not part of this slice)
+
+**B-01. Sign-in does not retry on a transient network failure.** Sign-in does not retry on a transient network failure (`AuthRetryableFetchError` / connection reset) between the browser and Supabase Auth. A real user hitting this would see the generic error message and would need to retry manually. Worth revisiting later: retry only on network-level errors, not on business errors like wrong password or email-not-confirmed, and without affecting the failed-attempt rate-limit counter. (Seen in R-18, point 3.)
