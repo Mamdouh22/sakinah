@@ -320,3 +320,16 @@ are not part of this slice's day-to-day or its tasks.
 - `drizzle-kit` 0.31.11 (with `drizzle-orm` 0.45.4): `--version` works. `generate` with no environment variable set and no database ran correctly against a temporary one-table schema (the temporary schema and its output were removed). `generate` is checked again on the real schema in T030.
 
 **Status**: closed 2026-12-10.
+
+## R-18. Multi-role sign-in tests need a quiet machine
+
+**Decision**: `tests/e2e/auth-roles.spec.ts` (it signs in as a client, a professional and an admin, one after another, and loads many pages each time) runs in its own Playwright project, `chromium-multi-role`, with its tests in order in one worker. The `chromium` project depends on it, so `--project=chromium` still runs it first and alone. Timeouts are not changed.
+
+**Why** (found 2026-12-11, US5, all in `next dev` on the owner's Windows machine):
+
+1. With 3 workers the spec failed 3 of 9 tests on a cold server and 7 of 9 on a warm one. With `--workers=1` it passed 9 of 9. The test code and the sign-in and redirect code are not at fault.
+2. The sign-in action took 1 to 9 s, but the answer to the browser took 30 to 35 s. The action renders the page the person lands on before it answers, and under load `next dev` took 18 to 23 s to render that page (sometimes compiling it first). The tests wait 30 s.
+3. A second, smaller cause is the network: 1 of 30 fresh HTTPS calls from this machine to Supabase Auth was reset (`ECONNRESET`, after about 4 s). `signInWithPassword` does not retry, so that sign-in ends as the generic error. The server log then shows `auth_sign_in_failed`, `AuthRetryableFetchError`, status 0. One worker cannot prevent this; if it happens, run the spec again.
+4. A direct database query was fast (first 656 ms including the connection, then about 95 ms), so this is not a Supabase cold start.
+
+**Notes**: Playwright has no `workers` setting per project, so the project runs first and alone instead. Playwright also runs a dependency project in full even when another file is named, so `playwright.config.ts` adds the dependency only for a run that names no file or names `auth-roles`. `--no-deps` skips it. Any new spec that signs in as several roles back to back goes into `MULTI_ROLE_SPECS` there.
