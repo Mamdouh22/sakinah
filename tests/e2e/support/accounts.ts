@@ -261,3 +261,16 @@ export async function clearResetLimits(): Promise<void> {
     await sql.end({ timeout: 5 });
   }
 }
+
+/** The role stored for an email, or null when there is no such profile. Test emails only. */
+export async function profileRoleByEmail(email: string): Promise<TestRole | null> {
+  if (!authEnvIsComplete()) return null;
+  if (!email.startsWith(TEST_PREFIX) || !email.endsWith(TEST_DOMAIN)) throw new Error("Refusing to read a profile that is not a test account.");
+  const sql = database();
+  try {
+    const rows = await sql<{ role: TestRole }[]>`select role from public.profiles where email = ${email}`;
+    return rows[0]?.role ?? null;
+  } finally {
+    await sql.end({ timeout: 5 });
+  }
+}

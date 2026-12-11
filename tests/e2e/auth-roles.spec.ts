@@ -1,6 +1,6 @@
 import { test } from "@playwright/test";
-import { authEnvIsComplete, authSkipReason, createTestAccount, type TestRole } from "./support/accounts";
-import { LANGS, SLOW, expect, signInViaScreen } from "./support/sign-in-ui";
+import { authEnvIsComplete, authSkipReason, clearSignUpLimits, createTestAccount, profileRoleByEmail, randomMobile, randomPassword, randomTestEmail, type TestRole } from "./support/accounts";
+import { LANGS, SLOW, expect, signInViaScreen, typed } from "./support/sign-in-ui";
 
 /**
  * Quickstart flow 5 (US2, US5): each role lands in its own area and is sent back from the others, and a signed-out
@@ -127,3 +127,50 @@ test("a client is sent away from the admin area without being told it exists", a
   await expect(page).toHaveURL(/\/client\/next-session$/);
   await context.close();
 });
+
+test("a professional who is not yet approved still lands in the professional area and is refused in the other two (US5 scenario 4)", async ({ browser }) => {
+  // There is no approval step in this slice (the next slice adds it), so a professional made by the helper is, by definition, not yet approved.
+  const pro = await createTestAccount("professional", { fullName: "Hana Samir" });
+  const context = await browser.newContext({ baseURL: BASE });
+  const page = await context.newPage();
+  await signInViaScreen(page, LANGS[0].m, "", pro.email, pro.password);
+  await expect(page).toHaveURL(/\/pro\/calendar$/, SLOW);
+  await expect(page.locator("#main").getByTestId("person-name")).toHaveText("Hana Samir");
+  await expect(page.getByTestId("area-name")).toHaveText(LANGS[0].m.areas.pro);
+  for (const path of ["/client/next-session", "/client/history", "/admin"]) {
+    const response = await page.goto(path);
+    expect(response?.status(), path).toBe(200);
+    await expect(page, `professional opening ${path}`).toHaveURL(/\/pro\/calendar$/);
+  }
+  await context.close();
+});
+
+for (const { code, prefix, m } of LANGS) {
+  test(`public sign-up makes a client whatever role fields are added to the form (${code})`, async ({ page }) => {
+    await clearSignUpLimits();
+    const email = randomTestEmail("client");
+    const password = randomPassword();
+    await page.goto(`${prefix}/sign-up`);
+    await expect(page.locator('form[data-ready="true"]')).toBeVisible();
+    const f = m.auth.fields;
+    await page.getByLabel(f.fullName, { exact: true }).fill("Mona Ali");
+    await page.getByLabel(f.email, { exact: true }).fill(email);
+    await page.getByLabel(f.mobile, { exact: true }).fill(typed(randomMobile()));
+    await page.getByLabel(f.password, { exact: true }).fill(password);
+    await page.getByLabel(f.passwordConfirm, { exact: true }).fill(password);
+    await page.locator('input[name="acceptTerms"] + span').click();
+    // A person (or a script) adds fields the form never had. The server must ignore every one of them.
+    await page.locator("form").evaluate((form) => {
+      for (const [name, value] of [["role", "admin"], ["isAdmin", "true"], ["account_role", "professional"]]) {
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = name;
+        input.value = value;
+        form.appendChild(input);
+      }
+    });
+    await page.getByRole("button", { name: m.auth.signUp.submit, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`${prefix}/sign-up/check-email$`), SLOW);
+    expect(await profileRoleByEmail(email)).toBe("client");
+  });
+}
