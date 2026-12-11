@@ -135,7 +135,7 @@ Each language is named in its own language, in both directions.
 
 ## Accounts and sign-in strings (drafts, 2026-12-10)
 
-**Status**: Drafts for the accounts slice, taken from `specs/002-accounts-sign-in/contracts/`. **Pending owner review**; do not treat as approved. They follow the rules above. Kept as written by the owner's decision: «مسجّل بالفعل» (it describes the email or number, not the reader) and «نسيت كلمة المرور؟».
+**Status**: Approved by the owner on 2026-12-11, as written, with no changes (T078). Taken from `specs/002-accounts-sign-in/contracts/`. They follow the rules above. Kept as written by the owner's decision: «مسجّل بالفعل» (it describes the email or number, not the reader) and «نسيت كلمة المرور؟».
 
 ### Screen and form messages
 
