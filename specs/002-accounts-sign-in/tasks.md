@@ -187,7 +187,7 @@ Order inside Part A: the brief-sync task and the theme values task come first. T
 ### Implementation for User Story 5
 
 - [x] T083 [US5] Add `scripts/create-admin.ts` (R-10, owner-setup step 12): arguments `--name`, `--email`, `--mobile`; hidden password prompt (never an argument, never echoed, never written); reads the secret key and `DATABASE_DIRECT_URL` from `.env.local`; validates with the shared module; creates the Supabase user already confirmed and inserts the `admin` profile; refuses when an admin exists; prints no key, password or connection string. Keep the core in a function the unit test imports. Nothing under `src/` imports this file.
-- [ ] T084 [US5] **MANUAL, done by the owner by hand: create the single launch admin.** Run `npm run admin:create -- --name "…" --email … --mobile 01…` (owner-setup step 12), then sign in at `/admin` and check that a client account is refused there. Depends on the MANUAL setup task and on the sign-in screen.
+- [x] T084 [US5] **MANUAL, done by the owner by hand: create the single launch admin.** Run `npm run admin:create -- --name "…" --email … --mobile 01…` (owner-setup step 12), then sign in at `/admin` and check that a client account is refused there. Depends on the MANUAL setup task and on the sign-in screen.
 
 **Checkpoint**: All five stories work; roles cannot be self-assigned.
 
