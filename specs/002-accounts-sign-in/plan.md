@@ -90,7 +90,7 @@ no colour outside tokens (emails read the token file). New package scripts neede
 ```text
 specs/002-accounts-sign-in/
 ├── plan.md                       # This file
-├── research.md                   # Decisions R-01 to R-12
+├── research.md                   # Decisions R-01 to R-18, plus the backlog (B-01)
 ├── data-model.md                 # Tables, roles, state changes
 ├── owner-setup.md                # Numbered hand steps for the owner (no backend experience needed)
 ├── quickstart.md                 # How to prove the slice works

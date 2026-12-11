@@ -78,7 +78,7 @@ account exists. Match on the `code` field, not the message text.
 **Decision**: A token is 32 random bytes, sent as base64url in the link. Only its SHA-256 hash is stored
 (`account_tokens`), with purpose, account, expiry and used time. Confirmation tokens last 24 hours, reset tokens
 1 hour. Creating a token of the same purpose for the same account deletes the older unused ones (newer replaces
-older). Consuming a token is one atomic `UPDATE â€¦ WHERE used_at IS NULL AND expires_at > now() RETURNING`, so
+older). Consuming a token is one atomic `UPDATE Ã¢â‚¬Â¦ WHERE used_at IS NULL AND expires_at > now() RETURNING`, so
 two clicks cannot both succeed.
 
 Supabase is told what happened through its admin API: confirm sets the email as confirmed; reset sets the new
@@ -337,3 +337,5 @@ are not part of this slice's day-to-day or its tasks.
 ## Backlog (open items, not part of this slice)
 
 **B-01. Sign-in does not retry on a transient network failure.** Sign-in does not retry on a transient network failure (`AuthRetryableFetchError` / connection reset) between the browser and Supabase Auth. A real user hitting this would see the generic error message and would need to retry manually. Worth revisiting later: retry only on network-level errors, not on business errors like wrong password or email-not-confirmed, and without affecting the failed-attempt rate-limit counter. (Seen in R-18, point 3.)
+
+**Evidence added 2026-12-12 (Phase 8, T087).** Five Chrome runs of the auth specs, mostly with one worker, on the same machine: each run had 1 to 5 failures, and every failure that could be traced was `AuthRetryableFetchError` (status 0) from sign-in, sign-up or confirm, or one database statement timeout, never the same tests twice and each test passing in another run. A plain HTTPS check of supabase.com from the machine showed 30 of 30 answered, but slowly (average 1.5 s, worst 7 s). This is far more than the 1 in 30 seen on 2026-12-11 (R-18), so retrying network-level errors (this item) would also make the live tests steadier.
