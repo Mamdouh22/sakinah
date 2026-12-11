@@ -35,6 +35,22 @@ export function findViolations(text) {
   return out;
 }
 
+/** Folders that must always be part of the scan (US4, T077): the emails, which cannot use CSS variables, and the auth screens. */
+export const REQUIRED_DIRS = ["src/lib/email", "src/components/auth"];
+
+/** The files the check reads, as paths relative to `root` with forward slashes. Everything under `src/` except the theme files. */
+export function filesChecked(root) {
+  const themeFiles = new Set(["src/theme/theme.css", "src/theme/tokens.ts"]);
+  return walk(join(root, "src"))
+    .map((file) => relative(root, file).split(sep).join("/"))
+    .filter((rel) => !themeFiles.has(rel));
+}
+
+/** Required folders that have no checked file (a moved or emptied folder would otherwise pass silently). */
+export function uncoveredDirs(files) {
+  return REQUIRED_DIRS.filter((dir) => !files.some((f) => f.startsWith(`${dir}/`)));
+}
+
 function walk(dir, acc = []) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
@@ -47,14 +63,15 @@ function walk(dir, acc = []) {
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
   const root = fileURLToPath(new URL("..", import.meta.url));
-  const src = join(root, "src");
-  const themeFiles = new Set([join("src", "theme", "theme.css"), join("src", "theme", "tokens.ts")]);
+  const files = filesChecked(root);
   let failed = 0;
-  for (const file of walk(src)) {
-    const rel = relative(root, file);
-    if (themeFiles.has(rel)) continue;
-    for (const v of findViolations(readFileSync(file, "utf8"))) {
-      console.error(`${rel.split(sep).join("/")}:${v.line}  ${v.rule}: ${v.match}`);
+  for (const dir of uncoveredDirs(files)) {
+    console.error(`${dir}: no file was checked in this folder (it must always be covered).`);
+    failed++;
+  }
+  for (const rel of files) {
+    for (const v of findViolations(readFileSync(join(root, rel), "utf8"))) {
+      console.error(`${rel}:${v.line}  ${v.rule}: ${v.match}`);
       failed++;
     }
   }
@@ -62,5 +79,5 @@ if (isMain) {
     console.error(`\ncheck-tokens: ${failed} violation(s). Use a design token (see src/theme/theme.css).`);
     process.exit(1);
   }
-  console.log("check-tokens: no hard-coded colours or untokenised size values in src/");
+  console.log("check-tokens: no hard-coded colours or untokenised size values in src/ (including src/lib/email and src/components/auth)");
 }
