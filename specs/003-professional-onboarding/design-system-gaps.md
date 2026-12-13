@@ -1,6 +1,6 @@
 # Design-System Gaps for the Professional Onboarding Slice
 
-**Status**: Proposed. Waiting for the owner's decision. Numbering continues from slice 002 (G30 to G39). Approved values
+**Status**: G40 to G49 **approved by the owner on 2026-12-13**. Each approved value is still written into the theme file by the task that first needs it (T049, T061, T077, T100). Numbering continues from slice 002 (G30 to G39). Approved values
 go into the theme file before the component that depends on each is built (Constitution VII). `design/` and
 `design-system/` are frozen (CLAUDE.md) and are not edited.
 
