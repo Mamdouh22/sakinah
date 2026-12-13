@@ -3,14 +3,23 @@
  * Keys that could hold a secret are dropped, and anything shaped like an emailed link is replaced, so a password,
  * a token or a token URL cannot reach the output through this function.
  */
-const SECRET_KEY = /pass(word|wd)?|token|secret|authorization|cookie|api[-_]?key|hmac|credential|session[-_]?id|jwt/i;
+const SECRET_KEY = /pass(word|wd)?|token|secret|authorization|cookie|api[-_]?key|hmac|credential|session[-_]?id|jwt|document[-_]?id|storage[-_]?path|signed[-_]?url|^address$/i;
 const LINK_WITH_TOKEN = /\S*\/(?:confirm-email|reset-password)\?\S*token=\S*/gi;
 const BARE_TOKEN_PARAM = /([?&]token=)[^\s&"']+/gi;
+/** A stored document's path (`applications/<id>/<id>`), its page route, and any address of the storage service, signed or not (FR-012). */
+const DOCUMENT_PATH = /applications\/[0-9a-f-]{36}\/[0-9a-f-]{36}/gi;
+const DOCUMENT_ROUTE = /\/api\/documents\/[0-9a-f-]{36}/gi;
+const STORAGE_ADDRESS = /\S*\/storage\/v1\/\S*/gi;
 
 const REDACTED = "[REDACTED]";
 
 export function redactText(text: string): string {
-  return text.replace(LINK_WITH_TOKEN, REDACTED).replace(BARE_TOKEN_PARAM, `$1${REDACTED}`);
+  return text
+    .replace(LINK_WITH_TOKEN, REDACTED)
+    .replace(STORAGE_ADDRESS, REDACTED)
+    .replace(DOCUMENT_PATH, REDACTED)
+    .replace(DOCUMENT_ROUTE, REDACTED)
+    .replace(BARE_TOKEN_PARAM, `$1${REDACTED}`);
 }
 
 function safeValue(value: unknown, depth: number): unknown {

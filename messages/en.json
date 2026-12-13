@@ -430,7 +430,62 @@
     "title": "Application",
     "heading": "Your application is under review",
     "body": "We received your application and the Sakinah team is reviewing it. We will answer within one working day, and we will email you when a decision is made.",
-    "hint": "You do not need to do anything now. You can close this page and come back at any time."
+    "hint": "You do not need to do anything now. You can close this page and come back at any time.",
+    "received": "Application received: {date}",
+    "answerTime": "Usual answer time: one working day",
+    "notified": "We will email you at {email}",
+    "typeLine": "Application type: {type}",
+    "messageLabel": "Message from the review team",
+    "reasonLabel": "Reason",
+    "needsInfo": {
+      "heading": "We need a little more information",
+      "body": "We reviewed your application and some details or documents need to be updated. Please update the application and the review will continue.",
+      "action": "Update application"
+    },
+    "rejected": {
+      "heading": "We could not approve your application",
+      "body": "After the review we could not approve this application at this time. You can read the reason below and apply again with corrected details.",
+      "action": "Apply again"
+    },
+    "documents": {
+      "title": "Your documents",
+      "identity": "Identity document",
+      "certificateN": "Certificate {number}",
+      "open": "Open",
+      "openHint": "opens in a new tab",
+      "replaced": "Replaced",
+      "remove": "Remove",
+      "keep": "Keep",
+      "willRemove": "Will be removed",
+      "types": {
+        "image/jpeg": "Image (JPG)",
+        "image/png": "Image (PNG)",
+        "application/pdf": "PDF"
+      },
+      "units": {
+        "kb": "KB",
+        "mb": "MB"
+      }
+    },
+    "update": {
+      "title": "Update your application",
+      "intro": "You can change your name, your application details and your documents. Your email address and mobile number cannot be changed here.",
+      "detailsTitle": "Name and application details",
+      "currentDocuments": "Current documents",
+      "newDocuments": "Add or replace documents",
+      "identityHint": "Optional. Choose a file only if you want to replace the current identity document. JPG, PNG or PDF, up to 4 MB.",
+      "certificatesLabel": "Add certificates",
+      "submit": "Send updated application",
+      "back": "Back to your application"
+    },
+    "reapply": {
+      "title": "Apply again",
+      "intro": "Your account details are kept, so you do not need to enter them again. Tell us about your practice and attach your documents.",
+      "submit": "Submit new application",
+      "back": "Back to your application"
+    },
+    "notEditable": "This application cannot be changed now.",
+    "notEditableAction": "Back to your application"
   },
   "email": {
     "confirm": {

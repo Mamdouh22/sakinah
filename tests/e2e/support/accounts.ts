@@ -1,4 +1,4 @@
-import { randomBytes, randomInt } from "node:crypto";
+import { randomBytes, randomInt, randomUUID } from "node:crypto";
 import { resolve } from "node:path";
 import { createClient } from "@supabase/supabase-js";
 import postgres from "postgres";
@@ -145,11 +145,23 @@ export async function createTestAccount(
   return full;
 }
 
+/** Removes the review decisions an account made or received, so its profile can be deleted (a decision restricts its admin's profile). */
+async function removeDecisionsOf(accountId: string): Promise<void> {
+  const sql = database();
+  try {
+    await sql`delete from public.review_decisions where decided_by = ${accountId}
+      or application_id in (select id from public.professional_applications where account_id = ${accountId})`;
+  } finally {
+    await sql.end({ timeout: 5 });
+  }
+}
+
 /** Deletes one test account. Deleting the auth user removes the profile, tokens and sessions by cascade. */
 export async function deleteTestAccount(account: Pick<TestAccount, "id" | "email">): Promise<void> {
   if (!account.email.startsWith(TEST_PREFIX) || !account.email.endsWith(TEST_DOMAIN)) {
     throw new Error("Refusing to delete an account that is not a test account.");
   }
+  await removeDecisionsOf(account.id);
   await adminApi().auth.admin.deleteUser(account.id);
   const index = created.findIndex((a) => a.id === account.id);
   if (index >= 0) created.splice(index, 1);
@@ -168,6 +180,9 @@ export async function deleteAllTestAccounts(): Promise<number> {
   if (!authEnvIsComplete()) return 0;
   const sql = database();
   try {
+    // A decision keeps its admin's profile in place (restrict), so the test decisions go first.
+    await sql`delete from public.review_decisions where decided_by in (select id from public.profiles where email like ${`${TEST_PREFIX}%${TEST_DOMAIN}`})
+      or application_id in (select a.id from public.professional_applications a join public.profiles p on p.id = a.account_id where p.email like ${`${TEST_PREFIX}%${TEST_DOMAIN}`})`;
     const rows = await sql<{ id: string }[]>`
       delete from auth.users
       where email like ${`${TEST_PREFIX}%${TEST_DOMAIN}`}
@@ -306,4 +321,50 @@ export async function applicationStateByEmail(email: string): Promise<Applicatio
   } finally {
     await sql.end({ timeout: 5 });
   }
+}
+
+/** The smallest real picture (the server reads the bytes, not the name), used for seeded identity documents. */
+const SEED_JPG = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(300, 7)]);
+
+export type SeededApplication = { applicationId: string; identityId: string; certificateIds: string[] };
+
+/**
+ * Writes one application for a test account straight into the database, the way the admin screens will later (Stage 5),
+ * so the applicant side can be tested alone. The identity document and any certificates get a real stored file, so
+ * `/api/documents/<id>` can answer. `message` becomes the admin's decision text for needs_info and rejected. Test accounts only.
+ */
+export async function seedApplication(
+  account: Pick<TestAccount, "id" | "email">,
+  options: { status: "awaiting_email" | "under_review" | "needs_info" | "rejected"; message?: string; certificates?: number },
+): Promise<SeededApplication> {
+  if (!authEnvIsComplete()) throw new Error(authSkipReason());
+  if (!account.email.startsWith(TEST_PREFIX) || !account.email.endsWith(TEST_DOMAIN)) throw new Error("Refusing to seed an application for an account that is not a test account.");
+  const applicationId = randomUUID();
+  const identityId = randomUUID();
+  const certificateIds = Array.from({ length: options.certificates ?? 1 }, () => randomUUID());
+  const sql = database();
+  try {
+    const reviewable = options.status === "awaiting_email" ? null : new Date();
+    await sql`insert into public.professional_applications (id, account_id, professional_type, status, current_version, reviewable_at)
+      values (${applicationId}, ${account.id}, 'therapist', ${options.status}, 1, ${reviewable})`;
+    await sql`insert into public.application_versions (application_id, version_no, full_name, years_of_experience, specialty_codes, licence_number, terms_accepted_at, submitted_at)
+      values (${applicationId}, 1, 'Mona Ali', 7, ${["individual_therapy", "trauma_ptsd"]}, 'PSY-12345', now(), now())`;
+    const files = [{ id: identityId, kind: "identity" }, ...certificateIds.map((id) => ({ id, kind: "certificate" }))];
+    for (const file of files) {
+      const path = `applications/${applicationId}/${file.id}`;
+      const { error } = await adminApi().storage.from("application-documents").upload(path, SEED_JPG, { contentType: "image/jpeg", upsert: false });
+      if (error) throw new Error(`Could not store a test document (${error.message}).`);
+      await sql`insert into public.application_documents (id, application_id, kind, storage_path, content_type, size_bytes, added_in_version)
+        values (${file.id}, ${applicationId}, ${file.kind}::document_kind, ${path}, 'image/jpeg', ${SEED_JPG.length}, 1)`;
+    }
+    if (options.message && (options.status === "needs_info" || options.status === "rejected")) {
+      // A decision needs an admin who decided it. The admin account is a test account too and is removed with the others.
+      const admin = await createTestAccount("admin", { fullName: "Review Admin" });
+      await sql`insert into public.review_decisions (application_id, version_no, decision, reason, identity_check, decided_by, decided_at)
+        values (${applicationId}, 1, ${options.status === "rejected" ? "reject" : "needs_info"}::review_decision, ${options.message}, true, ${admin.id}, now())`;
+    }
+  } finally {
+    await sql.end({ timeout: 5 });
+  }
+  return { applicationId, identityId, certificateIds };
 }

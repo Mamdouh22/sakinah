@@ -7,6 +7,10 @@ import { adminClient } from "@/lib/auth/supabase";
 import { db } from "@/lib/db/client";
 import { getEnv } from "@/lib/env";
 import type { ApplyDeps } from "./apply";
+import { findDocumentForServing } from "./applications-repo";
+import type { ReapplyDeps } from "./reapply";
+import type { ResubmitDeps } from "./resubmit";
+import type { ServeDeps } from "./serve-document";
 import { createSupabaseDocumentStorage } from "./storage";
 import type { UploadDeps } from "./uploads";
 
@@ -33,6 +37,33 @@ export async function uploadDeps(): Promise<UploadDeps> {
   return {
     db: db(),
     storage: createSupabaseDocumentStorage(adminClient()),
+    hmacSecret: getEnv().RATE_LIMIT_HMAC_SECRET,
+    now,
+    originAddress: await requestOrigin(),
+    account: account ? { id: account.id, role: account.role } : null,
+  };
+}
+
+export async function documentDeps(): Promise<ServeDeps> {
+  const account = await getCurrentAccount();
+  const database = db();
+  return {
+    account: account ? { id: account.id, role: account.role } : null,
+    findDocument: (documentId) => findDocumentForServing(database, documentId),
+    storage: createSupabaseDocumentStorage(adminClient()),
+  };
+}
+
+export async function resubmitDeps(): Promise<ResubmitDeps> {
+  // The account comes from the session on the server, never from the request.
+  const account = await getCurrentAccount();
+  return { db: db(), now, account: account ? { id: account.id, role: account.role } : null };
+}
+
+export async function reapplyDeps(): Promise<ReapplyDeps> {
+  const account = await getCurrentAccount();
+  return {
+    db: db(),
     hmacSecret: getEnv().RATE_LIMIT_HMAC_SECRET,
     now,
     originAddress: await requestOrigin(),

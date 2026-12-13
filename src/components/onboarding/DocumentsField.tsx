@@ -21,6 +21,11 @@ type Props = {
   identityError?: string;
   certificatesError?: string;
   disabled?: boolean;
+  /** The update form: replaces the identity hint (the file is optional there) and the certificates heading. */
+  identityHint?: string;
+  certificatesLabel?: string;
+  /** How many more certificates may be added (default: the most there can be). The update form passes what is left. */
+  certificateSlots?: number;
 };
 
 const ACCEPT = "image/jpeg,image/png,application/pdf";
@@ -31,7 +36,7 @@ const ACCEPT = "image/jpeg,image/png,application/pdf";
  * sends bytes), and the form keeps only the upload ids. The browser never talks to Supabase. The name is shown only
  * here, while choosing: the server never stores or returns it.
  */
-export function DocumentsField({ applicationId, onChange, identityError, certificatesError, disabled = false }: Props) {
+export function DocumentsField({ applicationId, onChange, identityError, certificatesError, disabled = false, identityHint, certificatesLabel, certificateSlots = CERTIFICATES_MAX }: Props) {
   const tr = useTranslations();
   const [identity, setIdentity] = useState<Item | null>(null);
   const [certificates, setCertificates] = useState<Item[]>([]);
@@ -96,7 +101,7 @@ export function DocumentsField({ applicationId, onChange, identityError, certifi
     <div className="flex flex-col gap-5" data-testid="documents-field">
       <Group
         label={tr("apply.documents.identity")}
-        hint={tr("apply.documents.identityHint")}
+        hint={identityHint ?? tr("apply.documents.identityHint")}
         error={identityError}
         items={identity ? [identity] : []}
         kind="identity"
@@ -108,12 +113,12 @@ export function DocumentsField({ applicationId, onChange, identityError, certifi
         rowLabel={() => tr("apply.documents.identity")}
       />
       <Group
-        label={tr("apply.documents.certificates")}
+        label={certificatesLabel ?? tr("apply.documents.certificates")}
         hint={tr("apply.documents.certificatesHint")}
         error={certificatesError}
         items={certificates}
         kind="certificate"
-        canAdd={certificates.length < CERTIFICATES_MAX}
+        canAdd={certificates.length < certificateSlots}
         disabled={disabled}
         onPick={choose}
         onRemove={remove}

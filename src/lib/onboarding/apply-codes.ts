@@ -11,5 +11,5 @@ export type ApplyFieldCode = FieldCode;
 
 /** The translation key for any code the apply form or the upload route can show. Validation codes live in `validation`. */
 export function applyCodeKey(code: string): string {
-  return code.startsWith("auth.") || code.startsWith("apply.") ? code : `validation.${code}`;
+  return code.startsWith("auth.") || code.startsWith("apply.") || code.startsWith("application.") ? code : `validation.${code}`;
 }

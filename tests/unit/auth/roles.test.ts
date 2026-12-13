@@ -138,7 +138,9 @@ describe("nothing under src/ can create an admin (R-10)", () => {
       .filter(
         (f) =>
           /\brole\s*[:=]\s*["'`]admin["'`]/.test(f.text) ||
-          /\.set\(\s*\{[^}]*role\s*:/.test(f.text) ||
+          // Slice 003 Stage 4: the one file that moves an existing account between roles (reapply, and later approve and reject)
+          // may use .set({ role: ... }). The value allowed there is held by the test above, and the function by roles-written-once.
+          (f.path !== "src/lib/onboarding/applications-repo.ts" && /\.set\(\s*\{[^}]*role\s*:/.test(f.text)) ||
           /set\s+role\s*=/i.test(f.text) ||
           /'admin'::account_role/i.test(f.text) ||
           /values\([^)]*["']admin["']/.test(f.text),
