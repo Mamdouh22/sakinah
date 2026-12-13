@@ -1,6 +1,7 @@
 # Sakinah (سكينة) — Product Brief
 
 > Input for Spec Kit. This describes **what** the product is and the rules it must follow. It deliberately says nothing about the tech stack; that is decided later in `/speckit.plan`.
+> **Updated 13 December 2026 (professional onboarding decisions, from `specs/003-professional-onboarding/spec.md`):** the **licence number is optional** at application, and the **verification badge** is shown only when a licence number was entered and the admin ticked the licence check; the admin may approve without it, with no badge. The **professional role is granted only at admin approval**; before that the account has an **applicant** status, and after a rejection it is **kept** as `rejected`. The professional application is a **separate form** from client sign-up. A **provisional specialties list** is added (section 6). Review time stays **one working day**. Sections 2, 3, 4.5, 6, 7, 8 and 12 (item 6) reflect this.
 > **Updated 22 November 2026:** the MVP is now bilingual (English and Arabic) and all copy is gender-neutral. Sections 1, 3, 6, 8, 10, 12, 13 and 14 reflect this. The design files and Design System still show the older Arabic-only, feminine-form version; section 10 lists what must change.
 > **Updated 3 December 2026 (final answers round):** questions 3, 6, 7, 8, 11, 12, 13, 15 and 12a are now answered. Three consequences worth reading before building: the **session link is per session, not per professional** (section 6), **professionals set two prices** (individual and couple), and **the professional's gender is public and filterable**. Sakinah is **not yet a registered company**, which blocks issuing invoices — see `commission.md`.
 > **Updated 3 December 2026 (earlier):** cancellation, refunds, the receipt-review deadline and short-notice booking are decided — see section 7. **Client gender is no longer collected at all** (question 14 closed): it had no stated purpose, and sensitive personal data with no purpose should not be stored. Professional approval is wholly owned by the internal Sakinah team (question 6 closed). Questions 1, 2, 5, 6, 10 and 14 are closed; 3, 7, 8 and 12 have proposed defaults awaiting a yes; only 9, 13 and 15 remain genuinely open.
@@ -27,7 +28,7 @@ Sakinah is a bilingual (English and Arabic) web app, with right-to-left layout i
 |---|---|---|
 | Guest client | Browses therapists, books and pays, tracks the booking by code | No account needed. Email and phone are required on every booking. |
 | Signed-in client | Same, plus favorites, booking history, reviews, saved details | Yes (email or phone + password) |
-| Professional (therapist or psychiatrist) | Profile, availability, days off, bookings and receipts, clients, notes, referral links, billing, settings | Yes, after internal approval |
+| Professional (therapist or psychiatrist) | Profile, availability, days off, bookings and receipts, clients, notes, referral links, billing, settings | Yes. Applies through a separate professional application form; the account is an applicant until internal approval grants the professional role |
 | Internal reviewer | Approves, rejects, or asks for more info on therapist applications | Internal tool, not visible to others |
 
 ## 3. MVP scope
@@ -38,7 +39,7 @@ Sakinah is a bilingual (English and Arabic) web app, with right-to-left layout i
 3. Manual payment with receipt upload, therapist review, confirmation, rejection, expiry, cancellation.
 4. Booking status pages for each state, for guests and signed-in clients. Guests look up a booking by code plus email or phone.
 5. Client account: profile, settings, change password, delete account, favorites, history, review after a session.
-6. Therapist onboarding: sign up with ID and licence documents, internal review, approved / needs info / rejected states.
+6. Therapist onboarding: separate application form with ID document, optional licence number and optional certificates, internal review, approved / needs info / rejected states.
 7. Therapist workspace: bookings and receipts, calendar, availability, days off and blocks, share availability, professional profile, clients list, client file (sessions, private notes, treatment plan), referral links, settings and policies.
 8. Reminder and confirmation emails.
 
@@ -69,7 +70,7 @@ Enter a booking code (`TH-` plus 5 characters) and either the email or phone use
 Client can cancel a booking from its status page, with the therapist's policy shown first. A cancelled booking reopens the slot. Refund rules come from the therapist's policy text. See open questions.
 
 ### 4.5 Therapist onboarding
-Sign up (name, email, mobile, specialties, years of experience, licence number, ID photo, optional certificates) → "under review" page → internal reviewer opens the application, ticks identity and licence checks, then **approves**, **asks for more info**, or **rejects** → therapist sees the matching status page and gets an email. Approved therapists appear in the directory.
+Apply through the **separate professional application form**, not the client sign-up (an applicant never has the client role, and an existing client account cannot convert): name, email, mobile, specialties chosen from the fixed list in section 6, years of experience, ID photo, **optional licence number**, optional certificates. The application becomes reviewable **only after the applicant confirms their email**; an application whose email is never confirmed is removed with its documents by the 7-day cleanup in section 7. → "under review" page (answer within one working day) → internal reviewer opens the application, ticks the identity check, and the licence check where a licence number was entered, then **approves**, **asks for more info**, or **rejects** → therapist sees the matching status page and gets an email. The reviewer may approve without ticking the licence check; the professional is then approved **without** the verification badge. The badge is shown only when a licence number was entered and the licence check was ticked at approval. Adding the badge later is a separate admin action that is not built yet. The professional role is granted **only at approval**; a rejected account is kept (see section 6). Approved therapists appear in the directory.
 
 ### 4.6 Therapist daily work
 - **Bookings and receipts:** filter by status, open a receipt, confirm or reject with a reason.
@@ -99,7 +100,29 @@ Sign up (name, email, mobile, specialties, years of experience, licence number, 
 
 What this means for the build. The directory filter, the application review checklist, the public profile heading and every string that names the professional must read the role instead of hard-coding «أخصائي». No copy a psychiatrist will later read should say "therapist". Clients will need to filter by role once psychiatrists exist, because someone seeking medication needs a doctor while someone seeking talk therapy needs a therapist, so build that filter now even while it offers one option. Admission is also per role: an applicant picks a role and the reviewer checks the licence type that role requires.
 
-**Professional**: id, **role (`therapist` | `psychiatrist`, required)**, **gender (optional, public)**, **price_individual and price_couple**, **accepts_short_notice (default off)**, display name, handle (`@handle`, 3–30 Latin letters/digits/`._-`), bio (20–600 chars), specialties, years of experience, licence number (e.g. `PSY-12345`), verified flag, approval status, price, hold hours, payment details, session link, policy text, career items, rating summary.
+**Professional**: id, **role (`therapist` | `psychiatrist`, required)**, **gender (optional, public)**, **price_individual and price_couple**, **accepts_short_notice (default off)**, display name, handle (`@handle`, 3–30 Latin letters/digits/`._-`), bio (20–600 chars), specialties, years of experience, licence number (e.g. `PSY-12345`, **optional**), **account status** (see below), verification badge (derived, not stored; see below), approval status, price, hold hours, payment details, session link, policy text, career items, rating summary.
+
+**Professional account status and verification badge** [Decided 13 December 2026]:
+- Applying as a professional creates an account with the status **`applicant`**. It is neither the client role nor yet the professional role. The applicant signs in and sees an "application under review" page (or the matching needs-info or rejected page), never an error or a blank page, and can open nothing else.
+- On approval the status becomes **`professional`**. The professional role is granted only by server code at approval, never at sign-up and never by a public form.
+- On rejection the status becomes **`rejected`** and the account is **kept**, not deleted. This is what lets a rejected applicant re-apply freely and lets the reviewer see how many times they were rejected before (section 12, item 6).
+- This adds a fourth account status beside the three roles (client, professional, admin) of `specs/002-accounts-sign-in`; that spec's role list, sign-in landing logic and access guards need a follow-up amendment.
+- **Verification badge:** shown next to an approved professional's name only if a licence number was entered and the admin ticked the licence check during approval. It is worked out from current state, not stored. It is removed if the account is later suspended or the licence is revoked. The admin may approve without verifying the licence, and the professional then has no badge. Adding the badge later is a separate admin action (not built yet).
+
+**Specialties** [PROVISIONAL — needs content-owner review before launch]. A fixed, Sakinah-owned, bilingual list. Applicants choose from it and cannot add their own.
+
+| English | Arabic |
+|---|---|
+| Individual therapy | علاج نفسي فردي |
+| Couples therapy | علاج نفسي للأزواج |
+| Family therapy | علاج أسري |
+| Child & adolescent therapy | علاج نفسي للأطفال والمراهقين |
+| Addiction treatment | علاج الإدمان |
+| Trauma & PTSD | علاج الصدمات |
+| Anxiety & depression | القلق والاكتئاب |
+| Career & life coaching | التدريب الحياتي والمهني |
+
+"Psychiatric consultation" was considered and intentionally left out for now: only therapists can register at this stage, not psychiatrists.
 
 **Client**: id, name, mobile, email, password (accounts only), preferred language, favorites, notification preferences.
 - **No gender field.** It was considered and dropped: there was no context in the product that used it, and collecting sensitive personal data without a purpose creates a consent obligation and a retention liability for nothing. If a use for it ever appears, it comes back with a written purpose first, not the other way round.
@@ -122,7 +145,7 @@ What this means for the build. The directory filter, the application review chec
 
 **Referral link**: therapist, campaign name (3–60 chars), target (profile page or list of open slots), optional expiry (none, 1 week, 30 days, 90 days).
 
-**Therapist application**: documents (ID, licence, optional certificates), reviewer checks, decision, reason or requested info.
+**Therapist application**: documents (ID, optional certificates), optional licence number, reviewer checks (identity, and licence where a number was entered), decision, reason or requested info. Reviewable only after the applicant's email is confirmed.
 
 ## 7. Business rules
 
@@ -188,6 +211,7 @@ Sakinah never holds the money, so a refund is always the professional transferri
 ### Accounts and security
 - Passwords: at least 8 characters with letters and digits. **Sign up requires both email and Egyptian mobile number. Login is mobile + password or email + password. No SMS or WhatsApp codes in the MVP.** Email is always on file, so verification, password reset and every confirmation go to the email. The mobile number is a second login identifier and a contact detail, not verified. Facebook/Google login is later. [Decided]
 - An account whose email has not been confirmed is deleted automatically 7 days after it was created, by a daily scheduled job. This frees the email and mobile number, so no one can hold another person's details by signing up and never confirming. A confirmed account is never affected. [Decided 10 December 2026]
+- A **professional application** uses its own form, separate from client sign-up. It creates an account with the `applicant` status; the professional role is granted only by server code at admin approval (section 6). The application becomes reviewable only after the applicant confirms their email, and the daily 7-day cleanup above also removes the application and its stored documents for an unconfirmed account. [Decided 13 December 2026]
 - **Sign-in, session and link rules** [Decided 10 December 2026; same wording as `specs/002-accounts-sign-in/spec.md`]:
   - A confirmation link MUST work once, expire after 24 hours, and be replaced by any newer one.
   - A person whose email is unconfirmed MUST NOT be able to sign in. They MUST be told why and offered a resend.
@@ -209,7 +233,7 @@ The prototype keeps every rule in one place (`prototype-reference/sakina-store.j
 - **Password:** 8 or more characters, letters and digits. Arabic-Indic (٠-٩) and Eastern Arabic-Indic (۰-۹) digits in a password MUST be converted to Western digits (0-9) when the password is set (sign-up, reset), compared with its confirmation, and checked at sign-in, so the same password works from any keyboard. The "at least one digit" rule counts the converted digits. Nothing else in the password is changed (no trimming, no case change).
 - **Booking code:** `TH-` plus 5 letters or digits.
 - **Receipt file:** JPG, PNG or PDF, at most 5 MB.
-- **Licence number:** 2–5 letters, optional dash, 3–8 digits (e.g. `PSY-12345`).
+- **Licence number:** optional at application. When entered: 2–5 letters, optional dash, 3–8 digits (e.g. `PSY-12345`).
 - **Session link:** must start with `https://`.
 - **Price:** whole number, 50–5000. **Hold hours:** whole number, 1–72.
 - **Text fields:** each has a minimum and maximum length, shown in the message.
@@ -245,7 +269,7 @@ Email only. [Assumed — confirm exact triggers]
 3. ~~**Session link**~~ **Decided — one link per session, entered by the professional.** Not a fixed room on their profile. The professional pastes a link for each booking, so one session can run on Zoom and another on Google Meet depending on what the client has. No video-provider integration: it is a plain URL field, validated as `https://`. See section 6 for where it lives and section 7 for when it must be set.
 4. **Commission:** does Sakinah take a fee? refere to @commission.md file 
 5. ~~**Receipt check**~~ **Decided** — manual review only in the MVP, no automatic amount or date matching. Disputes are arbitrated by the internal team against the snapshotted policy text. (Automatic checks are a later improvement; they need the transfer reference, which the current screens do not collect.)
-6. ~~**Professional approval**~~ **Decided** — wholly owned by the internal Sakinah team. No self-service approval, no automated licence checking, no delegation to anyone outside the team. The stated target is **one working day**, shown on the "under review" screen. A rejected applicant may **re-apply freely, with no cooldown and no limit** — a rejection is usually a bad licence scan, not an unsuitable person. The reviewer screen should show how many times an applicant has been rejected before, so a pattern of resubmitting the same bad documents is visible.
+6. ~~**Professional approval**~~ **Decided** — wholly owned by the internal Sakinah team. No self-service approval, no automated licence checking, no delegation to anyone outside the team. The stated target is **one working day**, shown on the "under review" screen. A rejected applicant may **re-apply freely, with no cooldown and no limit** — a rejection is usually a bad licence scan, not an unsuitable person. The reviewer screen should show how many times an applicant has been rejected before, so a pattern of resubmitting the same bad documents is visible. The rejected account is **kept**, with status `rejected`, so the applicant can re-apply and the count can be shown. [Updated 13 December 2026]
 7. ~~**Ratings**~~ **Decided** — one review per completed session. A returning client reviews again each time, never without a session behind it. No review reporting in the MVP; the professional can hide any review from their public page.
 8. ~~**Notes sharing**~~ **Decided — read only.** No reply channel.
 9. **Data and privacy:** retention of receipts, ID documents and notes; deletion after account deletion; legal consent wording for Egyptian data-protection law.

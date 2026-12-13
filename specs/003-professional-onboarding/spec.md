@@ -26,7 +26,7 @@
 
 - Q: How does an applicant account fit the account roles? → A: Applying creates the account directly with an **applicant** status, which is neither the client role nor yet the professional role. While the status is applicant, signing in shows an **"application under review" page**, never an error or a blank page. On approval the status becomes **professional**. On rejection the status becomes **rejected** and the account is kept (see Assumptions). This **adds a fourth account status to slice 002's three roles**; slice 002 needs a follow-up amendment (see Dependencies and follow-ups).
 - Q: May the admin approve when a licence number was entered but not verified? → A: **Yes.** The admin can approve normally without ticking the licence check. The professional is approved **without** the verification badge. The badge can be added only by a separate, later admin action that re-reviews and ticks the licence check; that action is out of scope here and is a follow-up, not a blocker.
-- Q: Are specialties a fixed list or free text? → A: A **fixed, Sakinah-owned, bilingual list**, nine entries, **provisional** and subject to change by the content owner before launch (see the list under Requirements). Applicants cannot add their own.
+- Q: Are specialties a fixed list or free text? → A: A **fixed, Sakinah-owned, bilingual list**, eight entries, **provisional** and subject to change by the content owner before launch (see the list under Requirements). Applicants cannot add their own.
 - Q: What does the application cover? → A: **Only `brief.md` section 4.5 details**: identity and basic information, optional licence number, required documents, and specialties chosen from the list. Bio, public handle, pricing and policies are **out of scope** and move to the post-approval workspace slice.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -221,8 +221,7 @@ Every screen in this slice (application form, application status pages, admin ap
   | 5 | Addiction treatment | علاج الإدمان |
   | 6 | Trauma & PTSD | علاج الصدمات |
   | 7 | Anxiety & depression | القلق والاكتئاب |
-  | 8 | Psychiatric consultation | استشارة نفسية (طبيب نفسي) |
-  | 9 | Career & life coaching | التدريب الحياتي والمهني |
+  | 8 | Career & life coaching | التدريب الحياتي والمهني |
 
 - **FR-003**: The professional type field MUST be present and MUST offer **therapist** only. The server MUST refuse any other value.
 - **FR-004**: The professional role MUST be granted **only by server code, only at the moment an admin approves the application**, in the same step that stores the approval. No public form, field, hidden field, query value or request header MUST be able to set or change any account's role or status.
@@ -324,7 +323,7 @@ Every screen in this slice (application form, application status pages, admin ap
 - **SC-011**: In testing, 100% of approvals with a licence number and a ticked licence check show the badge; 0 approvals with no licence number or an unticked check show it; 100% of professionals who are suspended or have the licence revoked stop showing it from the next request.
 - **SC-012**: In testing, 0 applications whose email is unconfirmed are listed to the admin, and 0 of their documents remain in storage after the 7-day cleanup.
 - **SC-013**: In testing, 100% of sign-ins by an applicant at every stage (under review, needs more information, rejected) show the matching status page, with 0 errors and 0 blank pages.
-- **SC-014**: In testing, 100% of applications offer only the nine listed specialties, and 0 accept a typed one.
+- **SC-014**: In testing, 100% of applications offer only the eight listed specialties, and 0 accept a typed one.
 
 ## Assumptions
 
@@ -366,7 +365,6 @@ Decided items are in **Clarifications** and are not repeated. The previous quest
 | 7 | One admin or several | No |
 | 8 | Acceptance of professional and commission terms | No |
 | 9 | The approved page and the plan explanation | No |
-| 10 | "Psychiatric consultation" on the list while only therapists register | No |
 
 **Q1. Who suspends a professional or revokes a licence, and what do they lose?**
 Your decision removes the badge in both cases but nothing in the rules says how those states are set, or what a suspended professional can still open. This touches Constitution IV: a confirmed client session is never cancelled for a professional's status.
@@ -403,7 +401,3 @@ The design has one tick for the professional terms and a statement that the data
 **Q9. Does the approved page explain the pricing plans?**
 `commission.md` section 6 says the approval screen explains both plans.
 *Recommended:* in this slice the approved page confirms approval and opens the workspace; slice 4b adds the plan text. *Reason:* the plan text states prices and rates, which are billing rules owned by 4b, and approval must not wait on them.
-
-**Q10. Should "Psychiatric consultation / استشارة نفسية (طبيب نفسي)" be selectable while only therapists can register?**
-The list you gave includes it. `brief.md` section 6 says a therapist cannot prescribe and psychiatrist registration is closed, so a therapist choosing it could suggest a medical service they do not offer. The list is provisional, so this is for the content owner.
-*Recommended:* keep the entry in the list but show it only to the psychiatrist professional type, which is closed for now, so no therapist sees it at launch. *Reason:* it removes a possible misleading claim without deleting an entry the owner chose, and adding psychiatrists later then needs no list change. If the owner prefers to keep it visible to therapists, only the list rule changes.

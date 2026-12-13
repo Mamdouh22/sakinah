@@ -135,7 +135,7 @@ The Egyptian number `01151116980` becomes `201151116980` in a `wa.me` link: coun
 
 This distinction prevents a bottleneck that has no safety value.
 
-The internal team approves the **person**: identity, licence, credentials. That is the gate that protects clients and it stays exactly as it is in `admin-applications-web`.
+The internal team approves the **person**: identity, and the licence where one was entered. A professional approved without a verified licence has no verification badge; approval does not depend on it. That is the gate that protects clients and it stays exactly as it is in `admin-applications-web`.
 
 Nobody approves the **plan**. Which pricing a professional chooses is their own commercial decision, and there is no sensible reason to refuse someone who wants to pay 999 EGP a month.
 
