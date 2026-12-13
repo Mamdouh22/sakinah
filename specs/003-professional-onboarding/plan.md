@@ -21,10 +21,11 @@ added** (see "Dependencies" below). The approach, in six choices, each explained
    takes effect on the next request (FR-021) with no new lookup.
 2. **The professional role is written in exactly one function**, `approveApplication`, inside the same transaction that
    stores the decision (R-02). A source-scanning test fails if any other file writes it.
-3. **Files go from the browser straight to private storage through one-time signed upload addresses**, then the server
-   checks every file by its real content before the application is saved (R-04). This is needed because the hosting
-   platform rejects request bodies over 4.5 MB and the files may be 5 MB. It narrows research R-01 of slice 002
-   ("the browser never talks to Supabase") and **needs the owner's approval** (Finding 1).
+3. **Files go through our own server, one file per request, at most 4 MB each** (owner decision 2026-12-13, R-04). The
+   upload route checks the file by its real content at once and keeps it in private storage as a "pending upload"; the
+   application form then refers to the pending uploads by id. The limit is 4 MB because the hosting platform rejects
+   request bodies over 4.5 MB. **The browser never calls Supabase**; slice 002's rule is unchanged (no direct-to-storage
+   approach).
 4. **Documents are served by a redirect to a 60-second signed address**, issued only after a server check that the
    requester is the owner or an admin (R-05).
 5. **The 7-day cleanup of unconfirmed accounts is extended to stored files** through an outbox table and a small
@@ -48,7 +49,7 @@ bucket, and the Supabase `pg_net` extension (to let `pg_cron` call the protected
 [owner-setup.md](owner-setup.md) and need approval.
 
 **Storage**: PostgreSQL on Supabase through Drizzle. New tables: `professional_applications`, `application_versions`,
-`application_documents`, `review_decisions`, `professional_accounts`, `upload_slots`, `notification_records`,
+`application_documents`, `review_decisions`, `professional_accounts`, `pending_uploads`, `notification_records`,
 `storage_deletions` ([data-model.md](data-model.md)). Supabase Storage: one private bucket `application-documents`.
 
 **Testing**: Vitest for rules and repositories (pure modules plus PGlite for the SQL that guards the rules); Playwright
@@ -69,7 +70,7 @@ from translation files. Colours only from tokens. Authorisation in server code f
 database row rules. Money: none is stored. Times in UTC, shown in `Africa/Cairo`. No horizontal scroll at 360/768/1280.
 
 **Scale/Scope**: MVP volume (tens to hundreds of applications, one admin). 4 public/applicant screens, 2 admin screens,
-4 emails, 8 tables, 2 route handlers.
+4 emails, 8 tables, 3 route handlers (upload, document link, storage purge).
 
 ## Constitution Check
 
@@ -81,15 +82,15 @@ database row rules. Money: none is stored. Times in UTC, shown in `Africa/Cairo`
 | II. Responsive | Every new screen has its 360/768/1280 layout defined in [design-system-gaps.md](design-system-gaps.md) before it is built, and a Chromium test at the three widths in both directions. The admin list becomes stacked cards at 360. |
 | III. Money, time, ledger | No money. All timestamps `timestamptz` (UTC), shown in `Africa/Cairo` through the existing `src/lib/time.ts`. |
 | IV. Confirmed sessions protected | Not touched. Suspension is only a stored state that removes the badge; what a suspended professional loses is left to a later slice (spec Open Question 1). |
-| V. Private, server-authorised | Documents live in a private bucket with no public address; every read goes through `authoriseDocumentAccess` (owner or admin) in server code, then a 60-second link. No database row rules are relied on (row security stays on with no policies, as in slice 002). The Supabase keys stay on the server. The one narrowing of "browser never talks to Supabase" is one-time upload addresses (R-04, needs owner approval). |
+| V. Private, server-authorised | Documents live in a private bucket with no public address; every read goes through `authoriseDocumentAccess` (owner or admin) in server code, then a 60-second link. No database row rules are relied on (row security stays on with no policies, as in slice 002). The Supabase keys stay on the server. The browser never talks to Supabase: files are uploaded to our own route, which stores them (R-04, owner decision 2026-12-13). |
 | VI. One validation module | New rules (licence number, years of experience, specialties, professional type, reason, file kind, size and content, certificate count) are added to `src/lib/validation` with both-language messages. No form defines its own rule. |
 | VII. Design-system only | New patterns (multi-select of a fixed list, a multi-file list, status panels, the review checklist, the document viewer) are listed in [design-system-gaps.md](design-system-gaps.md) for owner approval before the components are built. |
 | VIII. Accessible | Labelled fields, 44px targets, visible focus, announced file name, size and error, `aria-live` results, axe checks in the e2e tests. |
 | IX. Business rules tested | Every FR-036 rule has a Vitest test that needs no UI (see "Test map" below); the e2e tests cover only the flows. |
 | X. Rules change at the source | `brief.md` and `commission.md` already carry the 13 December decisions. Three small rule additions this plan needs are listed under "Follow-ups for the owner" so the owner records them in `brief.md` first; a test (like slice 002's `rules-in-brief`) fails if the code and the brief drift apart. |
 
-**Gate result**: pass, with one item that needs the owner's approval before it is built (Finding 1, the upload path) and
-one that needs a platform switch (Finding 2, `pg_net`). Neither blocks the first stage.
+**Gate result**: pass. Finding 1 (upload path) was decided by the owner on 2026-12-13: 4 MB, through our server. Finding 2
+(`pg_net` and the deletion queue) was approved the same day; the `pg_net` switch itself is an owner step in Stage 7.
 
 **Re-check after design (data model, contracts, research)**: still passes. The design added no colour outside tokens, no
 copy outside translation files, no authorisation outside server code, no new package.
@@ -109,7 +110,7 @@ specs/003-professional-onboarding/
 ├── contracts/
 │   ├── application-actions.md      # Server operations: inputs, outputs, error codes
 │   ├── routes-and-guards.md        # Screens, who may open them, redirects, the amended landing table
-│   ├── documents-and-storage.md    # Upload slots, file checks, links, cleanup
+│   ├── documents-and-storage.md    # Upload route, pending uploads, file checks, links, cleanup
 │   └── email-messages.md           # The four emails, both languages
 └── tasks.md                        # Created later by /speckit-tasks
 ```
@@ -131,6 +132,7 @@ src/
 │   │       ├── page.tsx                             # NEW list
 │   │       └── [applicationId]/page.tsx             # NEW review screen
 │   └── api/
+│       ├── uploads/route.ts                         # NEW one file per request (max 4 MB): check, store, return pending id
 │       ├── documents/[documentId]/route.ts          # NEW 302 to a 60 s signed address after the check
 │       └── internal/purge-storage/route.ts          # NEW protected drain of the deletion outbox
 ├── lib/
@@ -145,7 +147,7 @@ src/
 │   │   ├── apply.ts, resubmit.ts, reapply.ts        # cores with injected dependencies
 │   │   ├── review.ts                                # decide core: approve / needs info / reject (one transaction)
 │   │   ├── applications-repo.ts                     # queries and the transactions
-│   │   ├── upload-slots.ts                          # issue and claim one-time slots
+│   │   ├── pending-uploads.ts                       # record, claim and sweep pending uploads
 │   │   ├── storage.ts                               # interface + Supabase implementation (server only)
 │   │   ├── notifications.ts                         # records and sends the four emails after the response
 │   │   ├── actions.ts                               # server actions (contracts/application-actions.md)
@@ -183,11 +185,11 @@ CLAUDE.md: stop after each implementation stage for the owner's review, and comm
 |-------|----------|-------------------|
 | **1. Slice 002 amendment** | Tasks A-01 to A-11 below. After this stage the three existing roles behave exactly as before, and an applicant or rejected account (made by a test helper) signs in to a placeholder "application under review" page and is refused everywhere else. | Approve touching finished slice 002 (spec Dependencies) |
 | **2. Data and rules** | Migrations 0005 and 0006, schema, the pure modules (state machine, badge, file check, access), the new validation rules and translations, PGlite repository tests. No screens. | Approve the Q3 field limits to be written into `brief.md` |
-| **3. Apply** | Upload slots, storage adapter, file checks, `apply` core, the public form at `/apply`, "client cannot apply" and "signed-in redirect" behaviour, the confirm-email hook that makes an application reviewable. | Approve Finding 1 (upload path) and G40 to G42 (form gaps); owner-setup steps 1 to 3 (bucket, secrets) |
+| **3. Apply** | Upload route and pending uploads, storage adapter, file checks, `apply` core, the public form at `/apply`, "client cannot apply" and "signed-in redirect" behaviour, the confirm-email hook that makes an application reviewable. | Approve G40 to G42 (form gaps); owner-setup steps 1 and 3 (bucket, key check). Finding 1 is already decided |
 | **4. Applicant side** | The real status page for each state, update after "needs more information", re-apply after rejection, the document link route for the owner. | Approve G43 to G45 (design gaps) |
 | **5. Admin review** | Applications list, review screen, checks, the three decisions in one transaction, document viewing for the admin, the "already decided" refusal. | Approve G46 to G48 |
 | **6. Notifications** | Four emails, the notification records, failure handling, the admin address from configuration. | Owner-setup step 4 (admin address) |
-| **7. Cleanup, badge, finish** | The storage outbox, drain route and cron jobs, the badge component and its states, the full e2e flows, responsive and accessibility checks at the three widths. | Approve Finding 2 (`pg_net`) and G49 (badge); owner-setup steps 5 and 6 |
+| **7. Cleanup, badge, finish** | The storage outbox, drain route and cron jobs, the badge component and its states, the full e2e flows, responsive and accessibility checks at the three widths. | Approve G49 (badge); owner-setup steps 5 and 6 (Finding 2 is already approved) |
 
 ### Stage 1 in detail: the slice 002 amendment (real tasks, per the request and spec Dependencies)
 
@@ -231,23 +233,24 @@ admin sign in and land exactly as before; an applicant and a rejected account (m
 
 ## Findings the spec did not anticipate
 
-Each has a recommended answer that this plan already follows. Only 1, 2 and 5 need the owner.
+Each has a recommended answer that this plan already follows. Owner decisions of 2026-12-13: Finding 1 decided (4 MB,
+through our server), Finding 2 approved, Finding 5 confirmed. Nothing here still waits on the owner.
 
 | # | Finding | Recommendation (followed in this plan) |
 |---|---------|----------------------------------------|
-| 1 | The host rejects request bodies over 4.5 MB; the spec accepts 5 MB files | Upload straight to private storage with one-time addresses (research R-04). Fallback: lower the limit to 4 MB. **Owner decides** |
-| 2 | Supabase blocks SQL deletes of stored files, so slice 002's 7-day purge would leave identity documents behind | Deletion outbox plus a protected hourly route called by `pg_cron` through `pg_net` (research R-06). Fallback: Vercel Cron. **Owner decides** |
+| 1 | The host rejects request bodies over 4.5 MB; the spec accepted 5 MB files | **Decided: 4 MB per file, one file per request through our server** (research R-04). The pre-signed direct upload was not chosen |
+| 2 | Supabase blocks SQL deletes of stored files, so slice 002's 7-day purge would leave identity documents behind | **Approved:** deletion outbox plus a protected hourly route called by `pg_cron` through `pg_net` (research R-06) |
 | 3 | A new enum value cannot be used in the transaction that adds it | Own migration file; nothing else uses the values in it (research R-01). No owner decision |
 | 4 | Confirming at Supabase can succeed while our update fails, leaving a confirmed person stuck at "waiting for email" | Idempotent `makeReviewable`, run again when the status page loads (research R-08). No owner decision |
-| 5 | The spec says the applicant may "change their details" but not which | Name, application details and documents only; email and mobile are not editable in this slice. **Owner confirms** |
+| 5 | The spec says the applicant may "change their details" but not which | **Confirmed:** name, application details and documents only; email and mobile are not editable in this slice |
 | 6 | If the server stops between a decision and its email, the email is never sent (sending again would break "never repeats") | The status page is the truth; a later admin "send again" action. No owner decision now |
 | 7 | The admin email has no stated language | Arabic; only the address is configuration. No owner decision now |
 | 8 | A password-protected PDF cannot be detected perfectly without a PDF library | Text scan for the encryption marker; the admin still sees the file (research R-10). No owner decision |
 
 ## Follow-ups for the owner (not blockers)
 
-- Update `brief.md` section 7 or 8 with the Q3 field limits once confirmed, the 60-second document link life, and the
-  two new rate-limit rows (Constitution X). Until then the plan uses the spec's recommendations.
+- Update `brief.md` section 7 or 8 with the Q3 field limits once confirmed, the **4 MB limit for application documents**
+  (receipts stay at 5 MB, slice 4), the 60-second document link life, and the new rate-limit rows (Constitution X). Until then the plan uses the spec's recommendations.
 - Confirm the provisional specialty list before launch (spec follow-up). It is data in the translation files.
 - Retention of documents (spec Open Question 2) is unchanged: no deletion other than the 7-day rule.
 
@@ -255,8 +258,8 @@ Each has a recommended answer that this plan already follows. Only 1, 2 and 5 ne
 
 | Choice | Why needed | Simpler alternative rejected because |
 |--------|-----------|--------------------------------------|
-| Direct-to-storage uploads with one-time slots | The host rejects bodies over 4.5 MB; files may be 5 MB | Sending files through our server fails for any file between 4.5 and 5 MB, and the spec promises 5 MB |
-| `upload_slots` table | Binds each upload address to one document id, one time, with an expiry, for visitors who have no account yet | A visitor has no account to own a folder; without slots anyone could fill storage |
+| One file per request through `/api/uploads` | The host rejects bodies over 4.5 MB in total, so identity plus certificates cannot travel in one submit request | Sending all files with the form fails as soon as the files add up to more than 4.5 MB |
+| `pending_uploads` table | Holds each checked file for a visitor who has no account yet, until the form is submitted; lets the submit step refer to files by id and lets a sweep remove abandoned ones | A visitor has no account to own a folder; without it abandoned files could never be told apart from live ones |
 | Storage deletion outbox and a protected drain route | Supabase blocks SQL deletes of stored files; the 7-day purge must remove them (FR-027) | Deleting only the rows leaves identity documents in storage forever |
 | `applicant` and `rejected` as enum values | One column read on every request keeps guards, landing and the "next request" rule simple | A separate status column or deriving from the latest application adds a query to every guard call and a second source of truth for who may enter the workspace |
 | Documents attached with `added_in_version` and `removed_in_version` | Keeps replaced files for the admin's history without copying rows or files | Copying document rows per version makes two rows point at one file and complicates deletion |

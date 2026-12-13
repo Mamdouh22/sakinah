@@ -62,12 +62,12 @@ The details as they stood at one submission. A resubmission after "needs more in
 
 | Field | Type | Rules |
 |-------|------|-------|
-| id | uuid, primary key | Same id as the upload slot it came from; also the last part of the storage path |
+| id | uuid, primary key | Same id as the pending upload it came from; also the last part of the storage path |
 | application_id | uuid, not null | Foreign key to `professional_applications`, delete cascade |
 | kind | enum `document_kind` (`identity`, `certificate`) | |
 | storage_path | text, not null, unique | `applications/<application_id>/<id>` in the private bucket. Names never decide the path (edge case) |
 | content_type | text, not null | Check: `image/jpeg`, `image/png` or `application/pdf`; the value found by reading the file, not the one the browser sent |
-| size_bytes | integer, not null | Check 1 to 5 242 880 |
+| size_bytes | integer, not null | Check 1 to 4 194 304 (4 MB) |
 | added_in_version | integer, not null | The version that attached it |
 | removed_in_version | integer, null | Set when a later version replaces or drops it. **Current** documents are those with this null. A version v shows documents with `added_in_version <= v` and (`removed_in_version` is null or `> v`) |
 | created_at | timestamptz | |
@@ -113,23 +113,26 @@ current rows each time: the approving decision has `licence_check = true`; the a
 `suspended_at` is null; `licence_revoked_at` is null. Applicant, rejected and client accounts have no
 `professional_accounts` row and so can never show a badge (US4 scenario 8).
 
-## upload_slots
+## pending_uploads
 
-One-time upload permissions (R-04). Visitors have no account, so there is no profile link.
+A file that our upload route has already received, checked by its real content and stored, but that no submitted
+application owns yet (R-04). Visitors have no account, so there is no profile link. (Replaces the `upload_slots` table of
+the first plan: with files going through our server there is no signed address to issue.)
 
 | Field | Type | Rules |
 |-------|------|-------|
 | id | uuid, primary key | Becomes the document id |
-| application_id | uuid, not null | Minted with the first slot of a submission; all slots of one submission share it. Not a foreign key (the application may not exist yet) |
-| account_id | uuid, null | Set when issued to a signed-in applicant (update, re-apply); null for a visitor |
+| application_id | uuid, not null | Minted by the form with its first file; all files of one submission share it. Not a foreign key (the application may not exist yet) |
+| account_id | uuid, null | Set when uploaded by a signed-in applicant (update, re-apply); null for a visitor |
 | kind | enum `document_kind` | |
-| declared_type, declared_size | text, integer | What the browser said; re-checked against the real file at submit |
-| expires_at | timestamptz, not null | Issue time + 1 hour |
+| content_type | text, not null | Check: `image/jpeg`, `image/png` or `application/pdf`; the real type found by the upload route |
+| size_bytes | integer, not null | Check 1 to 4 194 304 |
+| expires_at | timestamptz, not null | Upload time + 1 hour |
 | claimed_at | timestamptz, null | Set once, atomically, when a submission claims it |
 | created_at | timestamptz | |
 
-A slot can be claimed once, before it expires, by a submission carrying its `application_id` (and, for a signed-in
-slot, its `account_id`). Unclaimed slots and their files are removed by the sweep (R-06).
+A pending upload can be claimed once, before it expires, by a submission carrying its `application_id` (and, for a
+signed-in upload, its `account_id`). Unclaimed rows and their files are removed by the sweep (R-06).
 
 ## notification_records
 
@@ -160,7 +163,7 @@ The outbox for removing stored files (R-06).
 
 | Job | When | Does |
 |-----|------|------|
-| purge-storage | hourly | `net.http_post` to `/api/internal/purge-storage` with the bearer secret from Vault: drains `storage_deletions`, sweeps unclaimed slots and unreferenced objects |
+| purge-storage | hourly | `net.http_post` to `/api/internal/purge-storage` with the bearer secret from Vault: drains `storage_deletions`, sweeps unclaimed pending uploads and unreferenced objects |
 
 The slice 002 job `purge-unconfirmed` is unchanged. Its cascade now also deletes applications, versions, documents and
 decisions of an unconfirmed account (FR-027), and the trigger queues every stored file for removal.
@@ -171,14 +174,14 @@ decisions of an unconfirmed account (FR-027), and the trigger queues every store
 auth.users 1 ── 1 profiles ── * professional_applications ── * application_versions ── 0..1 review_decisions
                     │                       └── * application_documents ─(trigger)─▶ storage_deletions
                     └── 0..1 professional_accounts ── 1 review_decisions (the approving one)
-upload_slots, notification_records, storage_deletions: standalone
+pending_uploads, notification_records, storage_deletions: standalone
 ```
 
 ## State changes in one place
 
 | Event | application.status | profiles.role | Other writes |
 |-------|--------------------|---------------|--------------|
-| Visitor submits | `awaiting_email` | `applicant` | profile, version 1, documents, slots claimed |
+| Visitor submits | `awaiting_email` | `applicant` | profile, version 1, documents, pending uploads claimed |
 | Email confirmed | `under_review` | unchanged | `reviewable_at`; notification `application_ready` |
 | Admin approves | `approved` | `professional` | decision, `professional_accounts`, `decided_at`; notification `application_approved` |
 | Admin needs info | `needs_info` | unchanged (`applicant`) | decision with reason; notification `application_needs_info` |

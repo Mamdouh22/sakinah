@@ -42,7 +42,7 @@ Start the app: `npm run dev` (port 3000). Mail appears at `http://localhost:3000
 | # | Flow | Steps | Expected |
 |---|------|-------|----------|
 | 1 | Apply (US1) | Open `/apply` (and `/en/apply`). Fill every field, choose 2 specialties, upload a JPG as identity and a PDF as a certificate, tick terms, submit | "Check your email" screen. An account with status `applicant` exists, no professional role, one application `awaiting_email`, files only in the private bucket |
-| 2 | Bad files (US1.5) | Try a renamed `.txt` as `.jpg`, a 6 MB file, an empty PDF | Each refused under its field in the current language; nothing saved |
+| 2 | Bad files (US1.5) | Try a renamed `.txt` as `.jpg`, a 5 MB file (over the 4 MB limit), an empty PDF | Each refused under its field in the current language; nothing saved |
 | 3 | Not reviewable yet (US1.13, US2.12) | Before confirming, sign in as admin and open `/admin/applications` | The application is not listed |
 | 4 | Confirm and wait (US3.1) | Confirm the email from the mailbox, sign in as the applicant | `/application` shows "under review", the date received, answer time one working day, the notified address. The admin mailbox has one "waiting" email with no name and no document |
 | 5 | Gate (US4) | As the applicant open `/pro/calendar` and `/client/history` by typing the address | Sent to `/application`; nothing from the workspace |

@@ -29,6 +29,11 @@
 - Q: Are specialties a fixed list or free text? → A: A **fixed, Sakinah-owned, bilingual list**, eight entries, **provisional** and subject to change by the content owner before launch (see the list under Requirements). Applicants cannot add their own.
 - Q: What does the application cover? → A: **Only `brief.md` section 4.5 details**: identity and basic information, optional licence number, required documents, and specialties chosen from the list. Bio, public handle, pricing and policies are **out of scope** and move to the post-approval workspace slice.
 
+### Session 2026-12-13 (planning decisions)
+
+- Q: What is the size limit for application documents? → A: **4 MB per file** (changed from 5 MB at planning). The hosting platform rejects request bodies over 4.5 MB, and the owner chose to keep every file going through our own server rather than let the browser send files straight to Supabase. Receipts in a later slice keep their own 5 MB rule in `brief.md`.
+- Q: What may an applicant change while the application needs more information? → A: Name, application details and documents. **Email and mobile number are not editable** in this slice.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Apply as a professional (Priority: P1)
@@ -45,7 +50,7 @@ A therapist who wants to offer sessions on Sakinah opens the professional applic
 2. **Given** the application form, **When** it is shown, **Then** the professional type field is present with **therapist** the only selectable value. A submitted value other than therapist is refused by the server.
 3. **Given** a submitted application, **When** it is stored, **Then** the account does **not** hold the professional role. The professional role is granted only when an admin approves (User Story 2). No form field, hidden field or request parameter can grant or influence any account role or status.
 4. **Given** any public screen, **When** anyone uses it by any means, **Then** it can never produce a professional or admin account. Client sign-up (slice 002) is unchanged and cannot create an application or an applicant.
-5. **Given** an identity document or certificate, **When** it is chosen, **Then** only JPG, PNG or PDF files up to 5 MB are accepted. A file whose real content is not one of those types is refused even if renamed. Each refusal shows its message below the field in the current language.
+5. **Given** an identity document or certificate, **When** it is chosen, **Then** only JPG, PNG or PDF files up to 4 MB are accepted. A file whose real content is not one of those types is refused even if renamed. Each refusal shows its message below the field in the current language.
 6. **Given** a licence number is entered, **When** it does not match the shared licence format (2 to 5 letters, optional dash, 3 to 8 digits), **Then** the field shows the shared message. If it is left empty, no message appears and the application is valid without it.
 7. **Given** the specialties field, **When** it is shown, **Then** it offers only the fixed list, in the current language, and no way to type or add a specialty.
 8. **Given** an email or mobile number already registered, **When** the form is submitted, **Then** the slice 002 "already registered" behaviour applies (message under the clashing field, links to sign in and reset password, resend confirmation when unconfirmed). No account or application is created.
@@ -186,7 +191,7 @@ Every screen in this slice (application form, application status pages, admin ap
 - The account-status change to professional fails while the approval is being saved: neither the approval nor the status change takes effect, and the admin is told to try again.
 - The applicant submits an update while the admin is deciding: updates are only possible in the "needs more information" state, so an under-review application cannot change under the reviewer.
 - A file is renamed to look like a JPG but is not: refused. A PDF that is password protected or empty: refused with a message that it cannot be read.
-- A file is exactly 5 MB: accepted. Slightly over: refused with the size in the message.
+- A file is exactly 4 MB: accepted. Slightly over: refused with the size in the message.
 - The same document is uploaded twice, or two certificates share a name: both are stored as separate files; names never decide where a file is kept.
 - The browser or connection drops during upload: nothing is partly saved; the form keeps the typed text and asks only for the files again.
 - A rejected person applies again: same account, same email and mobile; earlier applications stay as history; the status returns to applicant. No "already registered" message appears because they are signed in.
@@ -236,7 +241,7 @@ Every screen in this slice (application form, application status pages, admin ap
 
 **Documents**
 
-- **FR-009**: Identity documents and certificates MUST be accepted only as JPG, PNG or PDF, at most 5 MB each, judged by the file's real content and not only its name.
+- **FR-009**: Identity documents and certificates MUST be accepted only as JPG, PNG or PDF, at most 4 MB each (4 194 304 bytes), judged by the file's real content and not only its name.
 - **FR-010**: Documents MUST be stored in private storage with no public address. They MUST be served only through short-lived links issued after a server-side check that the requester is the owner or the admin.
 - **FR-011**: A document MUST be linked to the application version it was submitted with. Replacing a document MUST NOT delete the earlier one while that earlier application version exists.
 - **FR-012**: Document names, identity numbers and licence numbers MUST NOT appear in logs, error messages, analytics or emails. Document links MUST NOT be logged.

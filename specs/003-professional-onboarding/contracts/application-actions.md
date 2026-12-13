@@ -1,31 +1,36 @@
 # Contract: Application Operations
 
-Server actions in `src/lib/onboarding/actions.ts`. The browser sends form fields and upload-slot ids, never a role, a
+Server actions in `src/lib/onboarding/actions.ts`. The browser sends form fields and pending-upload ids, never a role, a
 status, a decision outcome id or a storage path of its own choosing. Every operation validates through the shared
 validation module, authorises on the server, and returns `{ ok: true, … } | { ok: false, code, field?, retryInMinutes? }`.
 Codes map to messages in `messages/{ar,en}.json` (namespaces `apply`, `application`, `adminApplications`, or
 `validation` for field rules). Results carry codes, never the typed values.
 
-## requestUploadSlots (visitor or signed-in applicant)
+## Upload one file: `POST /api/uploads` (visitor or signed-in applicant)
 
-Input: `files`: a list of `{ kind: "identity" | "certificate", declaredType, declaredSize }`, `applicationId?` (only when
-adding to the same submission), `locale`.
+A route handler, not a server action (a server action's default body limit is 1 MB). **One file per request**, at most
+4 MB (owner decision 2026-12-13), so the request stays under the host's 4.5 MB body limit. Input
+(`multipart/form-data`): `file`, `kind` (`identity` | `certificate`), `applicationId?` (omitted for the first file of a
+submission, then repeated for the others), `locale`.
 
-Steps: limits first (`upload_slot_origin`) → validate each entry (type in the list, size 1 byte to 5 MB, at most 1
-identity and 5 certificates in total for this submission) → for a signed-in caller, check the status allows uploading
-(role `applicant` with application `needs_info`, or role `rejected` re-applying) → mint ids → store slots →
-ask Storage for one-time signed upload addresses → return them.
+Steps: limits first (`upload_origin`) → for a signed-in caller, check the status allows uploading (role `applicant`
+with application `needs_info`, or role `rejected` re-applying) → count this submission's pending uploads (at most 1
+identity and 5 certificates) → check the file by its real content (`file-check.ts`) → store it in the private bucket at
+`applications/<applicationId>/<uploadId>` → record the `pending_uploads` row → return the id. A bad file is never stored.
 
 | Outcome | Result |
 |---------|--------|
-| A file fails a rule | `file.wrongType`, `file.tooLarge`, `file.empty`, `certificates.tooMany`, `file.required`, with the index of the file |
+| A file fails a rule | `file.wrongType`, `file.tooLarge`, `file.empty`, `file.unreadable`, `certificates.tooMany` |
 | Limit hit | `auth.paused` with `retryInMinutes: 60` |
-| Success | `{ ok: true, applicationId, slots: [{ slotId, uploadUrl }] }` |
+| Success | `{ ok: true, applicationId, uploadId, contentType, sizeBytes }` |
+
+The response never contains a storage path or address. The form shows the file's chosen name, size and any error from
+its own state; the server never stores or returns the name.
 
 ## submitApplication (visitor, the public form)
 
 Input: `fullName`, `email`, `mobile`, `password`, `passwordConfirm`, `professionalType`, `specialties` (codes),
-`yearsOfExperience`, `licenceNumber?`, `acceptTerms`, `applicationId`, `identitySlotId`, `certificateSlotIds[]`,
+`yearsOfExperience`, `licenceNumber?`, `acceptTerms`, `applicationId`, `identityUploadId`, `certificateUploadIds[]`,
 `locale`. **No role or status field is read.** Anything extra is ignored.
 
 Steps, in order, each before the next:
@@ -34,9 +39,9 @@ Steps, in order, each before the next:
 2. Limits (`apply_origin`, `apply_clash_origin`). Paused: stop, nothing looked up.
 3. Clash check on lowercase email and normalised mobile, exactly as slice 002 sign-up (all four cases); a clash counts
    for `apply_clash_origin`, answers `auth.emailTaken` / `auth.mobileTaken`, and creates nothing.
-4. Claim every slot atomically (unclaimed, unexpired, same `applicationId`). Any slot failing: stop.
-5. Read each stored file and check its real content (`file-check.ts`). A bad file: delete it, release nothing else,
-   return `file.*` with the file's index.
+4. Claim every pending upload atomically (unclaimed, unexpired, same `applicationId`). Any failing: stop and return
+   `file.required` (the form asks for that file again).
+5. (Files were already checked by their real content when uploaded; nothing is read again here.)
 6. Create the Supabase user (email not confirmed), then in **one transaction** the profile with role `applicant`, the
    application (`awaiting_email`), version 1, the document rows and `terms_accepted_at`.
 7. Create the confirmation token and queue slice 002's confirmation email after the response. Return the check-email state.
@@ -54,7 +59,7 @@ created, and return `auth.genericError`. Nothing half-made remains (FR-001, scen
 ## resubmitApplication (signed-in applicant, status "needs more information")
 
 Input: `applicationId`, optional changed `fullName`, `specialties`, `yearsOfExperience`, `licenceNumber`, replacement
-`identitySlotId?`, added `certificateSlotIds[]`, `removeDocumentIds[]`.
+`identityUploadId?`, added `certificateUploadIds[]`, `removeDocumentIds[]`.
 
 Guard: role `applicant` and the account's latest application is `needs_info` and is `applicationId`. Anything else:
 `application.notEditable` (an application under review cannot change under the reviewer, edge case).
@@ -63,12 +68,14 @@ One transaction: lock the application; add version `n+1` with the new details; s
 removed documents (they stay); insert the new documents; status `under_review`; `current_version` = `n+1`; notification
 `application_ready` for the new version. The earlier decision and message stay on record (FR-023).
 
-Email address and mobile number are **not** editable here (Finding 5).
+While the application needs more information the applicant may edit exactly three things: **name, application details
+(specialties, years, licence number) and documents** (owner decision 2026-12-13). Email address and mobile number are
+**not** editable here; the action reads no such field and a test proves that.
 
 ## reapplyApplication (signed-in, role `rejected`)
 
 Input: the application details only (no account details are asked again): `professionalType`, `specialties`,
-`yearsOfExperience`, `licenceNumber?`, `acceptTerms`, `applicationId`, `identitySlotId`, `certificateSlotIds[]`.
+`yearsOfExperience`, `licenceNumber?`, `acceptTerms`, `applicationId`, `identityUploadId`, `certificateUploadIds[]`.
 
 Guard: role `rejected` and no open application. One transaction: new application (`under_review`, `reviewable_at` now,
 because the email is already confirmed), version 1, documents, `profiles.role` → `applicant`; notification

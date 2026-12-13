@@ -63,40 +63,40 @@ A later decision on version 2 (after "needs more information") is a normal new r
 "derived from their latest application": the page reads the latest application row, which is the same thing. A test
 proves the stored status always equals what the decisions imply.
 
-## R-04. Uploads go straight to private storage through one-time slots (needs owner approval)
+## R-04. Files go through our own upload route, one per request, at most 4 MB (owner decision 2026-12-13)
 
 **The problem (checked)**: Vercel Functions reject request bodies over **4.5 MB** with error 413
-`FUNCTION_PAYLOAD_TOO_LARGE`. Vercel's own advice for larger uploads is to send files straight to storage. (A beta
-raises the limit to 20 MiB; it is opt-in, needs the 4 GB memory setting and is not relied on.) The spec accepts files up
-to 5 MB, so a file of 4.6 to 5 MB would fail in production while passing in development. Also, Next's default
-server-action body limit is 1 MB, which would fail even sooner.
+`FUNCTION_PAYLOAD_TOO_LARGE`. Next's default server-action body limit is 1 MB, which would fail even sooner. The first
+plan proposed sending files straight to Supabase with pre-signed addresses so that 5 MB files would work. **The owner
+chose the simpler option: lower the limit to 4 MB and keep every file going through our server**, so slice 002's rule
+"the browser never calls Supabase" stays as it is. The pre-signed upload approach is **not** built.
 
-**Decision**: Slots, in three steps (full detail in [contracts/documents-and-storage.md](contracts/documents-and-storage.md)):
+**Consequence found while planning the simpler option**: the limit is per request, not per file. An identity document
+plus up to five certificates of 4 MB each cannot travel in one submit request. So the files are sent **one per
+request** to a route handler before the form is submitted.
 
-1. **Ask for slots.** The form calls `requestUploadSlots` with, for each chosen file, only its kind (identity or
-   certificate), its declared type and its declared size. The server checks those against the shared rules, applies a
-   rate limit, then for each file mints a document id and a one-time **signed upload address** for the private bucket at
-   `applications/<applicationId>/<documentId>`. The slot is stored in `upload_slots` with a 1-hour expiry. Visitors have
-   no account yet, so the slot belongs to nobody until it is claimed.
-2. **Upload.** The browser sends each file to its signed address with a plain `fetch` (no Supabase library and no key in
-   the browser; the address comes from the server). The bucket itself refuses anything over 5 MB or not JPG, PNG or PDF
-   (a second lock).
-3. **Submit.** `submitApplication` receives the form fields and the slot ids. It claims each slot atomically, reads the
-   stored file, checks its **real content** (`file-check.ts`), and only then creates the Supabase user, the profile, the
-   application, its first version and the document rows in one database transaction. If anything fails it deletes the
-   files it had claimed and, if the user was already created, deletes the user (same compensation as slice 002's
-   sign-up). So "either all exist or none do" (FR-001, scenario 12) holds, apart from files in a crash window, which the
-   nightly sweep (R-06) removes.
+**Decision** (full detail in [contracts/documents-and-storage.md](contracts/documents-and-storage.md)):
 
-**Why**: It is the only approach that honours both the 5 MB promise and the host limit without a new service. It narrows
-slice 002's rule "the browser never calls Supabase": the browser still has no Supabase client, no key and no Data API; it
-only receives a one-time address from our server. **This changes a decision recorded in slice 002 (R-01), so the owner
-approves it** (Finding 1).
+1. **Upload one file.** The form sends each chosen file to `POST /api/uploads` as `multipart/form-data` (a route
+   handler, because server actions are capped at 1 MB by default). The route applies the `upload_origin` rate limit,
+   checks the file's **real content** and its size (at most 4 194 304 bytes) on the bytes it received, stores it in the
+   private bucket at `applications/<applicationId>/<uploadId>`, records a `pending_uploads` row with a 1-hour expiry,
+   and returns the id. A bad file is refused at this point and never stored, so the person sees the error beside that
+   field at once. The bucket also refuses anything over 4 MB or not JPG, PNG or PDF (a second lock).
+2. **Submit.** `submitApplication` receives the form fields and the upload ids only. It claims each pending upload
+   atomically, then creates the Supabase user, the profile, the application, its first version and the document rows in
+   one database transaction. If anything fails it queues the claimed files for deletion and, if the user was already
+   created, deletes the user (same compensation as slice 002's sign-up). So "either all exist or none do" (FR-001,
+   scenario 12) holds, apart from files in a crash window, which the hourly sweep (R-06) removes.
 
-**Alternatives**: (a) through our server, 4.5 MB cap: breaks the spec's 5 MB, or the spec's cap is lowered to 4 MB by
-the owner (simplest, listed as the fallback); (b) the 20 MiB beta: a beta flag on the one flow that holds identity
-documents; (c) chunked uploads through our server: reassembly, partial-file states, much more code; (d) create the
-account first and upload as a signed-in applicant: breaks "all or none" and leaves half-made accounts.
+**Why**: It keeps the browser away from Supabase entirely, adds no new platform behaviour, and still handles several
+files. Visitors have no account, so a `pending_uploads` table is what ties a stored file to a submission that does not
+exist yet.
+
+**Alternatives**: (a) pre-signed direct upload: honours 5 MB but changes slice 002's rule; rejected by the owner; (b) all
+files inside the submit request: fails once the files add up to more than 4.5 MB; (c) the 20 MiB Vercel beta: a beta flag
+on the one flow that holds identity documents; (d) chunked uploads: reassembly and partial-file states, much more code;
+(e) create the account first and upload as a signed-in applicant: breaks "all or none" and leaves half-made accounts.
 
 ## R-05. Serving a document
 
@@ -104,7 +104,7 @@ account first and upload as a signed-in applicant: breaks "all or none" and leav
 document and its application, (3) calls the pure `authoriseDocumentAccess(account, document)`, which allows the admin, or
 the applicant who owns the application, and refuses everyone else with the same 404 whether the id exists or not, (4)
 asks Storage for a **60-second signed address**, and (5) answers `302` to it with `Cache-Control: no-store` and
-`Referrer-Policy: no-referrer`. It never streams the file (a 5 MB response would hit the same 4.5 MB host limit) and it
+`Referrer-Policy: no-referrer`. It never streams the file (a response near 4 MB plus headers would sit too close to the same 4.5 MB host limit) and it
 never logs the id, the path or the address. A replaced document stays reachable to the admin for the history view
 (FR-011) and is not offered to the applicant as "current".
 
@@ -125,7 +125,7 @@ identity document in storage, breaking FR-027 and SC-012.
 - `POST /api/internal/purge-storage`, protected by a bearer secret (`INTERNAL_JOB_SECRET`, compared in constant time),
   reads a batch from the outbox, deletes the files through the Storage API, and removes the rows it succeeded on. A
   failed file stays in the outbox and is retried next run.
-- The same route also runs the **sweep**: unclaimed `upload_slots` older than 1 hour are deleted with their file; any
+- The same route also runs the **sweep**: unclaimed `pending_uploads` older than 1 hour are deleted with their file; any
   object under `applications/` that has no document row and is older than 24 hours is deleted (covers a crash between
   upload and save).
 - `pg_cron` calls the route once an hour through the `pg_net` extension (`net.http_post`), so scheduling stays on
@@ -182,7 +182,7 @@ Q3 (the owner confirms them; they live in one constants file):
 | Reason (needs info, reject) | 10 to 500 characters | `reason.tooShort`, `reason.tooLong` |
 | Identity document | exactly 1 | `file.required` |
 | Certificates | up to 5 | `certificates.tooMany` |
-| Any file | JPG, PNG or PDF; 1 byte to 5 MB; real content matches | `file.wrongType`, `file.tooLarge`, `file.empty`, `file.unreadable` |
+| Any file | JPG, PNG or PDF; 1 byte to 4 MB (4 194 304); real content matches | `file.wrongType`, `file.tooLarge`, `file.empty`, `file.unreadable` |
 
 The existing rule registry takes one string, so the specialties rule takes the comma-joined codes, and file rules take a
 small metadata object through a sibling function `validateFile` in the same module (no rule is defined outside it).
@@ -204,7 +204,7 @@ New environment variables (placeholders only in `.env.example`, values only in `
 `ADMIN_NOTIFICATION_EMAIL` (spec: the admin address comes from configuration) and `INTERNAL_JOB_SECRET` (protects the
 drain route). The bucket name is a constant, not a secret. New rate-limit buckets in the existing `rate_limits` table,
 same shape as slice 002: `apply_origin` 10 submissions per 60 minutes (block 60), `apply_clash_origin` 10 per 60 (block
-60), `upload_slot_origin` 40 slots per 60 minutes (block 60). The same "already registered" wording and neutral behaviour
+60), `upload_origin` 40 file uploads per 60 minutes (block 60). The same "already registered" wording and neutral behaviour
 as sign-up apply to a clash (FR-006).
 
 ## R-12. Testing and the single-worker rule

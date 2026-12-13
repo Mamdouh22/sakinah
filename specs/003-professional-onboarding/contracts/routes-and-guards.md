@@ -80,6 +80,13 @@ page gains one link, "Applications", visible only inside the admin area.
 `GET /api/documents/[documentId]`: see [documents-and-storage.md](documents-and-storage.md). Not a page. It does its
 own authorisation (no layout, no proxy help) and never renders HTML.
 
+## Upload route
+
+`POST /api/uploads`: one file per request, at most 4 MB; see [documents-and-storage.md](documents-and-storage.md). Not a
+page. It does its own checks (rate limit, signed-in status when there is a session) and answers JSON only. It sends
+`Cache-Control: no-store`. A visitor with no session may call it (the public form needs it), which is why it is
+rate-limited and why unclaimed files are swept after 1 hour.
+
 ## Internal route
 
 `POST /api/internal/purge-storage`: bearer secret only; refuses everything else with 404. Not linked, not in `robots`.
@@ -87,7 +94,7 @@ own authorisation (no layout, no proxy help) and never renders HTML.
 ## Headers
 
 `/application/*`, `/admin/applications/*` and `/apply` send `Cache-Control: no-store`, like the existing areas.
-`/api/documents/*` sends `Cache-Control: no-store` and `Referrer-Policy: no-referrer`.
+`/api/documents/*` sends `Cache-Control: no-store` and `Referrer-Policy: no-referrer`. `/api/uploads` sends `Cache-Control: no-store`.
 
 ## Sign-in for an applicant
 
