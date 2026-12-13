@@ -1,4 +1,4 @@
-import { boolean, integer, pgEnum, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, foreignKey, index, integer, pgEnum, pgTable, primaryKey, smallint, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { authUsers } from "drizzle-orm/supabase";
 
 /**
@@ -73,6 +73,173 @@ export const rateLimits = pgTable(
   },
   (table) => [primaryKey({ name: "rate_limits_pkey", columns: [table.bucket, table.keyHash] })],
 );
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Slice 003, professional onboarding. Follows specs/003-professional-onboarding/data-model.md.
+// Check constraints, partial unique indexes, the append-only and file-queue triggers, and row security (on, no policies)
+// for all eight tables are written by hand in drizzle/0006_onboarding_constraints_rls.sql.
+// ---------------------------------------------------------------------------------------------------------------------
+
+export const professionalType = pgEnum("professional_type", ["therapist", "psychiatrist"]);
+export const applicationStatus = pgEnum("application_status", ["awaiting_email", "under_review", "needs_info", "rejected", "approved"]);
+export const documentKind = pgEnum("document_kind", ["identity", "certificate"]);
+export const reviewDecisionValue = pgEnum("review_decision", ["approve", "needs_info", "reject"]);
+export const notificationEvent = pgEnum("notification_event", ["application_ready", "application_approved", "application_needs_info", "application_rejected"]);
+export const notificationStatus = pgEnum("notification_status", ["queued", "sent", "failed"]);
+
+/** data-model.md, `professional_applications`: one row per attempt by one account. The id is minted before the row exists. */
+export const professionalApplications = pgTable(
+  "professional_applications",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    accountId: uuid("account_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    professionalType: professionalType("professional_type").notNull(),
+    status: applicationStatus("status").notNull(),
+    currentVersion: integer("current_version").notNull().default(1),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    /** Set when the status first becomes under_review. The one-working-day answer time counts from here. */
+    reviewableAt: timestamp("reviewable_at", { withTimezone: true }),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("professional_applications_account_id_idx").on(table.accountId),
+    index("professional_applications_status_reviewable_at_idx").on(table.status, table.reviewableAt),
+  ],
+);
+
+/** data-model.md, `application_versions`: the details as they stood at one submission. */
+export const applicationVersions = pgTable(
+  "application_versions",
+  {
+    applicationId: uuid("application_id")
+      .notNull()
+      .references(() => professionalApplications.id, { onDelete: "cascade" }),
+    versionNo: integer("version_no").notNull(),
+    fullName: text("full_name").notNull(),
+    yearsOfExperience: smallint("years_of_experience").notNull(),
+    specialtyCodes: text("specialty_codes").array().notNull(),
+    /** Optional. Stored upper case. Never in logs or emails. */
+    licenceNumber: text("licence_number"),
+    termsAcceptedAt: timestamp("terms_accepted_at", { withTimezone: true }).notNull(),
+    submittedAt: timestamp("submitted_at", { withTimezone: true }).notNull(),
+  },
+  (table) => [primaryKey({ name: "application_versions_pkey", columns: [table.applicationId, table.versionNo] })],
+);
+
+/** data-model.md, `application_documents`. No file name is stored. */
+export const applicationDocuments = pgTable(
+  "application_documents",
+  {
+    /** The same id as the pending upload it came from; also the last part of the storage path. */
+    id: uuid("id").primaryKey(),
+    applicationId: uuid("application_id")
+      .notNull()
+      .references(() => professionalApplications.id, { onDelete: "cascade" }),
+    kind: documentKind("kind").notNull(),
+    /** applications/<application_id>/<id>. Unique (index in 0006). */
+    storagePath: text("storage_path").notNull(),
+    /** The type found by reading the file, never the one the browser sent. */
+    contentType: text("content_type").notNull(),
+    sizeBytes: integer("size_bytes").notNull(),
+    addedInVersion: integer("added_in_version").notNull(),
+    /** Set when a later version replaces or drops it. Current documents have this null. */
+    removedInVersion: integer("removed_in_version"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("application_documents_application_id_idx").on(table.applicationId)],
+);
+
+/** data-model.md, `review_decisions`: append-only (a trigger in 0006 refuses any update). */
+export const reviewDecisions = pgTable(
+  "review_decisions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    applicationId: uuid("application_id").notNull(),
+    versionNo: integer("version_no").notNull(),
+    decision: reviewDecisionValue("decision").notNull(),
+    reason: text("reason"),
+    identityCheck: boolean("identity_check").notNull(),
+    /** Null when the version has no licence number. */
+    licenceCheck: boolean("licence_check"),
+    decidedBy: uuid("decided_by")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "restrict" }),
+    decidedAt: timestamp("decided_at", { withTimezone: true }).notNull(),
+  },
+  (table) => [
+    foreignKey({ name: "review_decisions_version_fkey", columns: [table.applicationId, table.versionNo], foreignColumns: [applicationVersions.applicationId, applicationVersions.versionNo] }).onDelete("cascade"),
+  ],
+);
+
+/** data-model.md, `professional_accounts`: one row per approved professional. The badge is not stored. */
+export const professionalAccounts = pgTable("professional_accounts", {
+  accountId: uuid("account_id")
+    .primaryKey()
+    .references(() => profiles.id, { onDelete: "cascade" }),
+  approvalDecisionId: uuid("approval_decision_id")
+    .notNull()
+    .references(() => reviewDecisions.id),
+  approvedAt: timestamp("approved_at", { withTimezone: true }).notNull(),
+  suspendedAt: timestamp("suspended_at", { withTimezone: true }),
+  licenceRevokedAt: timestamp("licence_revoked_at", { withTimezone: true }),
+});
+
+/** data-model.md, `pending_uploads`: a stored file that no submitted application owns yet. */
+export const pendingUploads = pgTable(
+  "pending_uploads",
+  {
+    /** Becomes the document id. */
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** Minted by the form with its first file. Not a foreign key: the application may not exist yet. */
+    applicationId: uuid("application_id").notNull(),
+    /** Set when uploaded by a signed-in applicant; null for a visitor. */
+    accountId: uuid("account_id"),
+    kind: documentKind("kind").notNull(),
+    contentType: text("content_type").notNull(),
+    sizeBytes: integer("size_bytes").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    claimedAt: timestamp("claimed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("pending_uploads_expires_at_idx").on(table.expiresAt)],
+);
+
+/** data-model.md, `notification_records`: one email per (event, application, version). Stores no address, reason or number. */
+export const notificationRecords = pgTable("notification_records", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  event: notificationEvent("event").notNull(),
+  applicationId: uuid("application_id")
+    .notNull()
+    .references(() => professionalApplications.id, { onDelete: "cascade" }),
+  versionNo: integer("version_no").notNull(),
+  status: notificationStatus("status").notNull().default("queued"),
+  /** A short code, never the provider's message or the address. */
+  failureCode: text("failure_code"),
+  /** ar or en. */
+  language: text("language").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  sentAt: timestamp("sent_at", { withTimezone: true }),
+});
+
+/** data-model.md, `storage_deletions`: the outbox for removing stored files. */
+export const storageDeletions = pgTable("storage_deletions", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  storagePath: text("storage_path").notNull(),
+  queuedAt: timestamp("queued_at", { withTimezone: true }).notNull().defaultNow(),
+  attempts: integer("attempts").notNull().default(0),
+});
+
+export type ProfessionalApplication = typeof professionalApplications.$inferSelect;
+export type ApplicationVersion = typeof applicationVersions.$inferSelect;
+export type ApplicationDocument = typeof applicationDocuments.$inferSelect;
+export type ReviewDecision = typeof reviewDecisions.$inferSelect;
+export type ProfessionalAccount = typeof professionalAccounts.$inferSelect;
+export type PendingUpload = typeof pendingUploads.$inferSelect;
+export type NotificationRecord = typeof notificationRecords.$inferSelect;
+export type StorageDeletion = typeof storageDeletions.$inferSelect;
 
 export type Profile = typeof profiles.$inferSelect;
 export type NewProfile = typeof profiles.$inferInsert;

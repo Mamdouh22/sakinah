@@ -1,5 +1,18 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { accountTokens, appSessions, profiles, rateLimits } from "@/lib/db/schema";
+import {
+  accountTokens,
+  appSessions,
+  applicationDocuments,
+  applicationVersions,
+  notificationRecords,
+  pendingUploads,
+  professionalAccounts,
+  professionalApplications,
+  profiles,
+  rateLimits,
+  reviewDecisions,
+  storageDeletions,
+} from "@/lib/db/schema";
 import { getTableColumns } from "drizzle-orm";
 import { createTestDb, testMigrationNames, type TestDb } from "./harness";
 
@@ -44,7 +57,7 @@ async function failure(promise: Promise<unknown>): Promise<string> {
 
 describe("migrations", () => {
   it("run in order in the test database, and the cron file is left out", () => {
-    expect(testMigrationNames()).toEqual(["0000_accounts_tables", "0001_constraints_rls", "0004_account_status_values"]);
+    expect(testMigrationNames()).toEqual(["0000_accounts_tables", "0001_constraints_rls", "0004_account_status_values", "0005_onboarding_tables", "0006_onboarding_constraints_rls"]);
   });
 });
 
@@ -123,11 +136,24 @@ describe("deleting the auth user", () => {
 });
 
 describe("row security", () => {
-  it("is on for all four tables, with no policies", async () => {
+  it("is on for all twelve tables (four of slice 002, eight of slice 003), with no policies", async () => {
     const rows = (await t.pg.query<{ relname: string; relrowsecurity: boolean }>(
       `SELECT c.relname, c.relrowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public' AND c.relkind = 'r' ORDER BY c.relname`,
     )).rows;
-    expect(rows.map((r) => r.relname)).toEqual(["account_tokens", "app_sessions", "profiles", "rate_limits"]);
+    expect(rows.map((r) => r.relname)).toEqual([
+      "account_tokens",
+      "app_sessions",
+      "application_documents",
+      "application_versions",
+      "notification_records",
+      "pending_uploads",
+      "professional_accounts",
+      "professional_applications",
+      "profiles",
+      "rate_limits",
+      "review_decisions",
+      "storage_deletions",
+    ]);
     expect(rows.every((r) => r.relrowsecurity)).toBe(true);
     expect((await t.pg.query("SELECT 1 FROM pg_policies WHERE schemaname = 'public'")).rows).toHaveLength(0);
   });
@@ -146,7 +172,20 @@ describe("no credentials in these tables (FR-019)", () => {
   });
 
   it("the Drizzle definitions list the same columns as the database", async () => {
-    const defined = [profiles, accountTokens, appSessions, rateLimits].flatMap((table) => Object.values(getTableColumns(table)).map((c) => c.name));
+    const defined = [
+      profiles,
+      accountTokens,
+      appSessions,
+      rateLimits,
+      professionalApplications,
+      applicationVersions,
+      applicationDocuments,
+      reviewDecisions,
+      professionalAccounts,
+      pendingUploads,
+      notificationRecords,
+      storageDeletions,
+    ].flatMap((table) => Object.values(getTableColumns(table)).map((c) => c.name));
     const actual = (await t.pg.query<{ column_name: string }>(`SELECT column_name FROM information_schema.columns WHERE table_schema = 'public'`)).rows.map((r) => r.column_name);
     expect(actual.sort()).toEqual(defined.sort());
   });

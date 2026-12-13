@@ -185,3 +185,11 @@ describe("terms (FR-003)", () => {
     expect(ok("terms", v)).toEqual({ ok: false, code: "terms.required" });
   });
 });
+
+describe("name maximum of 100 characters (slice 003, owner decision 2026-12-13)", () => {
+  it("accepts exactly 100 and refuses 101, so sign-up shares the limit", () => {
+    const hundred = `${"a".repeat(49)} ${"a".repeat(50)}`;
+    expect(ok("name", hundred)).toEqual({ ok: true, value: hundred });
+    expect(ok("name", `${"a".repeat(50)} ${"a".repeat(50)}`)).toEqual({ ok: false, code: "name.tooLong" });
+  });
+});

@@ -11,7 +11,23 @@ export const ERROR_CODES = [
   "name.tooShort",
   "name.lettersOnly",
   "name.twoWords",
+  "name.tooLong",
   "terms.required",
+  "licence.invalid",
+  "years.invalid",
+  "specialties.required",
+  "specialties.tooMany",
+  "specialties.unknown",
+  "professionalType.invalid",
+  "reason.tooShort",
+  "reason.tooLong",
+  "file.required",
+  "file.identityTooMany",
+  "file.empty",
+  "file.tooLarge",
+  "file.wrongType",
+  "file.unreadable",
+  "certificates.tooMany",
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

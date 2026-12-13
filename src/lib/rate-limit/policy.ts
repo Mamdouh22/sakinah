@@ -13,6 +13,10 @@ export const BUCKETS = [
   "confirm_target",
   "reset_identifier",
   "reset_origin",
+  // Slice 003 (research R-11): the professional application form.
+  "apply_origin",
+  "apply_clash_origin",
+  "upload_origin",
 ] as const;
 
 export type Bucket = (typeof BUCKETS)[number];
@@ -35,6 +39,9 @@ export const RULES: Record<Bucket, Rule> = {
   confirm_target: { limit: 5, windowMinutes: 60, block: "windowEnd", minGapSeconds: 60 },
   reset_identifier: { limit: 5, windowMinutes: 60, block: "windowEnd", minGapSeconds: 60 },
   reset_origin: { limit: 20, windowMinutes: 60, block: 60 },
+  apply_origin: { limit: 10, windowMinutes: 60, block: 60 },
+  apply_clash_origin: { limit: 10, windowMinutes: 60, block: 60 },
+  upload_origin: { limit: 40, windowMinutes: 60, block: 60 },
 };
 
 /** What is stored in `rate_limits` for one (bucket, key): failures, window start, blocked-until. */

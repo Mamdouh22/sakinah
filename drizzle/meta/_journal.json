@@ -36,6 +36,20 @@
       "when": 1797174033518,
       "tag": "0004_account_status_values",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797182765811,
+      "tag": "0005_onboarding_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797182776857,
+      "tag": "0006_onboarding_constraints_rls",
+      "breakpoints": true
     }
   ]
 }

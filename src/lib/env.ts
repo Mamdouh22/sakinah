@@ -19,6 +19,13 @@ const ALWAYS_REQUIRED = [
 
 const REQUIRED_FOR_RESEND = ["RESEND_API_KEY", "EMAIL_FROM"] as const;
 
+/**
+ * Used by the onboarding slice. They are not needed to start the app: the first one is set before the emails of Stage 6
+ * and the second before the storage job of Stage 7 (owner-setup.md). A missing or placeholder value reads as an empty
+ * string, and the code that needs the value calls `requireEnvValue`, which names the variable and never a value.
+ */
+export const OPTIONAL_UNTIL_USED = ["ADMIN_NOTIFICATION_EMAIL", "INTERNAL_JOB_SECRET"] as const;
+
 export type EmailTransport = "dev-file" | "resend";
 
 export type Env = {
@@ -32,6 +39,10 @@ export type Env = {
   EMAIL_TRANSPORT: EmailTransport;
   RESEND_API_KEY: string;
   EMAIL_FROM: string;
+  /** The address that is told about new applications. Empty until set. */
+  ADMIN_NOTIFICATION_EMAIL: string;
+  /** Protects /api/internal/purge-storage. Empty until set. */
+  INTERNAL_JOB_SECRET: string;
 };
 
 /** The error lists variable names only, so it is safe to log or show. */
@@ -94,6 +105,15 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
     if (value && !isPlaceholder(value) && !isHttpUrl(value)) invalid.push(name);
   }
 
+  const optional = (name: (typeof OPTIONAL_UNTIL_USED)[number]): string => {
+    const value = read(name);
+    return value && !isPlaceholder(value) ? value : "";
+  };
+  const adminEmail = optional("ADMIN_NOTIFICATION_EMAIL");
+  if (adminEmail && !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(adminEmail)) invalid.push("ADMIN_NOTIFICATION_EMAIL");
+  const jobSecret = optional("INTERNAL_JOB_SECRET");
+  if (jobSecret && jobSecret.length < 32) invalid.push("INTERNAL_JOB_SECRET");
+
   if (missing.length || placeholders.length || invalid.length) {
     throw new EnvError(missing, placeholders, invalid);
   }
@@ -109,7 +129,15 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
     EMAIL_TRANSPORT: transport as EmailTransport,
     RESEND_API_KEY: read("RESEND_API_KEY"),
     EMAIL_FROM: read("EMAIL_FROM"),
+    ADMIN_NOTIFICATION_EMAIL: adminEmail,
+    INTERNAL_JOB_SECRET: jobSecret,
   };
+}
+
+/** The value of an optional-until-used variable, or an EnvError naming it. Never includes a value. */
+export function requireEnvValue(env: Env, name: (typeof OPTIONAL_UNTIL_USED)[number]): string {
+  if (!env[name]) throw new EnvError([name], [], []);
+  return env[name];
 }
 
 let cached: Env | undefined;

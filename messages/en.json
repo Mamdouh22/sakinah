@@ -243,10 +243,40 @@
     "name": {
       "tooShort": "The name must be at least 3 characters",
       "lettersOnly": "The name can contain letters only",
-      "twoWords": "Please enter the full name, at least two words"
+      "twoWords": "Please enter the full name, at least two words",
+      "tooLong": "The name must be 100 characters or fewer"
     },
     "terms": {
       "required": "Please accept the terms and privacy policy to continue"
+    },
+    "licence": {
+      "invalid": "Please enter the licence number like PSY-12345, or leave it empty"
+    },
+    "years": {
+      "invalid": "Please enter a whole number from 0 to 60"
+    },
+    "specialties": {
+      "required": "Please choose at least one specialty",
+      "tooMany": "Please choose no more than 5 specialties",
+      "unknown": "Please choose specialties from the list"
+    },
+    "professionalType": {
+      "invalid": "Please choose a professional type from the list"
+    },
+    "reason": {
+      "tooShort": "Please write at least 10 characters",
+      "tooLong": "Please write no more than 500 characters"
+    },
+    "file": {
+      "required": "Please attach your identity document",
+      "identityTooMany": "Please attach only one identity document",
+      "empty": "This file is empty. Please choose another file",
+      "tooLarge": "This file is larger than 4 MB. Please choose a smaller file",
+      "wrongType": "This file type is not accepted. Please choose a JPG, PNG or PDF file",
+      "unreadable": "This file cannot be read. Please check that it opens and is not password protected"
+    },
+    "certificates": {
+      "tooMany": "You can attach up to 5 certificates"
     }
   },
   "auth": {
@@ -377,5 +407,15 @@
       "to": "To",
       "sent": "Sent"
     }
+  },
+  "specialties": {
+    "individual_therapy": "Individual therapy",
+    "couples_therapy": "Couples therapy",
+    "family_therapy": "Family therapy",
+    "child_adolescent_therapy": "Child & adolescent therapy",
+    "addiction_treatment": "Addiction treatment",
+    "trauma_ptsd": "Trauma & PTSD",
+    "anxiety_depression": "Anxiety & depression",
+    "career_life_coaching": "Career & life coaching"
   }
 }

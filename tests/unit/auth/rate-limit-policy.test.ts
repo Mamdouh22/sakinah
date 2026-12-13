@@ -23,12 +23,16 @@ describe("limits match the contract", () => {
     expect(RULES.confirm_target).toMatchObject({ limit: 5, windowMinutes: 60, block: "windowEnd", minGapSeconds: 60 });
     expect(RULES.reset_identifier).toMatchObject({ limit: 5, windowMinutes: 60, block: "windowEnd", minGapSeconds: 60 });
     expect(RULES.reset_origin).toMatchObject({ limit: 20, windowMinutes: 60, block: 60 });
-    expect(BUCKETS).toHaveLength(7);
+    // Slice 003, research R-11.
+    expect(RULES.apply_origin).toMatchObject({ limit: 10, windowMinutes: 60, block: 60 });
+    expect(RULES.apply_clash_origin).toMatchObject({ limit: 10, windowMinutes: 60, block: 60 });
+    expect(RULES.upload_origin).toMatchObject({ limit: 40, windowMinutes: 60, block: 60 });
+    expect(BUCKETS).toHaveLength(10);
   });
 });
 
 describe("boundaries for the plain buckets", () => {
-  const plain: Bucket[] = ["signin_identifier", "signin_origin", "signup_clash_origin", "signup_origin", "reset_origin"];
+  const plain: Bucket[] = ["signin_identifier", "signin_origin", "signup_clash_origin", "signup_origin", "reset_origin", "apply_origin", "apply_clash_origin", "upload_origin"];
   for (const bucket of plain) {
     const { limit, windowMinutes } = RULES[bucket];
     const block = RULES[bucket].block as number;

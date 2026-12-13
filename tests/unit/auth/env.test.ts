@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { EnvError, isPlaceholder, parseEnv } from "@/lib/env";
+import { EnvError, isPlaceholder, parseEnv, requireEnvValue } from "@/lib/env";
 
 // Made-up values only. None of them is a real key.
 const good = {
@@ -65,6 +65,39 @@ describe("parseEnv", () => {
   it("rejects an unknown transport and a base address that is not a web address", () => {
     expect(errorOf({ ...good, EMAIL_TRANSPORT: "smtp" }).invalid).toEqual(["EMAIL_TRANSPORT"]);
     expect(errorOf({ ...good, APP_BASE_URL: "localhost" }).invalid).toEqual(["APP_BASE_URL"]);
+  });
+});
+
+describe("onboarding variables (slice 003)", () => {
+  it("are optional until used: the app starts without them", () => {
+    const env = parseEnv(good);
+    expect(env.ADMIN_NOTIFICATION_EMAIL).toBe("");
+    expect(env.INTERNAL_JOB_SECRET).toBe("");
+  });
+
+  it("read a placeholder from .env.example as not set", () => {
+    const env = parseEnv({ ...good, ADMIN_NOTIFICATION_EMAIL: "YOUR_ADMIN_EMAIL", INTERNAL_JOB_SECRET: "GENERATE_YOUR_OWN_RANDOM_VALUE" });
+    expect(env.ADMIN_NOTIFICATION_EMAIL).toBe("");
+    expect(env.INTERNAL_JOB_SECRET).toBe("");
+  });
+
+  it("are read when set", () => {
+    const env = parseEnv({ ...good, ADMIN_NOTIFICATION_EMAIL: "team@example.test", INTERNAL_JOB_SECRET: "b".repeat(64) });
+    expect(env.ADMIN_NOTIFICATION_EMAIL).toBe("team@example.test");
+    expect(env.INTERNAL_JOB_SECRET).toBe("b".repeat(64));
+  });
+
+  it("refuse a malformed admin address and a short secret, naming only the variable", () => {
+    const error = errorOf({ ...good, ADMIN_NOTIFICATION_EMAIL: "not-an-email", INTERNAL_JOB_SECRET: "short" });
+    expect(error.invalid).toEqual(["ADMIN_NOTIFICATION_EMAIL", "INTERNAL_JOB_SECRET"]);
+    expect(error.message).not.toContain("not-an-email");
+    expect(error.message).not.toContain("short");
+  });
+
+  it("requireEnvValue names the variable when it is empty", () => {
+    const env = parseEnv(good);
+    expect(() => requireEnvValue(env, "ADMIN_NOTIFICATION_EMAIL")).toThrow(/ADMIN_NOTIFICATION_EMAIL/);
+    expect(requireEnvValue(parseEnv({ ...good, ADMIN_NOTIFICATION_EMAIL: "team@example.test" }), "ADMIN_NOTIFICATION_EMAIL")).toBe("team@example.test");
   });
 });
 
