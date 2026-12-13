@@ -223,6 +223,8 @@ Every screen in this slice (application form, application status pages, admin ap
   | 7 | Anxiety & depression | القلق والاكتئاب |
   | 8 | Career & life coaching | التدريب الحياتي والمهني |
 
+  Psychiatric consultation was intentionally left out for now — only therapists can register at this stage, not psychiatrists; see `brief.md` section 6.
+
 - **FR-003**: The professional type field MUST be present and MUST offer **therapist** only. The server MUST refuse any other value.
 - **FR-004**: The professional role MUST be granted **only by server code, only at the moment an admin approves the application**, in the same step that stores the approval. No public form, field, hidden field, query value or request header MUST be able to set or change any account's role or status.
 - **FR-004a**: While an account has the **applicant** status (or **rejected**, after a rejection) it MUST be able to sign in, see its own application status page, and perform its own application actions (update, apply again). It MUST NOT open the professional workspace or any other role's area. Signing in as an applicant MUST show the application status page ("application under review" while under review), never an error and never a blank page.
