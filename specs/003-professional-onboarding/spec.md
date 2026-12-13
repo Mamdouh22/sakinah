@@ -10,7 +10,7 @@
 
 **Rule sources**: `brief.md` (sections 2, 4.5, 6, 7, 8, 9, 12 items 6 and 9, 12a, 13), `commission.md` (sections 6, 6b), the constitution v1.0.0, and `specs/002-accounts-sign-in/spec.md` for conventions. Where this spec and `brief.md` differ, `brief.md` wins, **except** where the owner has recorded a decision below that changes a rule; the owner then copies those changes into `brief.md` (see Assumptions). Gaps still unresolved are under **Open Questions**.
 
-**Terms used**: *Account role* means client, professional or admin (slice 002). *Account status* means the state of an account in this slice's flow: applicant, rejected, professional. *Professional type* means the brief's "professional role" (therapist or psychiatrist), chosen on the application; only therapist is selectable. These three are never mixed.
+**Terms used**: *Account role* means client, professional or admin (slice 002). *Account status* means the state of an account in this slice's flow: applicant, rejected, professional. *Professional type* means the brief's "professional role" (therapist or psychiatrist), chosen on the application; only therapist is selectable. These three are never mixed. *Applicant* and *rejected* are stored as `account_role` values (slice 002's role column), next to client, professional and admin.
 
 ## Clarifications
 
@@ -33,6 +33,9 @@
 
 - Q: What is the size limit for application documents? → A: **4 MB per file** (changed from 5 MB at planning). The hosting platform rejects request bodies over 4.5 MB, and the owner chose to keep every file going through our own server rather than let the browser send files straight to Supabase. Receipts in a later slice keep their own 5 MB rule in `brief.md`.
 - Q: What may an applicant change while the application needs more information? → A: Name, application details and documents. **Email and mobile number are not editable** in this slice.
+- Q: Is there a maximum length for the full name? → A: **100 characters.** The name is a shared field, so the maximum also applies to slice 002's client sign-up (FR-005). Slice 002 had no maximum; this narrowly amends its name rule.
+- Q: When is the slice 002 amendment built? → A: As **Stage 1 of this slice**, approved by the owner on 2026-12-13 (see Dependencies and follow-ups).
+- Q: How is the 7-day purge related to stored files? → A: The 7-day account purge is **unchanged**. A separate **hourly file-deletion job** is allowed, because Supabase Storage blocks SQL deletes of stored files (owner approved 2026-12-13). See FR-027.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -57,7 +60,7 @@ A therapist who wants to offer sessions on Sakinah opens the professional applic
 9. **Given** a person who is signed in with a client account, **When** they open the professional application, **Then** they are told a client account cannot be turned into a professional application, and that applying needs an email address and mobile number not used by another account. No conversion is offered.
 10. **Given** a signed-in applicant, rejected applicant or professional, **When** they open the professional application form, **Then** they are sent to their own area.
 11. **Given** a visitor who leaves any required field empty, **When** they submit, **Then** each missing field shows its own message and nothing is stored.
-12. **Given** a document upload that fails part way, **When** the person submits, **Then** no half-created account, application or document remains: either all exist, or none do.
+12. **Given** a document upload that fails part way, **When** the person submits, **Then** no account, application or document row remains; unclaimed files are removed within about an hour.
 13. **Given** a submitted application whose email is not yet confirmed, **When** it is stored, **Then** it is marked "waiting for email confirmation", is not shown to the admin as reviewable, and the one-working-day answer time has not started.
 
 ---
@@ -163,7 +166,7 @@ Identity documents and certificates are visible only to the person who uploaded 
 2. **Given** a document link issued to the owner or the admin, **When** it is used after its short life has passed, **Then** it no longer works and a new one must be requested through a permitted session.
 3. **Given** any screen, email, log line, error message or page source, **When** inspected, **Then** no permanent document address, no identity number and no licence number appears outside the owner's own screen and the admin review screen.
 4. **Given** the applicant replaces a document while the application needs more information, **When** the new file is saved, **Then** the old file remains attached to the earlier version of the application for the admin's history and is not shown as current.
-5. **Given** an application whose email was never confirmed, **When** the existing 7-day cleanup from slice 002 deletes the account, **Then** the application, its decisions and every stored document file are deleted with it, with nothing left in storage.
+5. **Given** an application whose email was never confirmed, **When** the existing 7-day cleanup from slice 002 deletes the account, **Then** the application and its decisions are deleted with it, and every stored document file is queued and removed by the hourly file-deletion job (FR-027), with nothing left in storage once that job has run.
 
 ---
 
@@ -193,7 +196,7 @@ Every screen in this slice (application form, application status pages, admin ap
 - A file is renamed to look like a JPG but is not: refused. A PDF that is password protected or empty: refused with a message that it cannot be read.
 - A file is exactly 4 MB: accepted. Slightly over: refused with the size in the message.
 - The same document is uploaded twice, or two certificates share a name: both are stored as separate files; names never decide where a file is kept.
-- The browser or connection drops during upload: nothing is partly saved; the form keeps the typed text and asks only for the files again.
+- The browser or connection drops during upload: no account, application or document row remains, and unclaimed files are removed within about an hour; the form keeps the typed text and asks only for the files again.
 - A rejected person applies again: same account, same email and mobile; earlier applications stay as history; the status returns to applicant. No "already registered" message appears because they are signed in.
 - An applicant never confirms their email: the account, application and documents are deleted at 7 days by the slice 002 cleanup, and the email and mobile number become free again.
 - An existing client wants to apply: no conversion; they need an email and mobile number not used by another account (User Story 1 scenario 9).
@@ -213,7 +216,7 @@ Every screen in this slice (application form, application status pages, admin ap
 
 **Applying**
 
-- **FR-001**: The system MUST provide a professional application, separate from client sign-up, that creates in one step an account with the **applicant** status (not the client role, not the professional role) and an application waiting for email confirmation. Either all of the account, application and documents are saved, or none are.
+- **FR-001**: The system MUST provide a professional application, separate from client sign-up, that creates in one step an account with the **applicant** status (not the client role, not the professional role) and an application waiting for email confirmation. Either the account, application and document rows are all saved, or none are; any stored file left unclaimed is removed within about an hour.
 - **FR-002**: The application MUST collect only the details in `brief.md` section 4.5 plus the professional type: full name, email, Egyptian mobile number, password with confirmation, professional type, one or more specialties chosen from the fixed list (FR-002a), years of experience, one identity document, the acceptance of the professional terms and privacy policy, and, **optionally**, a practice licence number and certificates.
 - **FR-002a**: Specialties MUST be chosen from one fixed, Sakinah-owned, bilingual list. Applicants MUST NOT be able to add or type a specialty. The list below is **PROVISIONAL**: the content owner may change names, order and entries before launch, and the list lives in the translation files so that a change needs no code change to rules.
 
@@ -233,7 +236,7 @@ Every screen in this slice (application form, application status pages, admin ap
 - **FR-003**: The professional type field MUST be present and MUST offer **therapist** only. The server MUST refuse any other value.
 - **FR-004**: The professional role MUST be granted **only by server code, only at the moment an admin approves the application**, in the same step that stores the approval. No public form, field, hidden field, query value or request header MUST be able to set or change any account's role or status.
 - **FR-004a**: While an account has the **applicant** status (or **rejected**, after a rejection) it MUST be able to sign in, see its own application status page, and perform its own application actions (update, apply again). It MUST NOT open the professional workspace or any other role's area. Signing in as an applicant MUST show the application status page ("application under review" while under review), never an error and never a blank page.
-- **FR-005**: Every rule on the form (name, email, mobile, password, licence number, file type and size, text limits) MUST come from the shared validation module with messages in both languages. This slice MUST NOT define its own rules. Digits and mobile numbers follow the slice 002 normalisation.
+- **FR-005**: Every rule on the form (name, email, mobile, password, licence number, file type and size, text limits) MUST come from the shared validation module with messages in both languages. This slice MUST NOT define its own rules. Digits and mobile numbers follow the slice 002 normalisation. The full name has a **maximum of 100 characters**; it is a shared field, so the maximum also applies to slice 002's client sign-up.
 - **FR-006**: Email and mobile uniqueness, the "already registered" message, rate limiting of attempts and the password digit conversion MUST behave exactly as in slice 002 (FR-003a, FR-005, FR-005a).
 - **FR-007**: A signed-in client MUST NOT be able to turn their account into a professional application or professional account. Client sign-up MUST NOT be able to produce an application or an applicant.
 - **FR-007a**: A signed-in applicant, rejected applicant or professional who opens the professional application form MUST be redirected to their own area.
@@ -269,7 +272,7 @@ Every screen in this slice (application form, application status pages, admin ap
 - **FR-024**: A rejected applicant MUST be able to apply again with no waiting period and no limit. Each attempt is a new application on the same account, which returns the account status to applicant.
 - **FR-025**: A professional MUST NOT be able to submit a new application.
 - **FR-026**: An application MUST become reviewable only once the applicant's email is confirmed. The one-working-day answer time starts at that moment. A new application by an already-confirmed account (after a rejection) is reviewable at once.
-- **FR-027**: An application whose email is never confirmed MUST be removed, together with its decisions and every stored document file, by the existing slice 002 daily cleanup of unconfirmed accounts (7 days after creation). This slice MUST NOT add a separate cleanup schedule.
+- **FR-027**: An application whose email is never confirmed MUST be removed, together with its decisions and every stored document file, after 7 days. The existing slice 002 daily purge of unconfirmed accounts is **unchanged**: it removes the account, application, versions, documents and decisions, and queues every stored file. A separate **hourly file-deletion job** is allowed to remove the queued files, because Supabase Storage blocks SQL deletes of stored files (owner approved 2026-12-13).
 
 **Notifications**
 
@@ -308,7 +311,6 @@ Every screen in this slice (application form, application status pages, admin ap
 - The professional workspace pages themselves (calendar, clients, profile editing, referral links, settings and policy text). This slice only gates them.
 - The admin actions that suspend a professional or revoke a licence, and what a suspended professional can still do (Open Question 1). This slice defines only the badge rule that reacts to them.
 - The separate later admin action that re-reviews a licence and adds the badge to a professional approved without it (FR-022c), including for a professional who adds a licence number after approval.
-- Implementing the slice 002 amendment (see Dependencies and follow-ups).
 - Psychiatrist registration (the professional type exists in the model and review checklist; registration stays closed).
 - Automated licence checking or delegating review to anyone outside the Sakinah team.
 - Any change to a role or status through a public screen.
@@ -328,7 +330,7 @@ Every screen in this slice (application form, application status pages, admin ap
 - **SC-009**: A rejected applicant can submit a new application the same day, with no limit on attempts, in 100% of tested cases.
 - **SC-010**: The "under review" page and emails state an answer time of one working day, matching `brief.md` section 12 item 6, in both languages, and no screen or email says two working days.
 - **SC-011**: In testing, 100% of approvals with a licence number and a ticked licence check show the badge; 0 approvals with no licence number or an unticked check show it; 100% of professionals who are suspended or have the licence revoked stop showing it from the next request.
-- **SC-012**: In testing, 0 applications whose email is unconfirmed are listed to the admin, and 0 of their documents remain in storage after the 7-day cleanup.
+- **SC-012**: In testing, 0 applications whose email is unconfirmed are listed to the admin, and 0 of their documents remain in storage after the 7-day purge and the next run of the hourly file-deletion job.
 - **SC-013**: In testing, 100% of sign-ins by an applicant at every stage (under review, needs more information, rejected) show the matching status page, with 0 errors and 0 blank pages.
 - **SC-014**: In testing, 100% of applications offer only the eight listed specialties, and 0 accept a typed one.
 
@@ -351,7 +353,7 @@ Every screen in this slice (application form, application status pages, admin ap
 
 ### Dependencies and follow-ups
 
-- **Dependency, slice 002 amendment (needed before this slice is built).** This slice adds a **fourth account status** (applicant, with rejected as its after-rejection state) to the three account roles introduced in slice 002 (client, professional, admin). Slice 002's **role list** (spec FR-027, the data model's role enum), its **sign-in landing logic** (the landing path for each role) and its **access guards** (the role check on every area) all assume exactly three roles and need a **follow-up amendment**: a landing path to the application status page, a guard that sends applicants and rejected accounts there, and the matching tests. **Implementing that amendment is out of scope for this slice**; it is flagged here so that planning schedules it first and the owner approves it, because it changes a finished slice.
+- **Dependency, slice 002 amendment (needed before this slice is built).** This slice adds a **fourth account status** (applicant, with rejected as its after-rejection state) to the three account roles introduced in slice 002 (client, professional, admin). Slice 002's **role list** (spec FR-027, the data model's role enum), its **sign-in landing logic** (the landing path for each role) and its **access guards** (the role check on every area) all assume exactly three roles and need a **follow-up amendment**: a landing path to the application status page, a guard that sends applicants and rejected accounts there, and the matching tests. **The amendment is scheduled as Stage 1 of this slice, approved by the owner on 2026-12-13**, because it changes a finished slice.
 - **Follow-up, add the badge later.** A separate admin action to re-review a licence and add the badge to a professional approved without it (FR-022c). Not a blocker.
 - **Follow-up, content owner.** Confirm or change the provisional specialties list before launch (FR-002a).
 - **Follow-up, owner.** Update `brief.md` as listed in Assumptions.

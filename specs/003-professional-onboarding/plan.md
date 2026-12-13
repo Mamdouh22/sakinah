@@ -112,7 +112,7 @@ specs/003-professional-onboarding/
 │   ├── routes-and-guards.md        # Screens, who may open them, redirects, the amended landing table
 │   ├── documents-and-storage.md    # Upload route, pending uploads, file checks, links, cleanup
 │   └── email-messages.md           # The four emails, both languages
-└── tasks.md                        # Created later by /speckit-tasks
+└── tasks.md                        # Task list T001 to T108, stage by stage, with the stop rule
 ```
 
 ### Source Code (repository root)
@@ -148,22 +148,23 @@ src/
 │   │   ├── review.ts                                # decide core: approve / needs info / reject (one transaction)
 │   │   ├── applications-repo.ts                     # queries and the transactions
 │   │   ├── pending-uploads.ts                       # record, claim and sweep pending uploads
-│   │   ├── storage.ts                               # interface + Supabase implementation (server only)
+│   │   ├── storage.ts                               # DocumentStorage interface + in-memory fake (T032), Supabase implementation (T043, server only)
 │   │   ├── notifications.ts                         # records and sends the four emails after the response
 │   │   ├── actions.ts                               # server actions (contracts/application-actions.md)
 │   │   └── deps.ts                                  # wires the real dependencies
+│   ├── rate-limit/policy.ts                         # AMENDED: apply_origin, apply_clash_origin, upload_origin (T030)
 │   ├── validation/                                  # AMENDED: new rules (licence, years, specialties, reason, file)
 │   ├── db/schema.ts                                 # AMENDED: enum values, 8 tables
 │   ├── email/templates.tsx                          # AMENDED: four new emails
-│   └── env.ts                                       # AMENDED: ADMIN_NOTIFICATION_EMAIL, INTERNAL_JOB_SECRET
-├── components/onboarding/                           # ApplyForm, SpecialtyPicker, DocumentsField, StatusPanel,
+│   └── env.ts                                       # AMENDED: ADMIN_NOTIFICATION_EMAIL, INTERNAL_JOB_SECRET (T031; placeholders in .env.example)
+├── components/onboarding/                           # ApplyForm, SpecialtyPicker, DocumentsField, StatusPanel, DocumentList,
 │                                                    #   AdminApplicationsList, ReviewPanel, DecisionForm, VerificationBadge
 └── proxy.ts                                         # AMENDED: `application` joins the area list
 drizzle/
 ├── 0004_account_status_values.sql                   # ALTER TYPE ... ADD VALUE only (own file, R-01)
 ├── 0005_onboarding_tables.sql                       # generated
 ├── 0006_onboarding_constraints_rls.sql              # hand-written: checks, partial unique index, triggers, row security on
-└── 0007_onboarding_cron.sql                         # hand-written: storage drain and slot sweep (needs pg_cron + pg_net)
+└── 0007_onboarding_cron.sql                         # hand-written: storage drain and pending-upload sweep (needs pg_cron + pg_net)
 messages/{ar,en}.json                                # new namespaces; new validation and email keys
 tests/
 ├── unit/onboarding/…                                # rules, state machine, badge, access, file check, repo (PGlite)
@@ -178,16 +179,16 @@ stay thin and call `requireRole` themselves; a layout is never the only check.
 
 ## Stages
 
-CLAUDE.md: stop after each implementation stage for the owner's review, and commit after each stage. `tasks.md`
-(created later) breaks each stage into tasks and carries the task ids below.
+CLAUDE.md: stop after each implementation stage for the owner's review, and commit after each stage. [tasks.md](tasks.md)
+breaks each stage into tasks and keeps the task ids below (A-01 to A-11 are T001 to T011).
 
 | Stage | Contents | Needs owner first |
 |-------|----------|-------------------|
 | **1. Slice 002 amendment** | Tasks A-01 to A-11 below. After this stage the three existing roles behave exactly as before, and an applicant or rejected account (made by a test helper) signs in to a placeholder "application under review" page and is refused everywhere else. | Approve touching finished slice 002 (spec Dependencies) |
 | **2. Data and rules** | Migrations 0005 and 0006, schema, the pure modules (state machine, badge, file check, access), the new validation rules and translations, PGlite repository tests. No screens. | Approve the Q3 field limits to be written into `brief.md` |
-| **3. Apply** | Upload route and pending uploads, storage adapter, file checks, `apply` core, the public form at `/apply`, "client cannot apply" and "signed-in redirect" behaviour, the confirm-email hook that makes an application reviewable. | Approve G40 to G42 (form gaps); owner-setup steps 1 and 3 (bucket, key check). Finding 1 is already decided |
-| **4. Applicant side** | The real status page for each state, update after "needs more information", re-apply after rejection, the document link route for the owner. | Approve G43 to G45 (design gaps) |
-| **5. Admin review** | Applications list, review screen, checks, the three decisions in one transaction, document viewing for the admin, the "already decided" refusal. | Approve G46 to G48 |
+| **3. Apply** | Upload route and pending uploads, storage adapter, file checks, `apply` core, the public form at `/apply`, "client cannot apply" and "signed-in redirect" behaviour, the confirm-email hook that makes an application reviewable. **Known, accepted gap:** the automatic hourly file sweep is built only in Stage 7, so from Stage 3 to Stage 7 unclaimed or orphaned files are not removed within about an hour (accepted during development, owner 2026-12-13; spec FR-027, tasks T055). | Approve G40 to G42 (form gaps), G44 (applicant shell, built in Stage 1) and G45 (info alert); owner-setup steps 1 and 3 (bucket, key check). Finding 1 is already decided |
+| **4. Applicant side** | The real status page for each state, update after "needs more information", re-apply after rejection, the document link route for the owner. | Approve G43 (status panels) and G48 (document link row) |
+| **5. Admin review** | Applications list, review screen, checks, the three decisions in one transaction, document viewing for the admin, the "already decided" refusal. | Approve G46 and G47 |
 | **6. Notifications** | Four emails, the notification records, failure handling, the admin address from configuration. | Owner-setup step 4 (admin address) |
 | **7. Cleanup, badge, finish** | The storage outbox, drain route and cron jobs, the badge component and its states, the full e2e flows, responsive and accessibility checks at the three widths. | Approve G49 (badge); owner-setup steps 5 and 6 (Finding 2 is already approved) |
 
