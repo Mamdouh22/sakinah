@@ -30,6 +30,8 @@ function deps(): ConfirmDeps {
       }),
     },
     queueConfirmation: (m) => queued.push(m),
+    // Slice 003 added this step; a client has no application, so it has nothing to do here.
+    afterConfirmed: async () => {},
   };
 }
 

@@ -17,7 +17,8 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         <LanguageSwitcher />
       </header>
       <main id="main" tabIndex={-1} className="flex min-w-0 flex-1 items-start justify-center px-4 pt-4 pb-10 outline-none md:px-6 xl:px-12">
-        <div className="w-full max-w-auth rounded-card border border-line bg-white p-5 md:p-6" data-auth-card>
+        {/* A page that sets `data-wide` (the application form, G40) gets the wider card from the theme. */}
+        <div className="w-full max-w-auth rounded-card border border-line bg-white p-5 md:p-6 has-[[data-wide]]:max-w-apply" data-auth-card>
           {children}
         </div>
       </main>

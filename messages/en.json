@@ -371,6 +371,61 @@
     "pro": "Workspace",
     "admin": "Sakinah team"
   },
+  "apply": {
+    "title": "Apply to join Sakinah",
+    "intro": "Tell us about your practice. The Sakinah team reviews every application and answers within one working day after your email is confirmed.",
+    "sections": {
+      "account": "Account details",
+      "professional": "Professional details",
+      "documents": "Documents",
+      "terms": "Terms"
+    },
+    "fields": {
+      "professionalType": "Professional type",
+      "yearsOfExperience": "Years of experience",
+      "licenceNumber": "Licence number (optional)"
+    },
+    "types": {
+      "therapist": "Therapist"
+    },
+    "hints": {
+      "years": "A whole number from 0 to 60",
+      "licence": "For example PSY-12345. You can leave it empty."
+    },
+    "specialties": {
+      "legend": "Specialties",
+      "hint": "Choose from 1 to 5 specialties.",
+      "counter": "{count} of {max} chosen"
+    },
+    "documents": {
+      "identity": "Identity document",
+      "identityHint": "One file. JPG, PNG or PDF, up to 4 MB.",
+      "certificates": "Certificates (optional)",
+      "certificatesHint": "Up to 5 files. JPG, PNG or PDF, up to 4 MB each.",
+      "choose": "Choose a file",
+      "addAnother": "Add another certificate",
+      "remove": "Remove",
+      "uploading": "Uploading",
+      "ready": "Ready",
+      "failed": "Not uploaded",
+      "waitForUploads": "Please wait until the files finish uploading.",
+      "certificateN": "Certificate {number}",
+      "units": {
+        "kb": "KB",
+        "mb": "MB"
+      }
+    },
+    "submit": "Submit application",
+    "cannotApply": {
+      "title": "A client account cannot apply as a professional",
+      "body": "To apply, sign out and fill in the form with an email address and mobile number that are not used by another account.",
+      "signOut": "Sign out",
+      "back": "Back to your account"
+    },
+    "alreadySignedIn": "You are signed in. Sign out to start a new application.",
+    "uploadNotAllowed": "Files cannot be added to this application now.",
+    "uploadInvalid": "This file could not be sent. Please choose it again."
+  },
   "application": {
     "title": "Application",
     "heading": "Your application is under review",

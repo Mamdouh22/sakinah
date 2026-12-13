@@ -2,6 +2,7 @@ import { isLocale, type Locale } from "@/i18n/routing";
 import { findProfileByEmail, findProfileByMobile } from "@/lib/auth/accounts";
 import { consumeToken, isTokenUsable, issueToken } from "@/lib/auth/tokens";
 import type { AppDb } from "@/lib/db/types";
+import { logError } from "@/lib/log";
 import { identifierKey } from "@/lib/rate-limit/keys";
 import { checkBuckets, recordEvent } from "@/lib/rate-limit/store";
 import { validate } from "@/lib/validation";
@@ -25,6 +26,11 @@ export type ConfirmDeps = {
   now: () => Date;
   auth: ConfirmAuth;
   queueConfirmation(message: { to: string; token: string; locale: Locale }): void;
+  /**
+   * Runs once the email is confirmed (slice 003, research R-08): it makes a professional application reviewable. It does
+   * nothing for an account that has no application, so a client's confirmation is exactly as before.
+   */
+  afterConfirmed(accountId: string): Promise<void>;
 };
 
 export type ResendResult =
@@ -79,5 +85,13 @@ export async function confirmEmailCore(deps: ConfirmDeps, token: unknown): Promi
   const consumed = await consumeToken(deps.db, token, "confirm_email", deps.now());
   if (!consumed) return { ok: false, code: "auth.linkInvalid" };
   const confirmed = await deps.auth.confirmEmail(consumed.accountId);
-  return confirmed ? { ok: true } : { ok: false, code: "auth.genericError" };
+  if (!confirmed) return { ok: false, code: "auth.genericError" };
+  try {
+    await deps.afterConfirmed(consumed.accountId);
+  } catch (error) {
+    // The email is confirmed and the link is used up, so this must not fail the person. The application status page
+    // runs the same idempotent step again when it loads (research R-08).
+    logError("after_confirmed_failed", error);
+  }
+  return { ok: true };
 }

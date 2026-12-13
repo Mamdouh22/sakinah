@@ -7,6 +7,7 @@ import { sendEmail } from "@/lib/email/send";
 import { confirmEmailMessage, passwordChangedMessage, resetPasswordMessage } from "@/lib/email/templates";
 import { sql } from "drizzle-orm";
 import { logError } from "@/lib/log";
+import { makeReviewable } from "@/lib/onboarding/applications-repo";
 import { now } from "./clock";
 import type { ConfirmDeps } from "./confirm-email";
 import type { ResetAuth, ResetDeps } from "./password-reset";
@@ -49,7 +50,7 @@ export function authAdmin(): AuthAdmin & ConfirmDeps["auth"] {
 }
 
 /** Sends the confirmation email after the response, so timing never shows whether an account exists. */
-function queueConfirmation(message: { to: string; token: string; locale: "ar" | "en" }): void {
+export function queueConfirmation(message: { to: string; token: string; locale: "ar" | "en" }): void {
   const baseUrl = getEnv().APP_BASE_URL;
   after(async () => {
     const email = await confirmEmailMessage({ to: message.to, locale: message.locale, link: confirmEmailLink(baseUrl, message.locale, message.token) });
@@ -69,7 +70,17 @@ export async function signUpDeps(): Promise<SignUpDeps> {
 }
 
 export function confirmDeps(): ConfirmDeps {
-  return { db: db(), hmacSecret: getEnv().RATE_LIMIT_HMAC_SECRET, now, auth: authAdmin(), queueConfirmation };
+  return {
+    db: db(),
+    hmacSecret: getEnv().RATE_LIMIT_HMAC_SECRET,
+    now,
+    auth: authAdmin(),
+    queueConfirmation,
+    // A professional application becomes reviewable once its email is confirmed. Nothing happens for any other account.
+    afterConfirmed: async (accountId) => {
+      await makeReviewable(db(), accountId, now());
+    },
+  };
 }
 
 /** Sign-in: the database, the limits and the password check at Supabase. Cookies are written only on `commit`. */

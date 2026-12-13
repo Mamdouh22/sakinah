@@ -70,6 +70,8 @@
   --hit-show-password: 44px; /* G32 */
   --alert-actions-gap: var(--s3); /* G36: space between links in the row */
   --alert-actions-top: var(--s2); /* G36: space above the row */
+  /* onboarding slice, approved gaps G40 to G45 (specs/003-professional-onboarding/design-system-gaps.md) */
+  --apply-card-max: 720px; /* G40: the application form card (G41 to G45 need no new value: 44px targets, existing Alert) */
 }
 
 /* Breakpoints: 360 is the base; the bottom bar runs 360 to 1279, the sidebar starts at 1280. */
@@ -126,6 +128,7 @@
   --spacing-alert-actions-top: var(--alert-actions-top);
 
   --container-auth: var(--auth-card-max);
+  --container-apply: var(--apply-card-max);
 
   --radius-small: var(--r-small);
   --radius-input: var(--r-input);

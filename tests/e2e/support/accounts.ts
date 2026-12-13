@@ -275,3 +275,35 @@ export async function profileRoleByEmail(email: string): Promise<TestRole | null
     await sql.end({ timeout: 5 });
   }
 }
+
+/** Clears the apply and upload counters (slice 003) so tests from one address do not pause each other. */
+export async function clearApplyLimits(): Promise<void> {
+  if (!authEnvIsComplete()) return;
+  const sql = database();
+  try {
+    await sql`delete from public.rate_limits where bucket in ('apply_origin', 'apply_clash_origin', 'upload_origin', 'signup_origin', 'signup_clash_origin', 'confirm_target')`;
+  } finally {
+    await sql.end({ timeout: 5 });
+  }
+}
+
+export type ApplicationState = { role: TestRole; status: string; reviewable: boolean; versions: number; documents: { kind: string; contentType: string }[] };
+
+/** The application stored for a test account's email, or null when there is none. Test emails only. */
+export async function applicationStateByEmail(email: string): Promise<ApplicationState | null> {
+  if (!authEnvIsComplete()) return null;
+  if (!email.startsWith(TEST_PREFIX) || !email.endsWith(TEST_DOMAIN)) throw new Error("Refusing to read an application that is not a test account's.");
+  const sql = database();
+  try {
+    const rows = await sql<{ id: string; role: TestRole; status: string; reviewable_at: Date | null }[]>`
+      select a.id, p.role, a.status, a.reviewable_at
+      from public.profiles p join public.professional_applications a on a.account_id = p.id
+      where p.email = ${email} order by a.created_at desc limit 1`;
+    if (!rows[0]) return null;
+    const versions = await sql<{ n: number }[]>`select count(*)::int as n from public.application_versions where application_id = ${rows[0].id}`;
+    const documents = await sql<{ kind: string; content_type: string }[]>`select kind, content_type from public.application_documents where application_id = ${rows[0].id} order by kind`;
+    return { role: rows[0].role, status: rows[0].status, reviewable: rows[0].reviewable_at !== null, versions: versions[0].n, documents: documents.map((d) => ({ kind: d.kind, contentType: d.content_type })) };
+  } finally {
+    await sql.end({ timeout: 5 });
+  }
+}
