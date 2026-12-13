@@ -341,6 +341,12 @@
     "pro": "Workspace",
     "admin": "Sakinah team"
   },
+  "application": {
+    "title": "Application",
+    "heading": "Your application is under review",
+    "body": "We received your application and the Sakinah team is reviewing it. We will answer within one working day, and we will email you when a decision is made.",
+    "hint": "You do not need to do anything now. You can close this page and come back at any time."
+  },
   "email": {
     "confirm": {
       "subject": "Confirm your email for Sakinah",

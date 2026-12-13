@@ -107,10 +107,28 @@ describe("nothing under src/ can create an admin (R-10)", () => {
     expect(hits).toEqual([]);
   });
 
-  it("writes a profile in one place only, and that place hard-codes the client role", () => {
+  // Slice 003 amendment: the only files that may write a role, listed by name, each with the one value it may write.
+  // The apply, reapply and review files are named here before they exist (Stages 3 to 5); a file not on this list
+  // that writes a profile fails the test. `create-admin` lives in scripts/, outside src/, and is covered above.
+  const ROLE_WRITERS: Record<string, string> = {
+    "src/lib/auth/accounts.ts": "client", // sign-up
+    "src/lib/onboarding/applications-repo.ts": "applicant|professional|rejected", // apply and reapply cores, approve, reject
+  };
+
+  it("writes a profile only in the files listed by name, each with its allowed role values", () => {
     const writers = srcFiles().filter((f) => /(?:insert|update|upsert)\(\s*profiles\s*\)|into\s+(?:public\.)?profiles\b/i.test(f.text));
-    expect(writers.map((f) => f.path)).toEqual(["src/lib/auth/accounts.ts"]);
-    const roleLines = writers[0].text.split("\n").filter((line) => /\brole\s*:/.test(line));
+    expect(writers.length).toBeGreaterThan(0);
+    for (const file of writers) {
+      const allowed = ROLE_WRITERS[file.path];
+      expect(allowed, `${file.path} writes a profile but is not on the list`).toBeDefined();
+      const roleLines = file.text.split("\n").filter((line) => /\brole\s*:/.test(line));
+      for (const line of roleLines) expect(line).toMatch(new RegExp(`role:\\s*"(?:${allowed})"`));
+    }
+  });
+
+  it("sign-up hard-codes the client role", () => {
+    const text = readFileSync(join(root, "src/lib/auth/accounts.ts"), "utf8");
+    const roleLines = text.split("\n").filter((line) => /\brole\s*:/.test(line));
     expect(roleLines.length).toBeGreaterThan(0);
     for (const line of roleLines) expect(line).toMatch(/role:\s*"client"/);
   });

@@ -1,8 +1,8 @@
 import { PlaceholderPage } from "@/components/shell/PlaceholderPage";
-import { requireRole } from "@/lib/auth/guards";
+import { requireProfessionalArea } from "@/lib/auth/guards";
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  await requireRole(["professional"], "/pro/profile");
+  await requireProfessionalArea("/pro/profile");
   return <PlaceholderPage locale={locale} area="professional" id="profile" />;
 }

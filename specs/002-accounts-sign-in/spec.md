@@ -190,7 +190,7 @@ The system knows each account's role (client, professional, or Sakinah admin tea
 
 **Roles and landing**
 
-- **FR-027**: Every account MUST have exactly one role from: client, professional, Sakinah admin team.
+- **FR-027**: Every account MUST have exactly one role from: client, professional, Sakinah admin team. *(Amended by slice 003, 2026-12-13: two more statuses, **applicant** and **rejected**, exist for people who applied to become a professional. Both land on `/application` and are refused in every other area.)*
 - **FR-028**: After sign-in the system MUST send a client to the client area, a professional to the professional workspace, and an admin team member to the internal admin area.
 - **FR-029**: Access to each area MUST be enforced on the server for every request. Hiding a link is not enough. A signed-in person opening another role's area MUST be refused and redirected to their own.
 - **FR-030**: A visitor who is not signed in MUST be redirected to sign-in when opening a role area.

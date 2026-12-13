@@ -9,11 +9,13 @@ import { createTestDb, type TestDb } from "../db/harness";
 import { eq } from "drizzle-orm";
 
 /** tasks.md T056: the role-by-area matrix, the redirects, and the session rules applied by the guard. */
-const ROLES: Role[] = ["client", "professional", "admin"];
-const AREAS = [
-  { role: "client" as Role, path: "/client/history" },
-  { role: "professional" as Role, path: "/pro/bookings" },
-  { role: "admin" as Role, path: "/admin" },
+const ROLES: Role[] = ["client", "applicant", "rejected", "professional", "admin"];
+// Four areas. The application area is open to two statuses, the other three to one role each (slice 003 amendment).
+const AREAS: { allowed: Role[]; path: string }[] = [
+  { allowed: ["client"], path: "/client/history" },
+  { allowed: ["professional"], path: "/pro/bookings" },
+  { allowed: ["admin"], path: "/admin" },
+  { allowed: ["applicant", "rejected"], path: "/application" },
 ];
 
 const account = (role: Role): CurrentAccount => ({ id: "11111111-1111-4111-8111-111111111111", fullName: "Mona Ali", role, sessionId: "22222222-2222-4222-8222-222222222222" });
@@ -22,9 +24,9 @@ const ok = (role: Role): AccountState => ({ kind: "ok", account: account(role) }
 describe("role by area matrix", () => {
   for (const person of ROLES) {
     for (const area of AREAS) {
-      const own = person === area.role;
+      const own = area.allowed.includes(person);
       it(`${person} opening ${area.path}: ${own ? "allowed" : "sent to their own landing path"}`, () => {
-        const decision = decideAccess(ok(person), [area.role], area.path, "ar");
+        const decision = decideAccess(ok(person), area.allowed, area.path, "ar");
         if (own) expect(decision).toEqual({ action: "allow", account: account(person) });
         else expect(decision).toEqual({ action: "redirect", pathname: landingPathFor(person) });
       });
@@ -35,6 +37,8 @@ describe("role by area matrix", () => {
     expect(landingPathFor("client")).toBe("/client/next-session");
     expect(landingPathFor("professional")).toBe("/pro/calendar");
     expect(landingPathFor("admin")).toBe("/admin");
+    expect(landingPathFor("applicant")).toBe("/application");
+    expect(landingPathFor("rejected")).toBe("/application");
     for (const role of ROLES) expect(landingPathFor(role).startsWith(`/${AREA_SEGMENT[role]}`)).toBe(true);
   });
 

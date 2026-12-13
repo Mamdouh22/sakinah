@@ -80,3 +80,11 @@ export async function redirectIfSignedIn(locale: string): Promise<void> {
   const account = await getCurrentAccount();
   if (account) redirect({ href: landingPathFor(account.role), locale: isLocale(locale) ? locale : "ar" });
 }
+
+/**
+ * Every page and action under `(professional)/pro/` calls this (FR-020). It is `requireRole(["professional"], path)`
+ * and nothing more, so an applicant or rejected account is always sent to `/application`.
+ */
+export function requireProfessionalArea(path: string): Promise<CurrentAccount> {
+  return requireRole(["professional"], path);
+}

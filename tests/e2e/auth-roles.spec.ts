@@ -1,5 +1,5 @@
 import { test } from "@playwright/test";
-import { authEnvIsComplete, authSkipReason, clearSignUpLimits, createTestAccount, profileRoleByEmail, randomMobile, randomPassword, randomTestEmail, type TestRole } from "./support/accounts";
+import { authEnvIsComplete, authSkipReason, clearSignUpLimits, createTestAccount, profileRoleByEmail, randomMobile, randomPassword, randomTestEmail } from "./support/accounts";
 import { LANGS, SLOW, expect, signInViaScreen, typed } from "./support/sign-in-ui";
 
 /**
@@ -14,14 +14,15 @@ test.describe.configure({ timeout: 240_000 });
 
 const BASE = "http://localhost:3000";
 
-const LANDING: Record<TestRole, string> = { client: "/client/next-session", professional: "/pro/calendar", admin: "/admin" };
+type OriginalRole = "client" | "professional" | "admin";
+const LANDING: Record<OriginalRole, string> = { client: "/client/next-session", professional: "/pro/calendar", admin: "/admin" };
 // A page of each area, used to try every role against every area (the guard sits on every page, not only on the landing).
-const AREA_PAGES: Record<TestRole, string[]> = {
+const AREA_PAGES: Record<OriginalRole, string[]> = {
   client: ["/client/next-session", "/client/history"],
   professional: ["/pro/calendar", "/pro/bookings"],
   admin: ["/admin"],
 };
-const ROLES: TestRole[] = ["client", "professional", "admin"];
+const ROLES: OriginalRole[] = ["client", "professional", "admin"];
 
 for (const { code, prefix, m } of LANGS) {
   test(`flow 5: each role lands in its own area and is sent back from the others (${code})`, async ({ browser }) => {
@@ -174,3 +175,62 @@ for (const { code, prefix, m } of LANGS) {
     expect(await profileRoleByEmail(email)).toBe("client");
   });
 }
+
+// Slice 003 amendment (A-10): the two new statuses. A profile row of each is written directly by the helper.
+for (const status of ["applicant", "rejected"] as const) {
+  for (const { code, prefix, m } of LANGS) {
+    test(`an ${status} account lands on /application and is refused everywhere else (${code})`, async ({ browser }) => {
+      const account = await createTestAccount(status, { fullName: "Mona Ali", language: code });
+      const context = await browser.newContext({ baseURL: BASE });
+      const page = await context.newPage();
+      await signInViaScreen(page, m, prefix, account.email, account.password);
+      await expect(page).toHaveURL(new RegExp(`${prefix}/application$`), SLOW);
+      await expect(page.locator("#main").getByTestId("application-heading")).toHaveText(m.application.heading);
+      await expect(page.locator("#main").getByText(m.application.body)).toBeVisible();
+      await expect(page.locator("header").getByTestId("person-name")).toHaveText("Mona Ali");
+      await expect(page.getByTestId("sign-out")).toBeVisible();
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+
+      // Every other area sends the person back to /application, with no error page.
+      for (const path of ["/pro/calendar", "/pro/bookings", "/client/history", "/client/next-session", "/admin"]) {
+        const response = await page.goto(`${prefix}${path}`);
+        expect(response?.status(), path).toBe(200);
+        await expect(page, `${status} opening ${path}`).toHaveURL(new RegExp(`${prefix}/application$`));
+      }
+
+      // The page is never cached.
+      const response = await page.goto(`${prefix}/application`);
+      expect(response?.headers()["cache-control"]).toContain("no-store");
+      await context.close();
+    });
+  }
+}
+
+test("a signed-out visitor to /application is sent to sign-in with next, and back after signing in as an applicant", async ({ browser }) => {
+  const applicant = await createTestAccount("applicant", { fullName: "Mona Ali" });
+  const context = await browser.newContext({ baseURL: BASE });
+  const page = await context.newPage();
+  await page.goto("/application");
+  await expect(page).toHaveURL(/\/sign-in\?next=%2Fapplication$/);
+  await page.goto("/en/application");
+  await expect(page).toHaveURL(/\/en\/sign-in\?next=%2Fen%2Fapplication$/);
+  await expect(page.locator('form[data-ready="true"]')).toBeVisible();
+  await page.getByLabel("Email or mobile number", { exact: true }).fill(applicant.email);
+  await page.getByLabel("Password", { exact: true }).fill(applicant.password);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL(/\/en\/application$/, SLOW);
+  await context.close();
+});
+
+test("a client, a professional and an admin who open /application land back on their own page", async ({ browser }) => {
+  for (const role of ROLES) {
+    const account = await createTestAccount(role);
+    const context = await browser.newContext({ baseURL: BASE });
+    const page = await context.newPage();
+    await signInViaScreen(page, LANGS[0].m, "", account.email, account.password);
+    await expect(page).toHaveURL(new RegExp(`${LANDING[role]}$`), SLOW);
+    await page.goto("/application");
+    await expect(page, `${role} opening /application`).toHaveURL(new RegExp(`${LANDING[role]}$`));
+    await context.close();
+  }
+});

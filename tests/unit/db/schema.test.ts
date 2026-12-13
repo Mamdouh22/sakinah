@@ -44,7 +44,7 @@ async function failure(promise: Promise<unknown>): Promise<string> {
 
 describe("migrations", () => {
   it("run in order in the test database, and the cron file is left out", () => {
-    expect(testMigrationNames()).toEqual(["0000_accounts_tables", "0001_constraints_rls"]);
+    expect(testMigrationNames()).toEqual(["0000_accounts_tables", "0001_constraints_rls", "0004_account_status_values"]);
   });
 });
 

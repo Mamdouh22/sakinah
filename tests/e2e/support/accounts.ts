@@ -11,7 +11,8 @@ import postgres from "postgres";
  * Nothing here runs unless .env.local is complete (authEnvIsComplete), so e2e runs that do not touch auth are unaffected.
  */
 
-export type TestRole = "client" | "professional" | "admin";
+/** `applicant` and `rejected` have no public screen that creates them, so the profile row is written directly here. */
+export type TestRole = "client" | "applicant" | "rejected" | "professional" | "admin";
 
 export type TestAccount = {
   id: string;

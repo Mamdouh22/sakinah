@@ -7,8 +7,8 @@ import { LOCALE_COOKIE, routing } from "./i18n/routing";
 
 const intl = createMiddleware(routing);
 
-/** The three role areas, with or without the English prefix. */
-const AREA = /^(?:\/en)?\/(?:client|pro|admin)(?:\/|$)/;
+/** The role areas (client, pro, admin and the application area of applicants), with or without the English prefix. */
+const AREA = /^(?:\/en)?\/(?:client|pro|admin|application)(?:\/|$)/;
 const SIGN_IN = /^(?:\/en)?\/sign-in\/?$/;
 
 const hasAuthCookie = (request: NextRequest) => request.cookies.getAll().some((c) => c.name.startsWith("sb-"));

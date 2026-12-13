@@ -22,6 +22,8 @@ Pages with a token carry `Referrer-Policy: no-referrer` and `noindex`.
 | Role | Landing path | Area |
 |------|--------------|------|
 | client | `/client/next-session` | `(client)` group, existing client shell |
+| **applicant** *(slice 003)* | `/application` | New `(application)` group, minimal shell like admin, `noindex`, `no-store` |
+| **rejected** *(slice 003)* | `/application` | Same area as applicant |
 | professional | `/pro/calendar` | `(professional)` group, existing professional shell |
 | admin | `/admin` | New `(admin)` group, minimal layout, not linked from any public screen, `noindex`, disallowed in `robots` |
 
@@ -29,6 +31,22 @@ Pages with a token carry `Referrer-Policy: no-referrer` and `noindex`.
 redirects. The landing pages are the foundation placeholder pages with the person's name and the area name added
 (FR-033). Area names in Arabic avoid singular role nouns (copy guide rule 6): «حسابك» for clients, «مساحة العمل»
 for professionals, «فريق سكينة» for admin.
+
+> **Amended by slice 003** (owner approval 2026-12-13): the landing table above gains `applicant` and `rejected`.
+> `landingPathFor` and `AREA_SEGMENT` (`application` for both) stay the only two maps. The guard matrix is now five
+> statuses by four areas, copied from [slice 003's contract](../../003-professional-onboarding/contracts/routes-and-guards.md):
+>
+> | | `/client/…` | `/application/…` | `/pro/…` | `/admin/…` |
+> |---|---|---|---|---|
+> | client | allow | landing | landing | landing |
+> | applicant | landing | allow | landing | landing |
+> | rejected | landing | allow | landing | landing |
+> | professional | landing | landing | allow | landing |
+> | admin | landing | landing | landing | allow |
+> | signed out or session expired | sign-in with `next` | sign-in with `next` | sign-in with `next` | sign-in with `next` |
+>
+> Pages of the professional area call `requireProfessionalArea(path)` (= `requireRole(["professional"], path)`).
+> `next` inside `/application` is honoured for applicant and rejected only.
 
 ## Guard
 

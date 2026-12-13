@@ -24,7 +24,7 @@ describe("e2e test account helpers", () => {
   });
 
   it("makes emails of the exact shape the cleanup deletes", () => {
-    for (const role of ["client", "professional", "admin"] as const) {
+    for (const role of ["client", "applicant", "rejected", "professional", "admin"] as const) {
       const email = randomTestEmail(role);
       expect(email.startsWith(`${TEST_PREFIX}${role}-`)).toBe(true);
       expect(email.endsWith(TEST_DOMAIN)).toBe(true);

@@ -29,6 +29,13 @@
       "when": 1796924273312,
       "tag": "0003_purge_unconfirmed",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797174033518,
+      "tag": "0004_account_status_values",
+      "breakpoints": true
     }
   ]
 }

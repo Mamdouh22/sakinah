@@ -7,6 +7,32 @@ describe("landingPathFor", () => {
     expect(landingPathFor("client")).toBe("/client/next-session");
     expect(landingPathFor("professional")).toBe("/pro/calendar");
     expect(landingPathFor("admin")).toBe("/admin");
+    expect(landingPathFor("applicant")).toBe("/application");
+    expect(landingPathFor("rejected")).toBe("/application");
+  });
+});
+
+describe("safeNextPath: applicant and rejected accounts (slice 003 amendment)", () => {
+  it.each([
+    ["applicant", "/application"],
+    ["applicant", "/application/update"],
+    ["applicant", "/en/application"],
+    ["rejected", "/application"],
+    ["rejected", "/application/reapply"],
+    ["rejected", "/en/application/reapply"],
+  ] as const)("%s may return to %s", (role, next) => {
+    expect(safeNextPath(next, role)).toBe(next);
+  });
+
+  it.each(["applicant", "rejected"] as const)("%s is never sent into another area", (role) => {
+    for (const next of ["/pro/calendar", "/client/history", "/admin", "/en/admin/applications"]) {
+      expect(safeNextPath(next, role)).toBe("/application");
+    }
+  });
+
+  it.each(["client", "professional", "admin"] as const)("%s cannot use a next inside /application", (role) => {
+    expect(safeNextPath("/application", role)).toBe(landingPathFor(role));
+    expect(safeNextPath("/en/application/update", role)).toBe(landingPathFor(role));
   });
 });
 

@@ -10,8 +10,8 @@ import { authUsers } from "drizzle-orm/supabase";
  * the index on app_sessions.account_id, the language check). The scheduled jobs are in drizzle/0002_cron_jobs.sql.
  */
 
-/** data-model.md, "Account role". Public sign-up writes `client` only; `admin` only by the owner's script. */
-export const accountRole = pgEnum("account_role", ["client", "professional", "admin"]);
+/** data-model.md, "Account role". Public sign-up writes `client` only; `admin` only by the owner's script. `applicant` and `rejected` were added by slice 003 (drizzle/0004). */
+export const accountRole = pgEnum("account_role", ["client", "professional", "admin", "applicant", "rejected"]);
 
 /** data-model.md, `account_tokens.purpose`. */
 export const tokenPurpose = pgEnum("token_purpose", ["confirm_email", "reset_password"]);

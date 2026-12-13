@@ -6,9 +6,13 @@ with its own server connection (research R-02). No table stores a password or a 
 
 ## Account role
 
-A database enum `account_role`: `client`, `professional`, `admin`. "Admin" is the Sakinah admin team. Exactly one
-per profile. Public sign-up writes `client` and nothing else. `professional` is written by the onboarding slice.
-`admin` is written only by the owner's script. Several admins are allowed by the model; nothing limits the count
+> **Amended by slice 003** (owner approval 2026-12-13, migration `drizzle/0004_account_status_values.sql`). The enum
+> gains two values, `applicant` and `rejected`. Slice 002 assumed exactly three roles; there are now five.
+
+A database enum `account_role`: `client`, `professional`, `admin`, and (slice 003) `applicant`, `rejected`.
+"Admin" is the Sakinah admin team. Exactly one per profile. Public sign-up writes `client` and nothing else.
+`applicant` is written by the professional application, `professional` and `rejected` only by the admin review in
+slice 003. `admin` is written only by the owner's script. Several admins are allowed by the model; nothing limits the count
 in the database.
 
 ## profiles
