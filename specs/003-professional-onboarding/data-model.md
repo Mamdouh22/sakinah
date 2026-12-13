@@ -51,7 +51,7 @@ The details as they stood at one submission. A resubmission after "needs more in
 |-------|------|-------|
 | application_id | uuid | Foreign key, delete cascade |
 | version_no | integer | Primary key with `application_id`; 1, 2, … |
-| full_name | text, not null | The name at that submission (the profile name can change on update; history keeps both) |
+| full_name | text, not null | Check: at most 100 characters (owner decision 2026-12-13; the shared name rule also gets this maximum, so client sign-up shares it). The name at that submission (the profile name can change on update; history keeps both) |
 | years_of_experience | smallint, not null | Check 0 to 60 |
 | specialty_codes | text[], not null | Check: 1 to 5 entries. Each entry validated against the fixed list in server code (the list is in code and translations, not a table: a change needs no migration, FR-002a) |
 | licence_number | text, null | Optional. Stored upper case. Check against the licence pattern when not null. Never in logs or emails |

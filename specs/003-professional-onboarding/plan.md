@@ -249,7 +249,7 @@ through our server), Finding 2 approved, Finding 5 confirmed. Nothing here still
 
 ## Follow-ups for the owner (not blockers)
 
-- Update `brief.md` section 7 or 8 with the Q3 field limits once confirmed, the **4 MB limit for application documents**
+- Update `brief.md` section 8 with the Q3 field limits (confirmed 2026-12-13), the **name maximum of 100 characters** (new, also applies to client sign-up), the **4 MB limit for application documents**
   (receipts stay at 5 MB, slice 4), the 60-second document link life, and the new rate-limit rows (Constitution X). Until then the plan uses the spec's recommendations.
 - Confirm the provisional specialty list before launch (spec follow-up). It is data in the translation files.
 - Retention of documents (spec Open Question 2) is unchanged: no deletion other than the 7-day rule.
