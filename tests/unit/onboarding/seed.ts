@@ -67,8 +67,16 @@ export async function seedDecision(t: TestDb, applicationId: string, decision: "
   return adminId;
 }
 
-/** Empties what these tests create. Decisions go first: a decision keeps its admin's profile in place. */
+/** An admin account (profile row only), the way `create-admin` makes one. Returns its id. */
+export async function seedAdmin(t: TestDb) {
+  const adminId = await t.createAuthUser(`admin${Math.random().toString(36).slice(2, 8)}@example.test`);
+  await t.db.insert(profiles).values({ id: adminId, fullName: "Review Admin", email: `a${adminId}@example.test`, mobile: `+2012${Math.floor(10_000_000 + Math.random() * 89_999_999)}`, role: "admin", preferredLanguage: "en", termsAcceptedAt: T0 });
+  return adminId;
+}
+
+/** Empties what these tests create. Approvals go first (they point at a decision), then decisions (they keep their admin's profile in place). */
 export async function resetOnboarding(t: TestDb) {
+  await t.pg.exec("DELETE FROM professional_accounts");
   await t.pg.exec("DELETE FROM review_decisions");
   await t.pg.exec("DELETE FROM auth.users");
   await t.pg.exec("DELETE FROM pending_uploads");

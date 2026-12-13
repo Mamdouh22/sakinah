@@ -149,6 +149,10 @@ export async function createTestAccount(
 async function removeDecisionsOf(accountId: string): Promise<void> {
   const sql = database();
   try {
+    // An approval points at its decision, so a professional account row goes before the decision it came from (Stage 5).
+    await sql`delete from public.professional_accounts where approval_decision_id in (
+      select id from public.review_decisions where decided_by = ${accountId}
+        or application_id in (select id from public.professional_applications where account_id = ${accountId}))`;
     await sql`delete from public.review_decisions where decided_by = ${accountId}
       or application_id in (select id from public.professional_applications where account_id = ${accountId})`;
   } finally {
@@ -180,7 +184,11 @@ export async function deleteAllTestAccounts(): Promise<number> {
   if (!authEnvIsComplete()) return 0;
   const sql = database();
   try {
-    // A decision keeps its admin's profile in place (restrict), so the test decisions go first.
+    // A decision keeps its admin's profile in place (restrict), so the test decisions go first; an approval points at its
+    // decision, so the professional account rows of those decisions go before them.
+    await sql`delete from public.professional_accounts where approval_decision_id in (
+      select id from public.review_decisions where decided_by in (select id from public.profiles where email like ${`${TEST_PREFIX}%${TEST_DOMAIN}`})
+        or application_id in (select a.id from public.professional_applications a join public.profiles p on p.id = a.account_id where p.email like ${`${TEST_PREFIX}%${TEST_DOMAIN}`}))`;
     await sql`delete from public.review_decisions where decided_by in (select id from public.profiles where email like ${`${TEST_PREFIX}%${TEST_DOMAIN}`})
       or application_id in (select a.id from public.professional_applications a join public.profiles p on p.id = a.account_id where p.email like ${`${TEST_PREFIX}%${TEST_DOMAIN}`})`;
     const rows = await sql<{ id: string }[]>`
@@ -335,7 +343,7 @@ export type SeededApplication = { applicationId: string; identityId: string; cer
  */
 export async function seedApplication(
   account: Pick<TestAccount, "id" | "email">,
-  options: { status: "awaiting_email" | "under_review" | "needs_info" | "rejected"; message?: string; certificates?: number },
+  options: { status: "awaiting_email" | "under_review" | "needs_info" | "rejected"; message?: string; certificates?: number; fullName?: string },
 ): Promise<SeededApplication> {
   if (!authEnvIsComplete()) throw new Error(authSkipReason());
   if (!account.email.startsWith(TEST_PREFIX) || !account.email.endsWith(TEST_DOMAIN)) throw new Error("Refusing to seed an application for an account that is not a test account.");
@@ -348,7 +356,7 @@ export async function seedApplication(
     await sql`insert into public.professional_applications (id, account_id, professional_type, status, current_version, reviewable_at)
       values (${applicationId}, ${account.id}, 'therapist', ${options.status}, 1, ${reviewable})`;
     await sql`insert into public.application_versions (application_id, version_no, full_name, years_of_experience, specialty_codes, licence_number, terms_accepted_at, submitted_at)
-      values (${applicationId}, 1, 'Mona Ali', 7, ${["individual_therapy", "trauma_ptsd"]}, 'PSY-12345', now(), now())`;
+      values (${applicationId}, 1, ${options.fullName ?? "Mona Ali"}, 7, ${["individual_therapy", "trauma_ptsd"]}, 'PSY-12345', now(), now())`;
     const files = [{ id: identityId, kind: "identity" }, ...certificateIds.map((id) => ({ id, kind: "certificate" }))];
     for (const file of files) {
       const path = `applications/${applicationId}/${file.id}`;

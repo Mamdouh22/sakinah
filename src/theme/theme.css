@@ -73,6 +73,8 @@
   /* onboarding slice, approved gaps G40 to G45 (specs/003-professional-onboarding/design-system-gaps.md) */
   --apply-card-max: 720px; /* G40: the application form card (G41 to G45 need no new value: 44px targets, existing Alert) */
   /* Stage 4, approved 2026-12-13: G43 (status panels) is one centred card at every width and reuses --auth-card-max (G35); G48 (document row) is a plain row with a 44px text link. Neither needs a new value or colour. */
+  /* Stage 5, approved 2026-12-13: G46 (admin applications list) is a table at 1280, a table with the specialties on a second line at 768 and stacked cards at 360, using the existing Table, status pill and segmented control: no new value. G47 (review layout) is one column at 360 and 768 and two at 1280 (details and documents, then the decision), so it needs one width for the decision column. */
+  --review-side-width: 400px; /* G47: the decision column at 1280 */
 }
 
 /* Breakpoints: 360 is the base; the bottom bar runs 360 to 1279, the sidebar starts at 1280. */

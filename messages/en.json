@@ -487,6 +487,111 @@
     "notEditable": "This application cannot be changed now.",
     "notEditableAction": "Back to your application"
   },
+  "adminApplications": {
+    "title": "Applications",
+    "link": "Review applications",
+    "intro": "Professional applications with a confirmed email. Applications under review come first, oldest first.",
+    "filters": {
+      "label": "Filter by status",
+      "all": "All",
+      "under_review": "Under review",
+      "needs_info": "Needs information",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "statuses": {
+      "awaiting_email": "Waiting for email confirmation",
+      "under_review": "Under review",
+      "needs_info": "Needs information",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "list": {
+      "caption": "Professional applications",
+      "empty": "There are no applications yet.",
+      "emptyFiltered": "There are no applications with this status.",
+      "columns": {
+        "applicant": "Name",
+        "status": "Status",
+        "years": "Years of experience",
+        "specialties": "Specialties",
+        "received": "Received"
+      },
+      "licenceEntered": "Licence number entered",
+      "licenceNotEntered": "No licence number"
+    },
+    "review": {
+      "back": "Back to applications",
+      "sections": {
+        "details": "Application details",
+        "documents": "Documents",
+        "history": "History",
+        "decision": "Decision"
+      },
+      "fields": {
+        "type": "Professional type",
+        "years": "Years of experience",
+        "specialties": "Specialties",
+        "licence": "Licence number",
+        "licenceNone": "Not entered",
+        "licenceType": "Licence type needed",
+        "submitted": "Submitted",
+        "status": "Status"
+      },
+      "earlierRejections": "Earlier rejected applications: {count}",
+      "historyEmpty": "No decisions yet.",
+      "historyEarlier": "Earlier application",
+      "historyThis": "This application",
+      "version": "Version {number}",
+      "decisions": {
+        "approve": "Approved",
+        "needs_info": "More information requested",
+        "reject": "Rejected"
+      },
+      "closed": "This application has been decided. The decision cannot be changed.",
+      "documentsEmpty": "There are no documents."
+    },
+    "decision": {
+      "checks": "Checks",
+      "identityCheck": "Identity matches the name",
+      "licenceCheck": "Licence is valid for the professional type",
+      "licenceHint": "A licence number was entered. You can approve without this check, but the verification badge will not show.",
+      "noLicence": "No licence number was entered, so there is no licence check.",
+      "choose": "Choose a decision",
+      "approve": "Approve",
+      "needsInfo": "Ask for more information",
+      "reject": "Reject",
+      "reasonLabel": {
+        "needs_info": "Message to the applicant",
+        "reject": "Reason for rejection"
+      },
+      "reasonHint": "The applicant sees this exactly as written. Their language: {language}. 10 to 500 characters.",
+      "counter": "{count} / {max}",
+      "languages": {
+        "ar": "Arabic",
+        "en": "English"
+      },
+      "confirm": {
+        "approve": "Confirm approval",
+        "needs_info": "Send the request",
+        "reject": "Confirm rejection"
+      },
+      "done": {
+        "approve": "The application was approved.",
+        "needs_info": "The request for information was sent.",
+        "reject": "The application was rejected."
+      },
+      "back": "Back to applications"
+    },
+    "errors": {
+      "review": {
+        "identityCheckRequired": "Please confirm that the identity matches the name before approving.",
+        "alreadyDecided": "This application was already decided, or it changed. The first decision stands.",
+        "notReviewable": "This application cannot be reviewed now.",
+        "tryAgain": "The decision could not be saved and nothing changed. Please try again."
+      }
+    }
+  },
   "email": {
     "confirm": {
       "subject": "Confirm your email for Sakinah",

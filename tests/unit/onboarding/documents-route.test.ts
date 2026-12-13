@@ -47,6 +47,43 @@ describe("the owner", () => {
   });
 });
 
+describe("the admin (Stage 5)", () => {
+  it("may open a current document of someone else's application: 302, a 60-second address, no-store and no-referrer", async () => {
+    const { result, storage } = await serve({ id: OTHER, role: "admin" });
+    expect(result.status).toBe(302);
+    if (result.status !== 302) return;
+    expect(result.location).toContain("https://storage.test/signed/");
+    expect(result.headers["Cache-Control"]).toBe("no-store");
+    expect(result.headers["Referrer-Policy"]).toBe("no-referrer");
+    expect(storage.links).toEqual([{ path: PATH, seconds: DOCUMENT_LINK_SECONDS }]);
+  });
+
+  it("may open a replaced document (the review history)", async () => {
+    const { result } = await serve({ id: OTHER, role: "admin" }, record({ removedInVersion: 3 }));
+    expect(result.status).toBe(302);
+  });
+
+  it("gets the same 404 as a missing id when the document is gone", async () => {
+    const missing = await serveDocument({ account: { id: OTHER, role: "admin" }, findDocument: async () => null, storage: new InMemoryDocumentStorage() }, DOC);
+    expect(missing.status).toBe(404);
+  });
+
+  it.each([
+    ["a client", { id: OTHER, role: "client" as const }],
+    ["an applicant who does not own it", { id: OTHER, role: "applicant" as const }],
+    ["a rejected account that does not own it", { id: OTHER, role: "rejected" as const }],
+    ["a professional", { id: OTHER, role: "professional" as const }],
+    ["a signed-out visitor", null],
+  ])("refuses %s with the 404 of a missing id, even for a replaced document", async (_name, account) => {
+    const missing = (await serve({ id: OWNER, role: "applicant" }, null)).result;
+    for (const removedInVersion of [null, 2]) {
+      const { result, storage } = await serve(account, record({ removedInVersion }));
+      expect(result).toEqual(missing);
+      expect(storage.links).toEqual([]);
+    }
+  });
+});
+
 describe("everyone else gets the same 404 as a missing id", () => {
   const missing = async () => (await serve({ id: OWNER, role: "applicant" }, null)).result;
 

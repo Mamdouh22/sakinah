@@ -1,7 +1,8 @@
 import "server-only";
 import { authAdmin, queueConfirmation } from "@/lib/auth/deps";
 import { now } from "@/lib/auth/clock";
-import { getCurrentAccount } from "@/lib/auth/guards";
+import { getCurrentAccount, requireRole } from "@/lib/auth/guards";
+import type { Role } from "@/lib/auth/roles";
 import { requestOrigin } from "@/lib/auth/request-origin";
 import { adminClient } from "@/lib/auth/supabase";
 import { db } from "@/lib/db/client";
@@ -58,6 +59,15 @@ export async function resubmitDeps(): Promise<ResubmitDeps> {
   // The account comes from the session on the server, never from the request.
   const account = await getCurrentAccount();
   return { db: db(), now, account: account ? { id: account.id, role: account.role } : null };
+}
+
+/**
+ * The admin's actions (Stage 5). `requireRole` runs here, inside the action, on every call: a visitor or any other role is
+ * sent away before anything is read or written, and the admin id comes from the session.
+ */
+export async function adminDeps(): Promise<{ db: ReturnType<typeof db>; now: () => Date; admin: { id: string; role: Role } }> {
+  const account = await requireRole(["admin"], "/admin/applications");
+  return { db: db(), now, admin: { id: account.id, role: account.role } };
 }
 
 export async function reapplyDeps(): Promise<ReapplyDeps> {

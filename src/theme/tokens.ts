@@ -9,7 +9,7 @@ export const TOKEN_NAMES = [
   "h-dense", "h-touch", "h-primary",
   "sh-float", "sh-dialog",
   "auth-card-max", "email-max", "hit-show-password", "alert-actions-gap", "alert-actions-top",
-  "apply-card-max",
+  "apply-card-max", "review-side-width",
 ] as const;
 
 /**

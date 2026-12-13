@@ -1,14 +1,15 @@
-import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { uniqueViolation } from "@/lib/auth/accounts";
-import { applicationDocuments, applicationVersions, professionalApplications, profiles, reviewDecisions, type ApplicationDocument, type ApplicationVersion, type ProfessionalApplication } from "@/lib/db/schema";
+import { applicationDocuments, applicationVersions, professionalAccounts, professionalApplications, profiles, reviewDecisions, type ApplicationDocument, type ApplicationVersion, type ProfessionalApplication } from "@/lib/db/schema";
 import type { AppDb } from "@/lib/db/types";
 import { documentPath } from "./storage";
 
 /**
  * Application repository (data-model.md, "State changes in one place"). Database work only: the rules are decided by
  * the pure modules and the cores that call this file. The role values are written here and nowhere else
- * (research R-02; tests/unit/onboarding/roles-written-once.test.ts scans for it): `applicant` only inside
- * `createFirstApplication`. Later stages add the other writers to this file.
+ * (research R-02; tests/unit/onboarding/roles-written-once.test.ts scans for it): `applicant` inside
+ * `createFirstApplication` and `reapplyApplication`, the professional value only inside `approveApplication`, and
+ * `rejected` only inside `rejectApplication`. The review core (review.ts) calls the last two inside its one transaction.
  */
 
 export type NewFirstApplication = {
@@ -312,4 +313,175 @@ export async function reapplyApplication(db: AppDb, input: ReapplyInput): Promis
     if (uniqueViolation(error) !== null) return false;
     throw error;
   }
+}
+
+/** The transaction object a `db.transaction` callback receives. */
+export type Tx = Parameters<Parameters<AppDb["transaction"]>[0]>[0];
+
+/** The account was not in the status the decision needs, so the transaction must roll back. */
+export class RoleNotMoved extends Error {}
+
+/** A non-admin account reached an admin read. The actions check the role first; this is the second lock. */
+export class NotAdminError extends Error {}
+
+/**
+ * The admin approves (data-model.md "State changes in one place"). Called by the review core inside its transaction: the
+ * profile moves from `applicant` to the professional role and the `professional_accounts` row is written. This is the only
+ * function that writes that role value (research R-02). It throws when the account is not an applicant, so the whole
+ * transaction rolls back and nothing is half-approved.
+ *
+ * Cites data-model.md `professional_accounts.approval_decision_id`, `professional_accounts.approved_at`.
+ */
+export async function approveApplication(tx: Tx, input: { accountId: string; decisionId: string; now: Date }): Promise<void> {
+  const moved = await tx
+    .update(profiles)
+    .set({ role: "professional" })
+    .where(and(eq(profiles.id, input.accountId), eq(profiles.role, "applicant")))
+    .returning({ id: profiles.id });
+  if (moved.length === 0) throw new RoleNotMoved();
+  await tx.insert(professionalAccounts).values({ accountId: input.accountId, approvalDecisionId: input.decisionId, approvedAt: input.now });
+}
+
+/**
+ * The admin rejects: the profile moves from `applicant` to `rejected` and stays (the person can read the reason and apply
+ * again). The only function that writes that role value. Throws, like `approveApplication`, when the account is not an
+ * applicant.
+ */
+export async function rejectApplication(tx: Tx, input: { accountId: string }): Promise<void> {
+  const moved = await tx
+    .update(profiles)
+    .set({ role: "rejected" })
+    .where(and(eq(profiles.id, input.accountId), eq(profiles.role, "applicant")))
+    .returning({ id: profiles.id });
+  if (moved.length === 0) throw new RoleNotMoved();
+}
+
+/** The signed-in account an admin read is made for. (Written as a Pick so no line here looks like a role assignment to the source scans.) */
+export type AdminAccount = Pick<typeof profiles.$inferSelect, "id" | "role">;
+const assertAdmin = (account: AdminAccount) => {
+  if (account.role !== "admin") throw new NotAdminError();
+};
+
+/** The statuses the admin list can filter by. `awaiting_email` is never listed (the email is not confirmed yet). */
+export const REVIEW_FILTERS = ["under_review", "needs_info", "approved", "rejected"] as const;
+export type ReviewFilter = (typeof REVIEW_FILTERS)[number];
+
+export type ApplicationListRow = {
+  id: string;
+  status: ProfessionalApplication["status"];
+  professionalType: ProfessionalApplication["professionalType"];
+  fullName: string;
+  yearsOfExperience: number;
+  specialtyCodes: string[];
+  /** Only whether one was entered. The number itself never leaves the review screen. */
+  licenceEntered: boolean;
+  reviewableAt: Date | null;
+  submittedAt: Date;
+};
+
+/**
+ * The admin's list (US2): applications whose email is confirmed, under review first, oldest `reviewable_at` first. It
+ * returns no documents and no licence numbers. Refuses a non-admin account.
+ */
+export async function listApplications(db: AppDb, account: AdminAccount, filter: { status?: ReviewFilter } = {}): Promise<ApplicationListRow[]> {
+  assertAdmin(account);
+  return db
+    .select({
+      id: professionalApplications.id,
+      status: professionalApplications.status,
+      professionalType: professionalApplications.professionalType,
+      fullName: applicationVersions.fullName,
+      yearsOfExperience: applicationVersions.yearsOfExperience,
+      specialtyCodes: applicationVersions.specialtyCodes,
+      licenceEntered: sql<boolean>`${applicationVersions.licenceNumber} is not null`,
+      reviewableAt: professionalApplications.reviewableAt,
+      submittedAt: applicationVersions.submittedAt,
+    })
+    .from(professionalApplications)
+    .innerJoin(applicationVersions, and(eq(applicationVersions.applicationId, professionalApplications.id), eq(applicationVersions.versionNo, professionalApplications.currentVersion)))
+    .where(and(ne(professionalApplications.status, "awaiting_email"), filter.status ? eq(professionalApplications.status, filter.status) : undefined))
+    .orderBy(sql`(${professionalApplications.status} = 'under_review') desc`, asc(professionalApplications.reviewableAt), asc(professionalApplications.createdAt));
+}
+
+export type ReviewHistoryDecision = {
+  applicationId: string;
+  versionNo: number;
+  decision: "approve" | "needs_info" | "reject";
+  reason: string | null;
+  decidedAt: Date;
+  /** True for a decision on the application being reviewed, false for one on an earlier application of the same person. */
+  current: boolean;
+};
+
+export type ApplicationForReview = {
+  id: string;
+  status: ProfessionalApplication["status"];
+  currentVersion: number;
+  professionalType: ProfessionalApplication["professionalType"];
+  /** The licence type the professional type needs, for the licence check. Today the type itself names it. */
+  licenceType: ProfessionalApplication["professionalType"];
+  reviewableAt: Date | null;
+  decidedAt: Date | null;
+  /** The language the applicant reads, so the admin writes the reason in it. */
+  applicantLanguage: "ar" | "en";
+  details: { fullName: string; yearsOfExperience: number; specialtyCodes: string[]; licenceNumber: string | null; submittedAt: Date };
+  /** Current documents first, replaced ones last. Ids and facts only: never a storage path. */
+  documents: { id: string; kind: "identity" | "certificate"; contentType: string; sizeBytes: number; replaced: boolean }[];
+  decisions: ReviewHistoryDecision[];
+  earlierApplications: { id: string; status: ProfessionalApplication["status"]; createdAt: Date }[];
+  /** Rejections on the person's other applications. */
+  earlierRejections: number;
+};
+
+/** One application for the review screen, or null when there is no such id. Refuses a non-admin account. */
+export async function getApplicationForReview(db: AppDb, account: AdminAccount, applicationId: string): Promise<ApplicationForReview | null> {
+  assertAdmin(account);
+  const [application] = await db.select().from(professionalApplications).where(eq(professionalApplications.id, applicationId)).limit(1);
+  if (!application) return null;
+  const version = await findCurrentVersion(db, application.id, application.currentVersion);
+  if (!version) return null;
+  const [owner] = await db.select({ language: profiles.preferredLanguage }).from(profiles).where(eq(profiles.id, application.accountId)).limit(1);
+
+  const documents = await db
+    .select()
+    .from(applicationDocuments)
+    .where(eq(applicationDocuments.applicationId, application.id))
+    .orderBy(asc(applicationDocuments.kind), asc(applicationDocuments.createdAt));
+  const ordered = [...documents.filter((d) => d.removedInVersion === null), ...documents.filter((d) => d.removedInVersion !== null)];
+
+  const earlierApplications = await db
+    .select({ id: professionalApplications.id, status: professionalApplications.status, createdAt: professionalApplications.createdAt })
+    .from(professionalApplications)
+    .where(and(eq(professionalApplications.accountId, application.accountId), ne(professionalApplications.id, application.id)))
+    .orderBy(asc(professionalApplications.createdAt));
+
+  const decisionRows = await db
+    .select({
+      applicationId: reviewDecisions.applicationId,
+      versionNo: reviewDecisions.versionNo,
+      decision: reviewDecisions.decision,
+      reason: reviewDecisions.reason,
+      decidedAt: reviewDecisions.decidedAt,
+    })
+    .from(reviewDecisions)
+    .innerJoin(professionalApplications, eq(professionalApplications.id, reviewDecisions.applicationId))
+    .where(eq(professionalApplications.accountId, application.accountId))
+    .orderBy(asc(reviewDecisions.decidedAt));
+  const decisions = decisionRows.map((d) => ({ ...d, current: d.applicationId === application.id }));
+
+  return {
+    id: application.id,
+    status: application.status,
+    currentVersion: application.currentVersion,
+    professionalType: application.professionalType,
+    licenceType: application.professionalType,
+    reviewableAt: application.reviewableAt,
+    decidedAt: application.decidedAt,
+    applicantLanguage: owner?.language === "en" ? "en" : "ar",
+    details: { fullName: version.fullName, yearsOfExperience: version.yearsOfExperience, specialtyCodes: version.specialtyCodes, licenceNumber: version.licenceNumber, submittedAt: version.submittedAt },
+    documents: ordered.map((d) => ({ id: d.id, kind: d.kind, contentType: d.contentType, sizeBytes: d.sizeBytes, replaced: d.removedInVersion !== null })),
+    decisions,
+    earlierApplications,
+    earlierRejections: decisions.filter((d) => !d.current && d.decision === "reject").length,
+  };
 }
