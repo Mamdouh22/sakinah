@@ -220,6 +220,9 @@ Sakinah never holds the money, so a refund is always the professional transferri
   - A reset link MUST work once, expire after one hour, and be replaced by any newer one. Requests MUST be rate limited.
 - Deleting an account is blocked while the client has an upcoming session, and requires the password and a confirmation tick.
 - Client notes and receipts are visible only to the therapist who owns the booking. The internal reviewer sees therapist documents; documents are never public.
+- **Document links and application limits** [Decided 13 December 2026]:
+  - A link to a stored document (application documents) MUST stop working 60 seconds after it is issued, and is issued only after a server check that the requester is the document's owner or the admin.
+  - Applying MUST be limited to 10 submissions per origin per 60 minutes, with a 60-minute pause when exceeded. Email or mobile clashes on the application form MUST be limited to 10 per origin per 60 minutes, with a 60-minute pause. File uploads on the application form MUST be limited to 40 per origin per 60 minutes, with a 60-minute pause.
 
 ### Reviews and favorites
 - A client can rate a session after it has taken place. The therapist can show or hide each review on their public page.
@@ -227,13 +230,17 @@ Sakinah never holds the money, so a refund is always the professional transferri
 
 ## 8. Validation (the prototype's single source of truth)
 The prototype keeps every rule in one place (`prototype-reference/sakina-store.js`, object `v`). Messages must exist in English and Arabic; the prototype only has the Arabic text, which is the reference wording to translate or neutralise.
-- **Name:** at least 3 characters, letters only (Arabic or Latin), at least two words.
+- **Name:** at least 3 characters, at most 100 characters, letters only (Arabic or Latin), at least two words. [Decided 13 December 2026]
 - **Mobile:** Egyptian format, 11 digits, starts with 010, 011, 012 or 015. Arabic-Indic digits are converted to Western digits.
 - **Email:** standard format. Required on every booking and sign-up.
 - **Password:** 8 or more characters, letters and digits. Arabic-Indic (٠-٩) and Eastern Arabic-Indic (۰-۹) digits in a password MUST be converted to Western digits (0-9) when the password is set (sign-up, reset), compared with its confirmation, and checked at sign-in, so the same password works from any keyboard. The "at least one digit" rule counts the converted digits. Nothing else in the password is changed (no trimming, no case change).
 - **Booking code:** `TH-` plus 5 letters or digits.
 - **Receipt file:** JPG, PNG or PDF, at most 5 MB.
 - **Licence number:** optional at application. When entered: 2–5 letters, optional dash, 3–8 digits (e.g. `PSY-12345`).
+- **Years of experience:** whole number, 0–60. [Decided 13 December 2026]
+- **Specialties (application):** 1 to 5, chosen from the fixed list in section 6. [Decided 13 December 2026]
+- **Application documents (identity document and certificates):** JPG, PNG or PDF, judged by the file's real content, at most 4 MB each. Exactly 1 identity document and up to 5 certificates. (Receipts keep the 5 MB rule above.) [Decided 13 December 2026]
+- **Review reason (needs more information, reject):** required, 10–500 characters. Empty on approval. [Decided 13 December 2026]
 - **Session link:** must start with `https://`.
 - **Price:** whole number, 50–5000. **Hold hours:** whole number, 1–72.
 - **Text fields:** each has a minimum and maximum length, shown in the message.
