@@ -212,17 +212,17 @@ Day to day run only **unit tests and the Chromium project**, and only the tests 
 
 ### Tests for User Story 5 (write first)
 
-- [ ] T086 [P] [US5] `tests/unit/onboarding/notifications.test.ts` (PGlite, fake mail): one record per `(event, application_id, version_no)`, a second run sends nothing more; a failed send marks the record `failed` with a short code and **leaves the decision, status and role untouched**; the applicant's language is used, the admin email is Arabic; sending happens only after the transaction commits.
-- [ ] T087 [P] [US5] `tests/unit/onboarding/email-contents.test.ts`: build each of the four emails from a fixture containing a password, a document link, a licence number, an identity number, a mobile number and the applicant's name; none appears in any email (the admin email has no name or document either); Western digits; dates in `Africa/Cairo`; no "two working days"; no SMS (existing `no-sms` test still passes).
+- [x] T086 [P] [US5] `tests/unit/onboarding/notifications.test.ts` (PGlite, fake mail): one record per `(event, application_id, version_no)`, a second run sends nothing more; a failed send marks the record `failed` with a short code and **leaves the decision, status and role untouched**; the applicant's language is used, the admin email is Arabic; sending happens only after the transaction commits.
+- [x] T087 [P] [US5] `tests/unit/onboarding/email-contents.test.ts`: build each of the four emails from a fixture containing a password, a document link, a licence number, an identity number, a mobile number and the applicant's name; none appears in any email (the admin email has no name or document either); Western digits; dates in `Africa/Cairo`; no "two working days"; no SMS (existing `no-sms` test still passes).
 
 ### Implementation for User Story 5
 
-- [ ] T088 [US5] Add the `email` keys for the four emails in both languages to `messages/ar.json` and `messages/en.json` from the draft copy in [contracts/email-messages.md](contracts/email-messages.md) (marked as drafts for the content owner).
-- [ ] T089 [US5] Add the four templates to `src/lib/email/templates.tsx` using slice 002's frame (`renderFrame`), tokens for colours, plain-text copy with the full link; the reason or message is inserted escaped, as written, in a quoted block.
-- [ ] T090 [US5] Create `src/lib/onboarding/notifications.ts`: send after the response with `after()`, update the record to `sent` or `failed`, build each email from the application at send time, store no address, reason or number in the record; cite `data-model.md` `notification_records.event`, `notification_records.status`, `notification_records.failure_code`, `notification_records.language`. Makes T086 pass.
-- [ ] T091 [US5] Write the `queued` notification record **inside** each existing transaction and trigger the send after the commit: `makeReviewable` and `resubmit` and `reapply` (`application_ready`), and the decide core (`application_approved`, `application_needs_info`, `application_rejected`) in `src/lib/onboarding/applications-repo.ts`, `review.ts`, `resubmit.ts`, `reapply.ts`. Add an e2e assertion in `tests/e2e/onboarding-review.spec.ts` that the dev mailbox holds exactly one email per event.
-- [ ] T092 [US5] Run T086, T087 and the review e2e spec; read `.dev-mail/` to confirm nothing sensitive appears.
-- [ ] T093 **STOP, Stage 6 done.** Commit "stage 6: notifications". Remind the owner of owner-setup step 4. Wait for the owner's review.
+- [x] T088 [US5] Add the `email` keys for the four emails in both languages to `messages/ar.json` and `messages/en.json` from the draft copy in [contracts/email-messages.md](contracts/email-messages.md) (marked as drafts for the content owner).
+- [x] T089 [US5] Add the four templates to `src/lib/email/templates.tsx` using slice 002's frame (`renderFrame`), tokens for colours, plain-text copy with the full link; the reason or message is inserted escaped, as written, in a quoted block.
+- [x] T090 [US5] Create `src/lib/onboarding/notifications.ts`: send after the response with `after()`, update the record to `sent` or `failed`, build each email from the application at send time, store no address, reason or number in the record; cite `data-model.md` `notification_records.event`, `notification_records.status`, `notification_records.failure_code`, `notification_records.language`. Makes T086 pass.
+- [x] T091 [US5] Write the `queued` notification record **inside** each existing transaction and trigger the send after the commit: `makeReviewable` and `resubmit` and `reapply` (`application_ready`), and the decide core (`application_approved`, `application_needs_info`, `application_rejected`) in `src/lib/onboarding/applications-repo.ts`, `review.ts`, `resubmit.ts`, `reapply.ts`. Add an e2e assertion in `tests/e2e/onboarding-review.spec.ts` that the dev mailbox holds exactly one email per event.
+- [x] T092 [US5] Run T086, T087 and the review e2e spec; read `.dev-mail/` to confirm nothing sensitive appears.
+- [x] T093 **STOP, Stage 6 done.** Commit "stage 6: notifications". Remind the owner of owner-setup step 4. Wait for the owner's review.
 
 ---
 

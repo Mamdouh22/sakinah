@@ -6,6 +6,7 @@ import { adminDeps, applyDeps, reapplyDeps, resubmitDeps } from "./deps";
 import { reapplyCore, type ReapplyResult } from "./reapply";
 import { resubmitCore, type ResubmitResult } from "./resubmit";
 import { decideCore, type ReviewResult } from "./review";
+import { scheduleNotifications } from "./schedule";
 import { isUuid } from "./uploads";
 
 /**
@@ -50,5 +51,5 @@ export async function getApplicationForReview(applicationId: unknown): Promise<A
 /** The admin decides. The deciding admin is the signed-in one; the input names the application, version and decision only. */
 export async function decideApplication(input: Record<string, unknown>): Promise<ReviewResult> {
   const { db, now, admin } = await adminDeps();
-  return decideCore({ db, now, adminId: admin.id }, input ?? {});
+  return decideCore({ db, now, adminId: admin.id, afterCommit: scheduleNotifications }, input ?? {});
 }

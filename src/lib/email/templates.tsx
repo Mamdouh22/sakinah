@@ -1,6 +1,7 @@
 import { createTranslator } from "next-intl";
 import { directionOf, type Locale } from "@/i18n/routing";
 import { EMAIL_TOKENS as k } from "@/theme/tokens";
+import { localePath } from "./links";
 import type { EmailMessage } from "./types";
 
 /**
@@ -39,6 +40,8 @@ export type FrameParts = {
   body: string;
   /** The one primary button. Left out for the "password changed" notice, which has no link. */
   button?: { label: string; link: string };
+  /** The review team's own words, shown escaped and as written in a quoted block (slice 003 emails). */
+  quote?: { label: string; text: string };
   linkFallback: string;
   validity?: string;
   notRequested: string;
@@ -58,6 +61,11 @@ export function renderFrame(parts: FrameParts): { subject: string; html: string;
       <tr><td style="${muted}${font}padding-bottom:${k.space.s4};">${escapeHtml(parts.linkFallback)}<br><a href="${escapeHtml(parts.button.link)}" style="color:${k.colour.deep};word-break:break-all;">${escapeHtml(parts.button.link)}</a></td></tr>`
     : "";
 
+  const quote = parts.quote
+    ? `<tr><td style="${muted}${font}padding-top:${k.space.s4};">${escapeHtml(parts.quote.label)}</td></tr>
+        <tr><td style="${font}font-size:${k.fontSize.body};line-height:1.6;color:${k.colour.ink};padding:${k.space.s3} ${k.space.s4};border-${start}:3px solid ${k.colour.border};white-space:pre-wrap;">${escapeHtml(parts.quote.text)}</td></tr>`
+    : "";
+
   const validity = parts.validity ? `<tr><td style="${muted}${font}padding-bottom:${k.space.s2};">${escapeHtml(parts.validity)}</td></tr>` : "";
 
   const html = `<!doctype html>
@@ -71,6 +79,7 @@ export function renderFrame(parts: FrameParts): { subject: string; html: string;
     <tr><td style="background:${k.colour.white};border:1px solid ${k.colour.border};border-radius:${k.radius.card};padding:${k.space.s5};">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="${dir}" style="text-align:${start};">
         <tr><td style="${font}font-size:${k.fontSize.body};line-height:1.6;color:${k.colour.ink};">${escapeHtml(parts.body)}</td></tr>
+        ${quote}
         ${button}
         ${validity}
         <tr><td style="${muted}${font}padding-bottom:${k.space.s2};">${escapeHtml(parts.notRequested)}</td></tr>
@@ -85,6 +94,7 @@ export function renderFrame(parts: FrameParts): { subject: string; html: string;
 </html>`;
 
   const lines = [parts.appName, "", parts.body];
+  if (parts.quote) lines.push("", `${parts.quote.label}:`, parts.quote.text);
   if (parts.button) lines.push("", `${parts.button.label}:`, parts.button.link);
   if (parts.validity) lines.push("", parts.validity);
   lines.push("", parts.notRequested, parts.support);
@@ -97,6 +107,8 @@ export type EmailSpec = {
   bodyKey: string;
   buttonKey?: string;
   validityKey?: string;
+  /** The admin's text and the translation key of its label. */
+  quote?: { labelKey: string; text: string };
   /** Required when `buttonKey` is given. The full link, built with the locale-prefix rule. */
   link?: string;
 };
@@ -111,6 +123,7 @@ export async function renderEmail(locale: Locale, spec: EmailSpec) {
     subject: email(spec.subjectKey),
     body: email(spec.bodyKey),
     button,
+    quote: spec.quote ? { label: email(spec.quote.labelKey), text: spec.quote.text } : undefined,
     linkFallback: email("linkFallback"),
     validity: spec.validityKey ? email(spec.validityKey) : undefined,
     notRequested: email("notRequested"),
@@ -146,5 +159,32 @@ export async function resetPasswordMessage(input: { to: string; locale: Locale; 
 /** The "password changed" notice (T071): no link and no password; the not-requested line points the person to reset again. */
 export async function passwordChangedMessage(input: { to: string; locale: Locale }): Promise<EmailMessage> {
   const { subject, html, text } = await renderEmail(input.locale, { subjectKey: "changed.subject", bodyKey: "changed.body" });
+  return { to: input.to, subject, html, text };
+}
+
+/**
+ * The four slice 003 emails (contracts/email-messages.md). None carries a password, a document, a document link, a
+ * licence number, an identity number or a mobile number, and the admin email carries no name: none of these is even an
+ * input here. `text` is the admin's own reason or message, quoted as written.
+ */
+export type ApplicationEmailEvent = "application_ready" | "application_approved" | "application_needs_info" | "application_rejected";
+
+const APPLICATION_EMAILS = {
+  application_ready: { group: "application.ready", path: "/admin/applications", label: null },
+  application_approved: { group: "application.approved", path: "/sign-in", label: null },
+  application_needs_info: { group: "application.needsInfo", path: "/application/update", label: "application.needsInfo.label" },
+  application_rejected: { group: "application.rejected", path: "/application/reapply", label: "application.rejected.label" },
+} as const;
+
+export async function applicationEmailMessage(input: { event: ApplicationEmailEvent; to: string; locale: Locale; baseUrl: string; text?: string | null }): Promise<EmailMessage> {
+  const def = APPLICATION_EMAILS[input.event];
+  const link = `${input.baseUrl.replace(/\/+$/, "")}${localePath(input.locale, def.path)}`;
+  const { subject, html, text } = await renderEmail(input.locale, {
+    subjectKey: `${def.group}.subject`,
+    bodyKey: `${def.group}.body`,
+    buttonKey: `${def.group}.button`,
+    quote: def.label && input.text ? { labelKey: def.label, text: input.text } : undefined,
+    link,
+  });
   return { to: input.to, subject, html, text };
 }

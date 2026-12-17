@@ -6,6 +6,7 @@ import { now } from "@/lib/auth/clock";
 import { requireRole } from "@/lib/auth/guards";
 import { db } from "@/lib/db/client";
 import { loadApplicationView } from "@/lib/onboarding/application-page";
+import { scheduleNotifications } from "@/lib/onboarding/schedule";
 
 /**
  * Update an application that needs more information (US3). Only role `applicant` with the latest application in
@@ -18,6 +19,8 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   const account = await requireRole(["applicant"], "/application/update");
   const language = isLocale(locale) ? locale : "ar";
   const view = await loadApplicationView(db(), { id: account.id, role: account.role }, now());
+  // This visit made the application reviewable (research R-08): send the "application waiting" email after the response.
+  if (view.healed) scheduleNotifications();
   if (view.panel !== "needs_info" || !view.applicationId || !view.details) redirect({ href: "/application", locale: language });
   const t = await getTranslations("application.update");
   return (

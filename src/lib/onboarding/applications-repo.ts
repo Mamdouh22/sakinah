@@ -2,6 +2,7 @@ import { and, asc, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { uniqueViolation } from "@/lib/auth/accounts";
 import { applicationDocuments, applicationVersions, professionalAccounts, professionalApplications, profiles, reviewDecisions, type ApplicationDocument, type ApplicationVersion, type ProfessionalApplication } from "@/lib/db/schema";
 import type { AppDb } from "@/lib/db/types";
+import { ADMIN_LANGUAGE, queueNotification } from "./notifications";
 import { documentPath } from "./storage";
 
 /**
@@ -103,12 +104,16 @@ export async function createFirstApplication(db: AppDb, input: NewFirstApplicati
  * Cites data-model.md `professional_applications.status`, `professional_applications.reviewable_at`.
  */
 export async function makeReviewable(db: AppDb, accountId: string, now: Date): Promise<boolean> {
-  const rows = await db
-    .update(professionalApplications)
-    .set({ status: "under_review", reviewableAt: now, updatedAt: now })
-    .where(and(eq(professionalApplications.accountId, accountId), eq(professionalApplications.status, "awaiting_email")))
-    .returning({ id: professionalApplications.id });
-  return rows.length > 0;
+  // One transaction: the status change and the "application waiting" record (stage 6) stand or fall together.
+  return db.transaction(async (tx) => {
+    const rows = await tx
+      .update(professionalApplications)
+      .set({ status: "under_review", reviewableAt: now, updatedAt: now })
+      .where(and(eq(professionalApplications.accountId, accountId), eq(professionalApplications.status, "awaiting_email")))
+      .returning({ id: professionalApplications.id, versionNo: professionalApplications.currentVersion });
+    for (const row of rows) await queueNotification(tx, { event: "application_ready", applicationId: row.id, versionNo: row.versionNo, language: ADMIN_LANGUAGE });
+    return rows.length > 0;
+  });
 }
 
 /** The account's most recent application, or null. */
@@ -241,6 +246,7 @@ export async function resubmitApplication(db: AppDb, input: ResubmitChange): Pro
       }
 
       await tx.update(professionalApplications).set({ status: "under_review", currentVersion: versionNo, updatedAt: input.now }).where(eq(professionalApplications.id, app.id));
+      await queueNotification(tx, { event: "application_ready", applicationId: app.id, versionNo, language: ADMIN_LANGUAGE });
       // The shell shows the profile's name, so a corrected name is written there too. Email and mobile are never touched.
       await tx.update(profiles).set({ fullName: input.fullName }).where(eq(profiles.id, input.accountId));
     });
@@ -306,6 +312,7 @@ export async function reapplyApplication(db: AppDb, input: ReapplyInput): Promis
         input.documents.map((d) => ({ id: d.id, applicationId: input.applicationId, kind: d.kind, storagePath: documentPath(input.applicationId, d.id), contentType: d.contentType, sizeBytes: d.sizeBytes, addedInVersion: 1 })),
       );
       await tx.update(profiles).set({ role: "applicant" }).where(and(eq(profiles.id, input.accountId), eq(profiles.role, "rejected")));
+      await queueNotification(tx, { event: "application_ready", applicationId: input.applicationId, versionNo: 1, language: ADMIN_LANGUAGE });
     });
     return true;
   } catch (error) {

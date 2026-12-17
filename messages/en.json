@@ -609,6 +609,30 @@
       "subject": "Your Sakinah password was changed",
       "body": "The password for this account was changed. If this was not requested, please reset the password now and contact support."
     },
+    "application": {
+      "ready": {
+        "subject": "A professional application is waiting for review",
+        "body": "A new application is ready to review. Open the applications screen to see it.",
+        "button": "Open applications"
+      },
+      "approved": {
+        "subject": "Your Sakinah application was approved",
+        "body": "Your application was approved. You can sign in and open your workspace.",
+        "button": "Sign in"
+      },
+      "needsInfo": {
+        "subject": "We need a little more information",
+        "body": "To continue reviewing your application, please see the message below and update your application.",
+        "label": "Message from the review team",
+        "button": "Update application"
+      },
+      "rejected": {
+        "subject": "About your Sakinah application",
+        "body": "We could not approve your application this time. The reason is below. You can apply again at any time.",
+        "label": "Reason",
+        "button": "Apply again"
+      }
+    },
     "notRequested": "If this was not requested, you can ignore this email.",
     "linkFallback": "If the button does not work, copy this link into the browser:",
     "support": "Need help? Contact support: {contact}",

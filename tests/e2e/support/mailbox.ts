@@ -38,3 +38,13 @@ export function linkIn(message: Pick<EmailMessage, "text">): string {
   if (!match) throw new Error("The email has no link.");
   return match[0];
 }
+
+/**
+ * How many messages in the dev mailbox folder are for this address with this exact subject. Read from the folder the dev
+ * transport writes to (`.dev-mail/`), because the mailbox route answers with the latest message only. Used to prove
+ * "exactly one email per event" (slice 003, FR-030).
+ */
+export async function countMessages(to: string, subject: string): Promise<number> {
+  const { readDevMail } = await import("../../../src/lib/email/transports/dev-file");
+  return (await readDevMail()).filter((m) => m.to.toLowerCase() === to.toLowerCase() && m.subject === subject).length;
+}

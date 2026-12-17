@@ -12,7 +12,7 @@ import {
   randomTestEmail,
   seedApplication,
 } from "./support/accounts";
-import { linkIn, waitForMessage } from "./support/mailbox";
+import { countMessages, linkIn, waitForMessage } from "./support/mailbox";
 import { LANGS, SLOW, expect, signInViaScreen, typed, type Messages } from "./support/sign-in-ui";
 import { hasHorizontalOverflow } from "./helpers";
 
@@ -152,6 +152,19 @@ for (const lang of LANGS) {
     await expect(two.page.getByText(m.adminApplications.errors.review.alreadyDecided)).toBeVisible(SLOW);
     expect(await profileRoleByEmail(applicant.email)).toBe("professional");
 
+    // Stage 6: exactly one email per event. The approval sent one "approved" email in the applicant's language, and the
+    // refused second decision sent no "rejected" email. The "application waiting" email goes to the admin address when the
+    // owner has set it (owner-setup step 4).
+    const approvedSubject = m.email.application.approved.subject;
+    await expect.poll(() => countMessages(applicant.email, approvedSubject), SLOW).toBe(1);
+    const approvedMail = await waitForMessage(request, applicant.email, { timeoutMs: 15_000 });
+    expect(approvedMail.subject).toBe(approvedSubject);
+    expect(approvedMail.text).not.toContain("/api/documents");
+    expect(approvedMail.text).not.toContain("PSY-12345");
+    expect(await countMessages(applicant.email, m.email.application.rejected.subject)).toBe(0);
+    const adminAddress = process.env.ADMIN_NOTIFICATION_EMAIL;
+    if (adminAddress) expect(await countMessages(adminAddress, LANGS[0].m.email.application.ready.subject)).toBeGreaterThanOrEqual(1);
+
     // The approved person enters the workspace on the next request, without signing out. The decided application shows no form.
     await applicant.page.goto(`${prefix}/pro/calendar`);
     await expect(applicant.page).toHaveURL(new RegExp(`${prefix}/pro/calendar$`));
@@ -224,6 +237,16 @@ for (const lang of LANGS) {
     await expect(page).toHaveURL(new RegExp(`${prefix}/admin/applications\\?decided=reject$`), SLOW);
     expect(await applicationStateByEmail(turn.email)).toMatchObject({ role: "rejected", status: "rejected" });
     await context.close();
+
+    // Stage 6: one email each, with the admin's own words quoted and no document link or licence number inside.
+    await expect.poll(() => countMessages(ask.email, m.email.application.needsInfo.subject), SLOW).toBe(1);
+    await expect.poll(() => countMessages(turn.email, m.email.application.rejected.subject), SLOW).toBe(1);
+    const askedMail = await waitForMessage(request, ask.email, { timeoutMs: 15_000 });
+    expect(askedMail.text).toContain(message);
+    expect(askedMail.text).not.toContain("PSY-12345");
+    expect(askedMail.text).not.toContain("/api/documents");
+    const turnedMail = await waitForMessage(request, turn.email, { timeoutMs: 15_000 });
+    expect(turnedMail.text).toContain(reason);
 
     // The applicants read the outcome on their own page.
     const asked = await signedInAs(browser, m, prefix, ask, "/application");

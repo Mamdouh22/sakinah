@@ -6,6 +6,7 @@ import { now } from "@/lib/auth/clock";
 import { requireRole } from "@/lib/auth/guards";
 import { db } from "@/lib/db/client";
 import { loadApplicationView } from "@/lib/onboarding/application-page";
+import { scheduleNotifications } from "@/lib/onboarding/schedule";
 import { formatDate } from "@/lib/time";
 
 /**
@@ -19,6 +20,8 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   setRequestLocale(locale);
   const account = await requireRole(["applicant", "rejected"], "/application");
   const view = await loadApplicationView(db(), { id: account.id, role: account.role }, now());
+  // This visit made the application reviewable (research R-08): send the "application waiting" email after the response.
+  if (view.healed) scheduleNotifications();
   const t = await getTranslations();
   const language = isLocale(locale) ? locale : "ar";
 

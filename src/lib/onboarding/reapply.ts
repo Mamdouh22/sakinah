@@ -8,6 +8,7 @@ import { validate, type ErrorCode } from "@/lib/validation";
 import type { ApplyField } from "./apply-codes";
 import { findLatestApplication, reapplyApplication } from "./applications-repo";
 import { claimPendingUploads, discardClaimed } from "./pending-uploads";
+import { notifyAfterCommit } from "./notifications";
 import { text, textList } from "./read-input";
 import { isUuid } from "./uploads";
 
@@ -23,6 +24,8 @@ export type ReapplyDeps = {
   now: () => Date;
   originAddress: string;
   account: { id: string; role: Role } | null;
+  /** Called once after the change has committed, so the email is sent after the response. */
+  afterCommit?: () => void;
 };
 
 export type ReapplyResult =
@@ -98,6 +101,7 @@ export async function reapplyCore(deps: ReapplyDeps, input: Record<string, unkno
       await discardClaimed(db, claimedIds);
       return NOT_EDITABLE;
     }
+    notifyAfterCommit(deps.afterCommit);
     return { ok: true };
   } catch (error) {
     logError("reapply_failed", error);

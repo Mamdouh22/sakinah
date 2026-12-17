@@ -6,6 +6,7 @@ import { validate, type ErrorCode } from "@/lib/validation";
 import type { ApplyField } from "./apply-codes";
 import { findCurrentVersion, findLatestApplication, listCurrentDocuments, resubmitApplication } from "./applications-repo";
 import { claimPendingUploads, discardClaimed } from "./pending-uploads";
+import { notifyAfterCommit } from "./notifications";
 import { text, textList } from "./read-input";
 import { isUuid } from "./uploads";
 
@@ -20,6 +21,8 @@ export type ResubmitDeps = {
   now: () => Date;
   /** The signed-in account, or null for a visitor. */
   account: { id: string; role: Role } | null;
+  /** Called once after the change has committed, so the email is sent after the response. */
+  afterCommit?: () => void;
 };
 
 export type ResubmitResult =
@@ -118,6 +121,7 @@ export async function resubmitCore(deps: ResubmitDeps, input: Record<string, unk
       await discardClaimed(db, claimedIds);
       return NOT_EDITABLE;
     }
+    notifyAfterCommit(deps.afterCommit);
     return { ok: true };
   } catch (error) {
     // Nothing half-made remains: the transaction rolled back, and the files this request claimed are queued for removal.

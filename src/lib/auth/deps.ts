@@ -8,6 +8,7 @@ import { confirmEmailMessage, passwordChangedMessage, resetPasswordMessage } fro
 import { sql } from "drizzle-orm";
 import { logError } from "@/lib/log";
 import { makeReviewable } from "@/lib/onboarding/applications-repo";
+import { scheduleNotifications } from "@/lib/onboarding/schedule";
 import { now } from "./clock";
 import type { ConfirmDeps } from "./confirm-email";
 import type { ResetAuth, ResetDeps } from "./password-reset";
@@ -78,7 +79,8 @@ export function confirmDeps(): ConfirmDeps {
     queueConfirmation,
     // A professional application becomes reviewable once its email is confirmed. Nothing happens for any other account.
     afterConfirmed: async (accountId) => {
-      await makeReviewable(db(), accountId, now());
+      // The "application waiting" record was written in the same transaction; the email goes out after the response.
+      if (await makeReviewable(db(), accountId, now())) scheduleNotifications();
     },
   };
 }

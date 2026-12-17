@@ -5,6 +5,7 @@ import { logError } from "@/lib/log";
 import { professionalApplications, reviewDecisions } from "@/lib/db/schema";
 import { validate } from "@/lib/validation";
 import { approveApplication, findCurrentVersion, rejectApplication } from "./applications-repo";
+import { applicantLanguage, notifyAfterCommit, queueNotification, type NotificationEvent } from "./notifications";
 import { text } from "./read-input";
 import { isUuid } from "./uploads";
 
@@ -24,6 +25,8 @@ export type ReviewDeps = {
   now: () => Date;
   /** The signed-in admin's id, from the session. */
   adminId: string;
+  /** Called once after a decision has committed, so the email can be sent after the response. Never called on a refusal. */
+  afterCommit?: () => void;
 };
 
 export type ReviewCode = "review.identityCheckRequired" | "review.alreadyDecided" | "review.notReviewable" | "review.tryAgain";
@@ -33,6 +36,8 @@ export type ReviewResult = { ok: true } | { ok: false; code: ReviewCode } | { ok
 
 const DECISIONS = ["approve", "needs_info", "reject"] as const;
 type Decision = (typeof DECISIONS)[number];
+
+const EVENT_FOR: Record<Decision, NotificationEvent> = { approve: "application_approved", needs_info: "application_needs_info", reject: "application_rejected" };
 
 const STATUS_AFTER = { approve: "approved", needs_info: "needs_info", reject: "rejected" } as const;
 
@@ -104,7 +109,12 @@ export async function decideCore(deps: ReviewDeps, input: Record<string, unknown
 
       if (decision === "approve") await approveApplication(tx, { accountId: application.accountId, decisionId: saved.id, now: decidedAt });
       else if (decision === "reject") await rejectApplication(tx, { accountId: application.accountId });
+
+      // The "queued" email record is part of the same transaction: no decision without it, no record without a decision.
+      await queueNotification(tx, { event: EVENT_FOR[decision], applicationId: application.id, versionNo, language: await applicantLanguage(tx, application.accountId) });
     });
+    // The email goes out after the commit. A failed email never changes the decision (FR-030).
+    notifyAfterCommit(deps.afterCommit);
     return { ok: true };
   } catch (error) {
     if (error instanceof Refused) return refuse(error.code);

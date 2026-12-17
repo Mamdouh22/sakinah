@@ -10,6 +10,7 @@ import { getEnv } from "@/lib/env";
 import type { ApplyDeps } from "./apply";
 import { findDocumentForServing } from "./applications-repo";
 import type { ReapplyDeps } from "./reapply";
+import { scheduleNotifications } from "./schedule";
 import type { ResubmitDeps } from "./resubmit";
 import type { ServeDeps } from "./serve-document";
 import { createSupabaseDocumentStorage } from "./storage";
@@ -58,7 +59,7 @@ export async function documentDeps(): Promise<ServeDeps> {
 export async function resubmitDeps(): Promise<ResubmitDeps> {
   // The account comes from the session on the server, never from the request.
   const account = await getCurrentAccount();
-  return { db: db(), now, account: account ? { id: account.id, role: account.role } : null };
+  return { db: db(), now, account: account ? { id: account.id, role: account.role } : null, afterCommit: scheduleNotifications };
 }
 
 /**
@@ -78,5 +79,6 @@ export async function reapplyDeps(): Promise<ReapplyDeps> {
     now,
     originAddress: await requestOrigin(),
     account: account ? { id: account.id, role: account.role } : null,
+    afterCommit: scheduleNotifications,
   };
 }
