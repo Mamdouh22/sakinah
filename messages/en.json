@@ -656,5 +656,9 @@
     "trauma_ptsd": "Trauma & PTSD",
     "anxiety_depression": "Anxiety & depression",
     "career_life_coaching": "Career & life coaching"
+  },
+  "badge": {
+    "label": "Verified licence",
+    "name": "Verified licence: the review team checked the licence number"
   }
 }

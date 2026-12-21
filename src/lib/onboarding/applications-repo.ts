@@ -2,6 +2,7 @@ import { and, asc, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { uniqueViolation } from "@/lib/auth/accounts";
 import { applicationDocuments, applicationVersions, professionalAccounts, professionalApplications, profiles, reviewDecisions, type ApplicationDocument, type ApplicationVersion, type ProfessionalApplication } from "@/lib/db/schema";
 import type { AppDb } from "@/lib/db/types";
+import { hasVerificationBadge } from "./badge";
 import { ADMIN_LANGUAGE, queueNotification } from "./notifications";
 import { documentPath } from "./storage";
 
@@ -438,6 +439,8 @@ export type ApplicationForReview = {
   earlierApplications: { id: string; status: ProfessionalApplication["status"]; createdAt: Date }[];
   /** Rejections on the person's other applications. */
   earlierRejections: number;
+  /** Whether the person shows the verification badge right now (US4). Read from current rows, never stored. */
+  hasVerificationBadge: boolean;
 };
 
 /** One application for the review screen, or null when there is no such id. Refuses a non-admin account. */
@@ -490,5 +493,31 @@ export async function getApplicationForReview(db: AppDb, account: AdminAccount, 
     decisions,
     earlierApplications,
     earlierRejections: decisions.filter((d) => !d.current && d.decision === "reject").length,
+    hasVerificationBadge: await readVerificationBadge(db, application.accountId),
   };
+}
+
+/**
+ * Whether this account shows the verification badge right now (FR-022a, FR-022b, US4). Read from current rows each time,
+ * never stored: the approving decision's licence check, the licence number of the version that was approved, and the
+ * suspension and revocation marks. An account with no `professional_accounts` row (applicant, rejected, client, admin)
+ * has no badge. The caller decides who may see the answer.
+ *
+ * Cites data-model.md `professional_accounts.suspended_at`, `professional_accounts.licence_revoked_at`,
+ * `review_decisions.licence_check`, `application_versions.licence_number`.
+ */
+export async function readVerificationBadge(db: AppDb, accountId: string): Promise<boolean> {
+  const [row] = await db
+    .select({
+      suspendedAt: professionalAccounts.suspendedAt,
+      licenceRevokedAt: professionalAccounts.licenceRevokedAt,
+      licenceCheck: reviewDecisions.licenceCheck,
+      licenceNumber: applicationVersions.licenceNumber,
+    })
+    .from(professionalAccounts)
+    .innerJoin(reviewDecisions, eq(reviewDecisions.id, professionalAccounts.approvalDecisionId))
+    .innerJoin(applicationVersions, and(eq(applicationVersions.applicationId, reviewDecisions.applicationId), eq(applicationVersions.versionNo, reviewDecisions.versionNo)))
+    .where(eq(professionalAccounts.accountId, accountId))
+    .limit(1);
+  return row ? hasVerificationBadge(row) : false;
 }

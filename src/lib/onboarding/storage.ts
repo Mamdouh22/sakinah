@@ -21,6 +21,8 @@ export interface DocumentStorage {
   signedUrl(path: string, seconds: number): Promise<string | null>;
   /** Removes the file. A file that is already gone counts as removed. */
   delete(path: string): Promise<StorageResult>;
+  /** Paths of stored files made before `cutoff`, at most `limit` of them. Only for the hourly sweep of files no row owns. */
+  listOlderThan(cutoff: Date, limit: number): Promise<string[]>;
 }
 
 export function documentPath(applicationId: string, documentId: string): string {
@@ -32,10 +34,14 @@ export class InMemoryDocumentStorage implements DocumentStorage {
   readonly files = new Map<string, { bytes: Uint8Array; contentType: string }>();
   readonly failDeleteFor = new Set<string>();
   readonly links: Array<{ path: string; seconds: number }> = [];
+  /** When each file was stored. Tests set an older date to make a file look old. */
+  readonly storedAt = new Map<string, Date>();
+  constructor(private readonly clock: () => Date = () => new Date()) {}
 
   async put(path: string, bytes: Uint8Array, contentType: string): Promise<StorageResult> {
     if (this.files.has(path)) return { ok: false };
     this.files.set(path, { bytes, contentType });
+    this.storedAt.set(path, this.clock());
     return { ok: true };
   }
 
@@ -52,7 +58,12 @@ export class InMemoryDocumentStorage implements DocumentStorage {
   async delete(path: string): Promise<StorageResult> {
     if (this.failDeleteFor.has(path)) return { ok: false };
     this.files.delete(path);
+    this.storedAt.delete(path);
     return { ok: true };
+  }
+
+  async listOlderThan(cutoff: Date, limit: number): Promise<string[]> {
+    return [...this.files.keys()].filter((path) => (this.storedAt.get(path) ?? new Date(0)) < cutoff).slice(0, limit);
   }
 }
 
@@ -67,6 +78,7 @@ export type StorageBucketApi = {
   download(path: string): Promise<{ data: { arrayBuffer(): Promise<ArrayBuffer> } | null; error: unknown }>;
   createSignedUrl(path: string, seconds: number): Promise<{ data: { signedUrl: string } | null; error: unknown }>;
   remove(paths: string[]): Promise<{ error: unknown }>;
+  list(path: string, options: { limit: number; offset: number }): Promise<{ data: { name: string; id: string | null; created_at: string | null }[] | null; error: unknown }>;
 };
 export type StorageClient = { storage: { from(bucket: string): StorageBucketApi } };
 
@@ -99,6 +111,27 @@ export function createSupabaseDocumentStorage(client: StorageClient): DocumentSt
         return { ok: false };
       }
       return { ok: true };
+    },
+    async listOlderThan(cutoff, limit) {
+      // Files sit at applications/<applicationId>/<documentId>. List the folders, then the files in each, a page at a time.
+      const found: string[] = [];
+      const PAGE = 100;
+      for (let folderOffset = 0; found.length < limit; folderOffset += PAGE) {
+        const { data: folders, error } = await bucket().list("applications", { limit: PAGE, offset: folderOffset });
+        if (error || !folders || folders.length === 0) break;
+        for (const folder of folders) {
+          if (folder.id !== null) continue; // a file directly under applications/ is not ours
+          const { data: files, error: filesError } = await bucket().list(`applications/${folder.name}`, { limit: PAGE, offset: 0 });
+          if (filesError || !files) continue;
+          for (const file of files) {
+            if (file.id === null || !file.created_at) continue;
+            if (new Date(file.created_at) < cutoff) found.push(`applications/${folder.name}/${file.name}`);
+            if (found.length >= limit) return found;
+          }
+        }
+        if (folders.length < PAGE) break;
+      }
+      return found;
     },
   };
 }

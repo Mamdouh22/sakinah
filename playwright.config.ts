@@ -2,12 +2,12 @@ import { defineConfig, devices } from "@playwright/test";
 
 const DEV_PORT = 3000;
 const PROD_PORT = 3100;
-const MULTI_ROLE_SPECS = ["**/auth-roles.spec.ts", "**/onboarding-review.spec.ts"];
+const MULTI_ROLE_SPECS = ["**/auth-roles.spec.ts", "**/onboarding-review.spec.ts", "**/onboarding-responsive.spec.ts"];
 // Playwright runs a dependency project in full even when a file is named on the command line. So the multi-role
 // project is a dependency only for a run with no file named, or one that names a multi-role file; a run for another
 // file (the day-to-day case) skips it and stays fast.
 const namedFiles = process.argv.slice(2).filter((a) => !a.startsWith("-") && /[\\/]|\.spec/.test(a));
-const runsMultiRole = namedFiles.length === 0 || namedFiles.some((a) => a.includes("auth-roles") || a.includes("onboarding-review"));
+const runsMultiRole = namedFiles.length === 0 || namedFiles.some((a) => a.includes("auth-roles") || a.includes("onboarding-review") || a.includes("onboarding-responsive"));
 const chromiumUse ={ ...devices["Desktop Chrome"], channel: process.env.PW_CHROMIUM_CHANNEL || undefined };
 
 export default defineConfig({

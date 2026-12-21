@@ -3,7 +3,7 @@
  * Keys that could hold a secret are dropped, and anything shaped like an emailed link is replaced, so a password,
  * a token or a token URL cannot reach the output through this function.
  */
-const SECRET_KEY = /pass(word|wd)?|token|secret|authorization|cookie|api[-_]?key|hmac|credential|session[-_]?id|jwt|document[-_]?id|storage[-_]?path|signed[-_]?url|^address$/i;
+const SECRET_KEY = /pass(word|wd)?|token|secret|authorization|cookie|api[-_]?key|hmac|credential|session[-_]?id|jwt|document[-_]?id|storage[-_]?path|signed[-_]?url|licen[cs]e|identity|file[-_]?name|^address$/i;
 const LINK_WITH_TOKEN = /\S*\/(?:confirm-email|reset-password)\?\S*token=\S*/gi;
 const BARE_TOKEN_PARAM = /([?&]token=)[^\s&"']+/gi;
 /** A stored document's path (`applications/<id>/<id>`), its page route, and any address of the storage service, signed or not (FR-012). */

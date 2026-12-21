@@ -45,7 +45,7 @@ export function DocumentList({
                 href={`/api/documents/${document.id}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="focus-ring inline-flex min-h-touch items-center rounded-pill px-2 text-ui font-medium text-primary underline"
+                className="focus-ring inline-flex min-h-touch min-w-touch items-center justify-center rounded-pill px-2 text-ui font-medium text-primary underline"
               >
                 {t("open")}
                 <span className="sr-only"> {`${label}, ${t("openHint")}`}</span>

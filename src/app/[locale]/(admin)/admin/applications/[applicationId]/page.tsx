@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { VerificationBadge } from "@/components/onboarding/VerificationBadge";
 import { ReviewPanel } from "@/components/onboarding/ReviewPanel";
 import { Link } from "@/i18n/navigation";
 import { isLocale } from "@/i18n/routing";
@@ -27,6 +28,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
         <h1 className="m-0 text-display text-ink" dir="auto" data-testid="review-name">
           {review.details.fullName}
         </h1>
+        <VerificationBadge verified={review.hasVerificationBadge} />
       </div>
       <ReviewPanel review={review} locale={isLocale(locale) ? locale : "ar"} />
     </div>
