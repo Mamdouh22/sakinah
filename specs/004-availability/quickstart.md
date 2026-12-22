@@ -14,7 +14,7 @@ guide for the implementation stages to follow.
 
 | Stage | Unit | Chromium e2e |
 |---|---|---|
-| 1. Data and rules | `tests/unit/availability/slots.test.ts`, `closures.test.ts`, `weekly-days-off.test.ts`, `repo.test.ts` (PGlite: overlap `EXCLUDE`, `CHECK`s) | — |
+| 1. Data and rules | `tests/unit/availability/slots.test.ts`, `closures.test.ts`, `weekly-days-off.test.ts`, `repo.test.ts` (a real Postgres test schema, not PGlite — see "Open Technical Question: repo-test database" in tasks.md — overlap `EXCLUDE`, `CHECK`s) | — |
 | 2. Slot management | `slots.test.ts` (window/step/duration/midnight cases), `actions.test.ts` (ownership, protected-state refusal) | `availability.spec.ts`: add, see it appear without reload; delete; block/unblock |
 | 3. Weekly day off and closures | `weekly-days-off.test.ts` (FR-009 protection), `closures.test.ts` (FR-011 protection, hide/restore) | `availability.spec.ts`: set a weekly day off and see add-slot refused on that weekday with a link; add a closure, see slots disappear/reappear; attempt a closure over a protected slot and see the refusal with a bookings link |
 | 4. Timezone proof | `time-cairo.test.ts`: `cairoWallClockToUtc`/`formatTime` round-trip for a historical Cairo summer-offset date and a historical non-summer date (see "Why historical dates" below) | — |

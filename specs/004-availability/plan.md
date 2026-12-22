@@ -75,7 +75,7 @@ called by a later slice).
 | Principle | How this plan satisfies it |
 |-----------|----------------------------|
 | I. Bilingual and RTL-first | Every string in `messages/ar.json`/`messages/en.json`, new namespaces `availability`, `closures` (the Copy Requiring Owner Review table in spec.md, already rewritten gender-neutral in this slice's own spec-copy commit). No hard-coded text. |
-| II. Responsive | `/pro/hours` and `/pro/hours/closures` get 360/768/1280 layouts in both directions before being built, tracked in a `design-system-gaps.md` for this slice if the design system is missing a mobile variant of the week grid or calendar heat widget; Chromium checks at the three widths. |
+| II. Responsive | `/pro/hours` and `/pro/hours/closures` get 360/768/1280 layouts in both directions before being built. Confirmed gap (analysis-report.md F5): the frozen week grid (`admin-availability.dc.html`) has no narrow-width variant — tracked as G50 in this slice's own `design-system-gaps.md`, for owner approval before `WeekGrid.tsx` is built (tasks.md T029a). The calendar heat widget (FR-018/`MiniCalendarHeat`) needs no new gap — its 7-cell, 36px grid already fits 360px under the existing documented "heat month" pattern. Chromium checks at the three widths. |
 | III. Money, time, ledger | No money in this slice. Every slot/closure timestamp is `timestamptz` (UTC), converted for display through `src/lib/time.ts` by the `Africa/Cairo` zone name (R-04), never a stored offset. |
 | IV. Confirmed sessions protected (NON-NEGOTIABLE) | FR-007, FR-009, FR-011, FR-013: deleting/blocking a `held`/`confirmed` slot, adding a weekly day off over a future protected occurrence, or creating a closure over a protected slot are all refused in the same server action that would otherwise perform the change, before any write (data-model.md "Protection checks"). No path writes to a protected slot. |
 | V. Private, server-authorised | Every action requires `requireProfessionalArea` (existing, FR-015) plus an ownership check (`slot.professionalId === account.id`) in server code (contracts/server-actions.md). A closure's `reason` is never selected by any client- or admin-facing query (FR-016) — the repository functions used outside the owning professional's own pages simply do not select that column. Row security stays on with no policies, as in slices 002/003 (Technology Constraints: authorisation lives in server code, not Supabase row rules). |
@@ -102,6 +102,7 @@ specs/004-availability/
 ├── research.md                     # Decisions R-01 to R-06
 ├── data-model.md                   # Tables, constraints, indexes, protection checks
 ├── quickstart.md                   # How to prove the slice works (PowerShell), test map
+├── design-system-gaps.md           # G50, for the owner to decide (confirmed in the post-tasks fix pass, analysis-report.md F5)
 ├── contracts/
 │   ├── server-actions.md           # Each action: inputs, who may call it, where the check runs, errors
 │   └── visibility-check.md         # FR-020: the one function, its contract, how suspension plugs in later

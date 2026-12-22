@@ -44,7 +44,15 @@ plan.md Stages table).
 
 ### Pure rule, visibility and time modules, and their tests (parallel — different files)
 
-- [ ] T005 [P] Implement `src/lib/availability/slots.ts`: duration-range check, 06:00–22:00 Cairo-local window + 15-minute boundary, past-date check, midnight-crossing check (FR-002, FR-003, FR-005; data-model.md `availability_slots.duration_minutes`, `starts_at`; research R-05)
+**Dependency note (constitution VI — one shared validation module, analysis-report.md F1)**: `slot-window.ts` (T015)
+and `slot-duration.ts` (T016) are the only place the 06:00–22:00/15-minute-step window and the 30–120-minute
+duration range are checked. `slots.ts` (T005) calls into them rather than re-deriving either condition itself — the
+same way `src/lib/onboarding/apply.ts` calls `src/lib/validation/rules/years.ts` instead of re-checking its range
+itself. T015 and T016 therefore run, and are merged, before T005; T005 is no longer parallel with them.
+
+- [ ] T015 [P] Add validation rule `src/lib/validation/rules/slot-window.ts` (06:00–22:00 Cairo local, 15-minute boundary) with Arabic and English messages (Constitution VI) — the only place this condition is checked; `slots.ts` (T005) calls this function and never re-derives the window or step itself
+- [ ] T016 [P] Add validation rule `src/lib/validation/rules/slot-duration.ts` (30–120 minutes) with Arabic and English messages (Constitution VI) — the only place this TypeScript-level condition is checked; `slots.ts` (T005) calls this function and never re-derives the range itself (the database `CHECK` in T003 enforces the same range independently, as defence in depth, not as a second source of the rule)
+- [ ] T005 Implement `src/lib/availability/slots.ts`: calls `slot-window.ts` (T015) for the 06:00–22:00/15-minute-step check and `slot-duration.ts` (T016) for the duration-range check — no re-implementation of either condition — plus its own past-date check and midnight-crossing check, which have no `validation/rules/` counterpart (FR-002, FR-003, FR-005; data-model.md `availability_slots.duration_minutes`, `starts_at`; research R-05). **Depends on T015, T016.**
 - [ ] T006 [P] `tests/unit/availability/slots.test.ts`: one valid case and one rejection case for each of FR-002, FR-003 (window and step, tested separately), FR-005, plus the past-date rejection
 - [ ] T007 [P] Implement `src/lib/availability/closures.ts`: whole-day/range shape check (`ends_at > starts_at`, same Cairo date) and protected-slot overlap detection (FR-011; data-model.md `availability_closures.whole_day`, `starts_at`, `ends_at`)
 - [ ] T008 [P] `tests/unit/availability/closures.test.ts`: FR-011 rejection when overlapping a `held`/`confirmed` slot, acceptance otherwise; hide/restore computation is read-time only, never a slot write (research R-02)
@@ -54,15 +62,13 @@ plan.md Stages table).
 - [ ] T012 [P] `tests/unit/availability/visibility.test.ts` per contracts/visibility-check.md's own Test section: `professional` → `true`; `applicant`, `rejected`, `client`, `admin` → `false`. This is the pure module with unit tests that FR-020 requires **before any screen uses it** — no screen in this slice calls it at all (contracts/visibility-check.md "Who calls it, today")
 - [ ] T013 [P] Add `cairoWallClockToUtc(day: CairoDay, hour: number, minute: number): Date` to `src/lib/time.ts` (amended), reusing its existing `Intl`-based zone-name technique (research R-04). **Moved here from Stage 4**: Stage 2's `addSlot` (T026) calls this function directly, so it must exist before Stage 2, not after it.
 - [ ] T014 [P] `tests/unit/time-cairo.test.ts`: ordinary round-trip test for `cairoWallClockToUtc`/`formatTime` (a present-day Cairo date, independent of the server process's own local timezone setting) — enough to prove the function `addSlot` depends on works, before `addSlot` is built. The historical summer-offset-vs-not proof required by SC-004 stays in Stage 4 (T048), where the timezone user story is independently tested.
-- [ ] T015 [P] Add validation rule `src/lib/validation/rules/slot-window.ts` (06:00–22:00 Cairo local, 15-minute boundary) with Arabic and English messages (Constitution VI)
-- [ ] T016 [P] Add validation rule `src/lib/validation/rules/slot-duration.ts` (30–120 minutes) with Arabic and English messages
 - [ ] T017 [P] Add validation rule `src/lib/validation/rules/closure-range.ts` (`ends_at > starts_at`, same day) with Arabic and English messages
 - [ ] T018 [P] Add validation rule `src/lib/validation/rules/weekday-set.ts` (0–6, de-duplicated) with Arabic and English messages
 
 ### Repository
 
 - [ ] T019 Implement `src/lib/availability/repo.ts`: week-view read, overlap-adjacent read, upcoming-closures read, and the transactions that write `availability_slots`/`weekly_days_off`/`availability_closures` (depends on T001–T003)
-- [ ] T020 `tests/unit/availability/repo.test.ts` against a real Postgres instance (see "Open Technical Question: repo-test database" below — not PGlite): the `EXCLUDE` constraint rejects an overlap in every slot state including `blocked` (research R-01); each `CHECK` constraint rejects its out-of-range case (duration, weekday set, closure shape) (depends on T017)
+- [ ] T020 `tests/unit/availability/repo.test.ts` against a real Postgres instance (see "Open Technical Question: repo-test database" below — not PGlite): the `EXCLUDE` constraint rejects an overlap in every slot state including `blocked` (research R-01) and accepts two slots that exactly abut with zero gap (FR-017 — the authoritative, database-level half of the same proof T027 makes at the action level); each `CHECK` constraint rejects its out-of-range case (duration, weekday set, closure shape) (depends on T017)
 
 **Checkpoint**: Data model and every business rule and time conversion this slice needs are in place and unit tested,
 with no screen yet.
@@ -77,6 +83,9 @@ with no screen yet.
 **Independent Test**: As a professional account, add a slot, confirm it appears with state `open`; delete it and
 confirm it disappears; add another and block it, confirm it is no longer `open` but still occupies the time.
 
+**Needs owner first**: approve the G50 narrow-width answer for the week grid, recorded in T029a (owner decision, not
+a code change — analysis-report.md F5), before T030 is built.
+
 ### Translations (parallel — distinct message keys; all rows are **Draft — pending owner review** per spec.md's Copy
 Requiring Owner Review table; the Arabic text is already the neutral rewrite from spec.md's Clarifications where noted)
 
@@ -88,14 +97,15 @@ Requiring Owner Review table; the Arabic text is already the neutral rewrite fro
 
 ### Server actions and their tests
 
-- [ ] T026 [US1] Implement `addSlot` in `src/lib/availability/actions.ts` per contracts/server-actions.md: role/status check via `requireProfessionalArea` (FR-015); ownership is by construction (the new row is written with `professional_id = ` the caller's own account id — there is no existing row to own yet); confirmed-session protection does not apply to a create (nothing protected is touched; overlap with a `held`/`confirmed` slot is caught by the pre-check against `slots.ts`/`closures.ts` and, authoritatively, by the database `EXCLUDE` constraint from T003); builds its stored instant through `cairoWallClockToUtc` (Stage 1, T013) from the start, never an ad hoc conversion (FR-014); checks run in order: past date/time → window → step → duration → midnight-crossing → weekly-day-off/closure pre-check → `EXCLUDE` constraint
-- [ ] T027 [US1] `tests/unit/availability/actions.test.ts`: one refusal test per `addSlot` check in T026's order (FR-002 through FR-005, plus the closure/weekly-day-off refusal naming the reason with a link, plus the database-level overlap refusal) and one success case
-- [ ] T028 [US1] Implement `deleteSlot`, `blockSlot`, `unblockSlot` in `src/lib/availability/actions.ts` per contracts/server-actions.md: role/status check via `requireProfessionalArea`; ownership check (`slot.professionalId === account.id`, refusing a guess at another professional's slot id); confirmed-session protection — `state` must be `open` for delete/block, `blocked` for unblock, and a `held`/`confirmed` slot is always refused with a message pointing to the booking (FR-007)
+- [ ] T026 [US1] Implement `addSlot` in `src/lib/availability/actions.ts` per contracts/server-actions.md (FR-001: the professional creates a slot by date, start time and duration): role/status check via `requireProfessionalArea` (FR-015); ownership is by construction (the new row is written with `professional_id = ` the caller's own account id — there is no existing row to own yet); confirmed-session protection does not apply to a create (nothing protected is touched; overlap with a `held`/`confirmed` slot is caught by the pre-check against `slots.ts`/`closures.ts` and, authoritatively, by the database `EXCLUDE` constraint from T003 — FR-004); builds its stored instant through `cairoWallClockToUtc` (Stage 1, T013) from the start, never an ad hoc conversion (FR-014); checks run in order: past date/time → window → step → duration → midnight-crossing → weekly-day-off/closure pre-check → `EXCLUDE` constraint
+- [ ] T027 [US1] `tests/unit/availability/actions.test.ts`: one refusal test per `addSlot` check in T026's order (FR-002 through FR-005, plus the closure/weekly-day-off refusal naming the reason with a link, plus the database-level overlap refusal) and one success case; **FR-017 (no minimum buffer)**: a dedicated success-case assertion, distinct from the generic success case above, that a slot added to exactly abut an existing slot (back-to-back, zero gap) is accepted — per spec.md's Edge Cases and Test Plan ("adjacent slots with zero gap are accepted")
+- [ ] T028 [US1] Implement `deleteSlot`, `blockSlot`, `unblockSlot` in `src/lib/availability/actions.ts` per contracts/server-actions.md (FR-006: delete or block an `open` slot, unblock a `blocked` slot back to `open`): role/status check via `requireProfessionalArea`; ownership check (`slot.professionalId === account.id`, refusing a guess at another professional's slot id); confirmed-session protection — `state` must be `open` for delete/block, `blocked` for unblock, and a `held`/`confirmed` slot is always refused with a message pointing to the booking, never written to (FR-007, FR-013)
 - [ ] T029 [US1] `tests/unit/availability/actions.test.ts`: ownership refusal for each of the three actions (acting on another professional's slot id); state-refusal for `held`/`confirmed` on delete/block; wrong-state refusal for unblock on a non-`blocked` slot; success case for each action
 
 ### Screens (design reference only — never copy markup/scripts, CLAUDE.md)
 
-- [ ] T030 [US1] Implement `components/availability/WeekGrid.tsx` following `design/screens/admin-availability.dc.html` for layout, copy meaning and states; 44px touch targets on grid cells, visible focus order (Constitution VIII); check at 360, 768 and 1280 in both Arabic and English
+- [ ] T029a [US1] **Confirmed design-system gap (analysis-report.md F5, Constitution VII)**: `design/screens/admin-availability.dc.html`'s week grid (seven day columns of absolutely-positioned, time-labelled slot blocks) is frozen at a single 1280px preview width, and `design-system/sakina-design-system.html`'s own documented calendar patterns ("week strip," "heat month") are a simpler day-selector widget, not this dense hourly grid — neither gives a 360/768px variant for it. Record this as G50 in a new `specs/004-availability/design-system-gaps.md` (numbering continues from slice 003's G40–G49), with a proposed narrow-width answer (e.g. a single-day agenda list at 360, the full seven-column grid from 768 up, per Constitution II's own "single-day calendar views" example), and get the owner's approval **before** T030 is built. The heat-month widget (T053) needs no new gap entry — its 7-cell, 36px grid already fits 360px under the existing documented pattern.
+- [ ] T030 [US1] Implement `components/availability/WeekGrid.tsx` following `design/screens/admin-availability.dc.html` for layout, copy meaning and states, and the G50 narrow-width answer approved in T029a; 44px touch targets on grid cells, visible focus order (Constitution VIII); check at 360, 768 and 1280 in both Arabic and English
 - [ ] T031 [US1] Implement `components/availability/AddSlotForm.tsx` following `design/screens/admin-availability-slot-web.dc.html`; labelled date/start-time/duration inputs, `aria-live` announcement on add success and on each refusal, 44px targets; check at 360, 768 and 1280 in both Arabic and English
 - [ ] T032 [US1] Implement `components/availability/SlotDetailPanel.tsx` (block/delete/unblock) following `design/screens/admin-availability.dc.html`; labelled action buttons, 44px targets, focus returns to the grid cell on close; check at 360, 768 and 1280 in both Arabic and English
 - [ ] T033 [US1] Amend `src/app/[locale]/(professional)/pro/hours/page.tsx` (replaces the slice-001 placeholder): calls `requireProfessionalArea` itself (FR-015, not relying on the layout alone); composes WeekGrid + AddSlotForm + SlotDetailPanel; no page reload on add/delete/block/unblock (SC-001)
@@ -122,9 +132,9 @@ it and confirm they reappear.
 
 ### Server actions and their tests
 
-- [ ] T038 [US2] Implement `setWeeklyDaysOff` in `src/lib/availability/actions.ts` per contracts/server-actions.md: role/status check via `requireProfessionalArea`; ownership check (acting on the caller's own `weekly_days_off` row, keyed by `professional_id`); confirmed-session protection — for every weekday being newly added, refuse the whole call if any future occurrence of that weekday carries a `held`/`confirmed` slot, naming the conflicting date(s) (FR-009; quickstart Open Technical Question 3: refuse the whole call, not a partial apply)
+- [ ] T038 [US2] Implement `setWeeklyDaysOff` in `src/lib/availability/actions.ts` per contracts/server-actions.md (FR-008: the professional sets the weekly day-off set, defaulting to Friday/Saturday): role/status check via `requireProfessionalArea`; ownership check (acting on the caller's own `weekly_days_off` row, keyed by `professional_id`); confirmed-session protection — for every weekday being newly added, refuse the whole call if any future occurrence of that weekday carries a `held`/`confirmed` slot, never overwriting it, naming the conflicting date(s) (FR-009, FR-013; quickstart Open Technical Question 3: refuse the whole call, not a partial apply)
 - [ ] T039 [US2] `tests/unit/availability/actions.test.ts`: refusal when a newly-added weekday has a future `held`/`confirmed` occurrence (asserts the conflicting date is named); range/de-duplication refusal; success case
-- [ ] T040 [US2] Implement `addClosure`/`removeClosure` in `src/lib/availability/actions.ts` per contracts/server-actions.md: role/status check via `requireProfessionalArea`; ownership check on `closureId` for `removeClosure`; confirmed-session protection for `addClosure` — refuse when the range overlaps a `held`/`confirmed` slot, naming the count and linking to the affected bookings (FR-011); `removeClosure` has no protection check — per contract it is never refused (SC-006)
+- [ ] T040 [US2] Implement `addClosure`/`removeClosure` in `src/lib/availability/actions.ts` per contracts/server-actions.md (FR-010: create a one-off day off or block, a whole date or a start–end range, with a private optional reason): role/status check via `requireProfessionalArea`; ownership check on `closureId` for `removeClosure`; confirmed-session protection for `addClosure` — refuse when the range overlaps a `held`/`confirmed` slot, never overwriting it, naming the count and linking to the affected bookings (FR-011, FR-013); `removeClosure` has no protection check — per contract it is never refused (SC-006)
 - [ ] T041 [US2] `tests/unit/availability/actions.test.ts`: `addClosure` range-shape refusal, FR-011 overlap refusal (asserts count and link), success case that never writes to `availability_slots` (research R-02); `removeClosure` ownership refusal on another professional's closure, success case
 - [ ] T042 [US2] Extend `src/lib/availability/repo.ts` with the read-time visibility query — whether an `open` slot's Cairo date falls inside `weekly_days_off.weekdays` or an `availability_closures` row (FR-012; depends on T019)
 - [ ] T043 [US2] `tests/unit/availability/repo.test.ts` against the same real Postgres instance as T020 (not PGlite): two closures covering the same date — removing one leaves the slot hidden by the other (spec Edge Cases); removing the last closure restores the slot unchanged (SC-006)
@@ -253,12 +263,12 @@ confirmation specifically because, unlike the recommended default, it adds a new
 
 ```text
 # Phase 1, pure modules (after T001-T004):
-Task: T005 slots.ts / T006 slots.test.ts
+Task: T015 slot-window.ts / T016 slot-duration.ts / T017 closure-range.ts / T018 weekday-set.ts (validation rules, no dependency on T005/T007/T009)
+Task: T005 slots.ts (depends on T015, T016) / T006 slots.test.ts
 Task: T007 closures.ts / T008 closures.test.ts
 Task: T009 weekly-days-off.ts / T010 weekly-days-off.test.ts
 Task: T011 visibility.ts / T012 visibility.test.ts
 Task: T013 cairoWallClockToUtc / T014 time-cairo.test.ts
-Task: T015-T018 validation rules
 
 # Phase 2, translations (before or alongside T026-T034):
 Task: T021, T022, T023, T024, T025
