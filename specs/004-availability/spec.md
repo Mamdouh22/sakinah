@@ -27,15 +27,15 @@ This slice builds the **professional's own availability management** (adding slo
 - Q: Is `accepts_short_notice` in scope for this slice? → A: No — confirmed out of scope. It is a per-professional setting under `brief.md` §13 slice 7 ("Therapist workspace: ... settings and policies"), not an availability/slot field, and slice 2's own one-line description in §13 does not mention it.
 - Q: Does "availability" in this slice belong to the professional's own workspace, or the platform admin team (slice 003's internal reviewers)? → A: The spec's own reading of `design/screens-index.md` §7 says professional workspace, not platform admin — but this naming/ownership call is **owner to confirm**, not treated as fully settled, since the ambiguity exists only because of a file-naming coincidence ("admin-*.dc.html").
 
-### Arabic strings failing the §10 gender-neutral rule (found while checking the drafts above)
+### Arabic strings failing the §10 gender-neutral rule — found, then rewritten neutral (still Draft — pending owner review)
 
-The following rows in the Copy Requiring Owner Review table use feminine command forms or a feminine noun for the professional, and must be rewritten neutral before shipping (not merely translated):
+The following rows in the Copy Requiring Owner Review table used feminine command forms or a feminine noun for the professional. Each has now been rewritten neutral, per brief.md §10 Decided rule, by converting the feminine second-person command into a nominal/impersonal construction (and, for the one noun case, using the same generic masculine-form professional term the rule itself already treats as unmarked, e.g. «المعالِج»). This is a copy-level fix only: the rows keep their **Draft — pending owner review** status below, unchanged, and still need the owner's sign-off like every other row in the table.
 
-- `availability.page_instructions` — «اضغطي» is a feminine command ("press," addressed to a woman).
-- `closures.pick_day_heading` — «اختاري» is a feminine command ("pick/choose").
-- `closures.no_upcoming_empty_state` — «أضيفي» is a feminine command ("add").
-- `share.page_subtitle` — «تحمّلينها وتنشرينها» are feminine-conjugated verbs ("you download it," "you post it").
-- `share.show_name_toggle` and `share.caption_template` — «الأخصائية» is the feminine noun for "the professional/specialist"; needs a neutral term (e.g. «اسم المعالِج» rewritten neutrally, or a noun form that does not mark gender), consistent with brief.md §10 Decided rule, not only its command-form examples.
+- `availability.page_instructions` — was «اضغطي» (feminine command, "press"); now a nominal construction: «الضغط ... يفتح ...».
+- `closures.pick_day_heading` — was «اختاري اليوم» (feminine command, "pick/choose"); now a noun phrase: «اختيار اليوم ...».
+- `closures.no_upcoming_empty_state` — was «أضيفي» (feminine command, "add"); now «يمكن إضافة ...».
+- `share.page_subtitle` — was «تحمّلينها وتنشرينها» (feminine-conjugated "you download it," "you post it"); now «يمكن تحميلها ونشرها ...».
+- `share.show_name_toggle` and `share.caption_template` — was «الأخصائية» (feminine noun for "the professional/specialist"); now «المعالِج», the neutral/generic professional term.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -184,13 +184,13 @@ An applicant or a rejected applicant cannot create or expose availability the wa
 
 ## Copy Requiring Owner Review
 
-No official English or neutral-Arabic wording exists yet for this slice. The list below names every user-facing string this slice introduces, in the sense this spec requires, sourced only from the frozen design screens for *meaning* (not for exact wording, per `CLAUDE.md`). **Every row needs the owner's review before translation-file entry.** The Arabic column quotes the design's current wording as a starting point only — `brief.md` section 10 already flags that this wording uses feminine command forms (e.g. «اضغطي», «اختاري») that must be rewritten gender-neutral before shipping; none of it is final.
+No official English or neutral-Arabic wording exists yet for this slice. The list below names every user-facing string this slice introduces, in the sense this spec requires, sourced only from the frozen design screens for *meaning* (not for exact wording, per `CLAUDE.md`). **Every row needs the owner's review before translation-file entry.** The Arabic column quotes the design's current wording as a starting point, except for the rows listed under Clarifications above (`availability.page_instructions`, `closures.pick_day_heading`, `closures.no_upcoming_empty_state`, `share.page_subtitle`, `share.show_name_toggle`, `share.caption_template`), where the design's feminine-command wording has already been rewritten neutral per `brief.md` section 10; every row, rewritten or not, is still **Draft — pending owner review** and none of it is final.
 
 | Key (suggested) | Arabic (design reference — needs neutral rewrite) | English (drafted — needs owner review) |
 |---|---|---|
 | availability.nav_label | أوقات العمل | Availability |
 | availability.page_title | أوقات العمل | Availability |
-| availability.page_instructions | اضغطي على وقت فارغ لتعبئته في النموذج، أو على موعد لحذفه أو حظره. أي تغيير يظهر فوراً في التقويم وصفحة الحجز. | Tap an empty time to fill in the form, or an existing time to delete or block it. Any change shows immediately in the calendar and the booking page. |
+| availability.page_instructions | الضغط على وقت فارغ يفتح نموذج تعبئته، والضغط على موعد قائم يتيح حذفه أو حظره. أي تغيير يظهر فوراً في التقويم وصفحة الحجز. | Tap an empty time to fill in the form, or an existing time to delete or block it. Any change shows immediately in the calendar and the booking page. |
 | availability.days_off_button | الإجازات والحظر | Days off and blocks |
 | availability.view_calendar_button | عرض في التقويم | View in calendar |
 | availability.selected_time_heading | الموعد المحدد | Selected time |
@@ -219,21 +219,21 @@ No official English or neutral-Arabic wording exists yet for this slice. The lis
 | closures.weekly_section_heading | الإجازة الأسبوعية | Weekly day off |
 | closures.weekly_section_help | أيام تتكرر كل أسبوع. لا تظهر لها مواعيد، ولا يمكن إضافة مواعيد فيها. | Days that repeat every week. No appointments show, and none can be added on them. |
 | closures.weekday_group_aria_label | أيام الإجازة الأسبوعية | Weekly day-off days |
-| closures.pick_day_heading | اختاري اليوم من التقويم | Pick the day from the calendar |
+| closures.pick_day_heading | اختيار اليوم من التقويم | Pick the day from the calendar |
 | closures.upcoming_heading | الإجازات والحظر القادمة | Upcoming days off and blocks |
-| closures.no_upcoming_empty_state | لا توجد إجازات أو أوقات محظورة قادمة. أضيفي واحدة من النموذج. | No upcoming days off or blocked times. Add one from the form. |
+| closures.no_upcoming_empty_state | لا توجد إجازات أو أوقات محظورة قادمة. يمكن إضافة واحدة من النموذج. | No upcoming days off or blocked times. Add one from the form. |
 | closures.removal_note | عند إزالة إجازة أو حظر تعود مواعيدها المتاحة للظهور في صفحة الحجز. | Removing a day off or block brings its available times back to the booking page. |
 | closures.add_heading | إضافة إجازة أو حظر | Add a day off or block |
 | closures.type_whole_day_tab | يوم كامل | Whole day |
 | closures.type_part_day_tab | فترة من اليوم | Part of a day |
 | closures.booked_overlap_warning | (dynamic; names count and links to bookings) | (count) confirmed or pending session(s) fall in this range. Open bookings |
 | share.page_heading | مشاركة المواعيد المتاحة | Share available times *(only if Open Question 2 keeps this in scope)* |
-| share.page_subtitle | صورة جاهزة بمواعيدك المتاحة، تحمّلينها وتنشرينها على أي منصة. تتحدّث من جدولك تلقائياً. | A ready-made image of your available times — download and post it anywhere. It updates automatically from your schedule. |
+| share.page_subtitle | صورة جاهزة بمواعيدك المتاحة، يمكن تحميلها ونشرها على أي منصة. تتحدّث من جدولك تلقائياً. | A ready-made image of your available times — download and post it anywhere. It updates automatically from your schedule. |
 | share.format_story | ستوري 9:16 | Story 9:16 |
 | share.format_post | منشور 1:1 | Post 1:1 |
 | share.period_this_week | المتبقي من هذا الأسبوع | Rest of this week |
 | share.period_next_week | الأسبوع القادم | Next week |
-| share.show_name_toggle | اسم الأخصائية | Professional's name |
+| share.show_name_toggle | اسم المعالِج | Professional's name |
 | share.show_mode_toggle | نوع الجلسة والمدة | Session type and duration |
 | share.show_link_toggle | رابط الحجز | Booking link |
 | share.never_shows_booked_note | الأوقات المحجوزة لا تظهر أبداً، والمتاح فقط يُعرض. | Booked times never show — only available ones are shown. |
@@ -244,7 +244,7 @@ No official English or neutral-Arabic wording exists yet for this slice. The lis
 | share.social_whatsapp | واتساب | WhatsApp |
 | share.social_facebook | فيسبوك | Facebook |
 | share.social_linkedin | لينكدإن | LinkedIn |
-| share.caption_template | المواعيد المتاحة هذا الأسبوع مع [اسم الأخصائية] 🌿 | Available times this week with [professional's name] 🌿 |
+| share.caption_template | المواعيد المتاحة هذا الأسبوع مع [اسم المعالِج] 🌿 | Available times this week with [professional's name] 🌿 |
 
 ## Test Plan (to run only at the implementation stage, not in this specify stage)
 
