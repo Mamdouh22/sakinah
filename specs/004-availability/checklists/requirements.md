@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Three Open Questions remain (suspension handling, share-availability scope, exact warning/error wording) — each carries a recommended default and reason, per the task's instruction, and should be resolved in `/speckit.clarify` before `/speckit.plan`.
-- Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`.
+- Clarification session held 2026-12-22 (see spec's "## Clarifications" section). Share-availability scope and message-wording questions are resolved for this slice's purposes (deferred; drafts kept as pending). The suspension rule itself, the share-export scope change, and the "admin" naming reading remain **Owner decision required / Owner to confirm** — see the spec's Open Questions and Deferred sections.
+- Items marked incomplete require spec updates before `/speckit-plan`.
