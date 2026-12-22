@@ -1,0 +1,262 @@
+# Feature Specification: Professional Availability
+
+**Feature Branch**: `004-availability`
+
+**Created**: 2026-12-22
+
+**Status**: Draft (specify stage only — no clarification session held yet)
+
+**Input**: User description: "Slice 004 — availability. A professional defines weekly availability and exceptions (days off, one-off extra slots); clients will later see slots in Africa/Cairo time with UTC stored; covers what happens to availability for an applicant, a rejected account, or a suspended professional; does not build booking itself but states what the booking slice will rely on."
+
+**Rule sources**: `brief.md` (sections 4.6, 6, 7, 9, 10, 13), `commission.md` (the billing-block pattern in its "Non-payment" section), the constitution v1.0.0 (Principles I–V, VII), `specs/002-accounts-sign-in/spec.md` and `specs/003-professional-onboarding/spec.md` for account-status and suspension conventions, and `design/screens/admin-availability.dc.html`, `admin-availability-slot-web.dc.html`, `admin-availability-share-web.dc.html` for layout, copy reference and state. Where this spec and `brief.md` differ, `brief.md` wins. Gaps are under **Open Questions**; none are decided here — that is `/speckit.clarify`'s job.
+
+**Terms used**: *Slot* is a single bookable time block on one date (`brief.md` section 6: therapist, date, start time, duration, state). *Weekly day off* is a recurring day of the week with no slots (default Friday and Saturday). *Day off / block* is a one-off closure, either a whole day or a time range on one date, with a private reason. *Account status* (applicant, rejected, professional) and *suspended* are the states defined in `specs/002-accounts-sign-in/spec.md` and `specs/003-professional-onboarding/spec.md`; this spec does not redefine them.
+
+## Scope note
+
+This slice builds the **professional's own availability management** (adding slots, weekly days off, one-off days off and blocks) and the data shape that later slices read. It does **not** build the client-facing slot picker, the public profile, or booking itself — those are slice 3 ("Discovery and booking") per `brief.md` section 13. Wherever this spec says a client "sees" a slot, it means the slot becomes eligible to be shown by that later slice, not that this slice ships a client-facing screen.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Professional adds and removes available time (Priority: P1)
+
+An approved professional opens their availability page, taps an empty time on the week grid, fills in day, start time and duration, and the slot appears immediately. They can also delete an unbooked slot, or block it (hide it from clients without deleting it, e.g. to hold time without disclosing why).
+
+**Why this priority**: Without this, a professional has no way to offer any time at all; every later slice (discovery, booking) depends on slots existing.
+
+**Independent Test**: As a professional account, add a slot, confirm it appears in the professional's own week view with state `open`; delete it and confirm it disappears; add another and block it, confirm it no longer appears as `open` but still blocks the time.
+
+**Acceptance Scenarios**:
+
+1. **Given** an approved professional with no slot at Tuesday 10:00, **When** they add a 50-minute slot starting 10:00, **Then** a slot is created in state `open` for that date and time, visible on their week view.
+2. **Given** an `open` slot with no booking, **When** the professional deletes it, **Then** the slot no longer exists.
+3. **Given** an `open` slot with no booking, **When** the professional blocks it, **Then** its state becomes `blocked` and it no longer counts as available, but it is not deleted and can be unblocked later.
+4. **Given** a slot in state `held` or `confirmed`, **When** the professional attempts to delete or block it, **Then** the action is refused and they are directed to the booking instead (slot protection; booking lifecycle itself is out of scope here — see Dependencies).
+5. **Given** a requested start time outside 06:00–22:00, before the current date/time, not on a 15-minute boundary, overlapping an existing slot, or falling on a day off/block, **When** the professional submits the add-slot form, **Then** the request is refused with a message naming the reason, and (when the reason is a day off or block) a link to manage days off and blocks.
+6. **Given** a requested duration outside 30–120 minutes, or one that would make the slot cross midnight, **When** the professional submits the form, **Then** the request is refused with a message naming the reason.
+
+---
+
+### User Story 2 - Professional sets a weekly day off and one-off days off/blocks (Priority: P1)
+
+A professional sets which days of the week they never work (default Friday and Saturday), and separately marks specific one-off closures — a whole day or part of a day — each with a private reason only they can see.
+
+**Why this priority**: Recurring and one-off unavailability is how a professional protects their calendar; it is equally foundational to slot creation and must exist before discovery/booking can be built safely.
+
+**Independent Test**: As a professional, toggle a weekday on/off in the weekly-day-off control and confirm slots can no longer be added on that weekday going forward; add a one-off day off covering a date with no bookings and confirm existing open slots on that date are hidden; remove it and confirm they reappear.
+
+**Acceptance Scenarios**:
+
+1. **Given** no weekly day off set, **When** the professional marks Friday and Saturday as weekly days off, **Then** no slot can be added on any future Friday or Saturday, and the default is otherwise unchanged until they change it.
+2. **Given** a date range with only `open` slots, **When** the professional creates a whole-day or partial-day closure over it, **Then** every `open` slot in that range stops appearing as available to clients, the closure is listed as upcoming, and removing the closure brings those slots back as `open`.
+3. **Given** a date range that includes a `held` or `confirmed` slot, **When** the professional attempts to create a closure covering it, **Then** the closure is refused with a message and a link to the bookings affected.
+4. **Given** a professional edits their weekly day off to add a day, **When** that day already has a `held` or `confirmed` booking on a future occurrence, **Then** the change is refused for that occurrence (the booking is protected; see Constitution IV) and the professional is told why.
+5. **Given** a closure reason field, **When** any other person (client, another professional) would otherwise be able to see it, **Then** the reason is never shown to anyone but the owning professional — it is private, same protection level as client notes (Constitution V).
+
+---
+
+### User Story 3 - Times display correctly for Africa/Cairo regardless of clock changes (Priority: P2)
+
+Every slot, day off, and block is stored as an absolute instant (UTC) and displayed to the professional converted to `Africa/Cairo` local time, resolved by time zone name rather than a fixed offset, so that if Egypt's observed offset ever changes again, past and future records stay correct without a data migration.
+
+**Why this priority**: Gets the timezone handling right once, foundationally, rather than per-slice; wrong handling here corrupts every slot, booking and reminder built on top of it in later slices.
+
+**Independent Test**: Create a slot for a given Cairo wall-clock date/time; confirm the stored value round-trips to the same wall-clock date/time when read back and formatted in `Africa/Cairo`, independent of the server process's own local timezone setting.
+
+**Acceptance Scenarios**:
+
+1. **Given** a professional enters a slot for "Tuesday, 10:00", **When** it is stored, **Then** it is stored as a UTC instant equivalent to 10:00 in the `Africa/Cairo` zone on that date, not as a fixed `+02:00`/`+03:00` offset baked into the value.
+2. **Given** a stored slot, **When** it is displayed anywhere (professional's own view; later, client-facing views), **Then** the displayed wall-clock time is computed by converting the stored UTC instant using the `Africa/Cairo` zone at render time.
+3. **Given** Egypt's observed UTC offset changes again in the future (as it has before), **When** existing stored slots are displayed after that change, **Then** their displayed wall-clock time is unaffected for dates before the change and is correctly computed for dates after it, with no code change and no backfill required, because the zone name — not a stored offset — drives the conversion.
+
+---
+
+### User Story 4 - Availability reflects account status (Priority: P2)
+
+An applicant, a rejected applicant, or (pending Open Question 1) a suspended professional cannot create or expose availability the way an approved, unsuspended professional can.
+
+**Why this priority**: Prevents an unapproved or disabled account from appearing bookable, which would break the onboarding gate built in slice 003 and the billing-block protection described in `commission.md`.
+
+**Independent Test**: Attempt to reach the availability pages as an applicant account and as a rejected account; confirm both are blocked server-side and redirected to their existing status page (slice 003 behaviour, unchanged). For suspension, see Open Question 1 — no admin action exists yet to produce a suspended professional to test against.
+
+**Acceptance Scenarios**:
+
+1. **Given** an account with status `applicant` or `rejected`, **When** it requests any availability page or action (add slot, set day off, etc.), **Then** the server refuses the action and the account sees its existing status page (slice 003), never an availability screen.
+2. **Given** an account with status `professional` that becomes suspended (mechanism not yet built — see Open Question 1), **When** a client-facing slice later queries open slots, **Then** no slot belonging to a suspended professional is offered for new booking, while any already-`confirmed` session for that professional is unaffected (Constitution IV).
+
+---
+
+### Edge Cases
+
+- Adding a slot that would exactly abut (not overlap) an existing slot (back-to-back, no gap) — allowed; the brief defines no minimum buffer (see Assumptions).
+- A weekly day off is toggled on for a day that currently has only `open` slots in the future (no bookings) — those future `open` slots on that weekday are hidden going forward the same as any other day-off closure.
+- A one-off day off is created that exactly matches an existing weekly day off — allowed but redundant; no error, since it changes nothing observable.
+- A duration of 50 minutes (the design's own default) starting at 21:30 would end at 22:20, past the 22:00 start-time ceiling — allowed, because the 06:00–22:00 rule bounds the *start* time only, and the slot does not cross midnight.
+- Two closures (a block and a weekly day off) cover the same date — removing one leaves the other in effect; the slot stays hidden until both are gone.
+- The 7-day unconfirmed-account cleanup (slice 002/003) removes an applicant before they ever reach this slice's screens — no availability data can exist for an account that was never approved, so there is nothing to clean up here.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: The system MUST let an account with status `professional` (and not suspended — Open Question 1) create a slot by specifying date, start time and duration.
+- **FR-002**: The system MUST reject a slot whose duration is outside 30–120 minutes.
+- **FR-003**: The system MUST reject a slot whose start time is not on a 15-minute boundary, or falls outside 06:00–22:00 local (`Africa/Cairo`) time.
+- **FR-004**: The system MUST reject a slot that is in the past, that overlaps any existing slot for that professional, or that falls (even partly) on a weekly day off or an active day off/block.
+- **FR-005**: The system MUST reject a slot whose end time (start + duration) would cross midnight.
+- **FR-006**: The system MUST let the professional delete or block an `open` slot, and unblock a `blocked` slot back to `open`.
+- **FR-007**: The system MUST refuse to delete, block, or otherwise remove a slot in state `held` or `confirmed`, and MUST tell the professional to act on the booking instead.
+- **FR-008**: The system MUST let the professional set a weekly day off, a set of weekdays with no slots and no new slots obtainable, defaulting to Friday and Saturday for a newly approved professional.
+- **FR-009**: The system MUST refuse a change to the weekly day off (adding a day) that would cover a future `held` or `confirmed` slot.
+- **FR-010**: The system MUST let the professional create a one-off day off or block, covering either a whole date or a start–end time range on one date, with a private, optional reason.
+- **FR-011**: The system MUST refuse to create a day off/block that overlaps a `held` or `confirmed` slot, and MUST point the professional to the affected booking(s).
+- **FR-012**: The system MUST hide every `open` slot inside an active closure (weekly day off, one-off day off, or block) from anything that lists available slots, and MUST restore them when the closure is removed, without altering the underlying slot records.
+- **FR-013**: The system MUST never delete, cancel or overwrite a `held` or `confirmed` slot or its booking as a side effect of any availability change (Constitution IV).
+- **FR-014**: The system MUST store every slot's and closure's date/time as a UTC instant and MUST display it converted to `Africa/Cairo` by time zone name, never by a fixed numeric offset (Constitution III).
+- **FR-015**: The system MUST refuse any availability action for an account whose status is `applicant` or `rejected`, enforced in server code (not client-side hiding), consistent with slice 003's existing access guards.
+- **FR-016**: The system MUST keep a day off/block's reason private to the owning professional; it MUST NOT be shown to any client, to another professional, or in any shared/exported view (including the share-availability feature, if in scope — see Open Question 2).
+- **FR-017**: The system MUST NOT require any minimum gap (buffer) between two adjacent slots beyond the no-overlap rule in FR-004 (see Assumptions).
+- **FR-018**: The system MUST present a quick-navigation calendar view (heat indicator of slot density and day-off/blocked days) to help the professional jump to a date, as a convenience, not a business rule.
+- **FR-019**: The system MUST expose each slot's state (`open`, `held`, `confirmed`, `blocked`) and identity so that a later slice can read and act on it without redefining the state machine (see Dependencies and follow-ups).
+
+### Key Entities
+
+- **Slot**: professional, date, start time, duration (minutes), state (`open` | `held` | `confirmed` | `blocked`). Stored as a UTC instant; displayed in `Africa/Cairo`. Defined in `brief.md` section 6; this slice creates, deletes, blocks and unblocks it in state `open` only — the `held`/`confirmed` transitions belong to the booking slice.
+- **Weekly day off**: professional, set of weekdays (default Friday, Saturday). Recurring; no date of its own.
+- **Day off / block**: professional, date, whole-day or start–end time range, private reason (optional). One-off, tied to a specific date.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: A professional can create a valid slot in under 10 seconds of interaction (tap empty time, fill form, submit) with no page reload.
+- **SC-002**: 100% of slot-add attempts that violate a stated rule (duration, start time, overlap, past date, closure, midnight-crossing) are refused with a message that names the specific reason, in testing.
+- **SC-003**: 100% of attempts to delete, block, or close over a `held`/`confirmed` slot are refused and linked to the affected booking, in testing.
+- **SC-004**: 100% of stored slot/closure times, when displayed, match the wall-clock `Africa/Cairo` time the professional originally entered, in testing across at least one date before and one date after any known historical Egypt offset change (verifies zone-name conversion, not a hard-coded offset).
+- **SC-005**: 100% of availability actions attempted by an `applicant` or `rejected` account are refused server-side, in testing (zero reliance on hiding the UI alone).
+- **SC-006**: Removing a closure (weekly day off or one-off) restores 100% of the `open` slots it had hidden, unchanged, in testing.
+
+## Assumptions
+
+- No minimum buffer/gap between adjacent slots is required. `brief.md` section 6/7 defines only a no-overlap rule and a 15-minute step for start times; the design's add-slot form has no buffer field. **Recommendation if this changes**: add a per-professional buffer setting later as a non-breaking addition, not a retrofit of existing data.
+- The `accepts_short_notice` toggle (brief section 7) is **not** built in this slice. `brief.md` section 13 places "settings and policies" in slice 7 ("Therapist workspace"), and `accepts_short_notice` is a per-professional setting, not an availability/slot field, so it follows that placement. The booking slice will need to read it once it exists; this slice does not block on it because the flag only affects which already-open slots are *offered*, not how they are created.
+- Editing an existing `open` slot's time or duration is not offered; the design (`admin-availability.dc.html`) only shows delete and block actions on a selected slot. To change a slot's time, the professional deletes and re-adds it. **Recommendation if this changes**: add an edit action later; it does not affect the data model.
+- No internal-admin screen for availability is built in this slice. `brief.md` does not describe an admin-facing availability view, and the three relevant design screens (`admin-availability*.dc.html`) are all professional-workspace screens (the design's "Admin" naming convention means the professional's own panel there, confirmed by `design/screens-index.md` section 7, "Therapist Workspace" — not the platform admin used in slice 003's application review).
+- There is no maximum horizon for how far in advance a professional may add a slot. `brief.md` is silent on a booking horizon; nothing in sections 6/7 suggests a cap, so none is assumed. **Recommendation if this changes**: add a configurable horizon later without needing to invalidate already-created slots.
+- Egypt has changed its DST policy more than once in recent years (abolished it in 2014, briefly reinstated and then cancelled it again in 2023, fixed at UTC+2 since). The constitution (Principle III) already requires zone-name resolution rather than a fixed offset for exactly this reason; this slice follows that rule and assumes no code-level DST handling is needed beyond using the IANA `Africa/Cairo` zone consistently.
+
+## Dependencies and follow-ups
+
+- **Depends on** `specs/002-accounts-sign-in` (account roles, session/access guards) and `specs/003-professional-onboarding` (account statuses `applicant`/`rejected`/`professional`, and the still-undefined `suspended` state — see Open Question 1 there, carried into this spec's Open Question 1).
+- **The booking slice (slice 3, "Discovery and booking") will rely on**: a slot's stable identity (so a hold/confirm can reference it), its `open`/`held`/`confirmed`/`blocked` state (so it can transition slots and the UI can reflect that transition), the no-overlap and no-double-booking guarantee this slice establishes (reinforced, per the constitution, by a database constraint — not application code alone — added when booking is built), and the closure/weekly-day-off hiding rule so a hidden slot is never offered. This slice does not implement any of the `held`/`confirmed` transitions themselves.
+- **The billing/suspension slice** (not yet scheduled) will need to define what "suspended" means for availability (Open Question 1); this slice's FR-001 and User Story 4 are written to be extended, not rewritten, once that is decided.
+
+## Out of Scope
+
+- The client-facing slot picker, public profile, and booking itself (slice 3).
+- The `accepts_short_notice` setting and all other professional settings (slice 7).
+- Any admin action that suspends a professional or revokes a licence (open since `specs/003-professional-onboarding`, Open Question 1 there).
+- The "share availability" image-export feature shown in `design/screens/admin-availability-share-web.dc.html` — see Open Question 2.
+- The full calendar (week view, heat-month view of confirmed/pending/open sessions) shown in `design/screens/admin-calendar.dc.html` — that is a separate "Calendar" item in `brief.md` section 4.6, distinct from the small heat-month date-picker widget this slice's FR-018 includes for navigation only.
+
+## Copy Requiring Owner Review
+
+No official English or neutral-Arabic wording exists yet for this slice. The list below names every user-facing string this slice introduces, in the sense this spec requires, sourced only from the frozen design screens for *meaning* (not for exact wording, per `CLAUDE.md`). **Every row needs the owner's review before translation-file entry.** The Arabic column quotes the design's current wording as a starting point only — `brief.md` section 10 already flags that this wording uses feminine command forms (e.g. «اضغطي», «اختاري») that must be rewritten gender-neutral before shipping; none of it is final.
+
+| Key (suggested) | Arabic (design reference — needs neutral rewrite) | English (drafted — needs owner review) |
+|---|---|---|
+| availability.nav_label | أوقات العمل | Availability |
+| availability.page_title | أوقات العمل | Availability |
+| availability.page_instructions | اضغطي على وقت فارغ لتعبئته في النموذج، أو على موعد لحذفه أو حظره. أي تغيير يظهر فوراً في التقويم وصفحة الحجز. | Tap an empty time to fill in the form, or an existing time to delete or block it. Any change shows immediately in the calendar and the booking page. |
+| availability.days_off_button | الإجازات والحظر | Days off and blocks |
+| availability.view_calendar_button | عرض في التقويم | View in calendar |
+| availability.selected_time_heading | الموعد المحدد | Selected time |
+| availability.close_button | إغلاق | Close |
+| availability.block_action | حظر هذا الوقت | Block this time |
+| availability.delete_action | حذف الموعد | Delete appointment |
+| availability.unblock_action | إلغاء الحظر وإتاحته | Unblock and make available |
+| availability.manage_closures_link | إدارة الإجازات والحظر | Manage days off and blocks |
+| availability.open_booking_link | فتح الحجز | Open booking |
+| availability.add_slot_heading | إضافة موعد متاح | Add available time |
+| availability.add_slot_submit | إضافة الموعد | Add appointment |
+| availability.add_slot_closed_day_error | (dynamic; names the closure) | (message naming the reason) + link "Open days off and blocks" |
+| availability.calendar_heading | التقويم | Calendar |
+| availability.legend_1_2 | ١–٢ | 1–2 |
+| availability.legend_3_4 | ٣–٤ | 3–4 |
+| availability.legend_5_plus | ٥ أو أكثر | 5 or more |
+| availability.legend_none | بدون مواعيد | No appointments |
+| availability.legend_day_off | إجازة | Day off |
+| availability.week_summary_heading | ملخص الأسبوع | Week summary |
+| availability.closures_card_heading | الإجازات والحظر | Days off and blocks |
+| availability.weekly_day_off_label | إجازة أسبوعية: {days} | Weekly day off: {days} |
+| availability.no_closures_empty_state | لا توجد إجازات أو أوقات محظورة قادمة. | No upcoming days off or blocked times. |
+| availability.add_closure_button | إضافة إجازة أو حظر | Add a day off or block |
+| closures.page_heading | الإجازات والحظر | Days off and blocks |
+| closures.back_link | العودة إلى أوقات العمل | Back to availability |
+| closures.weekly_section_heading | الإجازة الأسبوعية | Weekly day off |
+| closures.weekly_section_help | أيام تتكرر كل أسبوع. لا تظهر لها مواعيد، ولا يمكن إضافة مواعيد فيها. | Days that repeat every week. No appointments show, and none can be added on them. |
+| closures.weekday_group_aria_label | أيام الإجازة الأسبوعية | Weekly day-off days |
+| closures.pick_day_heading | اختاري اليوم من التقويم | Pick the day from the calendar |
+| closures.upcoming_heading | الإجازات والحظر القادمة | Upcoming days off and blocks |
+| closures.no_upcoming_empty_state | لا توجد إجازات أو أوقات محظورة قادمة. أضيفي واحدة من النموذج. | No upcoming days off or blocked times. Add one from the form. |
+| closures.removal_note | عند إزالة إجازة أو حظر تعود مواعيدها المتاحة للظهور في صفحة الحجز. | Removing a day off or block brings its available times back to the booking page. |
+| closures.add_heading | إضافة إجازة أو حظر | Add a day off or block |
+| closures.type_whole_day_tab | يوم كامل | Whole day |
+| closures.type_part_day_tab | فترة من اليوم | Part of a day |
+| closures.booked_overlap_warning | (dynamic; names count and links to bookings) | (count) confirmed or pending session(s) fall in this range. Open bookings |
+| share.page_heading | مشاركة المواعيد المتاحة | Share available times *(only if Open Question 2 keeps this in scope)* |
+| share.page_subtitle | صورة جاهزة بمواعيدك المتاحة، تحمّلينها وتنشرينها على أي منصة. تتحدّث من جدولك تلقائياً. | A ready-made image of your available times — download and post it anywhere. It updates automatically from your schedule. |
+| share.format_story | ستوري 9:16 | Story 9:16 |
+| share.format_post | منشور 1:1 | Post 1:1 |
+| share.period_this_week | المتبقي من هذا الأسبوع | Rest of this week |
+| share.period_next_week | الأسبوع القادم | Next week |
+| share.show_name_toggle | اسم الأخصائية | Professional's name |
+| share.show_mode_toggle | نوع الجلسة والمدة | Session type and duration |
+| share.show_link_toggle | رابط الحجز | Booking link |
+| share.never_shows_booked_note | الأوقات المحجوزة لا تظهر أبداً، والمتاح فقط يُعرض. | Booked times never show — only available ones are shown. |
+| share.download_button | تحميل الصورة (PNG) | Download image (PNG) |
+| share.copy_link_button | نسخ رابط الحجز | Copy booking link |
+| share.share_button | مشاركة | Share |
+| share.social_instagram | إنستجرام ستوري | Instagram Story |
+| share.social_whatsapp | واتساب | WhatsApp |
+| share.social_facebook | فيسبوك | Facebook |
+| share.social_linkedin | لينكدإن | LinkedIn |
+| share.caption_template | المواعيد المتاحة هذا الأسبوع مع [اسم الأخصائية] 🌿 | Available times this week with [professional's name] 🌿 |
+
+## Test Plan (to run only at the implementation stage, not in this specify stage)
+
+**Unit** (business rules, no UI):
+- Slot creation accepts a valid date/start/duration and rejects each invalid case in FR-002 through FR-005 individually.
+- Overlap detection: adjacent slots with zero gap are accepted; any overlapping pair is rejected.
+- Weekly-day-off change is rejected when it would cover a future `held`/`confirmed` slot; accepted otherwise.
+- Day off/block creation is rejected when it overlaps a `held`/`confirmed` slot; accepted otherwise, and hides/restores `open` slots correctly on create/remove.
+- Deleting/blocking a `held`/`confirmed` slot is rejected; deleting/blocking/unblocking an `open`/`blocked` slot succeeds.
+- UTC storage and `Africa/Cairo` display round-trip correctly for a date before and a date after a known historical offset change.
+- Server-side access guard rejects every availability action for `applicant` and `rejected` accounts.
+
+**Chrome e2e** (`--project=chromium`, this slice's flows only):
+- Professional adds a slot via the week grid and sees it appear without reload.
+- Professional deletes an `open` slot and sees it disappear.
+- Professional blocks then unblocks a slot.
+- Professional sets a weekly day off and confirms the add-slot form refuses that weekday with a link to manage days off/blocks.
+- Professional creates a one-off day off covering only `open` slots, confirms they disappear from the week view, removes the closure, confirms they return.
+- Professional attempts a closure overlapping a `held`/`confirmed` slot and sees the refusal with a bookings link.
+- Applicant and rejected accounts attempting to open any availability URL directly are redirected to their status page.
+
+## Open Questions
+
+1. **What does "suspended" mean for a professional's availability, and who can set it?** `specs/003-professional-onboarding` left the admin action that suspends a professional, and what a suspended professional can still do, as its own Open Question 1 — it only defined that a suspension removes the verification badge. This spec cannot finish User Story 4 and FR-001 for the suspended case until that is decided.
+   **Recommended default**: treat a suspended professional the same as the existing billing block in `commission.md` — their profile and slots stop being offered for new bookings, but any already-`confirmed` session proceeds unaffected (Constitution IV), and the professional retains read access to their own calendar (so they can see what they still owe clients) but cannot add new slots while suspended.
+   **Why**: it reuses a pattern the owner already approved for billing, rather than inventing a second kind of lockout, and it keeps the constitution's confirmed-session protection intact without new rules.
+
+2. **Is the "share availability" image-export feature (`admin-availability-share-web.dc.html`) in scope for this slice?** `brief.md` section 4.6 lists "share availability" under the same bullet as slots and blocks, but section 13's one-line description of slice 2 ("slots, weekly days off, days off and blocks, the rules in section 7") does not mention sharing, and it is a presentational/marketing feature rather than a scheduling rule.
+   **Recommended default**: defer it to a later slice (post-MVP or bundled with the referral-links/profile work in slice 7), and ship only the scheduling engine (slots, weekly day off, days off/blocks) in slice 004.
+   **Why**: it has no dependency on booking correctness, so deferring it does not block slice 3, and it avoids scope creep in a slice whose core job is getting the slot/closure rules right.
+
+3. **What exact wording should the "closure overlaps a booking" warning and the "add-slot refused by closure" error use?** The design screens bind these to dynamic variables (`{{impactBooked}}`, `{{formErr}}`) whose literal text is not present as static markup, so no reference wording exists at all, neutral or otherwise.
+   **Recommended default**: draft both messages in the Copy Requiring Owner Review table above as a starting point, in gender-neutral English and Arabic, and have the owner confirm the exact count/phrasing during `/speckit.clarify` or at content-review time.
+   **Why**: the brief's own validation section (8) requires every message to say what to fix, in both languages, so a placeholder would fail that bar; drafting a concrete option now gives the owner something to react to instead of an empty field.
+
+## Contradictions and conflicts noticed
+
+- None found between `brief.md` and slices 001–003 that affect this slice. One terminology note, not a contradiction: `brief.md` section 6 calls the professional-facing screens "Admin" in file names (`admin-availability.dc.html` etc.), while slice 003 uses "admin"/"internal reviewer" to mean the platform's internal review team. `design/screens-index.md` resolves this by grouping the "admin-*" availability screens under its own "Therapist Workspace" section, confirming they belong to the professional, not the platform admin — this spec follows that resolution and names them "professional workspace" throughout to avoid repeating the ambiguous label.
