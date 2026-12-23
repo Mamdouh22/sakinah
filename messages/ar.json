@@ -686,6 +686,7 @@
     "manage_closures_link": "إدارة الإجازات والحظر",
     "open_booking_link": "فتح الحجز",
     "add_slot_heading": "إضافة موعد متاح",
+    "skip_to_form": "تخطي إلى نموذج إضافة موعد",
     "add_slot_submit": "إضافة الموعد",
     "add_slot_closed_day_error": "لا يمكن إضافة موعد في هذا اليوم لأنه {reason}.",
     "add_slot_closed_day_weekly": "إجازة أسبوعية",

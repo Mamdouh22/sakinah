@@ -37,6 +37,11 @@ export function Dropdown({ label, options, value, onChange, placeholder = "", em
     return () => document.removeEventListener("mousedown", away);
   }, [open, forceOpen]);
 
+  // Focus stays on the button, so the browser never scrolls to the highlighted option: do it, in the list and in any sheet around it.
+  useEffect(() => {
+    if (open && !forceOpen) document.getElementById(`${id}-opt-${active}`)?.scrollIntoView({ block: "nearest" });
+  }, [open, active, id, forceOpen]);
+
   const choose = (index: number) => {
     const option = options[index];
     if (!option) return;

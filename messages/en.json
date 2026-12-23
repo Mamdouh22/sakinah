@@ -686,6 +686,7 @@
     "manage_closures_link": "Manage days off and blocks",
     "open_booking_link": "Open booking",
     "add_slot_heading": "Add available time",
+    "skip_to_form": "Skip to the add-time form",
     "add_slot_submit": "Add appointment",
     "add_slot_closed_day_error": "A time can't be added on this day because it is {reason}.",
     "add_slot_closed_day_weekly": "a weekly day off",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, useTransition, type MouseEvent } from "react";
 import { useTranslations } from "next-intl";
 import { Dialog } from "@/components/ui/Dialog";
 import { loadWeek } from "@/lib/availability/actions";
@@ -72,11 +72,25 @@ export function AvailabilityBoard({ initialWeek, todayKey }: Props) {
     if (selection && wide) panelRef.current?.scrollIntoView({ block: "nearest" });
   }, [selection, wide]);
 
+  /** The visible control a keyboard user can add the next time from: the form's start time beside the grid, or the "Add available time" button on a phone. */
+  const addTarget = (): HTMLElement | null =>
+    wide ? panelRef.current?.querySelector<HTMLElement>('input[type="time"]') ?? null : gridRef.current?.querySelector<HTMLElement>("[data-add-time]") ?? null;
+
+  /** The skip link: from the top of the page straight to the add form, past every time in the week. */
+  const skipToForm = (event: MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    const el = wide ? panelRef.current?.querySelector<HTMLElement>("input, button, [role=combobox]") : addTarget();
+    el?.focus();
+    el?.scrollIntoView({ block: "nearest" });
+  };
+
   const onAdded = (added: SlotView) => {
     setWeek((w) => (days.some((d) => d.key === slotDayKey(added)) ? addSorted(w, added) : w));
     setDayKey(slotDayKey(added));
     setNotice(t("done_added"));
-    close();
+    setSelection(null);
+    // Never back to the grid cell (it is hidden from screen readers) or the grid itself: to where the next time is added.
+    requestAnimationFrame(() => addTarget()?.focus());
   };
   const onChanged = (change: SlotChange, changed: SlotView) => {
     setWeek((w) => (change === "deleted" ? removeSlot(w, changed.id) : addSorted(w, changed)));
@@ -99,6 +113,14 @@ export function AvailabilityBoard({ initialWeek, todayKey }: Props) {
 
   return (
     <div className="flex flex-col gap-4">
+      <a
+        href="#add-slot-form"
+        data-shell="skip"
+        onClick={skipToForm}
+        className="focus-ring sr-only rounded-pill bg-white px-4 py-2 text-ui focus:not-sr-only focus:fixed focus:start-4 focus:top-2 focus:z-20"
+      >
+        {t("skip_to_form")}
+      </a>
       <div role="status" aria-live="polite" data-testid="notice">
         {notice ? (
           <p className="m-0 flex items-center gap-3 rounded-input bg-ok-bg px-4 py-3 text-ui text-ok-fg">

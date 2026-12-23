@@ -126,7 +126,7 @@ export function WeekGrid({ week, days, todayKey, selectedDayKey, selectedSlotId,
             ))}
           </ul>
         )}
-        <Button icon="add" onClick={(e) => onAddTime(e.currentTarget)}>
+        <Button icon="add" data-add-time onClick={(e) => onAddTime(e.currentTarget)}>
           {t("availability.add_slot_heading")}
         </Button>
       </div>
