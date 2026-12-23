@@ -671,5 +671,46 @@
   "badge": {
     "label": "Verified licence",
     "name": "Verified licence: the review team checked the licence number"
+  },
+  "availability": {
+    "nav_label": "Availability",
+    "page_title": "Availability",
+    "page_instructions": "Tap an empty time to fill in the form, or an existing time to delete or block it. Any change shows immediately in the calendar and the booking page.",
+    "days_off_button": "Days off and blocks",
+    "view_calendar_button": "View in calendar",
+    "selected_time_heading": "Selected time",
+    "close_button": "Close",
+    "block_action": "Block this time",
+    "delete_action": "Delete appointment",
+    "unblock_action": "Unblock and make available",
+    "manage_closures_link": "Manage days off and blocks",
+    "open_booking_link": "Open booking",
+    "add_slot_heading": "Add available time",
+    "add_slot_submit": "Add appointment",
+    "add_slot_closed_day_error": "A time can't be added on this day because it is {reason}.",
+    "add_slot_closed_day_weekly": "a weekly day off",
+    "add_slot_closed_day_closure": "part of a day off or blocked time",
+    "open_closures_link": "Open days off and blocks",
+    "calendar_heading": "Calendar",
+    "legend_1_2": "1–2",
+    "legend_3_4": "3–4",
+    "legend_5_plus": "5 or more",
+    "legend_none": "No appointments",
+    "legend_day_off": "Day off",
+    "week_summary_heading": "Week summary",
+    "closures_card_heading": "Days off and blocks",
+    "weekly_day_off_label": "Weekly day off: {days}",
+    "no_closures_empty_state": "No upcoming days off or blocked times.",
+    "add_closure_button": "Add a day off or block",
+    "error": {
+      "past": "That time has already passed. Please choose a later time.",
+      "overlap": "This overlaps another appointment. Please choose a time that doesn't overlap existing ones.",
+      "invalid": "Please choose a valid date, start time and duration.",
+      "crossesMidnight": "The appointment must end before midnight.",
+      "protected": "This appointment is booked, so it can't be deleted or blocked here. It can be managed from the booking page.",
+      "wrongState": "This appointment has changed. Please refresh the page and try again.",
+      "notFound": "This appointment could not be found.",
+      "denied": "This action isn't available for this account."
+    }
   }
 }

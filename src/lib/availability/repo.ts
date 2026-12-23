@@ -71,6 +71,20 @@ export async function findOverlappingSlots(db: AppDb, professionalId: string, st
     .orderBy(asc(availabilitySlots.startsAt));
 }
 
+/** One slot by id, whatever its owner or state, or null. The caller decides ownership; this only reads. */
+export async function findSlotById(db: AppDb, slotId: string): Promise<SlotRow | null> {
+  const [row] = await db.select().from(availabilitySlots).where(eq(availabilitySlots.id, slotId));
+  return row ?? null;
+}
+
+/** The professional's closures anchored to one Cairo day, without the private reason. Used to explain a refused slot before a write. */
+export async function readClosuresOnDay(db: AppDb, professionalId: string, day: CairoDay): Promise<ClosureSummary[]> {
+  return db
+    .select({ id: availabilityClosures.id, cairoDate: availabilityClosures.cairoDate, wholeDay: availabilityClosures.wholeDay, startsAt: availabilityClosures.startsAt, endsAt: availabilityClosures.endsAt })
+    .from(availabilityClosures)
+    .where(and(eq(availabilityClosures.professionalId, professionalId), eq(availabilityClosures.cairoDate, day.key)));
+}
+
 /** The owner's own closures from `fromDay` on, soonest first, with the private reason (FR-016). Call this from the owner's pages only. */
 export async function readUpcomingClosures(db: AppDb, professionalId: string, fromDay: CairoDay): Promise<OwnClosure[]> {
   return db

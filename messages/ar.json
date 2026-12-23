@@ -671,5 +671,46 @@
   "badge": {
     "label": "الترخيص موثّق",
     "name": "الترخيص موثّق: راجع فريق المراجعة رقم الترخيص"
+  },
+  "availability": {
+    "nav_label": "أوقات العمل",
+    "page_title": "أوقات العمل",
+    "page_instructions": "الضغط على وقت فارغ يفتح نموذج تعبئته، والضغط على موعد قائم يتيح حذفه أو حظره. أي تغيير يظهر فوراً في التقويم وصفحة الحجز.",
+    "days_off_button": "الإجازات والحظر",
+    "view_calendar_button": "عرض في التقويم",
+    "selected_time_heading": "الموعد المحدد",
+    "close_button": "إغلاق",
+    "block_action": "حظر هذا الوقت",
+    "delete_action": "حذف الموعد",
+    "unblock_action": "إلغاء الحظر وإتاحته",
+    "manage_closures_link": "إدارة الإجازات والحظر",
+    "open_booking_link": "فتح الحجز",
+    "add_slot_heading": "إضافة موعد متاح",
+    "add_slot_submit": "إضافة الموعد",
+    "add_slot_closed_day_error": "لا يمكن إضافة موعد في هذا اليوم لأنه {reason}.",
+    "add_slot_closed_day_weekly": "إجازة أسبوعية",
+    "add_slot_closed_day_closure": "ضمن إجازة أو وقت محظور",
+    "open_closures_link": "فتح الإجازات والحظر",
+    "calendar_heading": "التقويم",
+    "legend_1_2": "1–2",
+    "legend_3_4": "3–4",
+    "legend_5_plus": "5 أو أكثر",
+    "legend_none": "بدون مواعيد",
+    "legend_day_off": "إجازة",
+    "week_summary_heading": "ملخص الأسبوع",
+    "closures_card_heading": "الإجازات والحظر",
+    "weekly_day_off_label": "إجازة أسبوعية: {days}",
+    "no_closures_empty_state": "لا توجد إجازات أو أوقات محظورة قادمة.",
+    "add_closure_button": "إضافة إجازة أو حظر",
+    "error": {
+      "past": "هذا الوقت مضى. يرجى اختيار وقت قادم.",
+      "overlap": "يتداخل هذا الموعد مع موعد آخر. يرجى اختيار وقت لا يتقاطع مع المواعيد الموجودة.",
+      "invalid": "يرجى اختيار تاريخ ووقت ومدة صحيحة.",
+      "crossesMidnight": "يجب أن ينتهي الموعد قبل منتصف الليل.",
+      "protected": "هذا الموعد محجوز، ولا يمكن حذفه أو حظره من هنا. يمكن إدارته من صفحة الحجز.",
+      "wrongState": "تغيّرت حالة هذا الموعد. يرجى تحديث الصفحة والمحاولة مرة أخرى.",
+      "notFound": "لم يتم العثور على هذا الموعد.",
+      "denied": "هذا الإجراء غير متاح لهذا الحساب."
+    }
   }
 }
