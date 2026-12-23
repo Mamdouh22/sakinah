@@ -98,3 +98,11 @@ security on with no policies — same pattern as `0001`/`0006`). No existing mig
 nothing to add to `pg_cron`/`pg_net`/Vault, and the plan should say so explicitly rather than leave it implied.
 
 **Alternatives considered**: None; this is a confirmation, not a choice between options.
+
+## Backlog (open items, not part of this slice's stages)
+
+Same convention as slice 002's backlog (B-01 there). Recorded at the end of Stage 1, 2026-12-23.
+
+**B-01. FR-005 (midnight-crossing refusal) cannot currently be triggered.** The latest allowed start is 22:00 and the longest allowed slot is 120 minutes, so a slot that passes the window and duration rules ends at 24:00 at the latest and never crosses midnight. The check stays (`crossesMidnight` in `src/lib/availability/slots.ts`) with its own unit test, so FR-005 still holds if either limit changes later. Do not remove it as dead code.
+
+**B-02. Race between the protection checks and a booking.** The weekly-day-off check (FR-009, `replaceWeeklyDaysOff`) and the closure check (FR-011, `insertClosure`) read the professional's existing `held`/`confirmed` slots and then write, in one transaction but without a lock or a re-check. A booking made in the gap between the read and the write could slip through, leaving a closure or day off over a booked slot. To be addressed by whichever slice builds booking, for example by locking the professional's future protected slots (`SELECT ... FOR UPDATE`) in these transactions, or by re-checking at booking time that no closure or weekly day off covers the slot.

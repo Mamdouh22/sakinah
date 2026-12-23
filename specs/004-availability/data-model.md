@@ -30,7 +30,7 @@ code only, Constitution V, Technology Constraints).
 
 ## `weekly_days_off`
 
-One row per professional (created when they are approved — default Friday/Saturday, FR-008).
+One row per professional, **created lazily**: nothing creates it when a professional is approved. Until the professional's first save, there is no row and the code reads the default, Friday and Saturday (FR-008), through `readWeeklyDaysOff` in `src/lib/availability/repo.ts`; the first save (`replaceWeeklyDaysOff`) inserts the row. This is the intended design (owner decision, 2026-12-23), not a gap: it needs no change to slice 003's approval code and covers professionals approved before this slice existed. The column default `'{5,6}'` applies if a row is ever inserted without `weekdays`.
 
 | Column | Type | Notes |
 |---|---|---|
@@ -71,7 +71,7 @@ guarantee).
 
 None of these are database constraints across tables (an `EXCLUDE` or `CHECK` cannot reach across
 `availability_slots` and `availability_closures`/`weekly_days_off`); each is a check inside the one server action
-that would otherwise perform the change, before any write, and each is unit tested directly against PGlite:
+that would otherwise perform the change, before any write, and each is unit tested directly, against a real Postgres test schema (tasks.md "Open Technical Question: repo-test database"), not PGlite:
 
 | Action | Refused when | FR |
 |---|---|---|

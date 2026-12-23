@@ -27,6 +27,14 @@ This slice builds the **professional's own availability management** (adding slo
 - Q: Is `accepts_short_notice` in scope for this slice? → A: No — confirmed out of scope. It is a per-professional setting under `brief.md` §13 slice 7 ("Therapist workspace: ... settings and policies"), not an availability/slot field, and slice 2's own one-line description in §13 does not mention it.
 - Q: Does "availability" in this slice belong to the professional's own workspace, or the platform admin team (slice 003's internal reviewers)? → A: The spec's own reading of `design/screens-index.md` §7 says professional workspace, not platform admin — but this naming/ownership call is **owner to confirm**, not treated as fully settled, since the ambiguity exists only because of a file-naming coincidence ("admin-*.dc.html").
 
+### Interpretation decisions (owner decision, 2026-12-23)
+
+Three places where the wording above could be read two ways. These are decisions, not implicit code behaviour; the unit tests in `tests/unit/availability/slots.test.ts`, `closures.test.ts` and `tests/unit/validation/availability-rules.test.ts` pin them.
+
+- The 06:00–22:00 window is **inclusive of 22:00**: a slot may start at exactly 22:00 (FR-003). A start at 22:15 is outside the window.
+- A closure whose range **ends at midnight** exactly (00:00 of the next day) counts as covering **one calendar day**, the day it starts on (FR-010). A range that reaches past midnight is refused.
+- A slot starting at **the current moment** is **not** treated as "in the past" (FR-004). Only a start strictly before now is refused.
+
 ### Arabic strings failing the §10 gender-neutral rule — found, then rewritten neutral (still Draft — pending owner review)
 
 The following rows in the Copy Requiring Owner Review table used feminine command forms or a feminine noun for the professional. Each has now been rewritten neutral, per brief.md §10 Decided rule, by converting the feminine second-person command into a nominal/impersonal construction (and, for the one noun case, using the same generic masculine-form professional term the rule itself already treats as unmarked, e.g. «المعالِج»). This is a copy-level fix only: the rows keep their **Draft — pending owner review** status below, unchanged, and still need the owner's sign-off like every other row in the table.
