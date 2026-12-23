@@ -121,6 +121,13 @@ const wallParts = new Intl.DateTimeFormat("en-US", {
   second: "numeric",
 });
 
+/** Minutes since 00:00 Cairo wall-clock time at an instant (0 to 1439). For placing a slot on a day grid. */
+export function cairoMinutesOfDay(instant: Instant): number {
+  const parts = wallParts.formatToParts(toDate(instant));
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+  return get("hour") * 60 + get("minute");
+}
+
 /** Minutes Cairo is ahead of UTC at an instant (120 or 180), read from the zone database by zone name. */
 function cairoOffsetMinutes(utcMs: number): number {
   const parts = wallParts.formatToParts(new Date(utcMs));

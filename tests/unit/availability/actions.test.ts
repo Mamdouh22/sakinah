@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { Role } from "@/lib/auth/roles";
 import { availabilityClosures, availabilitySlots, profiles, weeklyDaysOff } from "@/lib/db/schema";
-import { addSlotCore, blockSlotCore, deleteSlotCore, unblockSlotCore, type ActionDeps } from "@/lib/availability/slot-actions";
+import { addSlotCore, blockSlotCore, deleteSlotCore, loadWeekCore, unblockSlotCore, type ActionDeps } from "@/lib/availability/slot-actions";
 import { cairoDay, cairoWallClockToUtc } from "@/lib/time";
 import { createTestDb, type TestDb } from "../db/harness";
 
@@ -245,6 +245,33 @@ describe("a blocked slot still occupies its time (FR-006)", () => {
   });
 });
 
+/* loadWeek (read only) -------------------------------------------------------------------------------------------- */
+
+describe("loadWeek", () => {
+  it.each(NOT_PROFESSIONAL)("refuses %s", async (role) => {
+    expect(await loadWeekCore(depsFor(who(role)), { weekStart: "2027-01-10" })).toEqual({ ok: false, code: "access.denied" });
+  });
+
+  it("returns only the signed-in professional's own slots, in every state, and never the private closure reason", async () => {
+    const pro = await account();
+    const other = await account();
+    await seed(pro.id, 10, 0, 60);
+    await seed(pro.id, 12, 0, 60, "held");
+    await seed(other.id, 14, 0, 60);
+    await t.db.insert(availabilityClosures).values({ professionalId: pro.id, cairoDate: KEY, wholeDay: true, reason: "private reason" });
+    const result = await loadWeekCore(depsFor(pro), { weekStart: "2027-01-10" });
+    if (!result.ok) throw new Error("expected ok");
+    expect(result.week.slots.map((x) => x.state)).toEqual(["open", "held"]);
+    expect(result.week.closures).toHaveLength(1);
+    expect(JSON.stringify(result)).not.toContain("private reason");
+  });
+
+  it("refuses a weekStart that is not a date", async () => {
+    const pro = await account();
+    expect(await loadWeekCore(depsFor(pro), { weekStart: "next week" })).toEqual({ ok: false, code: "slot.invalid" });
+  });
+});
+
 /* The wrapper ----------------------------------------------------------------------------------------------------- */
 
 describe("actions.ts", () => {
@@ -254,7 +281,7 @@ describe("actions.ts", () => {
     expect(source.startsWith('"use server"')).toBe(true);
     expect(source).toMatch(/const account = await requireProfessionalArea\(path\)/);
     const actions = [...source.matchAll(/export async function (\w+)\(input/g)].map((m) => m[1]);
-    expect(actions).toEqual(["addSlot", "deleteSlot", "blockSlot", "unblockSlot"]);
+    expect(actions).toEqual(["addSlot", "deleteSlot", "blockSlot", "unblockSlot", "loadWeek"]);
     for (const name of actions) expect(source).toMatch(new RegExp(`export async function ${name}\\(input[^)]*\\)[^{]*\\{\\s*return \\w+Core\\(await deps\\("/pro/hours"\\), input \\?\\? \\{\\}\\)`));
   });
 

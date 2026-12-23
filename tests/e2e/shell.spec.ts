@@ -196,6 +196,7 @@ test("every shell page renders its heading and placeholder", async ({ page }) =>
   for (const e of [...CLIENT_NAV, ...PROFESSIONAL_NAV]) {
     await open(page, `/en${e.href}`, 1280);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.locator("main p")).toHaveCount(1);
+    // /pro/hours is the real availability screen since slice 004, no longer a placeholder: it has its own e2e (availability.spec.ts).
+    if (e.href !== "/pro/hours") await expect(page.locator("main p")).toHaveCount(1);
   }
 });

@@ -2,7 +2,7 @@ import type { Role } from "@/lib/auth/roles";
 import type { AppDb } from "@/lib/db/types";
 import { cairoDay, type CairoDay } from "@/lib/time";
 import { closureCoversSlot, type ClosureInput } from "./closures";
-import { deleteOpenSlot, findSlotById, insertSlot, moveSlotState, readClosuresOnDay, readWeeklyDaysOff, type ClosureSummary, type SlotRow } from "./repo";
+import { deleteOpenSlot, findSlotById, insertSlot, moveSlotState, readClosuresOnDay, readWeek, readWeeklyDaysOff, type ClosureSummary, type SlotRow } from "./repo";
 import { checkNewSlot, isProtectedState, type SlotRefusal, type SlotState } from "./slots";
 import { startsOnWeekday } from "./weekly-days-off";
 
@@ -123,3 +123,29 @@ export const deleteSlotCore = (deps: ActionDeps, input: Record<string, unknown>)
 export const blockSlotCore = (deps: ActionDeps, input: Record<string, unknown>) => changeSlot(deps, input, { action: "block", need: "open" });
 export const unblockSlotCore = (deps: ActionDeps, input: Record<string, unknown>) => changeSlot(deps, input, { action: "unblock", need: "blocked" });
 
+
+/* loadWeek (read only) ----------------------------------------------------------------------------------------------- */
+
+/** A closure as the week grid draws it. The private reason is never sent (FR-016). */
+export type ClosureView = { id: string; cairoDate: string; wholeDay: boolean; startsAt: string | null; endsAt: string | null };
+
+export type WeekView = { weekStart: string; slots: SlotView[]; closures: ClosureView[]; weekdaysOff: number[] };
+export type LoadWeekResult = { ok: true; week: WeekView } | { ok: false; code: "access.denied" | "slot.invalid" };
+
+/** The professional's own seven days from `weekStart` (a Cairo date), every slot state included. Reads only the signed-in account's rows. */
+export async function loadWeekCore(deps: ActionDeps, input: Record<string, unknown>): Promise<LoadWeekResult> {
+  const { db, account } = deps;
+  if (!isProfessional(account)) return DENIED;
+  const start = readDay(input.weekStart);
+  if (!start) return { ok: false, code: "slot.invalid" };
+  const { slots, closures, weekdaysOff } = await readWeek(db, account.id, start);
+  return {
+    ok: true,
+    week: {
+      weekStart: start.key,
+      slots: slots.map(view),
+      closures: closures.map((c) => ({ id: c.id, cairoDate: c.cairoDate, wholeDay: c.wholeDay, startsAt: c.startsAt?.toISOString() ?? null, endsAt: c.endsAt?.toISOString() ?? null })),
+      weekdaysOff,
+    },
+  };
+}
