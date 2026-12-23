@@ -16,3 +16,14 @@ export const ALLOWED_DOCUMENT_TYPES = ["image/jpeg", "image/png", "application/p
 export type DocumentContentType = (typeof ALLOWED_DOCUMENT_TYPES)[number];
 /** 2 to 5 letters, an optional dash, 3 to 8 digits (brief.md section 8). Same pattern as data-model.md `application_versions.licence_number`. */
 export const LICENCE_PATTERN = /^[A-Z]{2,5}-?[0-9]{3,8}$/;
+
+/**
+ * Availability limits (slice 004, spec FR-002, FR-003). Minutes after midnight, Africa/Cairo wall-clock time.
+ * The 06:00 to 22:00 window bounds the START of a slot only (spec Edge Cases); 22:00 itself is allowed.
+ * The duration range is also a database CHECK in drizzle/0009 (defence in depth, research R-05).
+ */
+export const SLOT_WINDOW_START_MINUTE = 6 * 60;
+export const SLOT_WINDOW_END_MINUTE = 22 * 60;
+export const SLOT_STEP_MINUTES = 15;
+export const SLOT_DURATION_MIN = 30;
+export const SLOT_DURATION_MAX = 120;

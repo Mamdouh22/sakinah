@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
+import { btree_gist } from "@electric-sql/pglite/contrib/btree_gist";
 import { drizzle } from "drizzle-orm/pglite";
 import * as schema from "@/lib/db/schema";
 import type { AppDb } from "@/lib/db/types";
@@ -8,6 +9,7 @@ import type { AppDb } from "@/lib/db/types";
 /**
  * Postgres inside the test process (no Docker, no network). It has a stub `auth.users` table, the generated migration
  * and 0001_constraints_rls.sql. It does NOT run any migration that calls cron.schedule (0002 and 0003), which need the pg_cron extension.
+ * It loads the btree_gist extension, which migration 0009 (slice 004) creates; PGlite only knows an extension that is passed in here.
  */
 const FOLDER = resolve(process.cwd(), "drizzle");
 
@@ -30,7 +32,7 @@ export type TestDb = {
 };
 
 export async function createTestDb(): Promise<TestDb> {
-  const pg = new PGlite();
+  const pg = new PGlite({ extensions: { btree_gist } });
   // The stand-in for Supabase's own table. Only the columns this slice reads or writes.
   await pg.exec(`
     CREATE SCHEMA auth;

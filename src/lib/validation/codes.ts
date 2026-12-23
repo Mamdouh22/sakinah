@@ -28,6 +28,11 @@ export const ERROR_CODES = [
   "file.wrongType",
   "file.unreadable",
   "certificates.tooMany",
+  "slot.window",
+  "slot.step",
+  "slot.duration",
+  "closure.range",
+  "weekday.invalid",
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

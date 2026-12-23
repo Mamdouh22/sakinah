@@ -1,4 +1,4 @@
-import { boolean, foreignKey, index, integer, pgEnum, pgTable, primaryKey, smallint, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, date, foreignKey, index, integer, pgEnum, pgTable, primaryKey, smallint, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { authUsers } from "drizzle-orm/supabase";
 
 /**
@@ -246,3 +246,49 @@ export type NewProfile = typeof profiles.$inferInsert;
 export type AccountToken = typeof accountTokens.$inferSelect;
 export type AppSession = typeof appSessions.$inferSelect;
 export type RateLimitRow = typeof rateLimits.$inferSelect;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Slice 004, professional availability. Follows specs/004-availability/data-model.md.
+// The duration and weekday CHECKs, the no-overlap EXCLUDE constraint, the three indexes and row security (on, no
+// policies) for all three tables are written by hand in drizzle/0009_availability_constraints_rls.sql.
+// ---------------------------------------------------------------------------------------------------------------------
+
+/** data-model.md, `availability_slots.state`. This slice writes `open` and `blocked`; the booking slice writes `held` and `confirmed` (FR-019). */
+export const slotState = pgEnum("slot_state", ["open", "held", "confirmed", "blocked"]);
+
+/** data-model.md, `availability_slots`: one bookable block of a professional's time. `starts_at` is a UTC instant (Constitution III). */
+export const availabilitySlots = pgTable("availability_slots", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  professionalId: uuid("professional_id")
+    .notNull()
+    .references(() => profiles.id, { onDelete: "cascade" }),
+  startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
+  durationMinutes: smallint("duration_minutes").notNull(),
+  state: slotState("state").notNull().default("open"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** data-model.md, `weekly_days_off`: one row per professional. 0 = Sunday to 6 = Saturday; the default is Friday and Saturday (FR-008). */
+export const weeklyDaysOff = pgTable("weekly_days_off", {
+  professionalId: uuid("professional_id")
+    .primaryKey()
+    .references(() => profiles.id, { onDelete: "cascade" }),
+  weekdays: smallint("weekdays").array().notNull().default([5, 6]),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** data-model.md, `availability_closures`: a one-off day off or block. Hard-deleted when removed. `reason` is private to the owner (FR-016). */
+export const availabilityClosures = pgTable("availability_closures", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  professionalId: uuid("professional_id")
+    .notNull()
+    .references(() => profiles.id, { onDelete: "cascade" }),
+  /** The Africa/Cairo calendar date, "YYYY-MM-DD" (`CairoDay.key`). */
+  cairoDate: date("cairo_date", { mode: "string" }).notNull(),
+  wholeDay: boolean("whole_day").notNull(),
+  startsAt: timestamp("starts_at", { withTimezone: true }),
+  endsAt: timestamp("ends_at", { withTimezone: true }),
+  reason: text("reason"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});

@@ -109,3 +109,35 @@ export function formatTime(instant: Instant, locale: Locale): string {
 export function formatTimeRange(start: Instant, end: Instant, locale: Locale): string {
   return `${formatTime(start, locale)} – ${formatTime(end, locale)}`;
 }
+
+const wallParts = new Intl.DateTimeFormat("en-US", {
+  timeZone: CAIRO,
+  hourCycle: "h23",
+  year: "numeric",
+  month: "numeric",
+  day: "numeric",
+  hour: "numeric",
+  minute: "numeric",
+  second: "numeric",
+});
+
+/** Minutes Cairo is ahead of UTC at an instant (120 or 180), read from the zone database by zone name. */
+function cairoOffsetMinutes(utcMs: number): number {
+  const parts = wallParts.formatToParts(new Date(utcMs));
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+  const shownAsUtc = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"), get("second"));
+  return Math.round((shownAsUtc - Math.floor(utcMs / 1000) * 1000) / 60_000);
+}
+
+/**
+ * The UTC instant at which Africa/Cairo shows the given wall-clock time on the given Cairo calendar day (research R-04).
+ * Resolved by zone name, never by a fixed offset: guess the offset at the wall time read as UTC, apply it, and look
+ * the offset up again at the result, in case a daylight-saving change falls between the two.
+ * A wall time the clocks skip (the spring-forward gap, 00:00 to 01:00 in Egypt) resolves to the instant just after the gap.
+ */
+export function cairoWallClockToUtc(day: CairoDay, hour: number, minute: number): Date {
+  const wallAsUtc = Date.UTC(day.year, day.month - 1, day.day, hour, minute);
+  const first = wallAsUtc - cairoOffsetMinutes(wallAsUtc) * 60_000;
+  const second = wallAsUtc - cairoOffsetMinutes(first) * 60_000;
+  return new Date(second);
+}

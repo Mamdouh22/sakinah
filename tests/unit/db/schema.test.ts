@@ -12,6 +12,9 @@ import {
   rateLimits,
   reviewDecisions,
   storageDeletions,
+  availabilitySlots,
+  weeklyDaysOff,
+  availabilityClosures,
 } from "@/lib/db/schema";
 import { getTableColumns } from "drizzle-orm";
 import { createTestDb, testMigrationNames, type TestDb } from "./harness";
@@ -57,7 +60,7 @@ async function failure(promise: Promise<unknown>): Promise<string> {
 
 describe("migrations", () => {
   it("run in order in the test database, and the cron file is left out", () => {
-    expect(testMigrationNames()).toEqual(["0000_accounts_tables", "0001_constraints_rls", "0004_account_status_values", "0005_onboarding_tables", "0006_onboarding_constraints_rls"]);
+    expect(testMigrationNames()).toEqual(["0000_accounts_tables", "0001_constraints_rls", "0004_account_status_values", "0005_onboarding_tables", "0006_onboarding_constraints_rls", "0008_availability_tables", "0009_availability_constraints_rls"]);
   });
 });
 
@@ -136,7 +139,7 @@ describe("deleting the auth user", () => {
 });
 
 describe("row security", () => {
-  it("is on for all twelve tables (four of slice 002, eight of slice 003), with no policies", async () => {
+  it("is on for all fifteen tables (four of slice 002, eight of slice 003, three of slice 004), with no policies", async () => {
     const rows = (await t.pg.query<{ relname: string; relrowsecurity: boolean }>(
       `SELECT c.relname, c.relrowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public' AND c.relkind = 'r' ORDER BY c.relname`,
     )).rows;
@@ -145,6 +148,8 @@ describe("row security", () => {
       "app_sessions",
       "application_documents",
       "application_versions",
+      "availability_closures",
+      "availability_slots",
       "notification_records",
       "pending_uploads",
       "professional_accounts",
@@ -153,6 +158,7 @@ describe("row security", () => {
       "rate_limits",
       "review_decisions",
       "storage_deletions",
+      "weekly_days_off",
     ]);
     expect(rows.every((r) => r.relrowsecurity)).toBe(true);
     expect((await t.pg.query("SELECT 1 FROM pg_policies WHERE schemaname = 'public'")).rows).toHaveLength(0);
@@ -185,6 +191,9 @@ describe("no credentials in these tables (FR-019)", () => {
       pendingUploads,
       notificationRecords,
       storageDeletions,
+      availabilitySlots,
+      weeklyDaysOff,
+      availabilityClosures,
     ].flatMap((table) => Object.values(getTableColumns(table)).map((c) => c.name));
     const actual = (await t.pg.query<{ column_name: string }>(`SELECT column_name FROM information_schema.columns WHERE table_schema = 'public'`)).rows.map((r) => r.column_name);
     expect(actual.sort()).toEqual(defined.sort());

@@ -6,8 +6,8 @@ decisions (spec Open Questions 1–3) are not re-decided here.
 ## R-01: No-overlap is a database `EXCLUDE` constraint, covering every slot state
 
 **Decision**: `availability_slots` gets `CREATE EXTENSION IF NOT EXISTS btree_gist;` then
-`EXCLUDE USING gist (professional_id WITH =, tsrange(starts_at, starts_at + (duration_minutes || ' minutes')::interval, '[)') WITH &&)`,
-with no `WHERE` clause restricting it to particular states.
+`EXCLUDE USING gist (professional_id WITH =, tsrange((starts_at AT TIME ZONE 'UTC'), (starts_at AT TIME ZONE 'UTC') + make_interval(mins => duration_minutes::int), '[)') WITH &&)`,
+with no `WHERE` clause restricting it to particular states. (The range is built on the UTC wall-clock value because `timestamptz` arithmetic is session-time-zone dependent and Postgres refuses it in an index expression; see data-model.md.)
 
 **Rationale**: Technology Constraints already says "Double-booking is prevented by a database constraint, not
 application code alone." FR-004 rejects a new slot that "overlaps any existing slot for that professional" without

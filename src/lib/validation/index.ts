@@ -17,6 +17,10 @@ import { years } from "./rules/years";
 export { ERROR_CODES, messageKey, type ErrorCode, type Result } from "./codes";
 export { displayMobile, normaliseMobile } from "./normalise-phone";
 export { normalisePassword, passwordConfirm };
+export { closureRange } from "./rules/closure-range";
+export { slotDuration } from "./rules/slot-duration";
+export { slotWindow } from "./rules/slot-window";
+export { weekdaySet } from "./rules/weekday-set";
 export { validateFile, type FileMeta, type FileResult } from "./rules/file";
 export * from "./limits";
 

@@ -19,7 +19,7 @@ code only, Constitution V, Technology Constraints).
 
 **Constraints**
 - `CHECK (duration_minutes BETWEEN 30 AND 120)` — FR-002.
-- `EXCLUDE USING gist (professional_id WITH =, tsrange(starts_at, starts_at + (duration_minutes || ' minutes')::interval, '[)') WITH &&)` — FR-004, every state (research R-01). Needs `CREATE EXTENSION IF NOT EXISTS btree_gist`.
+- `EXCLUDE USING gist (professional_id WITH =, tsrange((starts_at AT TIME ZONE 'UTC'), (starts_at AT TIME ZONE 'UTC') + make_interval(mins => duration_minutes::int), '[)') WITH &&)` — FR-004, every state (research R-01). Needs `CREATE EXTENSION IF NOT EXISTS btree_gist`. The range is built on the UTC wall-clock value, not on the `timestamptz` column directly: `timestamptz` arithmetic depends on the session time zone, so Postgres refuses it in an index expression (found when writing `0009`; the first draft of this line used `tsrange(starts_at, starts_at + (duration_minutes || ' minutes')::interval, '[)')`, which does not compile).
 - 06:00–22:00 window, 15-minute step, past-date, and midnight-crossing (FR-003, FR-005) are **not** database
   constraints (research R-05) — enforced in `src/lib/availability/slots.ts` before a write is attempted, and unit
   tested directly.
@@ -40,7 +40,7 @@ One row per professional (created when they are approved — default Friday/Satu
 
 **Constraints**
 - `CHECK (weekdays <@ ARRAY[0,1,2,3,4,5,6]::smallint[])` — every value in range.
-- `CHECK (weekdays = ARRAY(SELECT DISTINCT unnest(weekdays) ORDER BY 1))` — no duplicate weekday, stored sorted.
+- `CHECK (weekdays_are_sorted_distinct(weekdays))` — no duplicate weekday, stored sorted. A `CHECK` cannot contain a subquery, so the order-and-duplicate test is a small `IMMUTABLE` SQL function (`SELECT days = ARRAY(SELECT DISTINCT d FROM unnest(days) AS d ORDER BY d)`), created in `0009`.
 
 **No index beyond the primary key** — always read by `professional_id` alone.
 

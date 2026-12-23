@@ -277,6 +277,17 @@
     },
     "certificates": {
       "tooMany": "You can attach up to 5 certificates"
+    },
+    "slot": {
+      "window": "Please choose a start time between 6:00 AM and 10:00 PM",
+      "step": "Please choose a start time on the quarter hour: :00, :15, :30 or :45",
+      "duration": "Please choose a duration from 30 to 120 minutes"
+    },
+    "closure": {
+      "range": "The end time must be after the start time, on the same day"
+    },
+    "weekday": {
+      "invalid": "Please choose days of the week from the list, each one once"
     }
   },
   "auth": {
