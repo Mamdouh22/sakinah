@@ -27,9 +27,9 @@ This slice builds the **professional's own availability management** (adding slo
 - Q: Is `accepts_short_notice` in scope for this slice? → A: No — confirmed out of scope. It is a per-professional setting under `brief.md` §13 slice 7 ("Therapist workspace: ... settings and policies"), not an availability/slot field, and slice 2's own one-line description in §13 does not mention it.
 - Q: Does "availability" in this slice belong to the professional's own workspace, or the platform admin team (slice 003's internal reviewers)? → A: The spec's own reading of `design/screens-index.md` §7 says professional workspace, not platform admin — but this naming/ownership call is **owner to confirm**, not treated as fully settled, since the ambiguity exists only because of a file-naming coincidence ("admin-*.dc.html").
 
-### Interpretation decisions (owner decision, 2026-12-23)
+### Interpretation decisions (made during Stage 1 implementation, confirmed by owner's review on 2026-12-23)
 
-Three places where the wording above could be read two ways. These are decisions, not implicit code behaviour; the unit tests in `tests/unit/availability/slots.test.ts`, `closures.test.ts` and `tests/unit/validation/availability-rules.test.ts` pin them.
+Three places where the wording above could be read two ways. They were interpretations made while implementing Stage 1, not decisions the owner made in advance; the owner's review approved them on 2026-12-23, after the fact. They are recorded here so they are documented decisions, not implicit code behaviour; the unit tests in `tests/unit/availability/slots.test.ts`, `closures.test.ts` and `tests/unit/validation/availability-rules.test.ts` pin them.
 
 - The 06:00–22:00 window is **inclusive of 22:00**: a slot may start at exactly 22:00 (FR-003). A start at 22:15 is outside the window.
 - A closure whose range **ends at midnight** exactly (00:00 of the next day) counts as covering **one calendar day**, the day it starts on (FR-010). A range that reaches past midnight is refused.
