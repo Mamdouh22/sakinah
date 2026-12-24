@@ -179,10 +179,10 @@ are blocked server-side and redirected to their existing status page (slice 003 
 independent test for the client-facing visibility call itself in this slice — there is no client-facing screen here
 to test it from; `canShowAvailabilityToClients` is proven at the unit level only, per contracts/visibility-check.md.)
 
-- [ ] T049 [US4] Review `src/lib/availability/visibility.ts` (built in Stage 1, T011) against contracts/visibility-check.md and confirm its signature and behaviour match exactly; no change expected — if one is needed, make it here, not retroactively in Stage 1
-- [ ] T050 [US4] Document, as a code comment at the function's declaration, that this is the single import point the booking slice's future slot-listing query must use (contracts/visibility-check.md "Who calls it, today")
-- [ ] T051 [US4] Record the call point in `specs/004-availability/contracts/visibility-check.md` itself (amend its "Who calls it, today" section): state explicitly that the function is proven and ready in this slice, that its one real call site is the client-facing slot-listing view, and that view belongs to slice 3 ("Discovery and booking"), not slice 004 — so slice 3 knows exactly where to call it without re-deriving the decision
-- [ ] T052 [US4] Re-run `tests/unit/availability/visibility.test.ts` (Stage 1, T012) unchanged, and re-run the existing slice-003 `requireProfessionalArea`/applicant-rejected guard test to confirm FR-015's existing behaviour is unaffected by this slice
+- [x] T049 [US4] Review `src/lib/availability/visibility.ts` (built in Stage 1, T011) against contracts/visibility-check.md and confirm its signature and behaviour match exactly; no change expected — if one is needed, make it here, not retroactively in Stage 1
+- [x] T050 [US4] Document, as a code comment at the function's declaration, that this is the single import point the booking slice's future slot-listing query must use (contracts/visibility-check.md "Who calls it, today")
+- [x] T051 [US4] Record the call point in `specs/004-availability/contracts/visibility-check.md` itself (amend its "Who calls it, today" section): state explicitly that the function is proven and ready in this slice, that its one real call site is the client-facing slot-listing view, and that view belongs to slice 3 ("Discovery and booking"), not slice 004 — so slice 3 knows exactly where to call it without re-deriving the decision
+- [x] T052 [US4] Re-run `tests/unit/availability/visibility.test.ts` (Stage 1, T012) unchanged, and re-run the existing slice-003 `requireProfessionalArea`/applicant-rejected guard test to confirm FR-015's existing behaviour is unaffected by this slice
 
 **Checkpoint**: FR-020 is implemented, unit tested, documented at its one future call point, and confirmed not to have
 disturbed the existing status guard.

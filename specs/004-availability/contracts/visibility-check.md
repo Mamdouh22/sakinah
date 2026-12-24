@@ -22,9 +22,13 @@ anything the browser sent).
 
 ## Who calls it, today
 
-Nobody yet — this slice has no client-facing slot listing (Scope note, spec.md). The function exists and is unit
-tested now so that when the booking slice (slice 3, "Discovery and booking") builds its slot-listing query, it has
-exactly one import to make instead of a new status check of its own.
+Nobody yet, by design. This function is **proven and ready in slice 004** (unit tested, confirmed against this contract
+in Stage 5, T049 and T052). Its one real call site is the **client-facing slot-listing view**, and that view belongs to
+**slice 3 ("Discovery and booking")**, not slice 004: this slice has no client-facing slot listing (Scope note, spec.md).
+
+So slice 3 must, in its slot-listing query, read the professional's `profiles.role` from the database (never from
+anything the browser sent) and pass it to `canShowAvailabilityToClients` from `src/lib/availability/visibility.ts`,
+the single import point, instead of writing a status check of its own. There is no decision left to re-derive there.
 
 ## How a later suspension rule plugs in
 
