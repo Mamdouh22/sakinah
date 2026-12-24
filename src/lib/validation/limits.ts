@@ -27,3 +27,6 @@ export const SLOT_WINDOW_END_MINUTE = 22 * 60;
 export const SLOT_STEP_MINUTES = 15;
 export const SLOT_DURATION_MIN = 30;
 export const SLOT_DURATION_MAX = 120;
+
+/** The private note on a day off or block (slice 004, FR-010, FR-016): optional, at most this many characters after trimming. */
+export const CLOSURE_REASON_MAX = 200;

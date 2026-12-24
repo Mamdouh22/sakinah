@@ -1,8 +1,8 @@
 import { and, asc, eq, gte, inArray, lt, lte, sql } from "drizzle-orm";
 import type { AppDb } from "@/lib/db/types";
 import { availabilityClosures, availabilitySlots, weeklyDaysOff } from "@/lib/db/schema";
-import { cairoWallClockToUtc, shiftDays, type CairoDay } from "@/lib/time";
-import { closureWindow, findProtectedOverlaps, type ClosureInput } from "./closures";
+import { cairoDay, cairoWallClockToUtc, shiftDays, type CairoDay } from "@/lib/time";
+import { closureFromRow, closureWindow, findProtectedOverlaps, isSlotHidden, type ClosureInput } from "./closures";
 import type { SlotState } from "./slots";
 import { DEFAULT_WEEKDAYS_OFF, findProtectedOccurrences, newlyAddedWeekdays } from "./weekly-days-off";
 
@@ -99,6 +99,28 @@ export async function readUpcomingClosures(db: AppDb, professionalId: string, fr
     .from(availabilityClosures)
     .where(and(eq(availabilityClosures.professionalId, professionalId), gte(availabilityClosures.cairoDate, fromDay.key)))
     .orderBy(asc(availabilityClosures.cairoDate), asc(availabilityClosures.startsAt));
+}
+
+/**
+ * The professional's `open` slots starting in `[from, to)` that are visible to anything that lists available times (FR-012,
+ * research R-02): those not inside a weekly day off or a one-off closure. Computed now, from the closures as they stand;
+ * nothing is written to any slot, so removing the last closure that covered a slot shows it again unchanged (SC-006).
+ * The private reason is never selected here, so this is safe to hand to any reader.
+ */
+export async function readVisibleOpenSlots(db: AppDb, professionalId: string, from: Date, to: Date): Promise<SlotRow[]> {
+  const open = await db
+    .select()
+    .from(availabilitySlots)
+    .where(and(eq(availabilitySlots.professionalId, professionalId), eq(availabilitySlots.state, "open"), gte(availabilitySlots.startsAt, from), lt(availabilitySlots.startsAt, to)))
+    .orderBy(asc(availabilitySlots.startsAt));
+  if (open.length === 0) return [];
+  const rows = await db
+    .select({ cairoDate: availabilityClosures.cairoDate, wholeDay: availabilityClosures.wholeDay, startsAt: availabilityClosures.startsAt, endsAt: availabilityClosures.endsAt })
+    .from(availabilityClosures)
+    .where(and(eq(availabilityClosures.professionalId, professionalId), gte(availabilityClosures.cairoDate, cairoDay(from).key), lte(availabilityClosures.cairoDate, cairoDay(to.getTime() - 1).key)));
+  const closures = rows.flatMap((row) => closureFromRow(row) ?? []);
+  const weekdaysOff = await readWeeklyDaysOff(db, professionalId);
+  return open.filter((slot) => !isSlotHidden(slot, weekdaysOff, closures));
 }
 
 /** Writes: slots ------------------------------------------------------------------------------------------------- */

@@ -32,6 +32,7 @@ export const ERROR_CODES = [
   "slot.step",
   "slot.duration",
   "closure.range",
+  "closure.reason",
   "weekday.invalid",
 ] as const;
 

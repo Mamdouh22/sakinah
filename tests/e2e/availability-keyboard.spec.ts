@@ -1,5 +1,6 @@
 import { test, type Page } from "@playwright/test";
 import { authEnvIsComplete, authSkipReason, createTestAccount, seedAppSession, type TestAccount } from "./support/accounts";
+import { freshPro, seedSlotsOn } from "./support/fresh-pro";
 import { sessionCookiesWithId, type BrowserCookie } from "./support/session";
 import { LANGS, SLOW, expect } from "./support/sign-in-ui";
 
@@ -324,6 +325,211 @@ for (const [langIndex, lang] of LANGS.entries()) {
       expect(hidden, `scrolled by ${scrollTop}px before opening`).toEqual([]);
       await page.keyboard.press("Enter");
       await expect(page.locator('dialog [role=combobox][aria-expanded="false"]')).toBeVisible();
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------
+ * Slice 004, Stage 3 (US2): /pro/hours/closures with the keyboard alone. Every test signs in as its OWN new professional,
+ * because the weekly day off belongs to the account and tests run in parallel.
+ * ------------------------------------------------------------------------------------------------------------------- */
+
+const PANEL = '[data-testid="add-closure-panel"]';
+
+async function openClosures(page: Page, prefix: string) {
+  await page.goto(`${prefix}/pro/hours/closures`);
+  await expect(page.locator('form[data-ready="true"]')).toBeVisible(SLOW);
+  await page.waitForLoadState("networkidle").catch(() => {});
+}
+
+/** Tab (or the given key) until the focused field's label starts with `label`. A time field has several Tab stops, so this may take a few presses. */
+async function tabToField(page: Page, label: string, key = "Tab") {
+  for (let n = 0; n < 12; n++) {
+    const text = await page.evaluate(() => (document.activeElement as HTMLInputElement | null)?.labels?.[0]?.textContent ?? "");
+    if (text.startsWith(label)) return;
+    await page.keyboard.press(key);
+  }
+  throw new Error(`Keyboard focus never reached the "${label}" field`);
+}
+
+/** The form's first control: where focus goes after an add, and where the skip link lands. */
+const formStart = `${PANEL} [role=radio][aria-checked=true]`;
+
+for (const [langIndex, lang] of LANGS.entries()) {
+  const m = lang.m;
+  const submitKey = langIndex === 0 ? "Space" : "Enter";
+  const forward = langIndex === 0 ? "ArrowLeft" : "ArrowRight"; // the arrow that moves to the next option in this direction
+
+  for (const vp of [{ width: 1280, height: 900 }, { width: 768, height: 1024 }]) {
+    test(`${vp.width} closures, keyboard only: weekly toggles, skip link, add two, remove both, focus always on a real control (${lang.code})`, async ({ browser }) => {
+      const { cookies: own } = await freshPro(BASE);
+      const context = await browser.newContext({ baseURL: BASE, viewport: vp, locale: "en-US" });
+      try {
+        await context.addCookies(own);
+        const page = await context.newPage();
+        await openClosures(page, lang.prefix);
+
+        // Weekly day off: Tab to Monday's toggle, Space presses it, focus stays on it; Space again turns it back.
+        await tabTo(page, '[data-weekday="1"]');
+        await page.keyboard.press("Space");
+        await expect(page.locator('[data-weekday="1"]')).toHaveAttribute("aria-pressed", "true", SLOW);
+        await expect(page.getByTestId("notice")).toContainText(m.closures.done_weekly_saved);
+        await expect(page.locator('[data-weekday="1"]')).toBeFocused();
+        await expectSensibleFocus(page, "after a weekly toggle");
+        await page.keyboard.press("Enter");
+        await expect(page.locator('[data-weekday="1"]')).toHaveAttribute("aria-pressed", "false", SLOW);
+        await expect(page.locator('[data-weekday="1"]')).toBeFocused();
+
+        // The skip link jumps past the weekly toggles and the list to the form's first control.
+        const presses = await tabTo(page, 'a[href="#add-closure-form"]');
+        expect(await page.evaluate(() => document.activeElement?.textContent), "the skip link text").toBe(m.closures.skip_to_form);
+        expect(presses, "Tab presses from the first control to the skip link").toBeLessThan(40);
+        await page.keyboard.press("Enter");
+        expect(await focusedMatches(page, formStart), "the skip link lands on the form's first control").toBe(true);
+
+        // Add two whole days: the day list with the arrow keys, the reason by typing, the button with Space or Enter.
+        for (const steps of [2, 3]) {
+          expect(await focusedMatches(page, formStart), "focus is on the form's first control before each add").toBe(true);
+          await page.keyboard.press("Tab");
+          expect(await focusedMatches(page, `${PANEL} [role=combobox]`), "Tab from the type reaches the day list").toBe(true);
+          await pickDay(page, `${PANEL} [role=combobox]`, steps);
+          await page.keyboard.press("Tab");
+          expect(await focusedMatches(page, `${PANEL} input[type=text]`), "Tab from the day list reaches the reason").toBe(true);
+          await page.keyboard.type(`Trip ${steps}`);
+          await page.keyboard.press("Tab");
+          expect(await focusedMatches(page, `${PANEL} button[type=submit]`), "Tab from the reason reaches the button").toBe(true);
+          await page.keyboard.press(submitKey);
+          await expect(page.locator("[data-closure-id]")).toHaveCount(steps - 1, SLOW);
+          await expect(page.getByTestId("notice")).toContainText(m.closures.done_added);
+          // Focus: back on the form's first control, ready for the next one; not on the page, not on a container.
+          await expect(page.locator(formStart)).toBeFocused();
+          await expectSensibleFocus(page, "after adding a day off");
+        }
+        await expect(page.locator("[data-closure-id]").first()).toContainText("Trip 2");
+
+        // Remove the first row with the keyboard: focus moves to the next row's Remove button.
+        await tabTo(page, "button[data-remove-id]");
+        const firstId = await page.evaluate(() => document.activeElement?.getAttribute("data-remove-id"));
+        const secondId = await page.locator("[data-closure-id]").nth(1).getAttribute("data-closure-id");
+        expect(firstId).not.toBe(secondId);
+        await page.keyboard.press("Enter");
+        await expect(page.locator("[data-closure-id]")).toHaveCount(1, SLOW);
+        await expect(page.getByTestId("notice")).toContainText(m.closures.done_removed);
+        await expect(page.locator(`button[data-remove-id="${secondId}"]`)).toBeFocused();
+        await expectSensibleFocus(page, "after removing the first row");
+
+        // Remove the last one: nothing left in the list, so focus goes to the form's first control.
+        await page.keyboard.press("Space");
+        await expect(page.getByTestId("closures-empty")).toBeVisible(SLOW);
+        await expect(page.locator(formStart)).toBeFocused();
+        await expectSensibleFocus(page, "after removing the last row");
+      } finally {
+        await context.close();
+      }
+    });
+  }
+
+  test(`360 closures, keyboard only: a part of a day with the arrow keys and typed times (${lang.code})`, async ({ browser }) => {
+    const { cookies: own } = await freshPro(BASE);
+    const context = await browser.newContext({ baseURL: BASE, viewport: { width: 360, height: 800 }, locale: "en-US" });
+    try {
+      await context.addCookies(own);
+      const page = await context.newPage();
+      await openClosures(page, lang.prefix);
+
+      await tabTo(page, formStart);
+      // The two types are one Tab stop; the arrow keys move between them, in the direction of the page.
+      await page.keyboard.press(forward);
+      await expect(page.getByRole("radio", { name: m.closures.type_part_day_tab })).toHaveAttribute("aria-checked", "true");
+      expect(await focusedMatches(page, `${PANEL} [role=radio][aria-checked=true]`), "focus follows the selection").toBe(true);
+
+      await page.keyboard.press("Tab");
+      await pickDay(page, `${PANEL} [role=combobox]`, 4);
+      await page.keyboard.press("Tab");
+      await page.keyboard.type("0900A");
+      await expect(page.getByTestId("add-closure-panel").getByRole("textbox", { name: m.closures.field_from, exact: true })).toHaveValue("09:00");
+      await tabToField(page, m.closures.field_to);
+      await page.keyboard.type("1100A");
+      await expect(page.getByTestId("add-closure-panel").getByRole("textbox", { name: m.closures.field_to, exact: true })).toHaveValue("11:00");
+      await tabTo(page, `${PANEL} button[type=submit]`);
+      await page.keyboard.press(submitKey);
+
+      const row = page.locator("[data-closure-id]");
+      await expect(row).toHaveCount(1, SLOW);
+      await expect(row).not.toContainText(m.closures.type_whole_day_tab); // a part of a day shows its hours, not "Whole day"
+      await expect(page.getByTestId("notice")).toContainText(m.closures.done_added);
+      await expect(page.locator(formStart)).toBeFocused();
+      await expectSensibleFocus(page, "after adding a part of a day");
+
+      // A range that ends before it starts is refused in words, announced, and focus stays on the form (the button).
+      await tabToField(page, m.closures.field_to);
+      await page.keyboard.type("0800A");
+      await tabTo(page, `${PANEL} button[type=submit]`);
+      await page.keyboard.press(submitKey);
+      await expect(page.locator('[data-refusal="closure.range"]')).toBeVisible(SLOW);
+      await expect(page.locator(`${PANEL} button[type=submit]`)).toBeFocused();
+      await expect(page.locator("[data-closure-id]")).toHaveCount(1);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test(`768 closures, keyboard only: a weekly day off over a booked session is refused in words and focus stays on the toggle (${lang.code})`, async ({ browser }) => {
+    const { pro: own, cookies: ownCookies } = await freshPro(BASE);
+    const tuesday = dayAfterNextWeekStart(2);
+    await seedSlotsOn(own.id, tuesday, [[10, 0, 60, "confirmed"]]);
+    const context = await browser.newContext({ baseURL: BASE, viewport: { width: 768, height: 1024 }, locale: "en-US" });
+    try {
+      await context.addCookies(ownCookies);
+      const page = await context.newPage();
+      await openClosures(page, lang.prefix);
+      await tabTo(page, '[data-weekday="2"]');
+      await page.keyboard.press("Space");
+      const refusal = page.locator('[data-refusal="weekday.bookedSlots"]');
+      await expect(refusal).toBeVisible(SLOW);
+      await expect(refusal).toContainText(/\d/); // it names the date
+      await expect(page.locator('[data-weekday="2"]')).toHaveAttribute("aria-pressed", "false");
+      await expect(page.locator('[data-weekday="2"]')).toBeFocused();
+      await expectSensibleFocus(page, "after a refused weekly toggle");
+    } finally {
+      await context.close();
+    }
+  });
+
+  test(`360 short screen: the closures day list opens, scrolls and picks with the keyboard, every option reachable (${lang.code})`, async ({ browser }) => {
+    const { cookies: own } = await freshPro(BASE);
+    const context = await browser.newContext({ baseURL: BASE, viewport: { width: 360, height: 340 }, locale: "en-US" });
+    try {
+      await context.addCookies(own);
+      const page = await context.newPage();
+      await openClosures(page, lang.prefix);
+      await tabTo(page, `${PANEL} [role=combobox]`);
+      await page.keyboard.press("Enter");
+      await expect(page.locator(`${PANEL} [role=combobox][aria-expanded="true"]`)).toBeVisible();
+      const hidden: string[] = [];
+      for (let i = 1; i <= 12; i++) {
+        await page.keyboard.press("ArrowDown");
+        const clipped = await page.evaluate(() => {
+          const combo = document.querySelector("[data-testid=add-closure-panel] [role=combobox]");
+          const id = combo?.getAttribute("aria-activedescendant");
+          const el = id ? document.getElementById(id) : null;
+          if (!el) return "no highlighted option";
+          const r = el.getBoundingClientRect();
+          const inside = (box: { top: number; bottom: number }) => r.top >= box.top - 1 && r.bottom <= box.bottom + 1;
+          if (!inside({ top: 0, bottom: window.innerHeight })) return "outside the screen";
+          for (let node = el.parentElement; node && node !== document.body; node = node.parentElement) {
+            const cs = getComputedStyle(node);
+            if (cs.overflowY !== "visible" && !inside(node.getBoundingClientRect())) return `clipped by <${node.tagName.toLowerCase()}>`;
+          }
+          return "";
+        });
+        if (clipped) hidden.push(`option ${i + 1}: ${clipped}`);
+      }
+      expect(hidden).toEqual([]);
+      await page.keyboard.press("Enter");
+      await expect(page.locator(`${PANEL} [role=combobox][aria-expanded="false"]`)).toBeVisible();
     } finally {
       await context.close();
     }

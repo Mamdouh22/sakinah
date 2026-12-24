@@ -1,8 +1,8 @@
 import type { Role } from "@/lib/auth/roles";
 import type { AppDb } from "@/lib/db/types";
 import { cairoDay, type CairoDay } from "@/lib/time";
-import { closureCoversSlot, type ClosureInput } from "./closures";
-import { deleteOpenSlot, findSlotById, insertSlot, moveSlotState, readClosuresOnDay, readWeek, readWeeklyDaysOff, type ClosureSummary, type SlotRow } from "./repo";
+import { closureCoversSlot, closureFromRow, isSlotHidden } from "./closures";
+import { deleteOpenSlot, findSlotById, insertSlot, moveSlotState, readClosuresOnDay, readWeek, readWeeklyDaysOff, type SlotRow } from "./repo";
 import { checkNewSlot, isProtectedState, type SlotRefusal, type SlotState } from "./slots";
 import { startsOnWeekday } from "./weekly-days-off";
 
@@ -32,9 +32,9 @@ export type SlotView = { id: string; startsAt: string; durationMinutes: number; 
 
 const view = (row: SlotRow): SlotView => ({ id: row.id, startsAt: row.startsAt.toISOString(), durationMinutes: row.durationMinutes, state: row.state });
 
-const DENIED = { ok: false, code: "access.denied" } as const;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const isProfessional = (account: ActionDeps["account"]): account is NonNullable<ActionDeps["account"]> => account !== null && account.role === "professional";
+export const DENIED = { ok: false, code: "access.denied" } as const;
+export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const isProfessional = (account: ActionDeps["account"]): account is NonNullable<ActionDeps["account"]> => account !== null && account.role === "professional";
 
 /** Where a closure-caused refusal sends the professional (FR-005). */
 export const CLOSURES_PATH = "/pro/hours/closures";
@@ -49,14 +49,11 @@ export type AddSlotResult =
 const asInt = (value: unknown): number | null => (typeof value === "number" && Number.isInteger(value) ? value : null);
 
 /** "YYYY-MM-DD" that names a real calendar day, as a Cairo day; null otherwise. */
-function readDay(value: unknown): CairoDay | null {
+export function readDay(value: unknown): CairoDay | null {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
   const day = cairoDay(`${value}T12:00:00Z`);
   return day.key === value ? day : null;
 }
-
-const asClosureInput = (c: ClosureSummary, day: CairoDay): ClosureInput | null =>
-  c.wholeDay ? { wholeDay: true, day } : c.startsAt && c.endsAt ? { wholeDay: false, day, startsAt: c.startsAt, endsAt: c.endsAt } : null;
 
 /**
  * FR-001: the professional adds a slot by date, start time and duration. Order, as in the contract: past, window, step,
@@ -80,7 +77,7 @@ export async function addSlotCore(deps: ActionDeps, input: Record<string, unknow
     return { ok: false, code: "slot.closedDay", kind: "weeklyDayOff", link: CLOSURES_PATH };
   }
   for (const closure of await readClosuresOnDay(db, account.id, day)) {
-    const input = asClosureInput(closure, day);
+    const input = closureFromRow(closure);
     if (input && closureCoversSlot(input, { startsAt: checked.startsAt, durationMinutes })) {
       return { ok: false, code: "slot.closedDay", kind: "closure", link: CLOSURES_PATH };
     }
@@ -132,18 +129,21 @@ export type ClosureView = { id: string; cairoDate: string; wholeDay: boolean; st
 export type WeekView = { weekStart: string; slots: SlotView[]; closures: ClosureView[]; weekdaysOff: number[] };
 export type LoadWeekResult = { ok: true; week: WeekView } | { ok: false; code: "access.denied" | "slot.invalid" };
 
-/** The professional's own seven days from `weekStart` (a Cairo date), every slot state included. Reads only the signed-in account's rows. */
+/** The professional's own seven days from `weekStart` (a Cairo date), every slot state included, except an `open` time a day off or block hides. Reads only the signed-in account's rows. */
 export async function loadWeekCore(deps: ActionDeps, input: Record<string, unknown>): Promise<LoadWeekResult> {
   const { db, account } = deps;
   if (!isProfessional(account)) return DENIED;
   const start = readDay(input.weekStart);
   if (!start) return { ok: false, code: "slot.invalid" };
   const { slots, closures, weekdaysOff } = await readWeek(db, account.id, start);
+  // An open time inside a day off or block is hidden here too (FR-012). Worked out now, from the closures as they stand; no slot is written.
+  const closureInputs = closures.flatMap((c) => closureFromRow(c) ?? []);
+  const shown = slots.filter((slot) => !isSlotHidden(slot, weekdaysOff, closureInputs));
   return {
     ok: true,
     week: {
       weekStart: start.key,
-      slots: slots.map(view),
+      slots: shown.map(view),
       closures: closures.map((c) => ({ id: c.id, cairoDate: c.cairoDate, wholeDay: c.wholeDay, startsAt: c.startsAt?.toISOString() ?? null, endsAt: c.endsAt?.toISOString() ?? null })),
       weekdaysOff,
     },

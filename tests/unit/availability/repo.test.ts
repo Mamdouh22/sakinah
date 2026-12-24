@@ -11,6 +11,7 @@ import {
   insertSlot,
   moveSlotState,
   readUpcomingClosures,
+  readVisibleOpenSlots,
   readWeek,
   readWeeklyDaysOff,
   replaceWeeklyDaysOff,
@@ -321,5 +322,79 @@ describe("closure writes (FR-011, FR-013, research R-02)", () => {
     if (!made.ok) throw new Error("setup");
     expect(await deleteClosure(db, { closureId: made.id, professionalId: other })).toBe(false);
     expect(await readUpcomingClosures(db, pro, DAY)).toHaveLength(1);
+  });
+});
+
+describe("the read-time visibility query (FR-012, SC-006, research R-02; tasks.md T042, T043)", () => {
+  const dayStart = at(0);
+  const nextDay = at(0, 0, shiftDays(DAY, 1));
+  const visible = async (pro: string) => (await readVisibleOpenSlots(db, pro, dayStart, nextDay)).map((s) => s.startsAt.toISOString());
+  const iso = (h: number, m = 0) => at(h, m).toISOString();
+
+  it("returns open slots only: a blocked, held or confirmed slot is never offered", async () => {
+    const pro = await addProfile();
+    await seedSlot(pro, 9, 0, 60, "open");
+    await seedSlot(pro, 10, 0, 60, "blocked");
+    await seedSlot(pro, 11, 0, 60, "held");
+    await seedSlot(pro, 12, 0, 60, "confirmed");
+    expect(await visible(pro)).toEqual([iso(9)]);
+  });
+
+  it("hides an open slot inside a whole-day closure and inside a part-day closure, and only the covered ones", async () => {
+    const pro = await addProfile();
+    await seedSlot(pro, 9, 0, 60);
+    await seedSlot(pro, 14, 0, 60);
+    const part = await insertClosure(db, { professionalId: pro, closure: { wholeDay: false, day: DAY, startsAt: at(8, 30), endsAt: at(9, 30) }, reason: null });
+    expect(part.ok).toBe(true);
+    expect(await visible(pro)).toEqual([iso(14)]);
+    const whole = await insertClosure(db, { professionalId: pro, closure: { wholeDay: true, day: DAY }, reason: null });
+    expect(whole.ok).toBe(true);
+    expect(await visible(pro)).toEqual([]);
+  });
+
+  it("hides an open slot on a weekly day off, by its Cairo weekday, and shows it when the weekday is removed", async () => {
+    const pro = await addProfile();
+    await seedSlot(pro, 9, 0, 60);
+    expect(DAY.weekday).toBe(2);
+    expect(await visible(pro)).toEqual([iso(9)]); // default Friday and Saturday: a Tuesday is a working day
+    expect((await replaceWeeklyDaysOff(db, { professionalId: pro, weekdays: [2, 5, 6], now: new Date("2026-12-20T10:00:00Z") })).ok).toBe(true);
+    expect(await visible(pro)).toEqual([]);
+    expect((await replaceWeeklyDaysOff(db, { professionalId: pro, weekdays: [5, 6], now: new Date("2026-12-20T10:00:00Z") })).ok).toBe(true);
+    expect(await visible(pro)).toEqual([iso(9)]);
+  });
+
+  it("two closures over the same date: removing one leaves the slot hidden by the other; removing the last restores it unchanged (spec Edge Cases, SC-006)", async () => {
+    const pro = await addProfile();
+    const slot = await seedSlot(pro, 9, 0, 60);
+    const a = await insertClosure(db, { professionalId: pro, closure: { wholeDay: true, day: DAY }, reason: "one" });
+    const b = await insertClosure(db, { professionalId: pro, closure: { wholeDay: false, day: DAY, startsAt: at(8), endsAt: at(10) }, reason: "two" });
+    if (!a.ok || !b.ok) throw new Error("setup");
+    expect(await visible(pro)).toEqual([]);
+    expect(await deleteClosure(db, { closureId: a.id, professionalId: pro })).toBe(true);
+    expect(await visible(pro)).toEqual([]); // still hidden by the second
+    expect(await deleteClosure(db, { closureId: b.id, professionalId: pro })).toBe(true);
+    const back = await readVisibleOpenSlots(db, pro, dayStart, nextDay);
+    expect(back).toEqual([slot]); // the very same row, byte for byte (nothing was ever written to it)
+  });
+
+  it("a weekly day off and a closure on the same date: removing the closure leaves the weekly day off in force", async () => {
+    const pro = await addProfile();
+    await seedSlot(pro, 9, 0, 60);
+    await replaceWeeklyDaysOff(db, { professionalId: pro, weekdays: [2], now: new Date("2026-12-20T10:00:00Z") });
+    const closure = await insertClosure(db, { professionalId: pro, closure: { wholeDay: true, day: DAY }, reason: null });
+    if (!closure.ok) throw new Error("setup");
+    await deleteClosure(db, { closureId: closure.id, professionalId: pro });
+    expect(await visible(pro)).toEqual([]);
+  });
+
+  it("reads only the professional's own slots and closures, and never returns the private reason", async () => {
+    const [pro, other] = [await addProfile(), await addProfile()];
+    await seedSlot(pro, 9, 0, 60);
+    await seedSlot(other, 9, 0, 60);
+    await insertClosure(db, { professionalId: other, closure: { wholeDay: true, day: DAY }, reason: "private note" });
+    const rows = await readVisibleOpenSlots(db, pro, dayStart, nextDay);
+    expect(rows).toHaveLength(1); // the other professional's closure does not hide this one's slot
+    expect(JSON.stringify(rows)).not.toContain("private note");
+    expect(await readVisibleOpenSlots(db, other, dayStart, nextDay)).toEqual([]);
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { closureRange, slotDuration, slotWindow, weekdaySet } from "@/lib/validation";
+import { closureRange, closureReason, slotDuration, slotWindow, weekdaySet } from "@/lib/validation";
 import { cairoDay, cairoWallClockToUtc } from "@/lib/time";
 
 // The four availability rules (slice 004; spec FR-002, FR-003, FR-008, FR-010). Each returns a code that has a message in both languages (messages.test.ts).
@@ -48,4 +48,17 @@ describe("weekdaySet", () => {
     expect(weekdaySet([])).toEqual({ ok: true, value: "" });
   });
   it.each([[[7]], [[-1]], [[3, 3]], [[0.5]]])("refuses %j", (w) => expect(weekdaySet(w)).toEqual({ ok: false, code: "weekday.invalid" }));
+});
+
+describe("closureReason", () => {
+  it("accepts an empty reason (it is optional) and trims what is written", () => {
+    expect(closureReason("")).toEqual({ ok: true, value: "" });
+    expect(closureReason("   ")).toEqual({ ok: true, value: "" });
+    expect(closureReason("  Family trip ")).toEqual({ ok: true, value: "Family trip" });
+  });
+  it("accepts 200 characters and refuses 201, counting characters not bytes", () => {
+    expect(closureReason("x".repeat(200)).ok).toBe(true);
+    expect(closureReason("س".repeat(200)).ok).toBe(true);
+    expect(closureReason("x".repeat(201))).toEqual({ ok: false, code: "closure.reason" });
+  });
 });

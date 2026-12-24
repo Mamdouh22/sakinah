@@ -3,6 +3,7 @@
 import { requireProfessionalArea } from "@/lib/auth/guards";
 import { now } from "@/lib/auth/clock";
 import { db } from "@/lib/db/client";
+import { addClosureCore, removeClosureCore, setWeeklyDaysOffCore, type AddClosureActionResult, type RemoveClosureActionResult, type SetWeeklyDaysOffActionResult } from "./closure-actions";
 import { addSlotCore, blockSlotCore, deleteSlotCore, loadWeekCore, unblockSlotCore, type ActionDeps, type AddSlotResult, type ChangeSlotResult, type LoadWeekResult } from "./slot-actions";
 
 /**
@@ -31,6 +32,21 @@ export async function blockSlot(input: Record<string, unknown>): Promise<ChangeS
 
 export async function unblockSlot(input: Record<string, unknown>): Promise<ChangeSlotResult> {
   return unblockSlotCore(await deps("/pro/hours"), input ?? {});
+}
+
+/** FR-008, FR-009: the full new weekly day-off set. Refused whole, naming the dates, if it would cover a booked session. */
+export async function setWeeklyDaysOff(input: Record<string, unknown>): Promise<SetWeeklyDaysOffActionResult> {
+  return setWeeklyDaysOffCore(await deps("/pro/hours/closures"), input ?? {});
+}
+
+/** FR-010, FR-011: a one-off day off or block. Refused whole, with the count, if it would cover a booked session. */
+export async function addClosure(input: Record<string, unknown>): Promise<AddClosureActionResult> {
+  return addClosureCore(await deps("/pro/hours/closures"), input ?? {});
+}
+
+/** SC-006: removes the caller's own closure. Never refused for protection. */
+export async function removeClosure(input: Record<string, unknown>): Promise<RemoveClosureActionResult> {
+  return removeClosureCore(await deps("/pro/hours/closures"), input ?? {});
 }
 
 /** Read only: the signed-in professional's own week, for the week grid's previous and next buttons. */

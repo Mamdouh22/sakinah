@@ -1,6 +1,7 @@
-import { cairoWallClockToUtc, shiftDays, type CairoDay } from "@/lib/time";
+import { cairoDay, cairoWallClockToUtc, shiftDays, type CairoDay } from "@/lib/time";
 import { closureRange } from "@/lib/validation";
 import { isProtectedState, rangesOverlap, slotEnd, type SlotLike } from "./slots";
+import { startsOnWeekday } from "./weekly-days-off";
 
 /** A one-off day off or block (data-model.md `availability_closures`). The reason is private and never read here (FR-016). */
 export type ClosureInput =
@@ -45,4 +46,23 @@ export function findProtectedOverlaps<S extends SlotLike>(input: ClosureInput, s
  */
 export function isHiddenByClosures(slot: Pick<SlotLike, "startsAt" | "durationMinutes">, closures: readonly ClosureInput[]): boolean {
   return closures.some((closure) => closureCoversSlot(closure, slot));
+}
+
+/** A closure row as stored (`availability_closures`), without the private reason. */
+export type ClosureRowLike = { cairoDate: string; wholeDay: boolean; startsAt: Date | null; endsAt: Date | null };
+
+/** The closure rule input for a stored row, or null for a row whose shape is broken (the database CHECK prevents one). */
+export function closureFromRow(row: ClosureRowLike): ClosureInput | null {
+  const day = cairoDay(`${row.cairoDate}T12:00:00Z`);
+  if (row.wholeDay) return { wholeDay: true, day };
+  return row.startsAt && row.endsAt ? { wholeDay: false, day, startsAt: row.startsAt, endsAt: row.endsAt } : null;
+}
+
+/**
+ * Whether a slot is hidden from anything that lists available times right now (FR-012, research R-02): it is `open`, and
+ * either its Cairo weekday is a weekly day off or a one-off closure covers it. Only `open` slots are ever hidden; a
+ * blocked, held or confirmed slot is not, whatever covers it. Read-time only, nothing here is written to the slot.
+ */
+export function isSlotHidden(slot: SlotLike, weekdaysOff: readonly number[], closures: readonly ClosureInput[]): boolean {
+  return slot.state === "open" && (startsOnWeekday(slot, weekdaysOff) || isHiddenByClosures(slot, closures));
 }

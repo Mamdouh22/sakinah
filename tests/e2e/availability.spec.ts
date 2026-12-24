@@ -1,8 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { test, type Page } from "@playwright/test";
 import postgres from "postgres";
-import { cairoWallClockToUtc, cairoDay } from "../../src/lib/time";
+import { cairoWallClockToUtc, cairoDay, dayNoon, formatDate } from "../../src/lib/time";
 import { authEnvIsComplete, authSkipReason, createTestAccount, loadTestEnv, seedAppSession, type TestAccount } from "./support/accounts";
+import { freshPro, seedClosureOn, seedSlotsOn } from "./support/fresh-pro";
 import { sessionCookiesWithId, type BrowserCookie } from "./support/session";
 import { LANGS, SLOW, expect } from "./support/sign-in-ui";
 import { VIEWPORTS, hasHorizontalOverflow } from "./helpers";
@@ -248,4 +249,216 @@ async function audit(page: Page, code: "ar" | "en", state: string): Promise<stri
   const axe = await new AxeBuilder({ page }).analyze();
   for (const v of axe.violations.filter((x) => x.impact === "serious" || x.impact === "critical")) out.push(`${state}: axe ${v.impact} ${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`);
   return out;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------
+ * Slice 004, Stage 3 (US2): weekly day off and closures on /pro/hours/closures. Every test signs in as its OWN new
+ * professional, because the weekly day off belongs to the account and tests run in parallel.
+ * ------------------------------------------------------------------------------------------------------------------- */
+
+const freshProHere = () => freshPro(BASE);
+
+/** The label the day list shows for a Cairo day, in the page's language. */
+const dayLabel = (dayKey: string, code: "ar" | "en") => formatDate(dayNoon(cairoDay(`${dayKey}T12:00:00Z`)), code);
+
+async function openClosures(page: Page, prefix: string) {
+  await page.goto(`${prefix}/pro/hours/closures`);
+  // Nothing pressed would work before the page script is attached: the form's flag says it is.
+  await expect(page.locator('form[data-ready="true"]')).toBeVisible(SLOW);
+  await page.waitForLoadState("networkidle").catch(() => {});
+}
+
+/** Picks a day in the add form's list with the mouse. */
+async function pickClosureDay(page: Page, dayKey: string, code: "ar" | "en") {
+  await page.getByTestId("add-closure-panel").getByRole("combobox").click();
+  await page.getByRole("option", { name: dayLabel(dayKey, code), exact: true }).click();
+}
+
+for (const lang of LANGS) {
+  const m = lang.m;
+  const offset = lang.code === "ar" ? 0 : 1; // the two languages never use the same weekday, though each test has its own account anyway
+
+  test(`weekly day off: a day marked off is refused by the add-time form, with a link back to days off (${lang.code})`, async ({ browser }) => {
+    const { cookies: own } = await freshProHere();
+    const tuesday = nextWeekDay(2);
+    const context = await browser.newContext({ baseURL: BASE, viewport: { width: 1280, height: 900 } });
+    try {
+      await context.addCookies(own);
+      const page = await context.newPage();
+      await openClosures(page, lang.prefix);
+      const toggle = page.locator('[data-weekday="2"]');
+      await expect(toggle).toHaveAttribute("aria-pressed", "false");
+      await toggle.click();
+      await expect(toggle).toHaveAttribute("aria-pressed", "true", SLOW);
+      await expect(page.getByTestId("notice")).toContainText(m.closures.done_weekly_saved);
+      await page.reload();
+      await expect(page.locator('[data-weekday="2"]')).toHaveAttribute("aria-pressed", "true"); // it was saved
+
+      await page.goto(`${lang.prefix}/pro/hours`);
+      await expect(page.locator('form[data-ready="true"]')).toBeVisible(SLOW);
+      await nextWeek(page, m.ui.nextWeek, tuesday, true);
+      await page.locator(`[data-cell="${tuesday}T10:00"]`).click();
+      await page.getByRole("button", { name: m.availability.add_slot_submit }).click();
+      const refusal = page.locator('[data-refusal="slot.closedDay"]');
+      await expect(refusal).toBeVisible(SLOW);
+      await refusal.getByRole("link", { name: m.availability.open_closures_link }).click();
+      await expect(page).toHaveURL(/\/pro\/hours\/closures$/);
+
+      // Turn it off again: the same time can now be added.
+      await expect(page.locator('form[data-ready="true"]')).toBeVisible(SLOW);
+      await page.locator('[data-weekday="2"]').click();
+      await expect(page.locator('[data-weekday="2"]')).toHaveAttribute("aria-pressed", "false", SLOW);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test(`weekly day off: refused whole, naming the date, when a booked session is on that weekday (${lang.code})`, async ({ browser }) => {
+    const { pro: own, cookies: ownCookies } = await freshProHere();
+    const tuesday = nextWeekDay(2 + 7); // two weeks ahead
+    await seedSlotsOn(own.id, tuesday, [[10, 0, 60, "held"]]);
+    const context = await browser.newContext({ baseURL: BASE, viewport: { width: 1280, height: 900 } });
+    try {
+      await context.addCookies(ownCookies);
+      const page = await context.newPage();
+      await openClosures(page, lang.prefix);
+      await page.locator('[data-weekday="1"]').click(); // Monday has no booking: a partial apply would save it
+      await expect(page.locator('[data-weekday="1"]')).toHaveAttribute("aria-pressed", "true", SLOW);
+      await page.locator('[data-weekday="2"]').click();
+      const refusal = page.locator('[data-refusal="weekday.bookedSlots"]');
+      await expect(refusal).toBeVisible(SLOW);
+      await expect(refusal).toContainText(dayLabel(tuesday, lang.code));
+      await expect(page.locator('[data-weekday="2"]')).toHaveAttribute("aria-pressed", "false");
+      await page.reload();
+      await expect(page.locator('[data-weekday="1"]')).toHaveAttribute("aria-pressed", "true"); // Monday, saved by the call before
+      await expect(page.locator('[data-weekday="2"]')).toHaveAttribute("aria-pressed", "false"); // Tuesday: nothing was saved
+    } finally {
+      await context.close();
+    }
+  });
+
+  test(`closure: open times in a whole-day closure disappear from the week view and come back when it is removed (${lang.code})`, async ({ browser }) => {
+    const { pro: own, cookies: ownCookies } = await freshProHere();
+    const target = nextWeekDay(1 + offset + 7);
+    await seedSlotsOn(own.id, target, [[9, 0, 60, "open"], [11, 0, 60, "open"], [13, 0, 60, "blocked"]]);
+    const context = await browser.newContext({ baseURL: BASE, viewport: { width: 1280, height: 900 } });
+    try {
+      await context.addCookies(ownCookies);
+      const page = await context.newPage();
+      const openCount = () => page.locator(`[data-day-col="${target}"] [data-state="open"]`);
+      const goToTarget = async () => {
+        await page.goto(`${lang.prefix}/pro/hours`);
+        await expect(page.locator('form[data-ready="true"]')).toBeVisible(SLOW);
+        for (let i = 0; i < 2; i++) {
+          await page.getByRole("button", { name: m.ui.nextWeek, exact: true }).click();
+          await expect(page.locator("[aria-busy=true]")).toHaveCount(0, SLOW);
+        }
+        await expect(page.locator(`[data-day-head="${target}"]`)).toBeVisible(SLOW);
+      };
+
+      await goToTarget();
+      await expect(openCount()).toHaveCount(2);
+
+      await page.getByRole("link", { name: m.availability.days_off_button }).click();
+      await expect(page.locator('form[data-ready="true"]')).toBeVisible(SLOW);
+      await expect(page.getByTestId("closures-empty")).toBeVisible();
+      await pickClosureDay(page, target, lang.code);
+      await page.getByTestId("add-closure-panel").getByRole("textbox", { name: m.closures.reason_label, exact: true }).fill("Family trip");
+      await page.getByRole("button", { name: m.availability.add_closure_button }).click();
+      const row = page.locator("[data-closure-id]");
+      await expect(row).toHaveCount(1, SLOW);
+      await expect(row).toContainText(dayLabel(target, lang.code));
+      await expect(row).toContainText("Family trip"); // the owner sees their own reason
+      await expect(page.getByTestId("notice")).toContainText(m.closures.done_added);
+
+      await goToTarget();
+      await expect(openCount()).toHaveCount(0); // hidden
+      await expect(page.locator(`[data-day-col="${target}"] [data-state="blocked"]`)).toHaveCount(1); // a blocked time is not hidden
+
+      await page.goto(`${lang.prefix}/pro/hours/closures`);
+      await expect(page.locator('form[data-ready="true"]')).toBeVisible(SLOW);
+      await page.locator("[data-closure-id]").getByRole("button").click();
+      await expect(page.getByTestId("closures-empty")).toBeVisible(SLOW);
+      await expect(page.getByTestId("notice")).toContainText(m.closures.done_removed);
+
+      await goToTarget();
+      await expect(openCount()).toHaveCount(2); // back, unchanged
+    } finally {
+      await context.close();
+    }
+  });
+
+  test(`closure: refused over a booked session, with the count and a link to the bookings; a range that misses it is accepted (${lang.code})`, async ({ browser }) => {
+    const { pro: own, cookies: ownCookies } = await freshProHere();
+    const target = nextWeekDay(3 + offset);
+    await seedSlotsOn(own.id, target, [[10, 0, 60, "held"]]);
+    const context = await browser.newContext({ baseURL: BASE, viewport: { width: 1280, height: 900 } });
+    try {
+      await context.addCookies(ownCookies);
+      const page = await context.newPage();
+      await openClosures(page, lang.prefix);
+      const submit = page.getByRole("button", { name: m.availability.add_closure_button });
+
+      await pickClosureDay(page, target, lang.code);
+      await submit.click();
+      const refusal = page.locator('[data-refusal="closure.bookedSlots"]');
+      await expect(refusal).toBeVisible(SLOW);
+      await expect(refusal).toContainText(/1|واحدة/);
+      await expect(refusal.getByRole("link", { name: m.closures.open_bookings_link })).toHaveAttribute("href", new RegExp("/pro/bookings$"));
+      await expect(page.getByTestId("closures-empty")).toBeVisible(); // nothing was written
+
+      // Part of the day that overlaps the booking: refused too. Part of the day that does not: accepted.
+      await page.getByRole("radio", { name: m.closures.type_part_day_tab }).click();
+      await page.getByTestId("add-closure-panel").getByRole("textbox", { name: m.closures.field_from, exact: true }).fill("09:30");
+      await page.getByTestId("add-closure-panel").getByRole("textbox", { name: m.closures.field_to, exact: true }).fill("10:30");
+      await submit.click();
+      await expect(page.locator('[data-refusal="closure.bookedSlots"]')).toBeVisible(SLOW);
+      await page.getByTestId("add-closure-panel").getByRole("textbox", { name: m.closures.field_from, exact: true }).fill("11:00");
+      await page.getByTestId("add-closure-panel").getByRole("textbox", { name: m.closures.field_to, exact: true }).fill("12:00");
+      await submit.click();
+      await expect(page.locator("[data-closure-id]")).toHaveCount(1, SLOW);
+      await expect(page.locator('[data-refusal]')).toHaveCount(0);
+
+      // A range that ends before it starts is refused in words (closure.range).
+      await page.getByTestId("add-closure-panel").getByRole("textbox", { name: m.closures.field_from, exact: true }).fill("15:00");
+      await page.getByTestId("add-closure-panel").getByRole("textbox", { name: m.closures.field_to, exact: true }).fill("14:00");
+      await submit.click();
+      await expect(page.locator('[data-refusal="closure.range"]')).toBeVisible(SLOW);
+    } finally {
+      await context.close();
+    }
+  });
+
+  for (const vp of VIEWPORTS) {
+    test(`${vp.name} ${lang.code}: layout, language, labels, targets and axe on /pro/hours/closures`, async ({ browser }) => {
+      const { pro: own, cookies: ownCookies } = await freshProHere();
+      const tuesday = nextWeekDay(2);
+      await seedSlotsOn(own.id, tuesday, [[10, 0, 60, "held"]]);
+      await seedClosureOn(own.id, nextWeekDay(3), { reason: "Family trip" });
+      await seedClosureOn(own.id, nextWeekDay(4), { fromHour: 13, toHour: 15 });
+      const context = await browser.newContext({ baseURL: BASE, viewport: { width: vp.width, height: vp.height } });
+      try {
+        await context.addCookies(ownCookies);
+        const page = await context.newPage();
+        await openClosures(page, lang.prefix);
+        await expect(page.locator("[data-closure-id]")).toHaveCount(2, SLOW);
+        const findings = [...(await audit(page, lang.code, "closures"))];
+
+        // The part-day form with its day list open.
+        await page.getByRole("radio", { name: m.closures.type_part_day_tab }).click();
+        await page.getByTestId("add-closure-panel").getByRole("combobox").click();
+        await expect(page.getByRole("listbox")).toBeVisible();
+        findings.push(...(await audit(page, lang.code, "part-day form, list open")));
+        await page.keyboard.press("Escape");
+
+        // A refusal on screen: a weekly day off over a booked session.
+        await page.locator('[data-weekday="2"]').click();
+        await expect(page.locator('[data-refusal="weekday.bookedSlots"]')).toBeVisible(SLOW);
+        findings.push(...(await audit(page, lang.code, "weekly refusal")));
+        expect(findings).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    });
+  }
 }

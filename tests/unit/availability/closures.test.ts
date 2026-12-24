@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkClosureShape, closureCoversSlot, findProtectedOverlaps, isHiddenByClosures, type ClosureInput } from "@/lib/availability/closures";
+import { checkClosureShape, closureCoversSlot, closureFromRow, findProtectedOverlaps, isHiddenByClosures, isSlotHidden, type ClosureInput } from "@/lib/availability/closures";
 import type { SlotLike, SlotState } from "@/lib/availability/slots";
 import { cairoDay, cairoWallClockToUtc, shiftDays } from "@/lib/time";
 
@@ -70,5 +70,34 @@ describe("hiding is worked out when read, never written to the slot (research R-
   it("does not hide a slot outside the closure", () => {
     expect(isHiddenByClosures(open, [range(12, 14)])).toBe(false);
     expect(closureCoversSlot(wholeDay(shiftDays(DAY, 1)), open)).toBe(false);
+  });
+});
+
+describe("closureFromRow", () => {
+  it("turns a stored whole-day row and a stored part-day row into rule input, and a broken row into null", () => {
+    expect(closureFromRow({ cairoDate: DAY.key, wholeDay: true, startsAt: null, endsAt: null })).toEqual(wholeDay());
+    expect(closureFromRow({ cairoDate: DAY.key, wholeDay: false, startsAt: at(9), endsAt: at(12) })).toEqual(range(9, 12));
+    expect(closureFromRow({ cairoDate: DAY.key, wholeDay: false, startsAt: null, endsAt: null })).toBeNull();
+  });
+});
+
+describe("isSlotHidden (FR-012: read-time only, open slots only)", () => {
+  const TUESDAY = DAY.weekday;
+  it("hides an open slot on a weekly day off or inside a closure, and not otherwise", () => {
+    expect(isSlotHidden(slot(9, 0, 60), [], [])).toBe(false);
+    expect(isSlotHidden(slot(9, 0, 60), [TUESDAY], [])).toBe(true);
+    expect(isSlotHidden(slot(9, 0, 60), [0, 5, 6], [])).toBe(false);
+    expect(isSlotHidden(slot(9, 0, 60), [], [wholeDay()])).toBe(true);
+    expect(isSlotHidden(slot(9, 0, 60), [], [range(9, 10)])).toBe(true);
+    expect(isSlotHidden(slot(9, 0, 60), [], [range(10, 12)])).toBe(false); // abuts: not covered
+  });
+  it("never hides a blocked, held or confirmed slot, whatever covers it", () => {
+    for (const state of ["blocked", "held", "confirmed"] as const) expect(isSlotHidden(slot(9, 0, 60, state), [TUESDAY], [wholeDay()])).toBe(false);
+  });
+  it("stays hidden while any one of two covering closures remains", () => {
+    const both = [wholeDay(), range(8, 10)];
+    expect(isSlotHidden(slot(9, 0, 60), [], both)).toBe(true);
+    expect(isSlotHidden(slot(9, 0, 60), [], both.slice(1))).toBe(true);
+    expect(isSlotHidden(slot(9, 0, 60), [], [])).toBe(false);
   });
 });

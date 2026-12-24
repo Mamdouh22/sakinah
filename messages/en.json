@@ -284,7 +284,8 @@
       "duration": "Please choose a duration from 30 to 120 minutes"
     },
     "closure": {
-      "range": "The end time must be after the start time, on the same day"
+      "range": "The end time must be after the start time, on the same day",
+      "reason": "The reason is too long. Please keep it to 200 characters or fewer"
     },
     "weekday": {
       "invalid": "Please choose days of the week from the list, each one once"
@@ -723,6 +724,35 @@
       "wrongState": "This appointment has changed. Please refresh the page and try again.",
       "notFound": "This appointment could not be found.",
       "denied": "This action isn't available for this account."
+    }
+  },
+  "closures": {
+    "page_heading": "Days off and blocks",
+    "back_link": "Back to availability",
+    "weekly_section_heading": "Weekly day off",
+    "weekly_section_help": "Days that repeat every week. No appointments show, and none can be added on them.",
+    "weekday_group_aria_label": "Weekly day-off days",
+    "pick_day_heading": "Pick the day from the calendar",
+    "add_heading": "Add a day off or block",
+    "type_whole_day_tab": "Whole day",
+    "type_part_day_tab": "Part of a day",
+    "booked_overlap_warning": "{count, plural, one {# confirmed or pending session falls in this range.} other {# confirmed or pending sessions fall in this range.}}",
+    "upcoming_heading": "Upcoming days off and blocks",
+    "no_upcoming_empty_state": "No upcoming days off or blocked times. Add one from the form.",
+    "removal_note": "Removing a day off or block brings its available times back to the booking page.",
+    "skip_to_form": "Skip to the add form",
+    "open_bookings_link": "Open bookings",
+    "field_from": "From",
+    "field_to": "To",
+    "reason_label": "Reason (private, never shown to clients)",
+    "remove_action": "Remove",
+    "done_added": "Day off or block added.",
+    "done_removed": "Day off or block removed.",
+    "done_weekly_saved": "Weekly days off saved.",
+    "error": {
+      "invalid": "Please choose a valid day and time.",
+      "notFound": "This day off or block could not be found.",
+      "weeklyBooked": "A weekly day off can't be added on a day that already has booked sessions: {dates}. Nothing was changed."
     }
   }
 }
