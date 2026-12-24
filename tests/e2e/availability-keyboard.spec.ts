@@ -199,6 +199,7 @@ for (const [langIndex, lang] of LANGS.entries()) {
 
       const row = page.locator(`[data-testid="day-agenda"] li [data-slot-id]`);
       await expect(row).toHaveCount(1, SLOW);
+      await expect(page.locator(`[data-day="${target}"]`)).toHaveAttribute("aria-pressed", "true"); // landed on this test's own day
       await expect(row).toHaveAttribute("data-state", "open");
       await expect(sheet).toBeHidden();
       await expect(page.getByTestId("notice")).toContainText(m.availability.done_added);
@@ -213,7 +214,8 @@ for (const [langIndex, lang] of LANGS.entries()) {
 
   for (const wide of [true, false]) {
     test(`${wide ? "1280" : "360"} keyboard only: block, unblock and delete leave focus on a real control (${lang.code})`, async ({ browser }) => {
-      const target = dayAfterNextWeekStart(7 * (weeksAhead - 1) + 3 + (wide ? 0 : 1));
+      const dayIndex = 3 + (wide ? 0 : 1); // Sunday = 0. The day list always opens on Sunday, so this is also how many steps down it takes.
+      const target = dayAfterNextWeekStart(7 * (weeksAhead - 1) + dayIndex);
       const context = await browser.newContext({ baseURL: BASE, viewport: wide ? { width: 1280, height: 900 } : { width: 360, height: 800 }, locale: "en-US" });
       try {
         await context.addCookies(cookies);
@@ -234,10 +236,12 @@ for (const [langIndex, lang] of LANGS.entries()) {
         } else {
           await tabTo(page, `${scope} [role=combobox]`);
         }
-        await pickDay(page, `${scope} [role=combobox]`, wide ? 3 : 0);
+        await pickDay(page, `${scope} [role=combobox]`, dayIndex);
         await fillFormAndFocusSubmit(page, scope, { start: m.availability.field_start, submit: m.availability.add_slot_submit });
         await page.keyboard.press("Enter");
         await expect(slot).toHaveCount(1, SLOW);
+        // The time must land on the day this test owns (B-03: it once landed on Sunday and passed by accident when run alone).
+        if (!wide) await expect(page.locator(`[data-day="${target}"]`)).toHaveAttribute("aria-pressed", "true");
         await expect(page.locator(addTarget)).toBeFocused();
 
         const sensibleSlot = async (state: string, where: string) => {
