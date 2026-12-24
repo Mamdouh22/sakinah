@@ -95,7 +95,18 @@ export function AvailabilityBoard({ initialWeek, todayKey }: Props) {
   const onChanged = (change: SlotChange, changed: SlotView) => {
     setWeek((w) => (change === "deleted" ? removeSlot(w, changed.id) : addSorted(w, changed)));
     setNotice(t(change === "deleted" ? "done_deleted" : change === "blocked" ? "done_blocked" : "done_unblocked"));
-    close();
+    setSelection(null);
+    // Block and unblock: stay on the time's own button, now showing its new state. Delete: it is gone, so go where the next
+    // time is added (the same place as after an add). The grid and its hidden cells are never the target.
+    requestAnimationFrame(() => {
+      const own = change === "deleted" ? undefined : [...(gridRef.current?.querySelectorAll<HTMLElement>(`[data-slot-id="${changed.id}"]`) ?? [])].find((el) => el.getClientRects().length > 0);
+      const go = () => (own?.isConnected ? own : addTarget())?.focus();
+      go();
+      // A sheet that is closing hands focus back to what opened it; if that was the deleted time, focus ends up on the page: try again.
+      setTimeout(() => {
+        if (document.activeElement === document.body) go();
+      }, 100);
+    });
   };
 
   const startForm = (key: string, time: string, el: HTMLElement) => {

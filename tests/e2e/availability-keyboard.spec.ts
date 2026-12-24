@@ -110,6 +110,15 @@ async function fillFormAndFocusSubmit(page: Page, scope: string, labels: { start
   expect(await focusedMatches(page, `${scope} button[type=submit]`), "Tab from the length reaches the submit button").toBe(true);
 }
 
+/** Tab until the focused element's text is `text` (a button's label). */
+async function tabToText(page: Page, text: string, max = 40) {
+  for (let n = 0; n <= max; n++) {
+    if ((await page.evaluate(() => document.activeElement?.textContent?.trim() ?? "")) === text) return;
+    await page.keyboard.press("Tab");
+  }
+  throw new Error(`Keyboard focus never reached the "${text}" button`);
+}
+
 for (const [langIndex, lang] of LANGS.entries()) {
   const m = lang.m;
   const weeksAhead = 2 + langIndex; // week after next (ar) or three weeks on (en): no other spec looks there
@@ -200,6 +209,72 @@ for (const [langIndex, lang] of LANGS.entries()) {
       await context.close();
     }
   });
+
+  for (const wide of [true, false]) {
+    test(`${wide ? "1280" : "360"} keyboard only: block, unblock and delete leave focus on a real control (${lang.code})`, async ({ browser }) => {
+      const target = dayAfterNextWeekStart(7 * (weeksAhead - 1) + 3 + (wide ? 0 : 1));
+      const context = await browser.newContext({ baseURL: BASE, viewport: wide ? { width: 1280, height: 900 } : { width: 360, height: 800 }, locale: "en-US" });
+      try {
+        await context.addCookies(cookies);
+        const page = await context.newPage();
+        await open(page, lang.prefix, wide);
+        await keyboardToWeek(page, m.ui.nextWeek, weeksAhead, target, wide);
+        const scope = wide ? '[data-testid="side-panel"]' : "dialog";
+        const slot = wide ? page.locator(`[data-day-col="${target}"] [data-slot-id]`) : page.locator('[data-testid="day-agenda"] li [data-slot-id]');
+        const addTarget = wide ? `${scope} input[type=time]` : "[data-add-time]";
+
+        // A time to work on, added with the keyboard.
+        if (!wide) {
+          await tabTo(page, `[data-day="${target}"]`);
+          await page.keyboard.press("Space");
+          await tabTo(page, "[data-add-time]");
+          await page.keyboard.press("Enter");
+          await expect(page.getByRole("dialog")).toBeVisible(SLOW);
+        } else {
+          await tabTo(page, `${scope} [role=combobox]`);
+        }
+        await pickDay(page, `${scope} [role=combobox]`, wide ? 3 : 0);
+        await fillFormAndFocusSubmit(page, scope, { start: m.availability.field_start, submit: m.availability.add_slot_submit });
+        await page.keyboard.press("Enter");
+        await expect(slot).toHaveCount(1, SLOW);
+        await expect(page.locator(addTarget)).toBeFocused();
+
+        const sensibleSlot = async (state: string, where: string) => {
+          await expect(slot).toHaveAttribute("data-state", state, SLOW);
+          await expect(slot).toBeFocused(); // its own button, now showing the new state
+          await expectSensibleFocus(page, where);
+        };
+        const focusSlot = () => tabTo(page, wide ? `[data-day-col="${target}"] [data-slot-id]` : '[data-testid="day-agenda"] li [data-slot-id]');
+
+        // Block: focus stays on the time's own button.
+        await focusSlot();
+        await page.keyboard.press("Enter");
+        await expect(page.getByTestId("slot-detail")).toBeVisible();
+        await tabToText(page, m.availability.block_action);
+        await page.keyboard.press("Enter");
+        await sensibleSlot("blocked", "after blocking");
+
+        // Unblock: the same.
+        await page.keyboard.press("Space");
+        await expect(page.getByTestId("slot-detail")).toBeVisible();
+        await tabToText(page, m.availability.unblock_action);
+        await page.keyboard.press("Space");
+        await sensibleSlot("open", "after unblocking");
+
+        // Delete: the time is gone; focus goes where the next one is added, as after an add.
+        await page.keyboard.press("Enter");
+        await expect(page.getByTestId("slot-detail")).toBeVisible();
+        await tabToText(page, m.availability.delete_action);
+        await page.keyboard.press("Enter");
+        await expect(slot).toHaveCount(0, SLOW);
+        await expect(page.getByTestId("notice")).toContainText(m.availability.done_deleted);
+        await expect(page.locator(addTarget)).toBeFocused();
+        await expectSensibleFocus(page, "after deleting");
+      } finally {
+        await context.close();
+      }
+    });
+  }
 
   test(`360 short screen: the day list opens, scrolls and picks with the keyboard inside the sheet (${lang.code})`, async ({ browser }) => {
     const context = await browser.newContext({ baseURL: BASE, viewport: { width: 360, height: 340 }, locale: "en-US" });
