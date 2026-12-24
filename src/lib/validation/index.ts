@@ -18,6 +18,7 @@ export { ERROR_CODES, messageKey, type ErrorCode, type Result } from "./codes";
 export { displayMobile, normaliseMobile } from "./normalise-phone";
 export { normalisePassword, passwordConfirm };
 export { closureRange } from "./rules/closure-range";
+export { closureDate } from "./rules/closure-date";
 export { closureReason } from "./rules/closure-reason";
 export { slotDuration } from "./rules/slot-duration";
 export { slotWindow } from "./rules/slot-window";

@@ -535,3 +535,30 @@ for (const [langIndex, lang] of LANGS.entries()) {
     }
   });
 }
+
+/* A refused add leaves focus on the submit button (the button is natively disabled while it saves, which drops focus). */
+for (const lang of LANGS) {
+  test(`1280 keyboard only: a refused add keeps focus on the Add button and announces the refusal (${lang.code})`, async ({ browser }) => {
+    const context = await browser.newContext({ baseURL: BASE, viewport: { width: 1280, height: 900 }, locale: "en-US" });
+    try {
+      await context.addCookies(cookies);
+      const page = await context.newPage();
+      await open(page, lang.prefix, true);
+      const scope = '[data-testid="side-panel"]';
+      await tabTo(page, `${scope} [role=combobox]`);
+      await page.keyboard.press("Tab");
+      await page.keyboard.type("1000A");
+      for (let n = 0; n < 4 && !(await focusedMatches(page, `${scope} input[type=number]`)); n++) await page.keyboard.press("Tab");
+      await page.keyboard.press("Control+A");
+      await page.keyboard.type("10"); // a length the rules refuse
+      await page.keyboard.press("Tab");
+      expect(await focusedMatches(page, `${scope} button[type=submit]`)).toBe(true);
+      await page.keyboard.press("Enter");
+      await expect(page.locator('[data-refusal]')).toBeVisible(SLOW); // past or duration: either is a refusal
+      await expect(page.locator(`${scope} button[type=submit]`)).toBeFocused();
+      await expectSensibleFocus(page, "after a refused add");
+    } finally {
+      await context.close();
+    }
+  });
+}

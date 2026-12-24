@@ -285,7 +285,8 @@
     },
     "closure": {
       "range": "The end time must be after the start time, on the same day",
-      "reason": "The reason is too long. Please keep it to 200 characters or fewer"
+      "reason": "The reason is too long. Please keep it to 200 characters or fewer",
+      "past": "That day has already passed. Please choose today or a later day"
     },
     "weekday": {
       "invalid": "Please choose days of the week from the list, each one once"

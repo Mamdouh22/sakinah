@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { closureRange, closureReason, slotDuration, slotWindow, weekdaySet } from "@/lib/validation";
+import { closureDate, closureRange, closureReason, slotDuration, slotWindow, weekdaySet } from "@/lib/validation";
 import { cairoDay, cairoWallClockToUtc } from "@/lib/time";
 
 // The four availability rules (slice 004; spec FR-002, FR-003, FR-008, FR-010). Each returns a code that has a message in both languages (messages.test.ts).
@@ -60,5 +60,14 @@ describe("closureReason", () => {
     expect(closureReason("x".repeat(200)).ok).toBe(true);
     expect(closureReason("س".repeat(200)).ok).toBe(true);
     expect(closureReason("x".repeat(201))).toEqual({ ok: false, code: "closure.reason" });
+  });
+});
+
+describe("closureDate", () => {
+  it("accepts today and any later day, and refuses an earlier one, by calendar day", () => {
+    expect(closureDate("2026-12-20", "2026-12-20")).toEqual({ ok: true, value: "2026-12-20" });
+    expect(closureDate("2027-01-01", "2026-12-20").ok).toBe(true);
+    expect(closureDate("2026-12-19", "2026-12-20")).toEqual({ ok: false, code: "closure.past" });
+    expect(closureDate("2025-12-31", "2026-01-01")).toEqual({ ok: false, code: "closure.past" });
   });
 });

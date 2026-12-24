@@ -434,6 +434,15 @@ describe("addClosure (FR-010, FR-011, FR-013, research R-02)", () => {
     expect(await closureRows()).toHaveLength(0);
   });
 
+  it("refuses a closure on a day that has already passed (closure.past), whole day or part day, and writes nothing; today is accepted, even for hours already gone", async () => {
+    const pro = await account(); // NOW is 2026-12-20 10:00 UTC, 12:00 in Cairo
+    expect(await addClosureAs(pro, { cairoDate: "2026-12-19" })).toEqual({ ok: false, code: "closure.past" });
+    expect(await addClosureAs(pro, { cairoDate: "2026-12-19", ...part(10, 0, 11, 0) })).toEqual({ ok: false, code: "closure.past" });
+    expect(await closureRows()).toHaveLength(0);
+    expect((await addClosureAs(pro, { cairoDate: "2026-12-20", ...part(8, 0, 9, 0) })).ok).toBe(true);
+    expect((await addClosureAs(pro, { cairoDate: "2026-12-21" })).ok).toBe(true);
+  });
+
   it("refuses a reason over the limit (closure.reason) and accepts one exactly at it", async () => {
     const pro = await account();
     expect(await addClosureAs(pro, { reason: "x".repeat(CLOSURE_REASON_MAX + 1) })).toEqual({ ok: false, code: "closure.reason" });

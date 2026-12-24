@@ -1,5 +1,5 @@
 import { cairoDay, cairoWallClockToUtc, type CairoDay } from "@/lib/time";
-import { closureReason, type ErrorCode } from "@/lib/validation";
+import { closureDate, closureReason, type ErrorCode } from "@/lib/validation";
 import { checkClosureShape, type ClosureInput } from "./closures";
 import { deleteClosure, insertClosure, readUpcomingClosures, readWeeklyDaysOff, replaceWeeklyDaysOff, type OwnClosure } from "./repo";
 import { DENIED, isProfessional, readDay, UUID, type ActionDeps } from "./slot-actions";
@@ -66,7 +66,7 @@ export async function setWeeklyDaysOffCore(deps: ActionDeps, input: Record<strin
 
 export type AddClosureActionResult =
   | { ok: true; closure: OwnClosureView }
-  | { ok: false; code: "access.denied" | "closure.invalid" | Extract<ErrorCode, "closure.range" | "closure.reason"> }
+  | { ok: false; code: "access.denied" | "closure.invalid" | Extract<ErrorCode, "closure.range" | "closure.reason" | "closure.past"> }
   | { ok: false; code: "closure.bookedSlots"; count: number; link: typeof BOOKINGS_PATH };
 
 /** The closure's wall-clock range from the input, on the Cairo `day`, or null when a part-day input is missing or not whole numbers. */
@@ -79,15 +79,17 @@ function readRange(day: CairoDay, input: Record<string, unknown>): Extract<Closu
 
 /**
  * FR-010: a one-off day off or block, a whole date or a start to end range on one date, with an optional private reason.
- * Order: input, shape (`closure.range`), reason, then the repository's transaction, which refuses the whole closure if it
+ * Order: input, not in the past (`closure.past`), shape (`closure.range`), reason, then the repository's transaction, which refuses the whole closure if it
  * would cover a `held` or `confirmed` slot and returns the count (FR-011, FR-013). It never writes to `availability_slots` (R-02).
  */
 export async function addClosureCore(deps: ActionDeps, input: Record<string, unknown>): Promise<AddClosureActionResult> {
-  const { db, account } = deps;
+  const { db, now, account } = deps;
   if (!isProfessional(account)) return DENIED;
 
   const day = readDay(input.cairoDate);
   if (!day || typeof input.wholeDay !== "boolean") return { ok: false, code: "closure.invalid" };
+  const date = closureDate(day.key, cairoDay(now()).key);
+  if (!date.ok) return { ok: false, code: date.code as "closure.past" };
   const closure: ClosureInput | null = input.wholeDay ? { wholeDay: true, day } : readRange(day, input);
   if (!closure) return { ok: false, code: "closure.invalid" };
 

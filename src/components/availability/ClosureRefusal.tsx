@@ -18,6 +18,8 @@ export function ClosureRefusalMessage({ refusal, id }: { refusal: ClosureRefusal
     switch (refusal.code) {
       case "closure.range":
         return t("validation.closure.range");
+      case "closure.past":
+        return t("validation.closure.past");
       case "closure.reason":
         return t("validation.closure.reason");
       case "weekday.invalid":

@@ -35,6 +35,11 @@ Three places where the wording above could be read two ways. They were interpret
 - A closure whose range **ends at midnight** exactly (00:00 of the next day) counts as covering **one calendar day**, the day it starts on (FR-010). A range that reaches past midnight is refused.
 - A slot starting at **the current moment** is **not** treated as "in the past" (FR-004). Only a start strictly before now is refused.
 
+### Owner decisions made during Stage 3 (asked directly, confirmed 2026-12-24)
+
+- **The closure "reason" is free text, not the fixed four-item list shown in the frozen design** (`design/screens/admin-availability-slot-web.dc.html`). The spec only calls for an "optional private reason" (FR-010), so it is an optional text field, at most 200 characters (shared rule `closure-reason`), private to the owning professional (FR-016). **Owner's decision, confirmed 2026-12-24, made via direct question.**
+- **A one-off day off or block cannot be added for a day that has already passed** (FR-010). Today is allowed, even for hours already gone. By calendar day, shared rule `closure-date`. It applies to one-off closures only: weekly days off have no date. **Owner's decision, confirmed 2026-12-24.**
+
 ### Arabic strings failing the §10 gender-neutral rule — found, then rewritten neutral (still Draft — pending owner review)
 
 The following rows in the Copy Requiring Owner Review table used feminine command forms or a feminine noun for the professional. Each has now been rewritten neutral, per brief.md §10 Decided rule, by converting the feminine second-person command into a nominal/impersonal construction (and, for the one noun case, using the same generic masculine-form professional term the rule itself already treats as unmarked, e.g. «المعالِج»). This is a copy-level fix only: the rows keep their **Draft — pending owner review** status below, unchanged, and still need the owner's sign-off like every other row in the table.

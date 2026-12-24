@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, type FormEvent } from "react";
+import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useHydrated } from "@/components/auth/use-hydrated";
 import { Button } from "@/components/ui/Button";
@@ -37,6 +37,13 @@ export function AddSlotForm({ days, defaultDay, defaultTime, onAdded, showHeadin
   const [duration, setDuration] = useState("60");
   const [refusal, setRefusal] = useState<Refusal | null>(null);
   const [pending, startTransition] = useTransition();
+  const formRef = useRef<HTMLFormElement | null>(null);
+
+  // The button is natively disabled while it saves, and a browser drops focus from a disabled button. After a refusal, put
+  // focus back on it, so a keyboard user stays where they were and hears the refusal.
+  useEffect(() => {
+    if (!pending && refusal && document.activeElement === document.body) formRef.current?.querySelector<HTMLElement>("button[type=submit]")?.focus();
+  }, [pending, refusal]);
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -52,7 +59,7 @@ export function AddSlotForm({ days, defaultDay, defaultTime, onAdded, showHeadin
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate data-ready={ready} aria-labelledby={showHeading ? "add-slot-heading" : undefined} className="flex flex-col gap-3">
+    <form ref={formRef} onSubmit={onSubmit} noValidate data-ready={ready} aria-labelledby={showHeading ? "add-slot-heading" : undefined} className="flex flex-col gap-3">
       {showHeading ? (
         <h2 id="add-slot-heading" className="text-card font-semibold text-ink">
           {t("add_slot_heading")}
