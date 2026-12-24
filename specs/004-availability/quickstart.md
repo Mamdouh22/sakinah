@@ -17,7 +17,7 @@ guide for the implementation stages to follow.
 | 1. Data and rules | `tests/unit/availability/slots.test.ts`, `closures.test.ts`, `weekly-days-off.test.ts`, `repo.test.ts` (a real Postgres test schema, not PGlite — see "Open Technical Question: repo-test database" in tasks.md — overlap `EXCLUDE`, `CHECK`s) | — |
 | 2. Slot management | `slots.test.ts` (window/step/duration/midnight cases), `actions.test.ts` (ownership, protected-state refusal) | `availability.spec.ts`: add, see it appear without reload; delete; block/unblock |
 | 3. Weekly day off and closures | `weekly-days-off.test.ts` (FR-009 protection), `closures.test.ts` (FR-011 protection, hide/restore) | `availability.spec.ts`: set a weekly day off and see add-slot refused on that weekday with a link; add a closure, see slots disappear/reappear; attempt a closure over a protected slot and see the refusal with a bookings link |
-| 4. Timezone proof | `time-cairo.test.ts`: `cairoWallClockToUtc`/`formatTime` round-trip for a historical Cairo summer-offset date and a historical non-summer date (see "Why historical dates" below) | — |
+| 4. Timezone proof | `time-cairo.test.ts`: `cairoWallClockToUtc`/`formatTime` round-trip for a Cairo summer-offset date and a non-summer date, using fixed past dates so the test never changes with the calendar (see "Why the proof uses fixed past dates" below) | — |
 | 5. Visibility check | `visibility.test.ts` (contracts/visibility-check.md) | — |
 | 6. Finish | — | `availability.spec.ts`: applicant/rejected redirected from `/pro/hours*`; axe checks; 360/768/1280 in both directions |
 
@@ -31,16 +31,24 @@ npx playwright test tests/e2e/availability.spec.ts --project=chromium
 Full `npm run check` runs once, at the end of the whole slice (CLAUDE.md), unless a targeted test surfaces something
 that looks like a regression in an earlier slice.
 
-## Why historical dates prove the timezone rule, not future ones
+## Why the proof uses fixed past dates (and why it is not a one-off edge case)
 
-Egypt has not observed a summer offset since 2023 and is currently fixed at UTC+2 (spec Assumptions). FR-004 also
-refuses any slot in the past. These two facts together mean the **business action** `addSlot` can never be used,
-today, to create a slot on a date when Egypt observed +3 — there is no such future date yet. SC-004's "one summer
-date, one non-summer date" requirement is therefore a **unit-level** proof of `cairoWallClockToUtc`/`formatTime`
-directly (e.g. 2014-06-15 vs. 2014-12-15, or 2023-05-01 vs. 2023-11-01 — the brief, re-instated, then cancelled
-window), bypassing `addSlot`'s own past-date refusal entirely, because it is testing the time-conversion module in
-isolation, not the slot-creation workflow. If Egypt's policy changes again in the future, the same test gains a
-third, now-reachable, live case for free — nothing about the test needs to change.
+Egypt reinstated daylight saving time by law in 2023 and has observed it every year since, including 2026: UTC+3 from
+the last Friday of April to the last Thursday of October, UTC+2 for the rest of the year. It is not fixed at UTC+2
+(owner-confirmed 2026-12-24; an earlier version of this section said otherwise, which was wrong). The next change is
+around April 2027.
+
+This means the app will meet a real UTC+2/UTC+3 change every year, in live data and not only in test fixtures. Slots
+and closures added for a summer date are real +3 values, and a week that contains a change day (an April week with a
+23-hour day, an October week with a 25-hour day) is ordinary use, not a rare case. T048 therefore validates real,
+recurring behaviour.
+
+SC-004's "one summer date, one non-summer date" requirement is still tested as a **unit-level** proof of
+`cairoWallClockToUtc`/`formatTime`, with fixed past dates (2023-05-01 vs. 2023-11-01, 2014-06-15 vs. 2014-12-15, plus
+the real 2023 change days of 28 April and 26 October). The dates are fixed on purpose: a test that used "next summer"
+would give different answers depending on the day it runs, and FR-004 refuses slots in the past, so the time-conversion
+module is tested directly and not through the slot-creation workflow. Future summer dates are reachable through
+`addSlot` too, so a summer slot added through the app is a real +3 case in everyday use.
 
 ## Open Technical Questions
 

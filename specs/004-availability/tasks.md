@@ -160,7 +160,7 @@ round-trip tested in Stage 1 — T013, T014, because `addSlot` depended on it fr
 **Independent Test**: Format the same stored instant in `Africa/Cairo` for a date Egypt observed a summer offset and
 a date it did not, and confirm both display as the wall-clock time originally entered.
 
-- [x] T048 [US3] `tests/unit/time-cairo.test.ts`: round-trip `cairoWallClockToUtc`/`formatTime` for one historical Cairo date when Egypt observed a summer offset and one when it did not (e.g. 2023-05-01 vs. 2023-11-01, or 2014-06-15 vs. 2014-12-15 — quickstart.md "Why historical dates prove the timezone rule, not future ones"; SC-004). No new implementation — this exercises the function Stage 1 already built and wired into `addSlot` (Stage 2, T026).
+- [x] T048 [US3] `tests/unit/time-cairo.test.ts`: round-trip `cairoWallClockToUtc`/`formatTime` for one historical Cairo date when Egypt observed a summer offset and one when it did not (e.g. 2023-05-01 vs. 2023-11-01, or 2014-06-15 vs. 2014-12-15 — quickstart.md "Why the proof uses fixed past dates"; SC-004). No new implementation — this exercises the function Stage 1 already built and wired into `addSlot` (Stage 2, T026).
 
 **Checkpoint**: The timezone rule is proven at the historical-date level SC-004 requires, on top of the ordinary
 round-trip already proven in Stage 1 and already in use since Stage 2.

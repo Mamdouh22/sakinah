@@ -158,7 +158,7 @@ CLAUDE.md: stop after each implementation stage for the owner's review, and comm
 | **1. Data and rules** | Migrations 0008/0009, schema, pure modules (`slots.ts`, `closures.ts`, `weekly-days-off.ts`, `visibility.ts`), new validation rules and translations, PGlite repository tests. No screens. | Approve enabling `btree_gist` (owner step, not a code change) |
 | **2. Slot management (US1)** | `/pro/hours` week grid, add-slot form, delete/block/unblock, the refusal messages (FR-002–FR-007). | — |
 | **3. Weekly day off and closures (US2)** | `/pro/hours/closures`, weekly day off control, one-off day off/block form, protection checks (FR-008–FR-013, FR-016). | — |
-| **4. Timezone proof (US3)** | `cairoWallClockToUtc`, round-trip tests across a summer-offset and a non-summer historical Cairo date (unit-level; see "Timezone handling" below for why these are historical, not future, dates). | — |
+| **4. Timezone proof (US3)** | `cairoWallClockToUtc`, round-trip tests across a summer-offset and a non-summer Cairo date (unit-level, with fixed past dates so the result does not depend on when the test runs; Egypt has observed daylight saving every year since 2023, so this is real, recurring behaviour, see quickstart.md "Why the proof uses fixed past dates"). | — |
 | **5. Visibility check (US4)** | `canShowAvailabilityToClients`, wired into the (currently empty) client-facing query point so a later slice has one place to call (FR-020). Re-confirms FR-015's existing applicant/rejected guard is unchanged. | — |
 | **6. Finish** | Mini-calendar heat widget (FR-018), responsive and accessibility checks at the three widths, full Chromium e2e flows. | — |
 
