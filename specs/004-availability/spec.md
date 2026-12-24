@@ -300,3 +300,30 @@ No official English or neutral-Arabic wording exists yet for this slice. The lis
 ## Contradictions and conflicts noticed
 
 - None found between `brief.md` and slices 001–003 that affect this slice. One terminology note, not a contradiction: `brief.md` section 6 calls the professional-facing screens "Admin" in file names (`admin-availability.dc.html` etc.), while slice 003 uses "admin"/"internal reviewer" to mean the platform's internal review team. `design/screens-index.md` resolves this by grouping the "admin-*" availability screens under its own "Therapist Workspace" section, confirming they belong to the professional, not the platform admin — this spec follows that resolution and names them "professional workspace" throughout to avoid repeating the ambiguous label.
+
+## Slice 004 close-out summary (2026-12-24)
+
+### What was built
+
+- Professionals (account status `professional`) add, view and delete slots by date, start time and duration, with the window, 15-minute step, duration, overlap and past-time rules from this spec.
+- Weekly days off (default Friday and Saturday) and one-off days off / part-day blocks, with private reasons and protection of `held` and `confirmed` slots.
+- All times stored in UTC and shown in Africa/Cairo, including the 25-hour and 23-hour daylight-saving days.
+- One server-side visibility check (FR-020) that decides from account status whether a professional's availability may be shown to clients. Applicant and rejected accounts are redirected to their status page.
+- Arabic and English copy and Chrome e2e coverage, including keyboard-only use at 360 px.
+
+### Out of scope and carried forward (all still owner decisions)
+
+- **Suspension rule:** what a suspended professional can do and who can set it (Open Question 1; also open since slice 003). Only the FR-020 hook exists, so the rule can plug in later.
+- **Share-availability image export:** moved out of this slice (see Deferred). The owner has not yet confirmed the scope change.
+- **Admin naming:** the design files call these screens "admin"; this slice treats them as the professional workspace. The owner has not yet confirmed that.
+- All copy in the Copy Requiring Owner Review table is still a draft pending owner review, and the Arabic still needs the gender-neutral pass.
+
+### Backlog (see `research.md`)
+
+| Item | Status |
+|---|---|
+| B-01 | Informational, kept. The midnight-crossing check cannot trigger today but stays in case the limits change. |
+| B-02 | Open. Race between the protection checks and a booking. For the booking slice. |
+| B-03 | Resolved (test-only fix). |
+| B-04 | Resolved (rendering fix `16dbe4c`). |
+| B-05 | Open, cosmetic. Day dropdown opens on Sunday, not the selected day. |
