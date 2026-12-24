@@ -14,9 +14,9 @@ export function VerificationBadge({ verified }: { verified: boolean }) {
       role="img"
       aria-label={t("name")}
       data-testid="verification-badge"
-      className="inline-flex min-h-[28px] items-center gap-1 rounded-pill bg-sand px-3 text-ui font-medium text-primary"
+      className="inline-flex min-h-7 items-center gap-1 rounded-pill bg-sand px-3 text-ui font-medium text-primary"
     >
-      <Icon name="verified" className="text-[18px]" />
+      <Icon name="verified" className="text-card" />
       <span aria-hidden="true">{t("label")}</span>
     </span>
   );

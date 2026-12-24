@@ -33,6 +33,10 @@
   --bad-fg: #7a2f26;
   --idle-bg: #eceae6;
   --idle-fg: #4a5550;
+  /* calendar heat month, design-system Calendar > Heat month rules (1 to 2 slots is --mint) and the hatched off state */
+  --heat-2: #cfe0d6;
+  --heat-3: #b2cdbe;
+  --off-stripe: #e2dfd9;
   /* overlay */
   --overlay: rgb(28 37 32 / 0.5);
   /* type */
@@ -109,6 +113,8 @@
   --color-bad-fg: var(--bad-fg);
   --color-idle-bg: var(--idle-bg);
   --color-idle-fg: var(--idle-fg);
+  --color-heat-2: var(--heat-2);
+  --color-heat-3: var(--heat-3);
   --color-overlay: var(--overlay);
 
   --font-sans: var(--font);
@@ -142,4 +148,9 @@
 
   --shadow-float: var(--sh-float);
   --shadow-dialog: var(--sh-dialog);
+}
+
+/* A day off in the heat month: grey 135 degree stripes (design-system Days off and blocks > Off state). */
+.day-off-hatch {
+  background-image: repeating-linear-gradient(135deg, var(--idle-bg) 0 4px, var(--off-stripe) 4px 8px);
 }

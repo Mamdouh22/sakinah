@@ -4,6 +4,7 @@ import { requireProfessionalArea } from "@/lib/auth/guards";
 import { now } from "@/lib/auth/clock";
 import { db } from "@/lib/db/client";
 import { addClosureCore, removeClosureCore, setWeeklyDaysOffCore, type AddClosureActionResult, type RemoveClosureActionResult, type SetWeeklyDaysOffActionResult } from "./closure-actions";
+import { loadMonthCore, type LoadMonthResult } from "./month-heat";
 import { addSlotCore, blockSlotCore, deleteSlotCore, loadWeekCore, unblockSlotCore, type ActionDeps, type AddSlotResult, type ChangeSlotResult, type LoadWeekResult } from "./slot-actions";
 
 /**
@@ -52,4 +53,9 @@ export async function removeClosure(input: Record<string, unknown>): Promise<Rem
 /** Read only: the signed-in professional's own week, for the week grid's previous and next buttons. */
 export async function loadWeek(input: Record<string, unknown>): Promise<LoadWeekResult> {
   return loadWeekCore(await deps("/pro/hours"), input ?? {});
+}
+
+/** Read only: the signed-in professional's own month, for the calendar heat widget (FR-018). */
+export async function loadMonth(input: Record<string, unknown>): Promise<LoadMonthResult> {
+  return loadMonthCore(await deps("/pro/hours"), input ?? {});
 }

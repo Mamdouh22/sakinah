@@ -624,7 +624,7 @@ describe("actions.ts", () => {
     expect(source.startsWith('"use server"')).toBe(true);
     expect(source).toMatch(/const account = await requireProfessionalArea\(path\)/);
     const actions = [...source.matchAll(/export async function (\w+)\(input/g)].map((m) => m[1]);
-    expect(actions).toEqual(["addSlot", "deleteSlot", "blockSlot", "unblockSlot", "setWeeklyDaysOff", "addClosure", "removeClosure", "loadWeek"]);
+    expect(actions).toEqual(["addSlot", "deleteSlot", "blockSlot", "unblockSlot", "setWeeklyDaysOff", "addClosure", "removeClosure", "loadWeek", "loadMonth"]);
     const closureActions = ["setWeeklyDaysOff", "addClosure", "removeClosure"];
     for (const name of actions) {
       const path = closureActions.includes(name) ? "/pro/hours/closures" : "/pro/hours";

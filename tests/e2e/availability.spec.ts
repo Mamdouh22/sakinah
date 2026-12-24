@@ -2,10 +2,10 @@ import AxeBuilder from "@axe-core/playwright";
 import { test, type Page } from "@playwright/test";
 import postgres from "postgres";
 import { cairoWallClockToUtc, cairoDay, dayNoon, formatDate } from "../../src/lib/time";
-import { authEnvIsComplete, authSkipReason, createTestAccount, loadTestEnv, seedAppSession, type TestAccount } from "./support/accounts";
+import { authEnvIsComplete, authSkipReason, clearSignInLimits, createTestAccount, loadTestEnv, seedAppSession, type TestAccount } from "./support/accounts";
 import { freshPro, seedClosureOn, seedSlotsOn } from "./support/fresh-pro";
 import { sessionCookiesWithId, type BrowserCookie } from "./support/session";
-import { LANGS, SLOW, expect } from "./support/sign-in-ui";
+import { LANGS, SLOW, expect, signInViaScreen } from "./support/sign-in-ui";
 import { VIEWPORTS, hasHorizontalOverflow } from "./helpers";
 
 /**
@@ -456,6 +456,131 @@ for (const lang of LANGS) {
         await expect(page.locator('[data-refusal="weekday.bookedSlots"]')).toBeVisible(SLOW);
         findings.push(...(await audit(page, lang.code, "weekly refusal")));
         expect(findings).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    });
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------
+ * Slice 004, Stage 6: the calendar heat month (FR-018) behind "View in calendar", and who may reach the screens (FR-015).
+ * ------------------------------------------------------------------------------------------------------------------- */
+
+const heatCell = (page: Page, key: string) => page.locator(`[data-heat-day="${key}"]`);
+const focusedHeatDay = (page: Page) => page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset.heatDay ?? "");
+
+/** Opens the calendar and pages to the month that draws `dayKey` (the first month shown is the one of the week on screen). */
+async function openCalendarAt(page: Page, dayKey: string, m: (typeof LANGS)[number]["m"]) {
+  await page.getByTestId("calendar-toggle").click();
+  await expect(page.getByTestId("mini-calendar")).toBeVisible(SLOW);
+  await expect(page.locator("[data-heat-day]").first()).toBeVisible(SLOW); // the first month is drawn before deciding whether to page on
+  await expect(page.getByTestId("mini-calendar")).not.toHaveAttribute("aria-busy", "true", SLOW);
+  for (let n = 0; n < 3 && (await heatCell(page, dayKey).count()) === 0; n++) {
+    await page.getByRole("button", { name: m.availability.calendar_next_month, exact: true }).click();
+    await expect(page.getByTestId("mini-calendar")).not.toHaveAttribute("aria-busy", "true", SLOW);
+  }
+  await expect(heatCell(page, dayKey)).toBeVisible(SLOW);
+  await expect(page.getByTestId("mini-calendar")).not.toHaveAttribute("aria-busy", "true", SLOW);
+}
+
+for (const lang of LANGS) {
+  const m = lang.m;
+
+  test(`calendar heat: tints by count, day-off marks, a name for every day, picking a day opens its week, and it is read again after a change (${lang.code})`, async ({ browser }) => {
+    const { pro: own, cookies: ownCookies } = await freshPro(BASE);
+    const [mon, tue, wed, thu, fri, sun] = [1, 2, 3, 4, 5, 0].map(nextWeekDay);
+    await seedSlotsOn(own.id, mon, [[9, 0, 60, "open"]]); // 1 slot: level 1
+    await seedSlotsOn(own.id, tue, [[9, 0, 60, "open"], [10, 0, 60, "open"], [11, 0, 30, "blocked"], [13, 0, 60, "held"], [15, 0, 90, "confirmed"]]); // 4 counted (blocked is not): level 2
+    await seedSlotsOn(own.id, wed, [[6, 0, 30, "open"], [7, 0, 30, "open"], [8, 0, 30, "open"], [9, 0, 30, "open"], [10, 0, 30, "open"]]); // 5: level 3
+    await seedClosureOn(own.id, thu); // a whole-day block: off
+    const context = await browser.newContext({ baseURL: BASE, viewport: { width: 360, height: 800 } });
+    try {
+      await context.addCookies(ownCookies);
+      const page = await context.newPage();
+      await open(page, lang.prefix, false);
+      await expect(page.getByTestId("mini-calendar")).toHaveCount(0); // closed until asked for
+      await openCalendarAt(page, wed, m);
+
+      for (const [key, level] of [[sun, "0"], [mon, "1"], [tue, "2"], [wed, "3"], [thu, "off"], [fri, "off"]] as const) {
+        await expect(heatCell(page, key), `${key} should be level ${level}`).toHaveAttribute("data-level", level);
+      }
+      // Every day says its date and what it holds; colour and hatching are never the only signal.
+      const label = (key: string) => dayLabel(key, lang.code);
+      if (lang.code === "en") {
+        await expect(heatCell(page, tue)).toHaveAttribute("aria-label", `${label(tue)}: 4 appointments`);
+        await expect(heatCell(page, mon)).toHaveAttribute("aria-label", `${label(mon)}: 1 appointment`);
+        await expect(heatCell(page, sun)).toHaveAttribute("aria-label", `${label(sun)}: no appointments`);
+        await expect(heatCell(page, thu)).toHaveAttribute("aria-label", `${label(thu)}: day off`);
+      } else {
+        await expect(heatCell(page, thu)).toHaveAttribute("aria-label", `${label(thu)}: يوم إجازة`);
+        await expect(heatCell(page, sun)).toHaveAttribute("aria-label", `${label(sun)}: لا توجد مواعيد`);
+      }
+      expect(await hasHorizontalOverflow(page)).toBe(false);
+
+      // Press a day: the board moves to that day, in its week, and the day is marked in both.
+      await heatCell(page, wed).click();
+      await expect(page.locator(`[data-day="${wed}"]`)).toHaveAttribute("aria-pressed", "true", SLOW);
+      await expect(heatCell(page, wed)).toHaveAttribute("aria-pressed", "true");
+
+      // Keyboard: one tab stop; the arrow keys move a day (the arrow towards the next day follows the direction) and a week.
+      await heatCell(page, wed).focus();
+      await page.keyboard.press(lang.code === "ar" ? "ArrowLeft" : "ArrowRight");
+      expect(await focusedHeatDay(page)).toBe(thu);
+      await page.keyboard.press("ArrowDown");
+      const nextWeekThu = cairoDay(new Date(`${thu}T12:00:00Z`).getTime() + 7 * 86_400_000).key;
+      await expect.poll(() => focusedHeatDay(page), SLOW).toBe(nextWeekThu);
+      await page.keyboard.press("Enter");
+      await expect(page.locator(`[data-day="${nextWeekThu}"]`)).toHaveAttribute("aria-pressed", "true", SLOW);
+      await expect(page.locator('[data-heat-day][tabindex="0"]')).toHaveCount(1);
+
+      // Read again after a change: delete the only time on the first day and its tint goes back to none.
+      await heatCell(page, mon).click();
+      await expect(page.locator(`[data-day="${mon}"]`)).toHaveAttribute("aria-pressed", "true", SLOW);
+      await page.locator('[data-testid="day-agenda"] [data-slot-id]').first().click();
+      await expect(page.getByTestId("slot-detail")).toBeVisible();
+      await page.getByRole("button", { name: m.availability.delete_action, exact: true }).click();
+      await expect(page.getByTestId("notice")).toContainText(m.availability.done_deleted, SLOW);
+      await expect(heatCell(page, mon)).toHaveAttribute("data-level", "0", SLOW);
+
+      // The toggle closes it again.
+      await page.getByTestId("calendar-toggle").click();
+      await expect(page.getByTestId("mini-calendar")).toHaveCount(0);
+    } finally {
+      await context.close();
+    }
+  });
+
+  for (const vp of VIEWPORTS) {
+    test(`${vp.name} ${lang.code}: layout, labels, targets and axe on /pro/hours with the calendar open`, async ({ browser }) => {
+      const context = await browser.newContext({ baseURL: BASE, viewport: { width: vp.width, height: vp.height } });
+      try {
+        await context.addCookies(cookies);
+        const page = await context.newPage();
+        await open(page, lang.prefix, vp.width >= 768);
+        await openCalendarAt(page, cairoDay(new Date()).key, m);
+        expect(await audit(page, lang.code, "calendar")).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    });
+  }
+
+  for (const role of ["applicant", "rejected"] as const) {
+    test(`${role}: /pro/hours and /pro/hours/closures lead back to the status page, never to an availability screen (${lang.code})`, async ({ browser }) => {
+      await clearSignInLimits();
+      const account = await createTestAccount(role, { fullName: "Mona Ali", language: lang.code });
+      const context = await browser.newContext({ baseURL: BASE });
+      try {
+        const page = await context.newPage();
+        await signInViaScreen(page, m, lang.prefix, account.email, account.password);
+        await expect(page).toHaveURL(new RegExp(`${lang.prefix}/application$`), SLOW);
+        for (const path of ["/pro/hours", "/pro/hours/closures"]) {
+          await page.goto(`${lang.prefix}${path}`);
+          await expect(page).toHaveURL(new RegExp(`${lang.prefix}/application$`), SLOW);
+          await expect(page.getByRole("heading", { name: m.availability.page_title })).toHaveCount(0);
+          await expect(page.getByTestId("mini-calendar")).toHaveCount(0);
+        }
       } finally {
         await context.close();
       }

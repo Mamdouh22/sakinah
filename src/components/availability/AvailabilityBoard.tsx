@@ -2,12 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, useTransition, type MouseEvent } from "react";
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { loadWeek } from "@/lib/availability/actions";
 import type { SlotView, WeekView } from "@/lib/availability/slot-actions";
 import { cairoDay, shiftWeek, weekOf } from "@/lib/time";
 import { AddSlotForm } from "./AddSlotForm";
-import { addSorted, removeSlot, slotDayKey, type Selection } from "./model";
+import { MiniCalendarHeat } from "./MiniCalendarHeat";
+import { addSorted, removeSlot, slotDayKey, weekStartOf, type Selection } from "./model";
 import { SlotDetailPanel, type SlotChange } from "./SlotDetailPanel";
 import { WeekGrid } from "./WeekGrid";
 
@@ -35,6 +37,9 @@ export function AvailabilityBoard({ initialWeek, todayKey }: Props) {
   const [dayKey, setDayKey] = useState(todayKey);
   const [notice, setNotice] = useState("");
   const [loadFailed, setLoadFailed] = useState(false);
+  /** The heat month (FR-018): shown on request, and read again whenever a time is added, deleted, blocked or unblocked. */
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const [version, setVersion] = useState(0);
   const [loading, startLoading] = useTransition();
   const trigger = useRef<HTMLElement | null>(null);
   const gridRef = useRef<HTMLElement | null>(null);
@@ -88,6 +93,7 @@ export function AvailabilityBoard({ initialWeek, todayKey }: Props) {
     setWeek((w) => (days.some((d) => d.key === slotDayKey(added)) ? addSorted(w, added) : w));
     setDayKey(slotDayKey(added));
     setNotice(t("done_added"));
+    setVersion((v) => v + 1);
     setSelection(null);
     // Never back to the grid cell (it is hidden from screen readers) or the grid itself: to where the next time is added.
     requestAnimationFrame(() => addTarget()?.focus());
@@ -95,6 +101,7 @@ export function AvailabilityBoard({ initialWeek, todayKey }: Props) {
   const onChanged = (change: SlotChange, changed: SlotView) => {
     setWeek((w) => (change === "deleted" ? removeSlot(w, changed.id) : addSorted(w, changed)));
     setNotice(t(change === "deleted" ? "done_deleted" : change === "blocked" ? "done_blocked" : "done_unblocked"));
+    setVersion((v) => v + 1);
     setSelection(null);
     // Block and unblock: stay on the time's own button, now showing its new state. Delete: it is gone, so go where the next
     // time is added (the same place as after an add). The grid and its hidden cells are never the target.
@@ -107,6 +114,12 @@ export function AvailabilityBoard({ initialWeek, todayKey }: Props) {
         if (document.activeElement === document.body) go();
       }, 100);
     });
+  };
+
+  /** A day pressed in the heat month: that day, in its week. Nothing is decided here; it only moves the view. */
+  const pickFromCalendar = (key: string) => {
+    if (days.some((d) => d.key === key)) setDayKey(key);
+    else goTo(weekStartOf(key).key, key);
   };
 
   const startForm = (key: string, time: string, el: HTMLElement) => {
@@ -132,6 +145,16 @@ export function AvailabilityBoard({ initialWeek, todayKey }: Props) {
       >
         {t("skip_to_form")}
       </a>
+      <div>
+        <Button variant="ghost" size="md" icon="calendar_month" aria-expanded={calendarOpen} aria-controls="mini-calendar" data-testid="calendar-toggle" onClick={() => setCalendarOpen((open) => !open)}>
+          {t("view_calendar_button")}
+        </Button>
+      </div>
+      {calendarOpen ? (
+        <div id="mini-calendar">
+          <MiniCalendarHeat todayKey={todayKey} selectedDayKey={dayKey} version={version} onPick={pickFromCalendar} />
+        </div>
+      ) : null}
       <div role="status" aria-live="polite" data-testid="notice">
         {notice ? (
           <p className="m-0 flex items-center gap-3 rounded-input bg-ok-bg px-4 py-3 text-ui text-ok-fg">

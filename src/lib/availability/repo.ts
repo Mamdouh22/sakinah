@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, inArray, lt, lte, sql } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, lt, lte, ne, sql } from "drizzle-orm";
 import type { AppDb } from "@/lib/db/types";
 import { availabilityClosures, availabilitySlots, weeklyDaysOff } from "@/lib/db/schema";
 import { cairoDay, cairoWallClockToUtc, shiftDays, type CairoDay } from "@/lib/time";
@@ -235,4 +235,41 @@ export async function deleteClosure(db: AppDb, input: { closureId: string; profe
     .where(and(eq(availabilityClosures.id, input.closureId), eq(availabilityClosures.professionalId, input.professionalId)))
     .returning({ id: availabilityClosures.id });
   return rows.length > 0;
+}
+
+/** Reads: calendar heat (FR-018) ---------------------------------------------------------------------------------- */
+
+export type MonthHeat = {
+  /** Slots per Cairo date ("YYYY-MM-DD") in the range, `blocked` ones left out. A date with none is absent. */
+  counts: Record<string, number>;
+  /** Cairo dates in the range covered by a whole-day closure. */
+  closedDates: string[];
+  weekdaysOff: number[];
+};
+
+/**
+ * What the calendar heat widget needs for the Cairo days `[from, to)`: three queries for the whole range, never one per
+ * day (quickstart.md Open Technical Question 4). The slots are grouped in the database by their Cairo date, worked out by
+ * the zone name (FR-014); `blocked` slots are not counted, because the professional has pulled them from sale. A weekly
+ * day off or a whole-day closure marks the day as off; a part-day closure does not. The private reason is never selected (FR-016).
+ */
+export async function readMonthHeat(db: AppDb, professionalId: string, from: CairoDay, to: CairoDay): Promise<MonthHeat> {
+  const fromAt = cairoWallClockToUtc(from, 0, 0);
+  const toAt = cairoWallClockToUtc(to, 0, 0);
+  // Written without a bound value inside, so the SELECT and the GROUP BY are the same expression to the database.
+  const cairoDate = sql<string>`to_char(${availabilitySlots.startsAt} at time zone 'Africa/Cairo', 'YYYY-MM-DD')`;
+  const grouped = await db
+    .select({ cairoDate, count: sql<number>`count(*)::int` })
+    .from(availabilitySlots)
+    .where(and(eq(availabilitySlots.professionalId, professionalId), ne(availabilitySlots.state, "blocked"), gte(availabilitySlots.startsAt, fromAt), lt(availabilitySlots.startsAt, toAt)))
+    .groupBy(cairoDate);
+  const closed = await db
+    .select({ cairoDate: availabilityClosures.cairoDate })
+    .from(availabilityClosures)
+    .where(and(eq(availabilityClosures.professionalId, professionalId), eq(availabilityClosures.wholeDay, true), gte(availabilityClosures.cairoDate, from.key), lt(availabilityClosures.cairoDate, to.key)));
+  return {
+    counts: Object.fromEntries(grouped.map((row) => [row.cairoDate, row.count])),
+    closedDates: [...new Set(closed.map((row) => row.cairoDate))],
+    weekdaysOff: await readWeeklyDaysOff(db, professionalId),
+  };
 }

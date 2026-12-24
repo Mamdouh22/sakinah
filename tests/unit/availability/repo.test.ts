@@ -10,6 +10,7 @@ import {
   insertClosure,
   insertSlot,
   moveSlotState,
+  readMonthHeat,
   readUpcomingClosures,
   readVisibleOpenSlots,
   readWeek,
@@ -396,5 +397,56 @@ describe("the read-time visibility query (FR-012, SC-006, research R-02; tasks.m
     expect(rows).toHaveLength(1); // the other professional's closure does not hide this one's slot
     expect(JSON.stringify(rows)).not.toContain("private note");
     expect(await readVisibleOpenSlots(db, other, dayStart, nextDay)).toEqual([]);
+  });
+});
+
+describe("the calendar heat month read (FR-018, quickstart Open Technical Question 4)", () => {
+  const from = cairoDay("2027-01-10T12:00:00Z");
+  const to = shiftDays(from, 7); // [10 Jan, 17 Jan)
+
+  it("groups the slots by their Cairo date, in one read for the whole range, and leaves blocked ones out", async () => {
+    const pro = await addProfile();
+    for (const h of [8, 9, 10]) await seedSlot(pro, h, 0, 60);
+    await seedSlot(pro, 11, 0, 60, "held");
+    await seedSlot(pro, 12, 0, 60, "blocked"); // pulled from sale: not counted
+    await seedSlot(pro, 9, 0, 60, "confirmed", shiftDays(DAY, 3));
+    const heat = await readMonthHeat(db, pro, from, to);
+    expect(heat.counts).toEqual({ [DAY.key]: 4, [shiftDays(DAY, 3).key]: 1 });
+  });
+
+  it("uses the Cairo date, not the UTC date: 00:30 in Cairo belongs to its own day, summer or winter", async () => {
+    const pro = await addProfile();
+    const winter = shiftDays(DAY, 1);
+    await seedSlot(pro, 0, 30, 30, "open", winter); // 22:30 UTC the evening before
+    await seedSlot(pro, 23, 30, 30, "open", winter); // 21:30 UTC, still the same Cairo day
+    const summer = cairoDay("2027-07-14T12:00:00Z");
+    await seedSlot(pro, 0, 30, 30, "open", summer);
+    const w = await readMonthHeat(db, pro, from, to);
+    expect(w.counts).toEqual({ [winter.key]: 2 });
+    const s = await readMonthHeat(db, pro, shiftDays(summer, -3), shiftDays(summer, 4));
+    expect(s.counts).toEqual({ [summer.key]: 1 });
+  });
+
+  it("covers the range as half-open: the first day is in, the day it ends on is out", async () => {
+    const pro = await addProfile();
+    await seedSlot(pro, 6, 0, 30, "open", from);
+    await seedSlot(pro, 6, 0, 30, "open", to);
+    await seedSlot(pro, 21, 30, 30, "open", shiftDays(from, -1));
+    expect((await readMonthHeat(db, pro, from, to)).counts).toEqual({ [from.key]: 1 });
+  });
+
+  it("marks a whole-day closure and the weekly days off, not a part-day closure, and never reads the reason or another professional's rows", async () => {
+    const [pro, other] = [await addProfile(), await addProfile()];
+    await seedSlot(other, 9, 0, 60);
+    await insertClosure(db, { professionalId: other, closure: { wholeDay: true, day: shiftDays(DAY, 1) }, reason: "someone else" });
+    await insertClosure(db, { professionalId: pro, closure: { wholeDay: true, day: DAY }, reason: "private note" });
+    await insertClosure(db, { professionalId: pro, closure: { wholeDay: false, day: shiftDays(DAY, 2), startsAt: at(10, 0, shiftDays(DAY, 2)), endsAt: at(12, 0, shiftDays(DAY, 2)) }, reason: null });
+    const heat = await readMonthHeat(db, pro, from, to);
+    expect(heat.closedDates).toEqual([DAY.key]);
+    expect(heat.counts).toEqual({});
+    expect(heat.weekdaysOff).toEqual([5, 6]); // the Friday and Saturday default (FR-008)
+    expect(JSON.stringify(heat)).not.toContain("private note");
+    await replaceWeeklyDaysOff(db, { professionalId: pro, weekdays: [2], now: new Date("2026-12-20T10:00:00Z") });
+    expect((await readMonthHeat(db, pro, from, to)).weekdaysOff).toEqual([2]);
   });
 });
