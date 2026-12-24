@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import type { Locale } from "@/i18n/routing";
 import type { SlotView, WeekView } from "@/lib/availability/slot-actions";
-import { cairoMinutesOfDay, cairoWallClockToUtc, formatDate, formatTime, formatTimeRange, formatWeekday, dayNoon, type CairoDay } from "@/lib/time";
-import { endsAt, GRID_FIRST_HOUR, GRID_LAST_HOUR, HALF_HOURS, isDayOff, slotRows, slotsOnDay, timeValue, closuresOnDay } from "./model";
+import { cairoWallClockToUtc, formatDate, formatTime, formatTimeRange, formatWeekday, dayNoon, type CairoDay } from "@/lib/time";
+import { closureBand, endsAt, GRID_FIRST_HOUR, GRID_LAST_HOUR, HALF_HOURS, isDayOff, slotRows, slotsOnDay, timeValue, closuresOnDay } from "./model";
 import { StateLabel } from "./StateLabel";
 
 type Props = {
@@ -168,8 +168,7 @@ export function WeekGrid({ week, days, todayKey, selectedDayKey, selectedSlotId,
                   {closuresOnDay(week, d.key)
                     .filter((c) => !c.wholeDay && c.startsAt && c.endsAt)
                     .map((c) => {
-                      const from = (cairoMinutesOfDay(c.startsAt as string) - GRID_FIRST_HOUR * 60) / 30;
-                      const rows = (new Date(c.endsAt as string).getTime() - new Date(c.startsAt as string).getTime()) / 1_800_000;
+                      const { top: from, rows } = closureBand(c.startsAt as string, c.endsAt as string);
                       return <div key={c.id} aria-hidden="true" className="pointer-events-none absolute inset-x-0 z-0 bg-idle-bg" style={{ top: `calc(var(--h-touch) * ${from})`, height: `calc(var(--h-touch) * ${rows})` }} />;
                     })}
                   {/* Empty half-hour rows: a pointer shortcut that fills the form. Not in the tab order; the form is the keyboard path. */}

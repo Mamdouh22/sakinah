@@ -23,6 +23,18 @@ export function slotRows(slot: SlotView): { top: number; rows: number } {
   return { top: (start - GRID_FIRST_HOUR * 60) / 30, rows: slot.durationMinutes / 30 };
 }
 
+/**
+ * Where a part-day closure sits in the grid, in half-hour rows from the top. Taken from Cairo wall-clock minutes, like
+ * `slotRows`, and not from the time that really passed between the two instants: on the last Thursday of October the
+ * clocks go back at midnight, so the day has 25 hours and 22:00 to 24:00 is three real hours but two on the clock.
+ * An end of 24:00 is the next day's midnight, so an end on a later Cairo day counts as minute 1440.
+ */
+export function closureBand(startsAt: string, endsAt: string): { top: number; rows: number } {
+  const start = cairoMinutesOfDay(startsAt);
+  const end = cairoDay(endsAt).key === cairoDay(startsAt).key ? cairoMinutesOfDay(endsAt) : 24 * 60;
+  return { top: (start - GRID_FIRST_HOUR * 60) / 30, rows: (end - start) / 30 };
+}
+
 export const endsAt = (slot: SlotView): Date => new Date(new Date(slot.startsAt).getTime() + slot.durationMinutes * 60_000);
 
 /** "HH:MM" for the time input, in Cairo wall-clock time, from a minute of the day. */
