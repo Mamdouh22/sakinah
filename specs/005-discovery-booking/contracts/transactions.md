@@ -1,0 +1,48 @@
+# Contract: Transactions, B-02 and Single Ownership
+
+This is a design contract, not executable migration/application code.
+
+## Common write gate
+
+`withProfessionalWriteLock(tx, professionalId)` in proposed `src/lib/availability/write-lock.ts` obtains `SELECT id FROM profiles WHERE id = professionalId FOR UPDATE` on the same connection/transaction as subsequent reads/writes. It fails if parent is absent. READ COMMITTED is explicit. The lock query is a separate statement before eligibility reads; never prefetch authoritative state and reuse it after waiting. Every path locks parent before any slot/booking row; multiple parent IDs, if ever needed, are sorted. No network/email/auth-provider calls inside this transaction.
+
+The parent is the shared exclusion point, **not** the closure row or weekly-days row. Weekly days remain lazily created. Missing rows/defaults and phantom closure INSERTs are covered because all writers must first lock the existing parent.
+
+## Explicit slice 004 changes (Stage 2)
+
+- `src/lib/availability/repo.ts::replaceWeeklyDaysOff`: first lock parent inside its existing transaction, then read current weekdays/default, compute additions using existing rule, read protected slots, call `findProtectedOccurrences`, and only then upsert. Capture protection clock after lock wait via injected clock; adapt the current pre-sampled `now` argument accordingly.
+- `src/lib/availability/repo.ts::insertClosure`: first lock parent inside existing transaction, then read candidates and call existing `findProtectedOverlaps`, then insert only if allowed. Whole/part-day overlap remains half-open; private reason never leaves owner view.
+- `src/lib/availability/closure-actions.ts` / `actions.ts`: retain existing professional/ownership checks and pass clock/transaction dependencies; do not duplicate protection conditions. Existing typed refusal/count/date/booking-link outcomes remain.
+- Existing `moveSlotState` and `deleteOpenSlot` retain atomic owner/state WHERE predicates. Booking locks slot and conditionally updates `open`; PostgreSQL row locking makes a concurrent block/delete and hold mutually exclusive. Re-read current slot on failure to return protected/unavailable outcome without stale success. Parent-first wrappers may be used consistently, but these single-row guarded writes do not solve the separate closure phantom on their own.
+- Closure removal only frees time and may keep its owner-filtered delete. Weekly replacement always locks even when removing days. Future closure updates/settings writers must use the same gate. No editing bypass or raw production SQL writer is part of the authorised application workflow.
+
+Own tests: targeted existing 004 rule/action/repository cases plus new race tests below. Do not mark B-02 resolved merely because the booking code rechecks availability.
+
+## Reservation transaction
+
+1. Outside transaction resolve authenticated account/guest capability; validate input through shared modules. Identity never comes from request client ID. Do not check account existence from contact details.
+2. Begin READ COMMITTED; lock authoritative slot's professional parent, then re-read/lock the slot and verify owner. Parent lookup from a preliminary slot read is only an identity hint; reject mismatches/missing data under lock.
+3. Resolve attempt under its caller authority. Successful exact replay returns original booking/deadline, even if current settings changed. Changed payload with same successful attempt returns typed replay conflict. Never extend a hold.
+4. Sample injected clock after lock acquisition. Read professional/settings and current closures/weekly defaults in this transaction. Call shared visibility, settings completeness, eligibility and notice rules, not copied conditions. Compare server-issued accepted offer against authoritative current terms and consent version. Terms mismatch returns new offer and no booking/hold; requires new explicit acceptance.
+5. Insert `awaiting` booking with current immutable snapshots and independent acceptance evidence. Update existing slot from open to held with owner/state predicate. Require exactly one updated row. Unique active-owner/attempt/reference constraints enforce persistence. A reference collision retries with another generated code in a savepoint or whole transaction; other violations are not swallowed.
+6. Commit both writes or neither. Return allowlisted summary/reference/cutoff only after commit. Capability remains scoped to that reservation. On timeout/deadlock, roll back and return retryable outcome; any retry reruns the whole transaction with same attempt and new authoritative clock. Never report success before commit.
+
+Read listings may become stale immediately; write-time rules decide. Expiry passing alone does not free a slot: only 006's guarded lifecycle write releases it. No automatic expiry built into the picker or reservation action.
+
+## Both operation orders (US3.1–2)
+
+| Schedule | Required outcome |
+|---|---|
+| Day-off transaction locks parent, reads no protected slot, pauses before upsert; booking starts | Booking waits before eligibility read. Day off commits. Booking resumes, reads newly closed weekday and refuses. |
+| Booking locks parent, reads no weekday conflict, pauses before hold; day-off update starts | Day-off writer waits before protection read. Booking commits held. Writer resumes, sees protected occurrence and refuses entire update. |
+| Closure locks parent, reads no protected slot, pauses before INSERT; booking starts | Booking waits. Closure commits. Booking's subsequent read sees closure and refuses. |
+| Booking locks parent, reads an empty closure set, pauses; a brand-new overlapping closure INSERT is requested | Closure writer cannot pass parent lock, even though no closure row existed. Booking commits held. Closure resumes, reads held slot and refuses. This is the phantom test. |
+| First operation rolls back | Waiter reads committed state and may succeed; no orphan hold or partial day-off update. |
+
+Repeat closure cases for whole day, partial overlap at either end, complete containment, and exactly adjacent non-overlap. Repeat weekday case with no `weekly_days_off` row and with existing custom set. Preserve earlier held and confirmed bookings. Neither operation may return success for an incompatible final pair.
+
+## Real Postgres race-test contract
+
+Use dedicated test `DATABASE_DIRECT_URL` only, unique schema and migrated constraints. At least two independent postgres-js connections (not one max:1 queue); coordinator observes backend/lock state. Inject test-only barriers after actual lock/read and before write in repository dependencies, never production public controls. Start second writer, assert blocked at common parent, release first, then assert both return values and all rows. Use bounded test timeouts, not sleep duration as evidence. Tests fail if second operation completed incompatibly; do not silently skip for missing DB.
+
+Additional proofs: same slot/two distinct attempts yields one active booking; direct concurrent inserts trigger named unique index; same attempt replay preserves reference/deadline; different professionals are not blocked by the common protocol; rollback leaves neither orphan; failed block/delete does not falsely succeed; Q9 settings edit holds parent and increments revision before booking sees it; settings edit after hold does not change snapshots. Direct unauthorized reads/forged owner must fail in server code. No new RLS policies.
