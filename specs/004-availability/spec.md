@@ -327,3 +327,4 @@ No official English or neutral-Arabic wording exists yet for this slice. The lis
 | B-03 | Resolved (test-only fix). |
 | B-04 | Resolved (rendering fix `16dbe4c`). |
 | B-05 | Open, cosmetic. Day dropdown opens on Sunday, not the selected day. |
+| B-06 | Open, owner-deferred 2026-12-27. Slot creation can race a new closure/day off; distinct from B-02 and outside 005. See research.md. |

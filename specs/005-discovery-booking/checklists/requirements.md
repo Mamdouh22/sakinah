@@ -5,6 +5,8 @@
 **Feature**: [spec.md](../spec.md)
 **Review Ownership**: Specify-stage document review. Checked items describe requirements quality, not passing implementation tests.
 
+> **Historical status — 2026-12-27:** The checklist and notes below describe the 2026-12-26 specify review. Q1–Q9 were answered on 2026-12-27. These original checkboxes/notes are preserved as history, not current blockers. Current readiness is recorded in [spec](../spec.md), [plan](../plan.md) and the latest analysis report.
+
 ## Content Quality
 
 - [x] CHK001 No implementation plan, framework choice, API design or code introduced; required existing contract references and constitutional constraints retained.

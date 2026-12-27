@@ -24,6 +24,9 @@
 - Q: Q8 — Booking-created emails? → A: 005 shows reference and deadline on screen only. Decide and deliver client/professional booking-created emails together with 006 notifications before the combined journey goes live. Guests need the emailed reference to find their booking later.
 - Q: Q9 — Mid-form price/policy edits? → A: Show the new terms and require fresh explicit acceptance before any hold. Existing bookings retain their snapshots.
 
+- Q: F08 — What does refusal navigation cover in 005? → A: Owner approved 2026-12-27: date/count feedback plus existing bookings-area navigation is the 005 boundary. Navigation to a specific affected booking is deferred to slice 006; no booking-management screen is added.
+- Q: T006 — Professional gender values? → A: Owner approved 2026-12-27: optional `male` / `female`; empty means not stated. DRAFT Arabic labels «ذكر» / «أنثى» pending copy review; no client gender.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Find a professional and a session (Priority: P1)
@@ -83,7 +86,7 @@ A reservation must remain trustworthy when availability changes at the same time
 
 1. **Given** an open slot, **When** a weekly-day-off update reads no protected booking, a booking attempts to hold the slot before that update writes, and both finish, **Then** either the day off succeeds and booking is refused, or booking succeeds and the day off is refused. They MUST NOT both succeed with a booking on the new day off. Repeat with booking's eligibility read before the day-off write.
 2. **Given** that same race window, **When** a whole-day or part-day closure overlaps any part of the selected session, **Then** the same mutually exclusive outcome holds in both interleavings. Neither operation may return success promising an incompatible result. Adjacent non-overlapping ranges remain allowed under existing rules.
-3. **Given** a held or confirmed slot, **When** a professional deletes/blocks it or adds an overlapping closure/weekly day off, **Then** the change is refused and points to the affected booking; the booking and slot remain intact.
+3. **Given** a held or confirmed slot, **When** a professional deletes/blocks it or adds an overlapping closure/weekly day off, **Then** the change is refused, with date/count feedback where returned and existing bookings-area navigation; the booking and slot remain intact. Navigation to the specific affected booking is deferred to slice 006; 005 adds no booking-management screen.
 4. **Given** a confirmed session, **When** professional billing becomes blocked or availability changes, **Then** confirmation, scheduled time, client entitlement and authorised access to the joining link remain intact. These events never cancel, block or overwrite the session.
 
 ### User Story 4 - Book across languages and clock changes (Priority: P1)

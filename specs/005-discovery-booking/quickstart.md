@@ -4,7 +4,7 @@ This is a run guide for the proposed stages, not permission to implement or migr
 
 ## Prerequisites
 
-- Owner reviews plan and any affected governance gate before implementation; later tasks is a separate requested step.
+- Owner reviews the revised plan/tasks before implementation; T001–T005 setup approvals remain pending.
 - Use installed dependencies/Node compatible with package.json. Run from `C:\sakinah\sakinah handoff` in PowerShell.
 - Privately configure `.env.local`: `SAKINAH_TEST_DATABASE_URL` must point to a **local database exactly `sakinah_test`** using a direct/session connection. Do not print keys or paste them into chat. Verify target designation before connecting, not by probing a potentially real database. No real-project connection is authorised by this guide.
 - Test harness creates unique per-run schemas and synthetic users/professionals/settings/slots. Apply only test schema migrations during the relevant implementation tests. Extensions, auth and any e2e provider must also be test-only. Existing 004 harness comments allowing same-project testing do not override this requirement.
@@ -15,57 +15,99 @@ This is a run guide for the proposed stages, not permission to implement or migr
 
 Each stage runs only the named relevant suites, commits, then STOP for owner review. Paths in commands are proposed filenames; reconcile to actual files when implementing without expanding test scope.
 
-### Stage 1 — schema and shared rules
+### Stage 1A — isolation first (T008–T010)
+
+T008 stays inert while the full T009 audit and offline tests are prepared. Label rejection/manifest cases `offline` and connected positive cases `local positive` in T010; require nonzero selected tests. Do not start Playwright or run the full harness file before this gate.
 
 ```powershell
-npm test -- tests/unit/booking/notice.test.ts tests/unit/booking/lifecycle.test.ts tests/unit/booking/terms.test.ts tests/unit/booking/validation.test.ts tests/unit/booking/schema.test.ts tests/unit/booking/dst.test.ts
+npm test -- tests/unit/booking/test-target.test.ts tests/unit/booking/harness.test.ts tests/unit/e2e-support/accounts.test.ts -t "offline"
+# Only after T001–T005 approval, complete T009 audit and the offline cases pass:
+npm test -- tests/unit/booking/test-target.test.ts tests/unit/booking/harness.test.ts tests/unit/e2e-support/accounts.test.ts -t "local positive"
 ```
 
-Expected: boundaries below pass; direct database insert of a second active booking is rejected by named unique index; terminal history permits new active ownership; invalid piastre value/owner/consent fails; missing settings cannot reserve. No UI yet, no e2e needed. Constitutional professional-gender clarification must precede that field's implementation.
+Prove all providers, direct session-helper calls, both Playwright servers and teardown are guarded, including skipped runs. Rejected targets use spies, never probes. Cleanup uses run-created identifiers. Commit T023A, STOP for T022A.
 
-### Stage 2 — explicit 004 repair and reservation transaction
+### Stage 1B — schema only (T011–T014/T020)
 
 ```powershell
-npm test -- tests/unit/availability/closures.test.ts tests/unit/availability/weekly-days-off.test.ts tests/unit/availability/actions.test.ts tests/unit/availability/repo.test.ts tests/unit/booking/races.test.ts tests/unit/booking/repo.test.ts
+npm test -- tests/unit/booking/schema.test.ts
+```
+
+Direct fixture/SQL assertions cover exact fields, FKs, consent, price, immutable offers, named active-owner index, terminal deletion and injected fixture timestamps. Actual repository clock-bypass assertions belong to T033 in 2B. No unfinished lifecycle dependency. Commit T023B, STOP for T022B.
+
+### Stage 1C — shared rules (T015–T021)
+
+```powershell
+npm test -- tests/unit/booking/validation.test.ts tests/unit/booking/notice.test.ts tests/unit/booking/terms.test.ts tests/unit/booking/eligibility.test.ts tests/unit/booking/lifecycle.test.ts tests/unit/booking/dst.test.ts
+npm test -- tests/unit/booking/schema.test.ts -t "lifecycle integration"
+```
+
+T020B labels its added cases `lifecycle integration`. Use exact notice boundaries below, independent ticks, invalid contact/500–501 notes, settings and lifecycle rules. Gender is permitted by constitution v1.0.1; T006 approves male/female, empty = not stated. Commit T023, STOP for T022.
+
+### Stage 2A — availability gate, not yet B-02 verified (T024/T025/T034A)
+
+```powershell
+npm test -- tests/unit/availability/closures.test.ts tests/unit/availability/weekly-days-off.test.ts tests/unit/availability/actions.test.ts tests/unit/availability/repo.test.ts tests/unit/availability/slots.test.ts
+npm run test:e2e -- tests/e2e/availability.spec.ts --project=chromium --grep "closure|weekly"
+```
+
+Select relevant gate/protection cases and actual nonzero browser titles. Prove parent-before-read, post-wait clock, shared candidates/limit. No booking race verification claimed yet. Commit T036A, STOP for T035A.
+
+### Stage 2B — reservation and coordinated races (T026–T034)
+
+```powershell
+npm test -- tests/unit/booking/races.test.ts tests/unit/booking/repo.test.ts tests/unit/availability/closures.test.ts tests/unit/availability/weekly-days-off.test.ts tests/unit/availability/actions.test.ts tests/unit/availability/repo.test.ts tests/unit/availability/slots.test.ts
 npm run test:e2e -- tests/e2e/availability.spec.ts --project=chromium --grep "closure|weekly|protected"
 ```
 
-Choose the actual relevant existing e2e test titles when implementing (do not accept zero matched tests). Prove every schedule in [transactions](contracts/transactions.md) with separate Postgres connections, including closure INSERT after booking reads an empty closure set, both weekday/whole-day/part-day directions, absent weekly row, overlap/adjacency, hold versus delete/block, rollback and same-slot contention. Assert neither operation reports incompatible success. Same-attempt retry retains deadline/reference. Different professionals proceed independently. Rerun 004 protective tests as this stage's own regression gate.
+Prove both writer orders, phantom closure, default/custom weekdays, overlap/adjacency, rollback, same-slot ownership, deleted-slot replay and unrelated insert progress. Verify delegation/drift and date/count plus existing bookings-area navigation; no individual booking destination. Commit T036, STOP for T035.
 
-### Stage 3 — discovery/picker
+### Stage 3 — discovery/picker (T042/T043)
 
 ```powershell
 npm test -- tests/unit/discovery/view.test.ts tests/unit/discovery/repo.test.ts tests/unit/availability/visibility.test.ts
 npm run test:e2e -- tests/e2e/discovery.spec.ts --project=chromium
 ```
 
-Synthetic approved/unapproved professionals, complete/missing settings, optional fields and real state combinations. Assert AND filters, locale name ordering, role filter, no favorites-only, empty states, existing badge and no licence numbers; missing bio/career hidden, no fabricated ratings/languages. All false gate results suppress slots through direct requests. All states/closures/notice thresholds use shared rules. Gender cases await owner clarification.
+Prove public allowlists, AND filters, locale sorting, optional content, visibility and all slot states. Switch languages with selected slot preserved. Both languages/all widths, keyboard and axe. Commit T045, STOP for T044.
 
-### Stage 4 — reservation/guest/account flow
+### Stage 4A — reservation and terms (T053/T054/T057)
 
 ```powershell
-npm test -- tests/unit/booking/actions.test.ts tests/unit/booking/access.test.ts tests/unit/booking/continuation.test.ts tests/unit/booking/terms.test.ts
-npm run test:e2e -- tests/e2e/booking.spec.ts tests/e2e/booking-auth.spec.ts --project=chromium
+npm test -- tests/unit/booking/actions.test.ts tests/unit/booking/access.test.ts tests/unit/booking/terms.test.ts tests/unit/booking/repo.test.ts
+npm run test:e2e -- tests/e2e/booking.spec.ts --project=chromium
 ```
 
-Also run only existing auth unit files touched by return/sign-up/confirmation changes, including hostile redirects and duplicate-contact responses. Guest and signed-in client complete booking without payment; summary has actual price/duration/reference/deadline. Independently unset each consent tick; both cases refuse. Price/policy edit during form returns new offer with no hold; require fresh acceptance, then repeat with another edit. Concurrent settings/booking writes respect parent-lock order and snapshots.
+Guest and already verified client, two ticks, invalid contacts/500–501 notes, stale selections, exact replay, same-revision stale offer IDs after locale/floor/consent refresh, both settings race orders. Preserve slot/attempt and UTC/price on language switch; show reference/cutoff without booking-created email/promise. Valid settings/approved consent with missing 006 readiness still refuse production reservation. Commit T059A, STOP for T058A.
 
-Sign-in returns to selection, rechecks stale slots and prefills only own details. Optional signup starts after guest booking; abandonment/unconfirmed email keeps hold. Confirmation followed by sign-in returns to reservation. Verify correct-email/specific-capability attachment, wrong email/phone-only/other reservation refusal, replay, no account enumeration, and unchanged hold. Test no public/guest summary leaks notes or another client's data.
-
-Also test individual/couple switches with fresh displayed price and cleared acceptance, forged type with old offer, locale policy-text changes, multiple pending continuations for one account, exact confirmation-token binding and replacement on resend, cross-device confirmation, and existing-account return with only its specific capability.
-
-### Stage 5 — controlled time, accessibility and completion
+### Stage 4B — auth continuation (T055/T056/T057B)
 
 ```powershell
+npm test -- tests/unit/booking/continuation.test.ts tests/unit/auth/redirects.test.ts tests/unit/auth/confirm-email.test.ts tests/unit/auth/sign-up.test.ts tests/unit/auth/sign-in.test.ts tests/unit/auth/tokens.test.ts tests/unit/onboarding/confirm-hook.test.ts
+npm run test:e2e -- tests/e2e/booking-auth.spec.ts --project=chromium
+```
+
+Exact token/account context, concurrent resend/confirm/attach, interruption recovery, cross-device confirmation then sign-in, wrong role/email/foreign ownership and neutral duplicate contacts. Used links stay single-use; unfinished signup leaves guest booking intact. Rerun only changed integrated cases from 4A if needed. Commit T059, STOP for T058.
+
+### Stage 5 — controlled time, accessibility and finish
+
+Before DST, T060 extends/runs clock and account-helper unit cases. Its browser run uses a dedicated fresh isolated app/clock, one worker and serial cases, no concurrent suites or reused server. Seed session timestamps from that same clock.
+
+```powershell
+npm test -- tests/unit/auth/clock.test.ts tests/unit/e2e-support/accounts.test.ts
+npm test -- tests/unit/booking/lifecycle.test.ts tests/unit/booking/access.test.ts tests/unit/booking/repo.test.ts
 npm run test:e2e -- tests/e2e/booking-dst.spec.ts --project=chromium --workers=1
-# Stop the dedicated DST app before ordinary suites.
-npm run test:e2e -- tests/e2e/booking.spec.ts tests/e2e/discovery.spec.ts tests/e2e/booking-auth.spec.ts --project=chromium
+# Stop the dedicated DST app/clock before ordinary suites.
+npm run test:e2e -- tests/e2e/discovery.spec.ts tests/e2e/booking.spec.ts tests/e2e/booking-auth.spec.ts --project=chromium
+npm run test:e2e -- tests/e2e/availability.spec.ts tests/e2e/availability-keyboard.spec.ts --project=chromium --grep "closure|weekly|protected|keyboard"
 npm run check
 ```
 
-Run full check **once at the end of the whole slice**, not per stage. It currently does not include e2e; targeted Chromium above is separate. Do not run Firefox/WebKit. An earlier full check is only the stated exception for a suspected earlier-stage regression. All DB-dependent tests must still use the designated test target.
+Reconcile all grep/title selections to actual relevant titles and require nonzero matches. T060–T062 own targeted proof as built; T066 owns the routine final check plus final separate Chromium evidence after accepted fixes, not an instruction to duplicate unchanged intermediate runs. No Firefox/WebKit. All providers/DB consumers, including exceptional full checks, pass T009/T010 first.
 
-Expected: each new screen at 360/768/1280 in Arabic/English, no horizontal scroll, keyboard/touch, visible focus/labels/44px targets and axe. Confirmed state/link entitlement remains when public visibility false or a synthetic billing-block event arrives; future 006/billing stages own real endpoint/event integration. Final commit then STOP; do not deploy automatically.
+Run the routine full check once at the end of the whole slice and retain that final gate. **CLAUDE.md:** Exception: if a targeted test reveals something that looks like a regression affecting earlier stages, run the full check early to localize it. This rule is about skipping the routine repeat, not skipping real debugging.
+
+Verify each new screen at 360/768/1280 in Arabic/English, no overflow, focus/labels/44px/axe, and unchanged confirmed entitlement under visibility/billing inputs. Real settings, approved privacy/copy and 006 remain release blockers. Commit T068, STOP for T067; no deployment or next slice.
 
 ## Rule matrix
 
@@ -90,8 +132,8 @@ For both locales, observe before/after transition and after repeated-hour bounda
 
 ## Manual owner work before live release
 
-Approve draft interface/consent wording; provide retention/deletion decision; clarify constitutional professional-gender wording/vocabulary; schedule real settings screens and 006 notifications/expiry/review. No secrets in chat. Real migration, deployment or connection needs explicit owner permission at that time; this guide supplies none.
+Approve draft interface/consent wording; provide retention/deletion decision; review DRAFT gender labels under T064; schedule real settings screens and 006 notifications/expiry/review. No secrets in chat. Real migration, deployment or connection needs explicit owner permission at that time; this guide supplies none.
 
 ## Connected-test safety prerequisite
 
-Use only owner-approved `SAKINAH_TEST_DATABASE_URL` for an explicitly approved local endpoint and database exactly `sakinah_test`; no fallback to or reassignment of `DATABASE_DIRECT_URL`. Complete T001?T005 approvals, then the full T009 audit and T010 offline rejection tests before ANY connected test, application-server startup or teardown. Verify local server/database identity and owner-enabled `btree_gist` before writes. SQL isolation alone does not isolate auth, storage or email. Both Playwright servers, all helpers and run-owned cleanup must pass the same provider gate. No rejected target is probed. The tasks document owns this gate; no connection is authorised by this document.
+Use only owner-approved `SAKINAH_TEST_DATABASE_URL` for an explicitly approved local endpoint and database exactly `sakinah_test`; no fallback to or reassignment of `DATABASE_DIRECT_URL`. Complete T001–T005 approvals, then the full T009 audit and T010 offline rejection tests before ANY connected test, application-server startup or teardown. Verify local server/database identity and owner-enabled `btree_gist` before writes. SQL isolation alone does not isolate auth, storage or email. Both Playwright servers, all helpers and run-owned cleanup must pass the same provider gate. No rejected target is probed. The tasks document owns this gate; no connection is authorised by this document.

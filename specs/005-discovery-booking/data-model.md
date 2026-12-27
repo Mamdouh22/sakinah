@@ -12,7 +12,7 @@ Design only. 005 implementation owns additive migrations/schema changes below; t
 | Specialties/experience/licence | `application_versions`, exact version referenced by approval decision | Specialties/experience public; licence always private. Never choose arbitrary latest application. |
 | Slot and closure data | `availability_slots`, `weekly_days_off`, `availability_closures` | Existing UTC slots, states, constraints and lazy Friday/Saturday default unchanged. |
 | Two prices, hold hours, short-notice, policy texts | **All missing** | 005 adds columns below; later settings slice supplies real editing. |
-| Handle, biography, professional gender | **All missing** | 005 designs columns; gender implementation gated by constitution clarification. |
+| Handle, biography, professional gender | **All missing** | 005 designs columns; gender permitted by constitution v1.0.1; use T006 owner-approved vocabulary. |
 | Career, session languages, reviews | No current authoritative storage/provider | Optional public-view fields absent; hide sections, no invented claims/ratings. Later owning slices provide real data. Test view adapters may use clearly synthetic examples. No new review-management schema in 005. |
 
 ## Add fields to `professional_accounts`
@@ -23,7 +23,7 @@ Reuse its existing `account_id` PK/FK. This avoids duplicate professional identi
 |---|---|---|
 | `handle` | nullable text | Store without @, canonical lowercase; unique when present; 3–30 Latin letters/digits/`.`/`_`/`-`. Null uses ID-based public route, never a fabricated handle. |
 | `bio` | nullable text | Supplied text 20–600 characters, authored language preserved; null hides section. |
-| `gender` | nullable text | Optional professional-only value; nullable filter source. Exact allowed vocabulary must follow owner-approved source/UI vocabulary, not a newly invented category set. Implement only after Principle I clarification; no client gender. |
+| `gender` | nullable text | Optional professional-only value: exactly `male` or `female`; empty input normalizes to null (not stated). Permitted by constitution v1.0.1; owner-approved vocabulary T006 (2026-12-27). DRAFT Arabic labels «ذكر» / «أنثى» pending copy review; no client gender. |
 | `price_individual_minor`, `price_couple_minor` | nullable integer | Each supplied value 5000–500000 piastres and divisible by 100, enforcing whole-EGP 50–5000 rule. No synthetic defaults/backfill for real professionals. |
 | `hold_hours` | smallint NOT NULL DEFAULT 24 | Integer 1–72, already decided in brief. |
 | `accepts_short_notice` | boolean NOT NULL DEFAULT false | Existing product default, not inferred opt-in. |
@@ -97,7 +97,7 @@ No successful retry re-evaluates a new hold: return the authorised original summ
 | `attempt_id` | uuid NOT NULL FK booking_attempts(id), RESTRICT | Exact authorised selection context. |
 | `booking_id` | nullable uuid FK bookings(id), RESTRICT | Null for selection-only return; otherwise must match attempt's booking. No cascade. |
 | `locale` | text NOT NULL | ar/en; destination derived from this authorised context via allowlist, never arbitrary URL. |
-| `signup_account_id` | nullable uuid FK profiles(id), RESTRICT | Exact account after signup; never guessed by contact. |
+| `signup_account_id` | nullable uuid FK profiles(id), SET NULL | Exact account after signup; never guessed by contact. Existing unconfirmed-account cleanup may remove it without deleting the guest booking/continuation; no new retention rule. A null account cannot authorise token-based attachment. |
 | `confirmation_token_id` | nullable uuid UNIQUE FK account_tokens(id), SET NULL | Exact issued confirm_email token; account must equal signup_account_id. Replacement binding and token invalidation atomic. |
 | `state` | text NOT NULL DEFAULT pending | pending/consumed; consumed means the attachment/return claim completed, not merely email confirmation. |
 | `confirmation_consumed_at` | nullable timestamptz | Injected time of successful exact token consumption; set in the token-consume transaction, cleared when authorised resend binds a new token. Never itself proof of provider verification. |

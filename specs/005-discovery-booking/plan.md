@@ -2,7 +2,7 @@
 
 **Branch**: `master` | **Date**: 2026-12-27 | **Spec**: [spec.md](spec.md)
 
-**Workflow**: `.claude/skills/speckit-plan/SKILL.md`; Phase 0 research and Phase 1 design only. Setup returned feature identifier `005-discovery-booking`, not a new Git branch. No extensions file or before/after hooks exists. This commit contains no tasks, application code or migrations. No database was accessed.
+**Workflow**: `.claude/skills/speckit-plan/SKILL.md`; Phase 0 research and Phase 1 design only. Setup returned feature identifier `005-discovery-booking`, not a new Git branch. No extensions file or before/after hooks exists. This document is maintained alongside tasks.md; documentation remediation contains no application code or migrations. No database was accessed.
 
 ## Summary
 
@@ -40,7 +40,7 @@ All ten principles reviewed. The professional-gender wording conflict is resolve
 
 ## Project Structure
 
-Artifacts: `plan.md`, `research.md`, `data-model.md`, `quickstart.md`, `contracts/{transactions,interfaces,lifecycle}.md`. No `tasks.md` produced.
+Artifacts: `plan.md`, `research.md`, `data-model.md`, `quickstart.md`, `contracts/{transactions,interfaces,lifecycle}.md`. `tasks.md` now owns the detailed execution/test inventory.
 
 Proposed implementation locations, not created here:
 
@@ -66,17 +66,21 @@ One existing application. SQL orchestration lives in repositories; decisions liv
 
 ## Proposed implementation stages
 
-Each row ends with **only its targeted tests, a separate commit, and STOP for owner review**. These are review boundaries, not tasks. No stage starts in this plan step.
+Each row ends with **only its targeted tests, a separate commit, and STOP for owner review**. These are the owner-approved review boundaries; tasks.md owns detailed task/test dependencies. No stage starts in this plan step.
 
 | Stage | Reviewable outcome | Tests owned by the stage |
 |---|---|---|
-| 1. Schema and shared rules | Additive schema/migrations for settings, bookings and continuation; notice/deadline/terms/lifecycle/validation; synthetic fixtures; test-only Postgres harness. | Pure validation, notice boundaries, settings completeness, lifecycle and stale-release rules; real Postgres constraints including direct duplicate-owner inserts, piastres, FKs, required consent, rollback; both DST unit fixtures. |
-| 2. Repair slice 004 B-02 | Parent-lock helper; change existing `replaceWeeklyDaysOff` and `insertClosure` in `src/lib/availability/repo.ts`; transactional reservation repository. Explicit 004 change, not only a 005 caller. | Relevant 004 closure/weekday/action/repo tests; deterministic races in both orders for weekly update, whole-/part-day closure including absent row; booking/delete/block, same-slot contention, replay, rollback, different-professional progress, unrelated same-professional slot INSERT progress while the parent gate is held, adjacency. Targeted existing availability Chromium refusal cases. |
-| 3. Discovery and selection | Public projections, directory filters/order, profile/badge and picker; existing visibility gate on reads. | AND filters, name/specialty search, locale sorting, absent content, privacy, all visibility results and stale slots; discovery Chromium both locales/widths. |
-| 4. Reservation and auth continuation | Two acceptances, form/summary, changed-terms reacceptance, prefill, guest-first sign-up and verified attachment. | Access/replay/terms tests including settings race/repeated edits; auth redirect/confirmation/signup regressions; guest/client Chromium, abandoned/unconfirmed/wrong-account attachment, neutral signup responses. |
-| 5. Cross-slice proof and finish | 006 contract proof, responsive/accessibility and controlled-clock coverage; explicit release prerequisites. | Both DST transitions/languages in Chromium; relevant booking/availability keyboard and axe at all widths; confirmed entitlement unaffected by visibility/billing-event inputs. Full `npm run check` once at slice end, plus targeted slice Chromium files. |
+| 1A. Test isolation | Inert harness, full SQL/provider/helper/server/cleanup audit, offline rejection gate before any connected operation. | T008–T010; guard/manifest/account-helper rejection then approved local positive checks. Commit T023A, STOP for T022A. |
+| 1B. Schema | Stored fields, immutable offers, exact FK/constraint invariants. | T011–T014 and schema-only T020, independent of lifecycle. Commit T023B, STOP for T022B. |
+| 1C. Shared rules | Validation, notice, eligibility, terms and lifecycle examples. | T015–T019, integrated T020B, DST unit T021. Commit T023, STOP for T022. |
+| 2A. Availability-side gate | Parent gate and shared candidate/limit consolidation; **not yet B-02 verified**. | T024–T025 and targeted 004 tests T034A. Commit T036A, STOP for T035A. |
+| 2B. Reservation and race proof | Booking transaction, lifecycle persistence and integrated protection delegation. | T026–T034: both operation orders, phantom, replay/deleted slot, rollback, guarded block/delete and unrelated insert progress. Commit T036, STOP for T035. |
+| 3. Discovery and selection | Public projections, filters, profile and picker. | T037–T043 including locale switch, privacy and widths. Commit T045, STOP for T044. |
+| 4A. Reservation and consent | Form/summary, two acceptances, immutable offers and changed terms. | T046–T048/T052, T053–T054/T057 guest/already verified client cases. Commit T059A, STOP for T058A. |
+| 4B. Auth continuation | Signup/resend/token binding, cross-device return and verified attachment. | T049–T051/T052B, T055–T056/T057B auth cases and failure recovery. Commit T059, STOP for T058. |
+| 5. Cross-slice proof | 006 contract/release block, responsive/accessibility and controlled clocks. | T060–T066: dedicated serial one-worker DST run; ordinary Chromium separately; routine final full check with regression exception. Commit T068, STOP for T067. |
 
-Actual `package.json` `check` runs token/translation/logical/lint/type/unit checks, **not e2e**, despite CLAUDE's description. Run targeted Chromium separately. No Firefox/WebKit. An earlier full check is allowed only if targeted tests reveal a possible earlier regression. Full check requires safe test DB configuration because existing repository tests also access Postgres.
+Both package.json and CLAUDE.md specify that check excludes e2e. It runs token/translation/logical/lint/type/unit checks. Run targeted Chromium separately. No Firefox/WebKit. Exception: if a targeted test reveals something that looks like a regression affecting earlier stages, run the full check early to localize it. This rule is about skipping the routine repeat, not skipping real debugging. Full check requires safe test DB configuration because existing repository tests also access Postgres.
 
 ## Owner questions, conflicts and release gates
 
@@ -96,4 +100,4 @@ No exception claimed. Parent lock and active-owner index protect different invar
 
 ## Connected-test safety prerequisite
 
-Use only owner-approved `SAKINAH_TEST_DATABASE_URL` for an explicitly approved local endpoint and database exactly `sakinah_test`; no fallback to or reassignment of `DATABASE_DIRECT_URL`. Complete T001?T005 approvals, then the full T009 audit and T010 offline rejection tests before ANY connected test, application-server startup or teardown. Verify local server/database identity and owner-enabled `btree_gist` before writes. SQL isolation alone does not isolate auth, storage or email. Both Playwright servers, all helpers and run-owned cleanup must pass the same provider gate. No rejected target is probed. The tasks document owns this gate; no connection is authorised by this document.
+Use only owner-approved `SAKINAH_TEST_DATABASE_URL` for an explicitly approved local endpoint and database exactly `sakinah_test`; no fallback to or reassignment of `DATABASE_DIRECT_URL`. Complete T001–T005 approvals, then the full T009 audit and T010 offline rejection tests before ANY connected test, application-server startup or teardown. Verify local server/database identity and owner-enabled `btree_gist` before writes. SQL isolation alone does not isolate auth, storage or email. Both Playwright servers, all helpers and run-owned cleanup must pass the same provider gate. No rejected target is probed. The tasks document owns this gate; no connection is authorised by this document.
