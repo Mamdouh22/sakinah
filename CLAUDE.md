@@ -12,7 +12,7 @@ Testing
 * Day to day: run unit tests and the Chrome e2e project only, and only the tests related to the change.
 * Firefox and WebKit run once, before a release, or when the owner explicitly asks.
 * Per stage of a slice (in the Spec Kit stages workflow): run only the targeted unit and e2e tests for what that stage touched, before that stage's own commit. Do not run the full `npm run check` at every stage.
-* Full check (`npm run check`: lint, typecheck, translations, logical-properties, all unit tests, all e2e) runs only once, at the end of the entire slice — the final stage's gate before the slice is considered done.
+* Full check (`npm run check`: design tokens, translations, logical-properties, lint, typecheck, all unit tests) runs only once, at the end of the entire slice — the final stage's gate before the slice is considered done. The script does not run e2e; run the targeted Chromium e2e tests separately at the end of the slice (`--project=chromium`).
 * Exception: if a targeted test reveals something that looks like a regression affecting earlier stages, run the full check early to localize it. This rule is about skipping the routine repeat, not skipping real debugging.
 
 Working with the owner
