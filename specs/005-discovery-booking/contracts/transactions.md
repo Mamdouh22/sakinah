@@ -4,9 +4,11 @@ This is a design contract, not executable migration/application code.
 
 ## Common write gate
 
-`withProfessionalWriteLock(tx, professionalId)` in proposed `src/lib/availability/write-lock.ts` obtains `SELECT id FROM profiles WHERE id = professionalId FOR UPDATE` on the same connection/transaction as subsequent reads/writes. It fails if parent is absent. READ COMMITTED is explicit. The lock query is a separate statement before eligibility reads; never prefetch authoritative state and reuse it after waiting. Every path locks parent before any slot/booking row; multiple parent IDs, if ever needed, are sorted. No network/email/auth-provider calls inside this transaction.
+`withProfessionalWriteLock(tx, professionalId)` in proposed `src/lib/availability/write-lock.ts` obtains `SELECT id FROM profiles WHERE id = professionalId FOR NO KEY UPDATE` on the same connection/transaction as subsequent reads/writes. It fails if parent is absent. READ COMMITTED is explicit. The lock query is a separate statement before eligibility reads; never prefetch authoritative state and reuse it after waiting. Every path locks parent before any slot/booking row; multiple parent IDs, if ever needed, are sorted. No network/email/auth-provider calls inside this transaction.
 
 The parent is the shared exclusion point, **not** the closure row or weekly-days row. Weekly days remain lazily created. Missing rows/defaults and phantom closure INSERTs are covered because all writers must first lock the existing parent.
+
+Use `FOR NO KEY UPDATE` for this parent gate: it conflicts with another such lock, preserving exclusion between booking and closure/day-off writers, but allows the `FOR KEY SHARE` lock from unrelated child foreign-key inserts. No parent key is changed. Every conflicting writer must explicitly acquire this gate; an implicit foreign-key lock is insufficient. Evidence: PostgreSQL [row-level lock modes and Table 13.3](https://www.postgresql.org/docs/current/explicit-locking.html#LOCKING-ROWS).
 
 ## Explicit slice 004 changes (Stage 2)
 
@@ -44,5 +46,7 @@ Repeat closure cases for whole day, partial overlap at either end, complete cont
 ## Real Postgres race-test contract
 
 Use dedicated test `DATABASE_DIRECT_URL` only, unique schema and migrated constraints. At least two independent postgres-js connections (not one max:1 queue); coordinator observes backend/lock state. Inject test-only barriers after actual lock/read and before write in repository dependencies, never production public controls. Start second writer, assert blocked at common parent, release first, then assert both return values and all rows. Use bounded test timeouts, not sleep duration as evidence. Tests fail if second operation completed incompatibly; do not silently skip for missing DB.
+
+**Unrelated slot insert progress:** pause an actual booking transaction after it acquires the parent gate. On an independent connection, INSERT and commit a valid, non-overlapping slot for the same professional, with the real foreign key to `profiles` enabled and without explicitly acquiring the B-02 gate. Assert that this completes while the first transaction is still held at the barrier, within a bounded timeout; then release it and verify both final outcomes/rows. Repeat with the parent gate held by each 004 closure/day-off writer, using a slot outside the affected dates/weekdays. This proves foreign-key checks do not block unrelated slot creation. Retain the competing booking/closure/day-off waiting tests above to prove mutual exclusion.
 
 Additional proofs: same slot/two distinct attempts yields one active booking; direct concurrent inserts trigger named unique index; same attempt replay preserves reference/deadline; different professionals are not blocked by the common protocol; rollback leaves neither orphan; failed block/delete does not falsely succeed; Q9 settings edit holds parent and increments revision before booking sees it; settings edit after hold does not change snapshots. Direct unauthorized reads/forged owner must fail in server code. No new RLS policies.

@@ -4,7 +4,9 @@
 
 ## R1 — B-02: existing professional parent row
 
-**Decision:** `profiles(id = professionalId) FOR UPDATE` in a short READ COMMITTED transaction, as a separate locking statement. Reservation and existing 004 `replaceWeeklyDaysOff` / `insertClosure` acquire it before authoritative reads and retain it through commit/rollback. Lock order: parent, slot, booking. Missing parent refuses. Choose `profiles` because every 004 availability row already references it, and it exists even when weekly-days-off is still absent/default.
+**Decision:** `profiles(id = professionalId) FOR NO KEY UPDATE` in a short READ COMMITTED transaction, as a separate locking statement. Reservation and existing 004 `replaceWeeklyDaysOff` / `insertClosure` acquire it before authoritative reads and retain it through commit/rollback. Lock order: parent, slot, booking. Missing parent refuses. Choose `profiles` because every 004 availability row already references it, and it exists even when weekly-days-off is still absent/default.
+
+**Lock-mode evidence:** PostgreSQL [Explicit Locking, section 13.3.2 and Table 13.3](https://www.postgresql.org/docs/current/explicit-locking.html#LOCKING-ROWS) confirms that `FOR NO KEY UPDATE` conflicts with itself but is compatible with `FOR KEY SHARE`. Foreign-key checks on child inserts take a key-share lock on the referenced parent: `FOR UPDATE` would block those unnecessarily. B-02 does not change the parent key. Booking and both 004 closure/day-off writers must explicitly take the same no-key-update lock before reads; the foreign-key lock alone does not enforce B-02. Keep slot/booking locks and READ COMMITTED ordering unchanged.
 
 **Plain explanation:** only one conflicting write for this professional passes the gate at a time. The next sees the committed result. The gate exists even when the closure does not. Different professionals have different gates.
 
