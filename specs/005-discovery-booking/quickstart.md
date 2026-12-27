@@ -6,7 +6,7 @@ This is a run guide for the proposed stages, not permission to implement or migr
 
 - Owner reviews plan and any affected governance gate before implementation; later tasks is a separate requested step.
 - Use installed dependencies/Node compatible with package.json. Run from `C:\sakinah\sakinah handoff` in PowerShell.
-- Privately configure `.env.local`: `DATABASE_DIRECT_URL` must point to a **designated test database/project** using a direct/session connection. Do not print keys or paste them into chat. Verify target designation before connecting, not by probing a potentially real database. No real-project connection is authorised by this guide.
+- Privately configure `.env.local`: `SAKINAH_TEST_DATABASE_URL` must point to a **local database exactly `sakinah_test`** using a direct/session connection. Do not print keys or paste them into chat. Verify target designation before connecting, not by probing a potentially real database. No real-project connection is authorised by this guide.
 - Test harness creates unique per-run schemas and synthetic users/professionals/settings/slots. Apply only test schema migrations during the relevant implementation tests. Extensions, auth and any e2e provider must also be test-only. Existing 004 harness comments allowing same-project testing do not override this requirement.
 - Use real Postgres; no PGlite for new booking/race tests. Race harness needs separate connections, barriers and exact production constraints. Missing/unverified test DB is a failed prerequisite, not a passing skip.
 - Real settings editors, approved consent/retention/deletion/copy and 006 complete flow remain production prerequisites. Synthetic fixtures are not launch data.
@@ -89,3 +89,7 @@ For both locales, observe before/after transition and after repeated-hour bounda
 ## Manual owner work before live release
 
 Approve draft interface/consent wording; provide retention/deletion decision; clarify constitutional professional-gender wording/vocabulary; schedule real settings screens and 006 notifications/expiry/review. No secrets in chat. Real migration, deployment or connection needs explicit owner permission at that time; this guide supplies none.
+
+## Connected-test safety prerequisite
+
+Use only owner-approved `SAKINAH_TEST_DATABASE_URL` for an explicitly approved local endpoint and database exactly `sakinah_test`; no fallback to or reassignment of `DATABASE_DIRECT_URL`. Complete T001?T005 approvals, then the full T009 audit and T010 offline rejection tests before ANY connected test, application-server startup or teardown. Verify local server/database identity and owner-enabled `btree_gist` before writes. SQL isolation alone does not isolate auth, storage or email. Both Playwright servers, all helpers and run-owned cleanup must pass the same provider gate. No rejected target is probed. The tasks document owns this gate; no connection is authorised by this document.

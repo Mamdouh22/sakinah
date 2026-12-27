@@ -15,7 +15,7 @@ Close slice 004 B-02 by serialising conflicting writes on the same existing `pro
 - **Language/version**: strict TypeScript; package declares TypeScript `^6.0.3`, Node `>=22.12.0` (local Node 24.24.0).
 - **Dependencies**: existing Next.js `^16.5.1`, React `^19.3.1`, next-intl, Tailwind, Drizzle, postgres-js and Supabase Auth. No new runtime package. Installed Next guides read before API planning: `node_modules/next/dist/docs/app/getting-started/{layouts-and-pages,mutating-data}.md`. Await route/search parameters; independently authorise every server action.
 - **Storage**: existing PostgreSQL, additive professional fields, bookings and private continuation records. No receipt storage, ledger or cron introduced by 005. New tables follow existing RLS-enabled/no-policy convention; NO new RLS policies. Server code authorises every read/write.
-- **Testing**: Vitest pure rules and real-Postgres repository/race tests via `DATABASE_DIRECT_URL`; targeted Playwright `--project=chromium`. Do not introduce or use PGlite for new booking tests. Historical 004 plan references to PGlite are superseded by its actual repository tests and this plan.
+- **Testing**: Vitest pure rules and real-Postgres repository/race tests via `SAKINAH_TEST_DATABASE_URL`; targeted Playwright `--project=chromium`. Do not introduce or use PGlite for new booking tests. Historical 004 plan references to PGlite are superseded by its actual repository tests and this plan.
 - **Platform/type**: existing responsive Next.js web app, Vercel/Supabase; Arabic default and English.
 - **Performance goals**: MVP discovery and one-professional reservation transactions; bounded date queries, no per-card queries, no external calls while holding locks. No invented latency SLA. Different professionals must proceed concurrently.
 - **Constraints**: frozen references; integer piastres; UTC instants/IANA Cairo; shared pure rules; every stage has targeted tests, its own commit, then STOP for owner review.
@@ -86,10 +86,14 @@ Actual `package.json` `check` runs token/translation/logical/lint/type/unit chec
 - With 006, settle booking-created email wording/triggers and deliver client/professional notifications, guest reference delivery, expiry and review processing before combined release.
 - In 006/billing, reconcile internal force-confirm with commission accruing only on professional confirmation. Other commission-source inconsistencies (day 8 versus decided day 3, blanket reversal versus late cancellation) need reconciliation when billing is planned; no hold accrual here.
 - Resolved: the owner-approved constitution v1.0.1 amendment (2026-12-27) aligns Principle I with brief section 12a and FR-002: optional, voluntary public professional gender; no client gender collection; neutral interface copy for everyone. Stages 1/3 have no remaining gender governance gate.
-- Privately configure `DATABASE_DIRECT_URL` for a dedicated test database/project before tests. Existing 004 comments describe a throwaway schema in the real project; that is not permission here. Refuse unverified/non-test targets. Applying any migration to the real project requires a fresh explicit yes at that later moment.
+- Privately configure `SAKINAH_TEST_DATABASE_URL` for a local database exactly `sakinah_test` before tests. Existing 004 comments describe a throwaway schema in the real project; that is not permission here. Refuse unverified/non-test targets. Applying any migration to the real project requires a fresh explicit yes at that later moment.
 
 **Gate disposition:** technical design is settled; no technical `NEEDS CLARIFICATION` remains. The Principle I conflict is resolved by constitution v1.0.1. Production remains blocked by the listed prerequisites. No tasks or implementation step is authorised by this plan.
 
 ## Complexity Tracking
 
 No exception claimed. Parent lock and active-owner index protect different invariants. An occupancy-table redesign or advisory-key system is rejected as extra complexity; see research R1–R2.
+
+## Connected-test safety prerequisite
+
+Use only owner-approved `SAKINAH_TEST_DATABASE_URL` for an explicitly approved local endpoint and database exactly `sakinah_test`; no fallback to or reassignment of `DATABASE_DIRECT_URL`. Complete T001?T005 approvals, then the full T009 audit and T010 offline rejection tests before ANY connected test, application-server startup or teardown. Verify local server/database identity and owner-enabled `btree_gist` before writes. SQL isolation alone does not isolate auth, storage or email. Both Playwright servers, all helpers and run-owned cleanup must pass the same provider gate. No rejected target is probed. The tasks document owns this gate; no connection is authorised by this document.

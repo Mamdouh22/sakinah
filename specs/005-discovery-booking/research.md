@@ -62,7 +62,7 @@ PostgreSQL documents row/advisory lock behaviour in [Explicit Locking](https://w
 
 ## R8 — Real Postgres race proof
 
-**Decision:** dedicated test `DATABASE_DIRECT_URL`, unique per-run schema, at least two independent connections and a coordinator. Existing 004 `max: 1` harness cannot demonstrate competing transactions. Pause actual repositories at controlled barriers, observe the second waiting on the parent, then release. Check returned outcomes and final rows. Missing test URL fails the required gate, not silently skips.
+**Decision:** dedicated test `SAKINAH_TEST_DATABASE_URL`, unique per-run schema, at least two independent connections and a coordinator. Existing 004 `max: 1` harness cannot demonstrate competing transactions. Pause actual repositories at controlled barriers, observe the second waiting on the parent, then release. Check returned outcomes and final rows. Missing test URL fails the required gate, not silently skips.
 
 **Rejected:** PGlite for new tests, uncontrolled Promise races, sleep-based proof, or treating a test schema as permission to use the real project. No DB tests/migrations in this plan step.
 
@@ -71,3 +71,7 @@ PostgreSQL documents row/advisory lock behaviour in [Explicit Locking](https://w
 **Decision:** current app structure; installed Next layouts/pages and mutating-data guides read before APIs. Public DTO allowlists and server-authorised actions, no new RLS policies. No email/payment/expiry-service promise from 005. Full check once at slice end, separate targeted Chromium because current `check` script omits e2e.
 
 **Rejected:** new API/auth service, production fixture settings, or silently resolving business/governance questions. Principle I's gender wording conflict remains an owner gate in plan.md, not waived here. Other technical decisions are resolved.
+
+## Connected-test safety prerequisite
+
+Use only owner-approved `SAKINAH_TEST_DATABASE_URL` for an explicitly approved local endpoint and database exactly `sakinah_test`; no fallback to or reassignment of `DATABASE_DIRECT_URL`. Complete T001?T005 approvals, then the full T009 audit and T010 offline rejection tests before ANY connected test, application-server startup or teardown. Verify local server/database identity and owner-enabled `btree_gist` before writes. SQL isolation alone does not isolate auth, storage or email. Both Playwright servers, all helpers and run-owned cleanup must pass the same provider gate. No rejected target is probed. The tasks document owns this gate; no connection is authorised by this document.
