@@ -57,7 +57,9 @@ Also test individual/couple switches with fresh displayed price and cleared acce
 ### Stage 5 — controlled time, accessibility and completion
 
 ```powershell
-npm run test:e2e -- tests/e2e/booking-dst.spec.ts tests/e2e/booking.spec.ts tests/e2e/discovery.spec.ts tests/e2e/booking-auth.spec.ts --project=chromium
+npm run test:e2e -- tests/e2e/booking-dst.spec.ts --project=chromium --workers=1
+# Stop the dedicated DST app before ordinary suites.
+npm run test:e2e -- tests/e2e/booking.spec.ts tests/e2e/discovery.spec.ts tests/e2e/booking-auth.spec.ts --project=chromium
 npm run check
 ```
 
@@ -75,7 +77,7 @@ Expected: each new screen at 360/768/1280 in Arabic/English, no horizontal scrol
 
 ## Both Cairo DST fixtures
 
-Use injected fixed clock in rules/repos and controlled browser/server clocks in Chromium. Existing `src/lib/auth/clock.ts` supports test offsets only outside production; extend test harness with an exact frozen instant if offset alone drifts. Never enable public clock manipulation in production. Freeze both sides for the same instant and reset after each case. Set test professional weekdays to [] so Friday is intentionally open; 60-minute daytime session respects existing slot window/no-cross-midnight rules.
+Use injected fixed clock in rules/repos and controlled browser/server clocks in Chromium. Existing `src/lib/auth/clock.ts` supports test offsets only outside production; extend test harness with an exact frozen instant if offset alone drifts. Never enable public clock manipulation in production. Freeze both sides for the same instant and reset after each case. Use a dedicated fresh isolated app/clock, one worker and serial DST cases with no concurrent suites or reused server. Seed auth/session timestamps from that frozen clock instead of database now(); run T060 clock/helper tests before use. Stop the DST process before ordinary suites. Set test professional weekdays to [] so Friday is intentionally open; 60-minute daytime session respects existing slot window/no-cross-midnight rules.
 
 | Case | Creation UTC | Session UTC | 24h-setting cutoff UTC | Expected Cairo session |
 |---|---|---|---|---|

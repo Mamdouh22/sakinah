@@ -19,7 +19,7 @@ All refusal codes/messages go through the shared bilingual validation/message sy
 
 ## One lifecycle module
 
-`src/lib/booking/lifecycle.ts` evaluates `(booking, slot, event, actorAuthority, now, expectedVersion)` and returns either typed refusal/no-op or a paired booking/slot mutation description. Existing `availability/slots.ts::isProtectedState` remains the authority for availability protection; lifecycle imports it, not a second copy. Repositories persist the decision under parent -> slot -> booking locks and compare-and-set ID/version/state. No screen/action/repository contains another transition table.
+`src/lib/booking/lifecycle.ts` evaluates `(booking, slot, event, actorAuthority, now, expectedVersion)` and returns either typed refusal/no-op or a paired booking/slot mutation description. Existing `availability/slots.ts::isProtectedState` remains the authority for availability protection; lifecycle, repository protection and `SlotDetailPanel.tsx` import it, not a second copy. Derive SQL candidate state values from that same shared definition (or query a safe superset). Candidate lookback imports `SLOT_DURATION_MAX` from `validation/limits.ts`; do not hard-code 120 minutes. T025/T027 consolidate the inherited copies and T034 tests delegation/drift. Database constraints and atomic state predicates remain persistence defences. Repositories persist the decision under parent -> slot -> booking locks and compare-and-set ID/version/state. No screen/action/repository contains another transition table.
 
 | Event | Preconditions and paired result | Runtime owner |
 |---|---|---|

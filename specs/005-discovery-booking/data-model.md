@@ -69,15 +69,45 @@ Other indexes: `(professional_id, session_starts_at_snapshot)`, `(client_account
 
 ## `booking_attempts` (new, private)
 
-Server-issued UUID PK; opaque capability hash UNIQUE, nullable selected slot FK (SET NULL on deletion) plus original selected ID snapshot, nullable initiating client account, locale ar/en, offered terms revision/type/price/policy/floor/consent versions, created_at. Before submission it is a selection/offer, **not a hold**. Successful booking links through unique `attempt_id`; maintain input fingerprint for exact replay versus changed-input refusal. Authorisation uses initiating verified client or capability, never attempt ID alone. A tampered/reused attempt from another caller returns generic denial. Capabilities use established secure random/hash libraries, HttpOnly/Secure/SameSite cookie transport, never URL/contact-derived secrets. No new retention duration invented; owner privacy policy governs cleanup before production.
+| Field | Type/nullability/relationship | Constraint and meaning |
+|---|---|---|
+| `id` | uuid PK NOT NULL | Server-issued attempt identity; never authority alone. |
+| `capability_hash` | text UNIQUE NOT NULL | Hash of opaque capability; never raw secret/contact-derived. |
+| `professional_id` | uuid NOT NULL FK profiles(id), RESTRICT | Durable owner; agrees with selected slot and resulting booking. |
+| `slot_id` | nullable uuid FK availability_slots(id), SET NULL | Live selection; no hold. |
+| `original_slot_id` | uuid NOT NULL, no FK | Immutable selected identity survives deletion. |
+| `initiating_client_account_id` | nullable uuid FK profiles(id), RESTRICT | Server-derived verified client, otherwise capability authority. |
+| `locale` | text NOT NULL | ar/en. |
+| `offers` | jsonb NOT NULL | Append-only map keyed by server-issued UUID offer ID. Each immutable tuple has positive professional revision, individual/couple type, integer price under the professional price constraints, exact nonblank policy text and ar/en language, mandatory-floor text/version, and consent text/version/ar-en language. No client-authored tuples; no overwriting a version. |
+| `current_offer_id` | uuid NOT NULL | Must identify an entry in offers; each creation/refresh appends a fresh ID. Validate map/ID consistency through shared terms rules. |
+| `input_fingerprint` | nullable text | Null before success; immutable normalized successful submission fingerprint including acceptedOfferId, contact, type, notes and independent ticks. Exact retry must match. |
+| `created_at` | timestamptz NOT NULL | Explicit injected UTC creation instant. |
+| `updated_at` | timestamptz NOT NULL | Explicit injected UTC update instant; does not extend a hold. |
+
+Before booking, the attempt stores selection and immutable offer versions. Before submission it is a selection/offer, **not a hold**. Successful booking links through unique `attempt_id`; maintain input fingerprint for exact replay versus changed-input refusal. Authorisation uses initiating verified client or capability, never attempt ID alone. A tampered/reused attempt from another caller returns generic denial. Capabilities use established secure random/hash libraries, HttpOnly/Secure/SameSite cookie transport, never URL/contact-derived secrets. No new retention duration invented; owner privacy policy governs cleanup before production.
 
 No successful retry re-evaluates a new hold: return the authorised original summary/current state and original cutoff. If an old booking expired, retry does not reopen it; a new explicit attempt is needed.
 
 ## `booking_continuations` (new, private)
 
-UUID PK; opaque secret hash; attempt_id and optional booking_id; locale; optional signup_account_id after signup; nullable UNIQUE `confirmation_token_id` FK to `account_tokens.id` (SET NULL on token deletion); state pending/consumed; timestamps. Persist server context for selection-return or guest-reservation-return. At booking-origin signup, bind the exact newly issued confirm_email token ID to the exact capability-authorised continuation. Token/account equality is checked on the server. Confirmation email carries only the existing confirmation token; its exact ID resolves one continuation across devices, never an account/email search or latest-booking guess. On a capability-authorised resend, replace the binding with the newly issued token ID while invalidating the old one under existing token semantics. Other continuations are not implicitly claimed or rebound. A consumed valid confirmation establishes that continuation's private return context in the receiving browser; still require sign-in and verified email before attachment.
+| Field | Type/nullability/relationship | Constraint and meaning |
+|---|---|---|
+| `id` | uuid PK NOT NULL | Server-issued identity. |
+| `secret_hash` | text UNIQUE NOT NULL | Opaque capability hash, never raw secret. |
+| `attempt_id` | uuid NOT NULL FK booking_attempts(id), RESTRICT | Exact authorised selection context. |
+| `booking_id` | nullable uuid FK bookings(id), RESTRICT | Null for selection-only return; otherwise must match attempt's booking. No cascade. |
+| `locale` | text NOT NULL | ar/en; destination derived from this authorised context via allowlist, never arbitrary URL. |
+| `signup_account_id` | nullable uuid FK profiles(id), RESTRICT | Exact account after signup; never guessed by contact. |
+| `confirmation_token_id` | nullable uuid UNIQUE FK account_tokens(id), SET NULL | Exact issued confirm_email token; account must equal signup_account_id. Replacement binding and token invalidation atomic. |
+| `state` | text NOT NULL DEFAULT pending | pending/consumed; consumed means the attachment/return claim completed, not merely email confirmation. |
+| `confirmation_consumed_at` | nullable timestamptz | Injected time of successful exact token consumption; set in the token-consume transaction, cleared when authorised resend binds a new token. Never itself proof of provider verification. |
+| `created_at` | timestamptz NOT NULL | Explicit injected UTC creation instant. |
+| `updated_at` | timestamptz NOT NULL | Explicit injected UTC update instant. |
+| `consumed_at` | nullable timestamptz | Null while pending, injected UTC claim completion time when consumed. |
 
-For an existing account, neutral signup does not mint/bind a token for a guessed contact; ordinary sign-in retains the caller's specific original capability/context. Multiple pending reservations require their respective contexts, never a sweep. Existing confirmation token expiry/single-use semantics remain unchanged. Consume claim atomically; replay returns same owned result, never reassigns another client's booking. Deletion/retention follows the owner decision, not invented time periods. Stage 4 tests multiple pending continuations, replacement token, wrong token/account, cross-device confirmation and explicit existing-account return.
+All FK deletion behaviours above preserve booking history; retention periods remain owner decisions. Persist server context for selection-return or guest-reservation-return. At booking-origin signup, bind the exact newly issued confirm_email token ID to the exact capability-authorised continuation. Token/account equality is checked on the server. Confirmation email carries only the existing confirmation token; its exact ID resolves one continuation across devices, never an account/email search or latest-booking guess. On a capability-authorised resend, replace the binding with the newly issued token ID while invalidating the old one under existing token semantics. Other continuations are not implicitly claimed or rebound. A consumed valid confirmation establishes that continuation's private return context in the receiving browser; still require sign-in and verified email before attachment.
+
+For an existing account, neutral signup does not mint/bind a token for a guessed contact; ordinary sign-in retains the caller's specific original capability/context. Multiple pending reservations require their respective contexts, never a sweep. Existing confirmation token expiry/single-use semantics remain unchanged. Consume claim atomically; replay returns same owned result, never reassigns another client's booking. Deletion/retention follows the owner decision, not invented time periods. Follow the exact token transaction/lock-order and failure-recovery protocol in [interfaces](contracts/interfaces.md). Stage 4 tests multiple pending continuations, replacement token, wrong token/account, cross-device confirmation and explicit existing-account return.
 
 ## Lifecycle and migration boundaries
 
