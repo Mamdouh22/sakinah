@@ -1,3 +1,8 @@
+<!-- Sync Impact: 1.0.0 -> 1.0.1 (PATCH), owner-approved 2026-12-27.
+Principle I clarifies client versus professional gender to match brief section 12a:
+no client gender collection; optional, voluntary public professional gender; neutral copy for everyone.
+Affected specs: none need rework. Update the 005 plan's resolved governance gate; no code migration required.
+-->
 # Sakinah Constitution
 
 ## Core Principles
@@ -5,8 +10,9 @@
 ### I. Bilingual and RTL-First
 Arabic is the default language and English is fully supported. Every user-facing string MUST
 come from the translation files in both languages; no text is hard-coded in components. Copy
-MUST be gender-neutral in both languages, and gender is never collected or used to change how
-the interface speaks. Digits are Western in both languages. Layouts are designed RTL first and
+MUST be gender-neutral in both languages. A client's gender is never collected; a professional's
+gender is an optional, voluntary public profile field as decided in brief section 12a. Gender
+never changes how the interface speaks to anyone. Digits are Western in both languages. Layouts are designed RTL first and
 mirror correctly in LTR, including arrows, chevrons, sidebars, calendars and steppers; styling
 uses logical properties, not left/right. A new visitor sees Arabic, and the chosen language is
 remembered.
@@ -102,4 +108,4 @@ for wording clarifications. Principles I–X are non-negotiable and a plan canno
 Compliance is reviewed at each plan gate and each pull request. Runtime guidance for agents
 lives in `CLAUDE.md`.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-08 | **Last Amended**: 2026-12-08
+**Version**: 1.0.1 | **Ratified**: 2026-12-08 | **Last Amended**: 2026-12-27

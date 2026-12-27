@@ -23,11 +23,11 @@ Close slice 004 B-02 by serialising conflicting writes on the same existing `pro
 
 ## Constitution Check
 
-Pre-research: all ten principles reviewed; the professional-gender wording conflict below is an owner governance gate. Post-design: no exception granted; affected gender implementation is blocked pending that clarification. Other design is reviewable, with implementation proofs still required.
+All ten principles reviewed. The professional-gender wording conflict is resolved by the owner-approved Principle I amendment in constitution v1.0.1 (2026-12-27), matching brief section 12a. No exception is needed; implementation proofs are still required.
 
 | Principle | Design and verification |
 |---|---|
-| I. Bilingual/RTL | All strings and refusal messages in `messages/ar.json` and `messages/en.json`, neutral and DRAFT; Western digits; locale preserved through auth. Gender never changes address/copy. Professional-gender collection wording conflict explicitly gated below. |
+| I. Bilingual/RTL | All strings and refusal messages in `messages/ar.json` and `messages/en.json`, neutral and DRAFT; Western digits; locale preserved through auth. Gender never changes address/copy. Client gender is never collected; professional gender is an optional, voluntary public profile field under constitution v1.0.1 and brief section 12a. |
 | II. Responsive | 360/768/1280 in both languages; summary above one-column form, compact seven-day strip; Chromium layout checks. |
 | III. Money/time/ledger | Integer piastre snapshots, whole-EGP validation, immutable accepted terms, UTC instants and elapsed deadlines, IANA Cairo display. Holding creates no commission/ledger entry. |
 | IV. Protected sessions | Parent lock on both sides closes B-02 including phantom inserts; unique active owner; guarded atomic lifecycle; closure/delete/block refusal for protected slots. Confirmed entitlement never depends on new-booking visibility. Billing events cannot release confirmed bookings. |
@@ -70,9 +70,9 @@ Each row ends with **only its targeted tests, a separate commit, and STOP for ow
 
 | Stage | Reviewable outcome | Tests owned by the stage |
 |---|---|---|
-| 1. Schema and shared rules | Additive schema/migrations for settings, bookings and continuation; notice/deadline/terms/lifecycle/validation; synthetic fixtures; test-only Postgres harness. Gender field awaits the governance clarification. | Pure validation, notice boundaries, settings completeness, lifecycle and stale-release rules; real Postgres constraints including direct duplicate-owner inserts, piastres, FKs, required consent, rollback; both DST unit fixtures. |
+| 1. Schema and shared rules | Additive schema/migrations for settings, bookings and continuation; notice/deadline/terms/lifecycle/validation; synthetic fixtures; test-only Postgres harness. | Pure validation, notice boundaries, settings completeness, lifecycle and stale-release rules; real Postgres constraints including direct duplicate-owner inserts, piastres, FKs, required consent, rollback; both DST unit fixtures. |
 | 2. Repair slice 004 B-02 | Parent-lock helper; change existing `replaceWeeklyDaysOff` and `insertClosure` in `src/lib/availability/repo.ts`; transactional reservation repository. Explicit 004 change, not only a 005 caller. | Relevant 004 closure/weekday/action/repo tests; deterministic races in both orders for weekly update, whole-/part-day closure including absent row; booking/delete/block, same-slot contention, replay, rollback, different-professional progress, adjacency. Targeted existing availability Chromium refusal cases. |
-| 3. Discovery and selection | Public projections, directory filters/order, profile/badge and picker; existing visibility gate on reads. | AND filters, name/specialty search, locale sorting, absent content, privacy, all visibility results and stale slots; discovery Chromium both locales/widths. Gender filter remains gated if unresolved. |
+| 3. Discovery and selection | Public projections, directory filters/order, profile/badge and picker; existing visibility gate on reads. | AND filters, name/specialty search, locale sorting, absent content, privacy, all visibility results and stale slots; discovery Chromium both locales/widths. |
 | 4. Reservation and auth continuation | Two acceptances, form/summary, changed-terms reacceptance, prefill, guest-first sign-up and verified attachment. | Access/replay/terms tests including settings race/repeated edits; auth redirect/confirmation/signup regressions; guest/client Chromium, abandoned/unconfirmed/wrong-account attachment, neutral signup responses. |
 | 5. Cross-slice proof and finish | 006 contract proof, responsive/accessibility and controlled-clock coverage; explicit release prerequisites. | Both DST transitions/languages in Chromium; relevant booking/availability keyboard and axe at all widths; confirmed entitlement unaffected by visibility/billing-event inputs. Full `npm run check` once at slice end, plus targeted slice Chromium files. |
 
@@ -85,10 +85,10 @@ Actual `package.json` `check` runs token/translation/logical/lint/type/unit chec
 - Decide suspension behaviour at its source before enabling it. Do not add `suspendedAt` conditions beside the current visibility gate. Future billing integration must extend shared eligibility and preserve confirmed access; billing is outside 005.
 - With 006, settle booking-created email wording/triggers and deliver client/professional notifications, guest reference delivery, expiry and review processing before combined release.
 - In 006/billing, reconcile internal force-confirm with commission accruing only on professional confirmation. Other commission-source inconsistencies (day 8 versus decided day 3, blanket reversal versus late cancellation) need reconciliation when billing is planned; no hold accrual here.
-- Constitution I says gender is never collected, while the live brief and clarified FR-002 permit optional **professional** gender and ban client gender. This is an owner governance clarification before implementing the gender field/filter in Stages 1/3, not a silent constitutional waiver.
+- Resolved: the owner-approved constitution v1.0.1 amendment (2026-12-27) aligns Principle I with brief section 12a and FR-002: optional, voluntary public professional gender; no client gender collection; neutral interface copy for everyone. Stages 1/3 have no remaining gender governance gate.
 - Privately configure `DATABASE_DIRECT_URL` for a dedicated test database/project before tests. Existing 004 comments describe a throwaway schema in the real project; that is not permission here. Refuse unverified/non-test targets. Applying any migration to the real project requires a fresh explicit yes at that later moment.
 
-**Gate disposition:** technical design is settled; no technical `NEEDS CLARIFICATION` remains. The Principle I conflict is an explicit blocking governance item on gender implementation. Production remains blocked by the listed prerequisites. No tasks or implementation step is authorised by this plan.
+**Gate disposition:** technical design is settled; no technical `NEEDS CLARIFICATION` remains. The Principle I conflict is resolved by constitution v1.0.1. Production remains blocked by the listed prerequisites. No tasks or implementation step is authorised by this plan.
 
 ## Complexity Tracking
 
