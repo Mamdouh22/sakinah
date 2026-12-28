@@ -1,4 +1,5 @@
 import "server-only";
+import { validateTestRunConfiguration } from "@/lib/db/test-target";
 
 /**
  * Server-only environment check (research R-12). Every variable is read here, once. When something is missing
@@ -43,6 +44,10 @@ export type Env = {
   ADMIN_NOTIFICATION_EMAIL: string;
   /** Protects /api/internal/purge-storage. Empty until set. */
   INTERNAL_JOB_SECRET: string;
+  SAKINAH_TEST_MODE: boolean;
+  SAKINAH_TEST_MAILBOX_DIRECTORY: string;
+  SAKINAH_TEST_APP_SCHEMA: string;
+  SAKINAH_TEST_AUTH_SCHEMA: string;
 };
 
 /** The error lists variable names only, so it is safe to log or show. */
@@ -80,6 +85,32 @@ function isHttpUrl(value: string): boolean {
 
 /** Pure check of a set of variables. Throws EnvError naming what is wrong, never a value. */
 export function parseEnv(source: Record<string, string | undefined>): Env {
+  if (source.SAKINAH_TEST_MODE === "1") {
+    if (source.NODE_ENV === "production" || source.SITE_LAUNCHED === "true") throw new EnvError([], [], ["SAKINAH_TEST_MODE"]);
+    const test = validateTestRunConfiguration(source);
+    const appBase = (source.APP_BASE_URL ?? "").trim();
+    let base: URL;
+    try { base = new URL(appBase); } catch { throw new EnvError(["APP_BASE_URL"], [], []); }
+    if (base.protocol !== "http:" || !["localhost", "127.0.0.1", "::1"].includes(base.hostname)) throw new EnvError([], [], ["APP_BASE_URL"]);
+    return {
+      APP_BASE_URL: appBase.replace(/\/+$/, ""),
+      SUPABASE_URL: test.providers.url,
+      SUPABASE_PUBLISHABLE_KEY: test.providers.publishableKey,
+      SUPABASE_SECRET_KEY: test.providers.secretKey,
+      DATABASE_URL: test.database.url,
+      DATABASE_DIRECT_URL: "",
+      RATE_LIMIT_HMAC_SECRET: test.providers.rateLimitHmacSecret,
+      EMAIL_TRANSPORT: "dev-file",
+      RESEND_API_KEY: "",
+      EMAIL_FROM: source.EMAIL_FROM?.trim() ?? "test@example.test",
+      ADMIN_NOTIFICATION_EMAIL: "",
+      INTERNAL_JOB_SECRET: "",
+      SAKINAH_TEST_MODE: true,
+      SAKINAH_TEST_MAILBOX_DIRECTORY: test.mailboxDirectory,
+      SAKINAH_TEST_APP_SCHEMA: source.SAKINAH_TEST_APP_SCHEMA ?? "",
+      SAKINAH_TEST_AUTH_SCHEMA: source.SAKINAH_TEST_AUTH_SCHEMA ?? "",
+    };
+  }
   const missing: string[] = [];
   const placeholders: string[] = [];
   const invalid: string[] = [];
@@ -131,6 +162,10 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
     EMAIL_FROM: read("EMAIL_FROM"),
     ADMIN_NOTIFICATION_EMAIL: adminEmail,
     INTERNAL_JOB_SECRET: jobSecret,
+    SAKINAH_TEST_MODE: false,
+    SAKINAH_TEST_MAILBOX_DIRECTORY: "",
+    SAKINAH_TEST_APP_SCHEMA: "",
+    SAKINAH_TEST_AUTH_SCHEMA: "",
   };
 }
 

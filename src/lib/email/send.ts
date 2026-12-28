@@ -17,7 +17,7 @@ export async function sendEmail(message: EmailMessage): Promise<boolean> {
     if (env.EMAIL_TRANSPORT === "resend") {
       await sendWithResend(message, { apiKey: env.RESEND_API_KEY, from: env.EMAIL_FROM });
     } else {
-      await sendToDevFile(message);
+      await sendToDevFile(message, env.SAKINAH_TEST_MODE ? env.SAKINAH_TEST_MAILBOX_DIRECTORY : undefined);
     }
     return true;
   } catch (error) {

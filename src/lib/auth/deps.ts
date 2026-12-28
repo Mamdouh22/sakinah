@@ -107,6 +107,8 @@ function resetAuth(): ResetAuth {
     },
     async endAllSessions(id) {
       // Belt and braces (R-07 c): the call above already removes them; this makes sure none is left. A failure here is logged only.
+      // The local test harness has only the approved auth.users identity table, never hosted auth.sessions.
+      if (getEnv().SAKINAH_TEST_MODE) return;
       try {
         await db().execute(sql`delete from auth.sessions where user_id = ${id}`);
       } catch (error) {

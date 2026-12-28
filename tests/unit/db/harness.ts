@@ -1,8 +1,8 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { btree_gist } from "@electric-sql/pglite/contrib/btree_gist";
 import { drizzle } from "drizzle-orm/pglite";
+import { readFile } from "node:fs/promises";
+import { REVIEWED_MIGRATIONS } from "../booking/harness";
 import * as schema from "@/lib/db/schema";
 import type { AppDb } from "@/lib/db/types";
 
@@ -11,14 +11,9 @@ import type { AppDb } from "@/lib/db/types";
  * and 0001_constraints_rls.sql. It does NOT run any migration that calls cron.schedule (0002 and 0003), which need the pg_cron extension.
  * It loads the btree_gist extension, which migration 0009 (slice 004) creates; PGlite only knows an extension that is passed in here.
  */
-const FOLDER = resolve(process.cwd(), "drizzle");
-
-type Journal = { entries: { tag: string }[] };
-
 /** The migration files that run in the test database, in order. */
 export function testMigrationNames(): string[] {
-  const journal = JSON.parse(readFileSync(resolve(FOLDER, "meta", "_journal.json"), "utf8")) as Journal;
-  return journal.entries.map((e) => e.tag).filter((tag) => !readFileSync(resolve(FOLDER, `${tag}.sql`), "utf8").includes("cron.schedule"));
+  return REVIEWED_MIGRATIONS.map(({ file }) => file.slice(0, -4));
 }
 
 export type TestDb = {
@@ -45,7 +40,7 @@ export async function createTestDb(): Promise<TestDb> {
   `);
 
   for (const name of testMigrationNames()) {
-    const sql = readFileSync(resolve(FOLDER, `${name}.sql`), "utf8");
+    const sql = await readFile(new URL(`../../../drizzle/${name}.sql`, import.meta.url), "utf8");
     for (const statement of sql.split("--> statement-breakpoint")) {
       if (statement.trim()) await pg.exec(statement);
     }

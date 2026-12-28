@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import type { BrowserContext } from "@playwright/test";
 import { sessionIdFromAccessToken } from "../../../src/lib/auth/session-id";
 import { createTestAccount, loadTestEnv, seedAppSession, type TestAccount, type TestRole } from "./accounts";
+import { validateTestProviderTarget } from "../../../src/lib/db/test-target";
 
 /**
  * Helpers that talk to the development Supabase project with the PUBLISHABLE key, the way sign-in will. Sign-in itself
@@ -12,16 +13,16 @@ import { createTestAccount, loadTestEnv, seedAppSession, type TestAccount, type 
 
 export function publishableKeyAvailable(): boolean {
   loadTestEnv();
-  const key = (process.env.SUPABASE_PUBLISHABLE_KEY ?? "").trim();
-  return key !== "" && !key.includes("YOUR_") && !key.startsWith("GENERATE_");
+  try { validateTestProviderTarget(process.env); return true; } catch { return false; }
 }
 
-export const PUBLISHABLE_SKIP = "Skipped: SUPABASE_PUBLISHABLE_KEY is missing or still a placeholder in .env.local.";
+export const PUBLISHABLE_SKIP = "Test setup rejected: isolated test provider configuration is missing or invalid.";
 
 /** Result of a direct sign-in: the error code (for example `email_not_confirmed`) or "ok". */
 export async function signInResult(email: string, password: string): Promise<string> {
   loadTestEnv();
-  const client = createClient(process.env.SUPABASE_URL ?? "", process.env.SUPABASE_PUBLISHABLE_KEY ?? "", {
+  const providers = validateTestProviderTarget(process.env);
+  const client = createClient(providers.url, providers.publishableKey, {
     auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
   });
   const { error } = await client.auth.signInWithPassword({ email, password });
@@ -38,8 +39,9 @@ export async function sessionCookies(email: string, password: string, baseUrl: s
 /** Same, and also the Supabase session id (the key of the `app_sessions` row). */
 export async function sessionCookiesWithId(email: string, password: string, baseUrl: string): Promise<{ cookies: BrowserCookie[]; sessionId: string | null }> {
   loadTestEnv();
+  const providers = validateTestProviderTarget(process.env);
   const jar = new Map<string, string>();
-  const client = createServerClient(process.env.SUPABASE_URL ?? "", process.env.SUPABASE_PUBLISHABLE_KEY ?? "", {
+  const client = createServerClient(providers.url, providers.publishableKey, {
     auth: { autoRefreshToken: false, persistSession: true, detectSessionInUrl: false },
     cookies: {
       getAll: () => [...jar].map(([name, value]) => ({ name, value })),

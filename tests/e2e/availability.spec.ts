@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { test, type Page } from "@playwright/test";
-import postgres from "postgres";
+import { connectTestDatabase } from "../../src/lib/db/test-target";
 import { cairoWallClockToUtc, cairoDay, dayNoon, formatDate } from "../../src/lib/time";
 import { authEnvIsComplete, authSkipReason, clearSignInLimits, createTestAccount, loadTestEnv, seedAppSession, type TestAccount } from "./support/accounts";
 import { freshPro, seedClosureOn, seedSlotsOn } from "./support/fresh-pro";
@@ -45,12 +45,12 @@ test.beforeAll(async () => {
 
   // Slots in states the screen never writes itself (held, confirmed) and two it does, on the Sunday after this week, for the audits.
   loadTestEnv();
-  const sql = postgres(process.env.DATABASE_DIRECT_URL ?? "", { max: 1, prepare: false, onnotice: () => {} });
+  const sql = await connectTestDatabase(process.env);
   try {
     const day = cairoDay(`${nextWeekDay(0)}T12:00:00Z`);
     const rows: [number, number, number, string][] = [[9, 0, 60, "open"], [11, 0, 30, "blocked"], [13, 0, 60, "held"], [15, 0, 90, "confirmed"]];
     for (const [h, m, d, state] of rows) {
-      await sql`insert into public.availability_slots (professional_id, starts_at, duration_minutes, state) values (${pro.id}, ${cairoWallClockToUtc(day, h, m).toISOString()}, ${d}, ${state}::public.slot_state)`;
+      await sql`insert into availability_slots (professional_id, starts_at, duration_minutes, state) values (${pro.id}, ${cairoWallClockToUtc(day, h, m).toISOString()}, ${d}, ${state}::slot_state)`;
     }
   } finally {
     await sql.end({ timeout: 5 });

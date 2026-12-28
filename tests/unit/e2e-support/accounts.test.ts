@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import {
   TEST_DOMAIN,
   TEST_PREFIX,
@@ -8,8 +8,17 @@ import {
   randomTestEmail,
 } from "../../e2e/support/accounts";
 import { linkIn } from "../../e2e/support/mailbox";
+import { loadTestEnv } from "../../e2e/support/accounts";
+import { signInResult } from "../../e2e/support/session";
+import globalTeardown from "../../e2e/support/global-teardown";
+
+const { createClient, postgresConstructor } = vi.hoisted(() => ({ createClient: vi.fn(), postgresConstructor: vi.fn() }));
+vi.mock("@supabase/supabase-js", () => ({ createClient }));
+vi.mock("@supabase/ssr", () => ({ createServerClient: vi.fn() }));
+vi.mock("postgres", () => ({ default: postgresConstructor }));
 
 describe("e2e test account helpers", () => {
+  beforeAll(() => { loadTestEnv(); });
   it("makes a different password every time, with letters and digits and at least 8 characters", () => {
     const a = randomPassword();
     const b = randomPassword();
@@ -33,22 +42,31 @@ describe("e2e test account helpers", () => {
 
   it("names missing or placeholder variables and never shows a value", () => {
     const missing = missingAuthEnv({
-      SUPABASE_URL: "https://example.invalid",
-      SUPABASE_SECRET_KEY: "YOUR_SECRET_KEY",
-      DATABASE_DIRECT_URL: "",
+      SAKINAH_TEST_SUPABASE_URL: "https://example.invalid",
+      SAKINAH_TEST_SUPABASE_PUBLISHABLE_KEY: "publishable",
+      SAKINAH_TEST_SUPABASE_SECRET_KEY: "YOUR_SECRET_KEY",
+      SAKINAH_TEST_DATABASE_URL: "",
+      SAKINAH_TEST_APP_SCHEMA: "sakinah_app_0123456789abcdef",
+      SAKINAH_TEST_AUTH_SCHEMA: "sakinah_auth_0123456789abcdef",
+      SAKINAH_TEST_RUN_LEDGER: ".test-runs/run.jsonl",
       APP_BASE_URL: "http://localhost:3000",
-      RATE_LIMIT_HMAC_SECRET: "GENERATE_ME",
+      SAKINAH_TEST_RATE_LIMIT_HMAC_SECRET: "GENERATE_ME",
     });
-    expect(missing).toEqual(["SUPABASE_SECRET_KEY", "DATABASE_DIRECT_URL", "RATE_LIMIT_HMAC_SECRET"]);
+    expect(missing).toEqual(["SAKINAH_TEST_SUPABASE_SECRET_KEY", "SAKINAH_TEST_DATABASE_URL", "SAKINAH_TEST_RATE_LIMIT_HMAC_SECRET"]);
   });
 
-  it("is complete when everything is filled in", () => {
+  it("is complete only for the approved local SQL, separate hosted provider and local mail configuration", () => {
     const filled = {
-      SUPABASE_URL: "https://a.example",
-      SUPABASE_SECRET_KEY: "k",
-      DATABASE_DIRECT_URL: "postgres://x",
+      SAKINAH_TEST_SUPABASE_URL: "https://testproject.supabase.co",
+      SAKINAH_TEST_SUPABASE_PUBLISHABLE_KEY: "publishable",
+      SAKINAH_TEST_SUPABASE_SECRET_KEY: "secret",
+      SAKINAH_TEST_DATABASE_URL: "postgresql://postgres:secret@localhost:5433/sakinah_test",
+      SAKINAH_TEST_APP_SCHEMA: "sakinah_app_0123456789abcdef",
+      SAKINAH_TEST_AUTH_SCHEMA: "sakinah_auth_0123456789abcdef",
+      SAKINAH_TEST_RUN_LEDGER: ".test-runs/run.jsonl",
       APP_BASE_URL: "http://localhost:3000",
-      RATE_LIMIT_HMAC_SECRET: "s",
+      SAKINAH_TEST_RATE_LIMIT_HMAC_SECRET: "s".repeat(40),
+      EMAIL_TRANSPORT: "dev-file",
     };
     expect(missingAuthEnv(filled)).toEqual([]);
   });
@@ -58,5 +76,33 @@ describe("e2e test account helpers", () => {
       "http://localhost:3000/en/confirm-email?token=abc_DEF-1",
     );
     expect(() => linkIn({ text: "no link here" })).toThrow();
+  });
+
+  it("rejects a direct session helper call before creating a provider client when test config is missing", async () => {
+    const names = ["SAKINAH_TEST_SUPABASE_URL", "SAKINAH_TEST_SUPABASE_PUBLISHABLE_KEY", "SAKINAH_TEST_SUPABASE_SECRET_KEY", "SAKINAH_TEST_RATE_LIMIT_HMAC_SECRET"] as const;
+    const saved = names.map((name) => [name, process.env[name]] as const);
+    for (const name of names) delete process.env[name];
+    createClient.mockClear();
+    postgresConstructor.mockClear();
+    try {
+      await expect(signInResult("test@example.test", "password-value")).rejects.toThrow("SAKINAH_TEST_SUPABASE_URL missing");
+      expect(createClient).not.toHaveBeenCalled();
+    } finally {
+      for (const [name, value] of saved) if (value === undefined) delete process.env[name]; else process.env[name] = value;
+    }
+  });
+
+  it("teardown with no successful setup receipt creates no client and makes no connection", async () => {
+    const saved = process.env.SAKINAH_TEST_RUN_LEDGER;
+    delete process.env.SAKINAH_TEST_RUN_LEDGER;
+    createClient.mockClear();
+    try {
+      await globalTeardown();
+      expect(createClient).not.toHaveBeenCalled();
+      expect(postgresConstructor).not.toHaveBeenCalled();
+    } finally {
+      if (saved === undefined) delete process.env.SAKINAH_TEST_RUN_LEDGER;
+      else process.env.SAKINAH_TEST_RUN_LEDGER = saved;
+    }
   });
 });

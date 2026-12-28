@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export async function GET(request: NextRequest) {
   if (!isGalleryEnabled()) return new NextResponse(null, { status: 404 });
   const to = request.nextUrl.searchParams.get("to") ?? "";
-  const message = to ? await latestDevMailFor(to) : null;
+  const message = to ? await latestDevMailFor(to, process.env.SAKINAH_TEST_MODE === "1" ? process.env.SAKINAH_TEST_MAILBOX_DIRECTORY : undefined) : null;
   if (!message) return new NextResponse(null, { status: 404 });
   return NextResponse.json(message, { headers: { "Cache-Control": "no-store" } });
 }

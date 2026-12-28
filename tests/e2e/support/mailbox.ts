@@ -46,5 +46,5 @@ export function linkIn(message: Pick<EmailMessage, "text">): string {
  */
 export async function countMessages(to: string, subject: string): Promise<number> {
   const { readDevMail } = await import("../../../src/lib/email/transports/dev-file");
-  return (await readDevMail()).filter((m) => m.to.toLowerCase() === to.toLowerCase() && m.subject === subject).length;
+  return (await readDevMail(process.env.SAKINAH_TEST_MAILBOX_DIRECTORY || undefined)).filter((m) => m.to.toLowerCase() === to.toLowerCase() && m.subject === subject).length;
 }

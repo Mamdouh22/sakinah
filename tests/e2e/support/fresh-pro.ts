@@ -1,4 +1,5 @@
-import postgres from "postgres";
+import { connectTestDatabase } from "../../../src/lib/db/test-target";
+import type postgres from "postgres";
 import { cairoDay, cairoWallClockToUtc } from "../../../src/lib/time";
 import { createTestAccount, loadTestEnv, seedAppSession, type TestAccount } from "./accounts";
 import { sessionCookiesWithId, type BrowserCookie } from "./session";
@@ -23,7 +24,7 @@ export async function freshPro(base: string): Promise<{ pro: TestAccount; cookie
 
 async function withSql<T>(run: (sql: postgres.Sql) => Promise<T>): Promise<T> {
   loadTestEnv();
-  const sql = postgres(process.env.DATABASE_DIRECT_URL ?? "", { max: 1, prepare: false, onnotice: () => {} });
+  const sql = await connectTestDatabase(process.env);
   try {
     return await run(sql);
   } finally {
@@ -36,7 +37,7 @@ export async function seedSlotsOn(proId: string, dayKey: string, rows: [number, 
   await withSql(async (sql) => {
     const day = cairoDay(`${dayKey}T12:00:00Z`);
     for (const [h, m, d, state] of rows) {
-      await sql`insert into public.availability_slots (professional_id, starts_at, duration_minutes, state) values (${proId}, ${cairoWallClockToUtc(day, h, m).toISOString()}, ${d}, ${state}::public.slot_state)`;
+      await sql`insert into availability_slots (professional_id, starts_at, duration_minutes, state) values (${proId}, ${cairoWallClockToUtc(day, h, m).toISOString()}, ${d}, ${state}::slot_state)`;
     }
   });
 }
@@ -48,6 +49,6 @@ export async function seedClosureOn(proId: string, dayKey: string, over: { fromH
     const whole = over.fromHour === undefined || over.toHour === undefined;
     const from = whole ? null : cairoWallClockToUtc(day, over.fromHour as number, 0).toISOString();
     const to = whole ? null : cairoWallClockToUtc(day, over.toHour as number, 0).toISOString();
-    await sql`insert into public.availability_closures (professional_id, cairo_date, whole_day, starts_at, ends_at, reason) values (${proId}, ${dayKey}, ${whole}, ${from}, ${to}, ${over.reason ?? null})`;
+    await sql`insert into availability_closures (professional_id, cairo_date, whole_day, starts_at, ends_at, reason) values (${proId}, ${dayKey}, ${whole}, ${from}, ${to}, ${over.reason ?? null})`;
   });
 }

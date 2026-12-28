@@ -2,9 +2,9 @@
 
 Reviewed 2026-12-28 against constitution **1.0.1**, the live product rules, all 005 specs, all ten migration files and their journal, the existing harnesses, migration runner and SQL/auth/mail/storage consumers. This is documentation only. No application code, migration, test, server or database connection was run or created. `.env.local` was not read, including its variable names. T001 and T003 are recorded from the owner's confirmation, not independently verified.
 
-**Status (owner decision, 2026-12-28):** T001/T003 are confirmed done. T002, T004 and T005 are approved under the exact decisions below. T008–T010 remain unimplemented; tests and connected checks have not passed.
+**Status (owner decision, 2026-12-28):** T001/T003 are confirmed done. T002, T004 and T005 are approved under the exact decisions below. Stage 1A T008–T010 are complete with owner-verified offline and local-positive results recorded in `tasks.md`.
 
-**Stage 1A handoff status:** implementation did not start. The required T009 gate is still open: current browser helpers independently construct hosted Auth clients, SQL helpers use unguarded direct connections, and global teardown deletes matching accounts beyond one run. No tests, local identity inspection, migration, hosted request or cleanup ran. These paths must be wired and covered by offline rejection tests before the first local connection.
+**Stage 1A status (2026-12-28, owner verified):** the targeted offline suite passed in 3 files (43 passed, 1 gated test skipped). The manual local-positive suite passed (1 passed, 18 skipped) on PostgreSQL 19 and `sakinah_test`. The reviewed migrations were 0000, 0001, 0004, 0005, 0006, 0008 and 0009; all three service migrations were excluded. Verification found 138 constraints, 15 RLS-enabled tables, 0 policies and expected triggers. `runSchemasCleaned=true`, and the owner independently confirmed no temporary application/auth schemas remained. No hosted provider request was made. Stage 1A is committed; T022A owner review remains pending.
 
 ## T002: approved guard
 
@@ -146,4 +146,4 @@ The proposed bridge must cover application signup/confirmation/deletion as well 
 
 ## Review handoff
 
-Owner decisions recorded: T001–T005 are approved/confirmed as stated above. The B4 Auth identity bridge is approved and scheduled for Stage 4A, the first checkpoint that needs browser authentication. Stage 1A remains unimplemented because the full T009 wiring and T010 offline proof have not been completed. No tests, connected verification, migration application or release readiness are claimed.
+Owner decisions recorded: T001–T005 are approved/confirmed as stated above. The B4 Auth identity bridge is approved and scheduled for **Stage 2A / T034A**, the first task that runs availability Chromium tests. Stage 2B / T034 also runs browser tests later. Stage 1A owner-verified results are recorded above and in `tasks.md`. T022A review remains pending; no release readiness is claimed.

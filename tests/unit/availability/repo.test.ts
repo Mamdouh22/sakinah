@@ -1,7 +1,5 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { drizzle } from "drizzle-orm/postgres-js";
-import postgres from "postgres";
+import type postgres from "postgres";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   deleteClosure,
@@ -22,54 +20,22 @@ import * as schema from "@/lib/db/schema";
 import { availabilitySlots } from "@/lib/db/schema";
 import type { AppDb } from "@/lib/db/types";
 import { cairoDay, cairoWallClockToUtc, shiftDays } from "@/lib/time";
+import { createBookingHarness, type BookingHarness } from "../booking/harness";
+import { createSyntheticProfessional } from "../booking/fixtures";
 
-/**
- * Repository tests against a REAL Postgres, not PGlite (tasks.md "Open Technical Question: repo-test database").
- * They use the Supabase project in DATABASE_DIRECT_URL (from .env.local; the address is never printed) but only inside a
- * throwaway schema, `availability_test`, which holds a stub `profiles` table and the three tables of migrations
- * 0008/0009, applied from the real files. The schema is dropped when the file finishes. Nothing in `public`, `auth`,
- * Vault or pg_cron is read or written. The one project-wide step is enabling the btree_gist extension, which
- * migration 0009 does for the real schema anyway (owner approved, 2026-12-23).
- * Needs a session or direct address (not the transaction pooler): the search path is set once per connection.
- */
-const TEST_SCHEMA = "availability_test";
-const FOLDER = resolve(process.cwd(), "drizzle");
-
-try {
-  process.loadEnvFile(resolve(process.cwd(), ".env.local"));
-} catch {
-  // No .env.local: the check in beforeAll says what is missing.
-}
-
+/** Real local Postgres tests use a fresh identity-checked schema and the reviewed full local manifest. */
+let harness: BookingHarness;
 let pg: postgres.Sql;
 let db: AppDb;
 
-/** Applies a migration file to the test schema only: the `public` schema name becomes the test schema, statement by statement. */
-async function applyMigration(name: string) {
-  const sqlText = readFileSync(resolve(FOLDER, `${name}.sql`), "utf8").replaceAll('"public".', `"${TEST_SCHEMA}".`);
-  for (const statement of sqlText.split("--> statement-breakpoint")) if (statement.trim()) await pg.unsafe(statement);
-}
-
 beforeAll(async () => {
-  const url = process.env.DATABASE_DIRECT_URL ?? "";
-  if (!url || /YOUR_|GENERATE_/.test(url)) throw new Error("DATABASE_DIRECT_URL is missing or still a placeholder in .env.local: the repository tests need a real Postgres.");
-  pg = postgres(url, { max: 1, prepare: false, onnotice: () => {} });
-  // The extension goes where Supabase keeps extensions, outside the throwaway schema, so dropping the schema never drops it.
-  const [hasExtensionsSchema] = await pg`select 1 as ok from pg_namespace where nspname = 'extensions'`;
-  await pg.unsafe(`CREATE EXTENSION IF NOT EXISTS btree_gist${hasExtensionsSchema ? " WITH SCHEMA extensions" : ""}`);
-  await pg.unsafe(`DROP SCHEMA IF EXISTS ${TEST_SCHEMA} CASCADE`);
-  await pg.unsafe(`CREATE SCHEMA ${TEST_SCHEMA}`);
-  await pg.unsafe(`SET search_path TO ${TEST_SCHEMA}`);
-  await pg.unsafe(`CREATE TABLE profiles (id uuid PRIMARY KEY DEFAULT gen_random_uuid())`);
-  await applyMigration("0008_availability_tables");
-  await applyMigration("0009_availability_constraints_rls");
+  harness = await createBookingHarness();
+  pg = harness.sql;
   db = drizzle(pg, { schema }) as unknown as AppDb;
 });
 
 afterAll(async () => {
-  if (!pg) return;
-  await pg.unsafe(`DROP SCHEMA IF EXISTS ${TEST_SCHEMA} CASCADE`);
-  await pg.end();
+  if (harness) await harness.close();
 });
 
 beforeEach(async () => {
@@ -77,8 +43,7 @@ beforeEach(async () => {
 });
 
 async function addProfile(): Promise<string> {
-  const [row] = await pg<{ id: string }[]>`insert into profiles default values returning id`;
-  return row.id;
+  return createSyntheticProfessional(harness);
 }
 
 /** Runs statement text that must fail and returns what the database said. */

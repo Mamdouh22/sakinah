@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import { validateTestProviderTarget } from "@/lib/db/test-target";
 import { SK_MODE_COOKIE, parseSessionMode, sessionCookieAttributes, type CookieAttributes } from "./cookies";
 
 /**
@@ -15,8 +16,17 @@ export type PendingCookie = { name: string; value: string; options: CookieAttrib
  * cookie, from the `sk_mode` cookie). Does nothing when Supabase is not configured.
  */
 export async function refreshSessionCookies(request: { cookies: { getAll(): { name: string; value: string }[]; get(name: string): { value: string } | undefined } }): Promise<PendingCookie[]> {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_PUBLISHABLE_KEY;
+  let url = process.env.SUPABASE_URL;
+  let key = process.env.SUPABASE_PUBLISHABLE_KEY;
+  if (process.env.SAKINAH_TEST_MODE === "1") {
+    try {
+      const test = validateTestProviderTarget(process.env);
+      url = test.url;
+      key = test.publishableKey;
+    } catch {
+      return [];
+    }
+  }
   if (!url || !key || url.includes("YOUR_") || key.includes("YOUR_")) return [];
 
   const mode = parseSessionMode(request.cookies.get(SK_MODE_COOKIE)?.value);

@@ -1,13 +1,48 @@
 import { defineConfig, devices } from "@playwright/test";
+import { randomUUID } from "node:crypto";
+import { resolve } from "node:path";
+import { validateTestRunConfiguration, pinTestDatabaseTarget } from "./src/lib/db/test-target";
 
 const DEV_PORT = 3000;
 const PROD_PORT = 3100;
+try { process.loadEnvFile(resolve(process.cwd(), ".env.local")); } catch { /* preflight reports missing rules without showing values */ }
 const MULTI_ROLE_SPECS = ["**/auth-roles.spec.ts", "**/onboarding-review.spec.ts", "**/onboarding-responsive.spec.ts"];
 // Playwright runs a dependency project in full even when a file is named on the command line. So the multi-role
 // project is a dependency only for a run with no file named, or one that names a multi-role file; a run for another
 // file (the day-to-day case) skips it and stays fast.
 const namedFiles = process.argv.slice(2).filter((a) => !a.startsWith("-") && /[\\/]|\.spec/.test(a));
 const runsMultiRole = namedFiles.length === 0 || namedFiles.some((a) => a.includes("auth-roles") || a.includes("onboarding-review") || a.includes("onboarding-responsive"));
+const runs005 = namedFiles.length === 0 || namedFiles.some((a) => /(?:booking|discovery|availability)/i.test(a));
+const runsGallery = namedFiles.length > 0 && namedFiles.some((a) => /gallery/i.test(a));
+process.env.EMAIL_TRANSPORT = "dev-file";
+process.env.RESEND_API_KEY = "";
+const initialTestConfig = validateTestRunConfiguration(process.env);
+const runSuffix = randomUUID().replaceAll("-", "").slice(0, 16);
+process.env.SAKINAH_TEST_MODE = "1";
+process.env.SAKINAH_TEST_APP_SCHEMA = `sakinah_app_${runSuffix}`;
+process.env.SAKINAH_TEST_AUTH_SCHEMA = `sakinah_auth_${runSuffix}`;
+process.env.SAKINAH_TEST_RUN_LEDGER = resolve(process.cwd(), ".test-runs", `${runSuffix}.jsonl`);
+process.env.SAKINAH_TEST_MAILBOX_DIRECTORY = resolve(process.cwd(), ".test-runs", runSuffix, "mail");
+process.env.SAKINAH_TEST_PREFLIGHT_PASSED = "1";
+const pinnedDatabase = await pinTestDatabaseTarget(initialTestConfig.database);
+process.env.SAKINAH_TEST_DATABASE_URL = pinnedDatabase.url;
+const testServerEnv = {
+  SAKINAH_TEST_MODE: "1",
+  SAKINAH_TEST_PREFLIGHT_PASSED: "1",
+  SAKINAH_TEST_DATABASE_URL: process.env.SAKINAH_TEST_DATABASE_URL!,
+  SAKINAH_TEST_SUPABASE_URL: process.env.SAKINAH_TEST_SUPABASE_URL!,
+  SAKINAH_TEST_SUPABASE_PUBLISHABLE_KEY: process.env.SAKINAH_TEST_SUPABASE_PUBLISHABLE_KEY!,
+  SAKINAH_TEST_SUPABASE_SECRET_KEY: process.env.SAKINAH_TEST_SUPABASE_SECRET_KEY!,
+  SAKINAH_TEST_RATE_LIMIT_HMAC_SECRET: process.env.SAKINAH_TEST_RATE_LIMIT_HMAC_SECRET!,
+  SAKINAH_TEST_APP_SCHEMA: process.env.SAKINAH_TEST_APP_SCHEMA,
+  SAKINAH_TEST_AUTH_SCHEMA: process.env.SAKINAH_TEST_AUTH_SCHEMA,
+  SAKINAH_TEST_RUN_LEDGER: process.env.SAKINAH_TEST_RUN_LEDGER,
+  SAKINAH_TEST_MAILBOX_DIRECTORY: process.env.SAKINAH_TEST_MAILBOX_DIRECTORY,
+  APP_BASE_URL: `http://localhost:${DEV_PORT}`,
+  EMAIL_TRANSPORT: "dev-file",
+  RESEND_API_KEY: "",
+  SITE_LAUNCHED: "false",
+};
 const chromiumUse ={ ...devices["Desktop Chrome"], channel: process.env.PW_CHROMIUM_CHANNEL || undefined };
 
 export default defineConfig({
@@ -17,7 +52,7 @@ export default defineConfig({
   timeout: 60_000,
   workers: process.env.CI ? 2 : 3,
   reporter: [["list"]],
-  // Deletes the e2e test accounts; does nothing when .env.local is incomplete (tests/e2e/support/accounts.ts).
+  globalSetup: "./tests/e2e/support/global-setup.ts",
   globalTeardown: "./tests/e2e/support/global-teardown.ts",
   use: { baseURL: `http://localhost:${DEV_PORT}`, trace: "retain-on-failure" },
   projects: [
@@ -34,16 +69,17 @@ export default defineConfig({
     {
       command: `npx next dev -p ${DEV_PORT}`,
       url: `http://localhost:${DEV_PORT}/en`,
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: false,
       timeout: 120_000,
+      env: testServerEnv,
     },
-    {
+    ...(runsGallery && !runs005 ? [{
       // production-mode build, used only by the gallery gate test
       command: `npx next build && npx next start -p ${PROD_PORT}`,
       url: `http://localhost:${PROD_PORT}/robots.txt`,
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: false,
       timeout: 300_000,
       env: { NEXT_DIST_DIR: ".next-prod", SITE_LAUNCHED: "false" },
-    },
+    }] : []),
   ],
 });

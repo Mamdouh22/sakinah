@@ -18,6 +18,7 @@ const notFound = () => new NextResponse(null, { status: 404, headers: HEADERS })
  * 404. It is not linked from any page. The answer is counts only.
  */
 export async function POST(request: NextRequest) {
+  if (process.env.SAKINAH_TEST_MODE === "1") return notFound();
   try {
     const result = await purgeStorageCore(
       { db: db(), storage: createSupabaseDocumentStorage(adminClient()), now, secret: getEnv().INTERNAL_JOB_SECRET },

@@ -1,7 +1,8 @@
 import { randomBytes, randomInt, randomUUID } from "node:crypto";
-import { resolve } from "node:path";
+import { resolve, dirname } from "node:path";
+import { appendFile, mkdir, readFile } from "node:fs/promises";
 import { createClient } from "@supabase/supabase-js";
-import postgres from "postgres";
+import { connectTestDatabase, validateTestProviderTarget, validateTestRunConfiguration } from "../../../src/lib/db/test-target";
 
 /**
  * End-to-end test accounts (tasks.md T038). Created with the Supabase secret key, already confirmed, with an email
@@ -28,11 +29,15 @@ export const TEST_PREFIX = "e2e-";
 export const TEST_DOMAIN = "@example.test";
 
 const REQUIRED_NAMES = [
-  "SUPABASE_URL",
-  "SUPABASE_SECRET_KEY",
-  "DATABASE_DIRECT_URL",
+  "SAKINAH_TEST_SUPABASE_URL",
+  "SAKINAH_TEST_SUPABASE_PUBLISHABLE_KEY",
+  "SAKINAH_TEST_SUPABASE_SECRET_KEY",
+  "SAKINAH_TEST_DATABASE_URL",
+  "SAKINAH_TEST_APP_SCHEMA",
+  "SAKINAH_TEST_AUTH_SCHEMA",
+  "SAKINAH_TEST_RUN_LEDGER",
   "APP_BASE_URL",
-  "RATE_LIMIT_HMAC_SECRET",
+  "SAKINAH_TEST_RATE_LIMIT_HMAC_SECRET",
 ] as const;
 
 let envLoaded = false;
@@ -55,22 +60,25 @@ function isUsable(value: string | undefined): boolean {
 
 /** Names (never values) of the variables that are missing or still placeholders. */
 export function missingAuthEnv(source: Record<string, string | undefined> = process.env): string[] {
-  return REQUIRED_NAMES.filter((name) => !isUsable(source[name]));
+  const missing = REQUIRED_NAMES.filter((name) => !isUsable(source[name]));
+  if (missing.length) return [...missing];
+  try { validateTestRunConfiguration({ ...source, EMAIL_TRANSPORT: source.EMAIL_TRANSPORT ?? "dev-file" }); } catch { return ["approved test configuration"]; }
+  return [];
 }
 
 /** True only when every variable the auth tests need is filled in. */
 export function authEnvIsComplete(): boolean {
   loadTestEnv();
-  return missingAuthEnv().length === 0;
+  const missing = missingAuthEnv();
+  if (missing.length) throw new Error(`Test setup rejected: missing or invalid ${missing.join(", ")}.`);
+  return true;
 }
 
 /** The message a skipped test shows. Names only, no values. */
 export function authSkipReason(): string {
   loadTestEnv();
   const missing = missingAuthEnv();
-  return missing.length === 0
-    ? ""
-    : `Skipped: .env.local is incomplete (${missing.join(", ")}). Fill it in as owner-setup.md describes to run this test.`;
+  return missing.length === 0 ? "" : `Test setup rejected: missing or invalid ${missing.join(", ")}.`;
 }
 
 /** Eight or more characters, letters and digits (brief section 8). A new one every call. */
@@ -93,13 +101,22 @@ export function randomTestEmail(role: TestRole): string {
 const created: TestAccount[] = [];
 
 function adminApi() {
-  return createClient(process.env.SUPABASE_URL ?? "", process.env.SUPABASE_SECRET_KEY ?? "", {
+  const providers = validateTestProviderTarget(process.env);
+  return createClient(providers.url, providers.secretKey, {
     auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
   });
 }
 
 function database() {
-  return postgres(process.env.DATABASE_DIRECT_URL ?? "", { max: 1, prepare: false, onnotice: () => {} });
+  return connectTestDatabase(process.env);
+}
+
+const runLedgerPath = () => process.env.SAKINAH_TEST_RUN_LEDGER ?? "";
+async function recordRunOwned(kind: "account" | "storage", value: string): Promise<void> {
+  const file = runLedgerPath();
+  if (!file) throw new Error("Test setup rejected: run ownership ledger missing.");
+  await mkdir(dirname(file), { recursive: true });
+  await appendFile(file, `${JSON.stringify({ kind, value })}\n`, "utf8");
 }
 
 /** Creates one account (confirmed unless told otherwise) with its profile row. Throws if the environment is incomplete. */
@@ -125,11 +142,12 @@ export async function createTestAccount(
   const { data, error } = result;
   if (error || !data.user) throw new Error(`Could not create the ${role} test account (${error?.message ?? "no user returned"}).`);
   const id = data.user.id;
+  await recordRunOwned("account", id);
 
-  const sql = database();
+  const sql = await database();
   try {
     await sql`
-      insert into public.profiles (id, full_name, email, mobile, role, preferred_language, terms_accepted_at)
+      insert into profiles (id, full_name, email, mobile, role, preferred_language, terms_accepted_at)
       values (${id}, ${options.fullName ?? "Test Account"}, ${account.email}, ${account.mobile}, ${role}, ${options.language ?? "ar"}, now())
     `;
   } catch (e) {
@@ -147,14 +165,14 @@ export async function createTestAccount(
 
 /** Removes the review decisions an account made or received, so its profile can be deleted (a decision restricts its admin's profile). */
 async function removeDecisionsOf(accountId: string): Promise<void> {
-  const sql = database();
+  const sql = await database();
   try {
     // An approval points at its decision, so a professional account row goes before the decision it came from (Stage 5).
-    await sql`delete from public.professional_accounts where approval_decision_id in (
-      select id from public.review_decisions where decided_by = ${accountId}
-        or application_id in (select id from public.professional_applications where account_id = ${accountId}))`;
-    await sql`delete from public.review_decisions where decided_by = ${accountId}
-      or application_id in (select id from public.professional_applications where account_id = ${accountId})`;
+    await sql`delete from professional_accounts where approval_decision_id in (
+      select id from review_decisions where decided_by = ${accountId}
+        or application_id in (select id from professional_applications where account_id = ${accountId}))`;
+    await sql`delete from review_decisions where decided_by = ${accountId}
+      or application_id in (select id from professional_applications where account_id = ${accountId})`;
   } finally {
     await sql.end({ timeout: 5 });
   }
@@ -162,6 +180,7 @@ async function removeDecisionsOf(accountId: string): Promise<void> {
 
 /** Deletes one test account. Deleting the auth user removes the profile, tokens and sessions by cascade. */
 export async function deleteTestAccount(account: Pick<TestAccount, "id" | "email">): Promise<void> {
+  authEnvIsComplete();
   if (!account.email.startsWith(TEST_PREFIX) || !account.email.endsWith(TEST_DOMAIN)) {
     throw new Error("Refusing to delete an account that is not a test account.");
   }
@@ -176,26 +195,34 @@ export async function deleteCreatedAccounts(): Promise<void> {
   for (const account of [...created]) await deleteTestAccount(account);
 }
 
-/**
- * Deletes every test account in the project, whoever made it (also leftovers of a crashed run). Used by the global
- * teardown. Does nothing when the environment is incomplete. Matches only the exact test email shape.
- */
-export async function deleteAllTestAccounts(): Promise<number> {
-  if (!authEnvIsComplete()) return 0;
-  const sql = database();
+/** Deletes only provider IDs and storage paths recorded by this Playwright run. */
+export async function deleteRunOwnedResources(): Promise<number> {
+  authEnvIsComplete();
+  const ledger = runLedgerPath();
+  if (!ledger) throw new Error("Test cleanup rejected: run ownership ledger missing.");
+  const records = (await readFile(ledger, "utf8")).split(/\r?\n/).filter(Boolean).map((line) => JSON.parse(line) as { kind: string; value: string });
+  const ids = [...new Set(records.filter((r) => r.kind === "account" && /^[0-9a-f-]{36}$/i.test(r.value)).map((r) => r.value))];
+  const paths = [...new Set(records.filter((r) => r.kind === "storage" && /^applications\/[0-9a-f-]{36}\/[0-9a-f-]{36}$/i.test(r.value)).map((r) => r.value))];
+  if (!ids.length && !paths.length) return 0;
+  const authSchema = process.env.SAKINAH_TEST_AUTH_SCHEMA;
+  if (!authSchema || !/^sakinah_auth_[a-f0-9]{16}$/.test(authSchema)) throw new Error("Test cleanup rejected: auth schema is not run-owned.");
+  const sql = await database();
   try {
-    // A decision keeps its admin's profile in place (restrict), so the test decisions go first; an approval points at its
-    // decision, so the professional account rows of those decisions go before them.
-    await sql`delete from public.professional_accounts where approval_decision_id in (
-      select id from public.review_decisions where decided_by in (select id from public.profiles where email like ${`${TEST_PREFIX}%${TEST_DOMAIN}`})
-        or application_id in (select a.id from public.professional_applications a join public.profiles p on p.id = a.account_id where p.email like ${`${TEST_PREFIX}%${TEST_DOMAIN}`}))`;
-    await sql`delete from public.review_decisions where decided_by in (select id from public.profiles where email like ${`${TEST_PREFIX}%${TEST_DOMAIN}`})
-      or application_id in (select a.id from public.professional_applications a join public.profiles p on p.id = a.account_id where p.email like ${`${TEST_PREFIX}%${TEST_DOMAIN}`})`;
-    const rows = await sql<{ id: string }[]>`
-      delete from auth.users
-      where email like ${`${TEST_PREFIX}%${TEST_DOMAIN}`}
-      returning id
-    `;
+    const admin = ids.length ? adminApi() : null;
+    for (const id of ids) {
+      const { error } = await admin!.auth.admin.deleteUser(id);
+      if (error) throw new Error("Test cleanup failed: run-owned Auth account removal failed.");
+    }
+    if (ids.length) await sql`delete from professional_accounts where approval_decision_id in (
+      select id from review_decisions where decided_by = any(${ids}::uuid[])
+        or application_id in (select id from professional_applications where account_id = any(${ids}::uuid[])))`;
+    if (ids.length) await sql`delete from review_decisions where decided_by = any(${ids}::uuid[]) or application_id in (select id from professional_applications where account_id = any(${ids}::uuid[]))`;
+    if (ids.length) await sql`delete from professional_accounts where account_id = any(${ids}::uuid[])`;
+    const rows = ids.length ? await sql.unsafe(`delete from "${authSchema}"."users" where id = any($1::uuid[]) returning id`, [ids]) as { id: string }[] : [];
+    if (paths.length) {
+      const { error } = await adminApi().storage.from("application-documents").remove(paths);
+      if (error) throw new Error("Test cleanup failed: run-owned storage removal failed.");
+    }
     return rows.length;
   } finally {
     await sql.end({ timeout: 5 });
@@ -208,9 +235,9 @@ export async function deleteAllTestAccounts(): Promise<number> {
  */
 export async function clearSignUpLimits(): Promise<void> {
   if (!authEnvIsComplete()) return;
-  const sql = database();
+  const sql = await database();
   try {
-    await sql`delete from public.rate_limits where bucket in ('signup_origin', 'signup_clash_origin', 'confirm_target')`;
+    await sql`delete from rate_limits where bucket in ('signup_origin', 'signup_clash_origin', 'confirm_target')`;
   } finally {
     await sql.end({ timeout: 5 });
   }
@@ -222,9 +249,9 @@ export async function clearSignUpLimits(): Promise<void> {
  */
 export async function clearSignInLimits(): Promise<void> {
   if (!authEnvIsComplete()) return;
-  const sql = database();
+  const sql = await database();
   try {
-    await sql`delete from public.rate_limits where bucket in ('signin_identifier', 'signin_origin')`;
+    await sql`delete from rate_limits where bucket in ('signin_identifier', 'signin_origin')`;
   } finally {
     await sql.end({ timeout: 5 });
   }
@@ -233,10 +260,10 @@ export async function clearSignInLimits(): Promise<void> {
 /** Writes the `app_sessions` row the guards look for, for a browser session built by tests/e2e/support/session.ts. */
 export async function seedAppSession(id: string, accountId: string, keepSignedIn = false): Promise<void> {
   if (!authEnvIsComplete()) return;
-  const sql = database();
+  const sql = await database();
   try {
     await sql`
-      insert into public.app_sessions (id, account_id, keep_signed_in, created_at, last_seen_at)
+      insert into app_sessions (id, account_id, keep_signed_in, created_at, last_seen_at)
       values (${id}, ${accountId}, ${keepSignedIn}, now(), now())
       on conflict (id) do nothing
     `;
@@ -248,10 +275,10 @@ export async function seedAppSession(id: string, accountId: string, keepSignedIn
 /** Makes every open session of an account look idle for `hours` (moves `last_seen_at` back), without touching the test clock. */
 export async function ageSessions(accountId: string, hours: number): Promise<void> {
   if (!authEnvIsComplete()) return;
-  const sql = database();
+  const sql = await database();
   try {
     await sql`
-      update public.app_sessions
+      update app_sessions
       set last_seen_at = now() - (${hours} * interval '1 hour'), created_at = least(created_at, now() - (${hours} * interval '1 hour'))
       where account_id = ${accountId} and revoked_at is null
     `;
@@ -263,9 +290,9 @@ export async function ageSessions(accountId: string, hours: number): Promise<voi
 /** The state of an account's session rows, for assertions: how many exist and how many are revoked. */
 export async function sessionRows(accountId: string): Promise<{ total: number; revoked: number; keepSignedIn: boolean[] }> {
   if (!authEnvIsComplete()) return { total: 0, revoked: 0, keepSignedIn: [] };
-  const sql = database();
+  const sql = await database();
   try {
-    const rows = await sql<{ revoked_at: Date | null; keep_signed_in: boolean }[]>`select revoked_at, keep_signed_in from public.app_sessions where account_id = ${accountId}`;
+    const rows = await sql<{ revoked_at: Date | null; keep_signed_in: boolean }[]>`select revoked_at, keep_signed_in from app_sessions where account_id = ${accountId}`;
     return { total: rows.length, revoked: rows.filter((r) => r.revoked_at !== null).length, keepSignedIn: rows.map((r) => r.keep_signed_in) };
   } finally {
     await sql.end({ timeout: 5 });
@@ -278,9 +305,9 @@ export async function sessionRows(accountId: string): Promise<{ total: number; r
  */
 export async function clearResetLimits(): Promise<void> {
   if (!authEnvIsComplete()) return;
-  const sql = database();
+  const sql = await database();
   try {
-    await sql`delete from public.rate_limits where bucket in ('reset_identifier', 'reset_origin')`;
+    await sql`delete from rate_limits where bucket in ('reset_identifier', 'reset_origin')`;
   } finally {
     await sql.end({ timeout: 5 });
   }
@@ -290,9 +317,9 @@ export async function clearResetLimits(): Promise<void> {
 export async function profileRoleByEmail(email: string): Promise<TestRole | null> {
   if (!authEnvIsComplete()) return null;
   if (!email.startsWith(TEST_PREFIX) || !email.endsWith(TEST_DOMAIN)) throw new Error("Refusing to read a profile that is not a test account.");
-  const sql = database();
+  const sql = await database();
   try {
-    const rows = await sql<{ role: TestRole }[]>`select role from public.profiles where email = ${email}`;
+    const rows = await sql<{ role: TestRole }[]>`select role from profiles where email = ${email}`;
     return rows[0]?.role ?? null;
   } finally {
     await sql.end({ timeout: 5 });
@@ -302,9 +329,9 @@ export async function profileRoleByEmail(email: string): Promise<TestRole | null
 /** Clears the apply and upload counters (slice 003) so tests from one address do not pause each other. */
 export async function clearApplyLimits(): Promise<void> {
   if (!authEnvIsComplete()) return;
-  const sql = database();
+  const sql = await database();
   try {
-    await sql`delete from public.rate_limits where bucket in ('apply_origin', 'apply_clash_origin', 'upload_origin', 'signup_origin', 'signup_clash_origin', 'confirm_target')`;
+    await sql`delete from rate_limits where bucket in ('apply_origin', 'apply_clash_origin', 'upload_origin', 'signup_origin', 'signup_clash_origin', 'confirm_target')`;
   } finally {
     await sql.end({ timeout: 5 });
   }
@@ -316,15 +343,15 @@ export type ApplicationState = { role: TestRole; status: string; reviewable: boo
 export async function applicationStateByEmail(email: string): Promise<ApplicationState | null> {
   if (!authEnvIsComplete()) return null;
   if (!email.startsWith(TEST_PREFIX) || !email.endsWith(TEST_DOMAIN)) throw new Error("Refusing to read an application that is not a test account's.");
-  const sql = database();
+  const sql = await database();
   try {
     const rows = await sql<{ id: string; role: TestRole; status: string; reviewable_at: Date | null }[]>`
       select a.id, p.role, a.status, a.reviewable_at
-      from public.profiles p join public.professional_applications a on a.account_id = p.id
+      from profiles p join professional_applications a on a.account_id = p.id
       where p.email = ${email} order by a.created_at desc limit 1`;
     if (!rows[0]) return null;
-    const versions = await sql<{ n: number }[]>`select count(*)::int as n from public.application_versions where application_id = ${rows[0].id}`;
-    const documents = await sql<{ kind: string; content_type: string }[]>`select kind, content_type from public.application_documents where application_id = ${rows[0].id} order by kind`;
+    const versions = await sql<{ n: number }[]>`select count(*)::int as n from application_versions where application_id = ${rows[0].id}`;
+    const documents = await sql<{ kind: string; content_type: string }[]>`select kind, content_type from application_documents where application_id = ${rows[0].id} order by kind`;
     return { role: rows[0].role, status: rows[0].status, reviewable: rows[0].reviewable_at !== null, versions: versions[0].n, documents: documents.map((d) => ({ kind: d.kind, contentType: d.content_type })) };
   } finally {
     await sql.end({ timeout: 5 });
@@ -350,25 +377,26 @@ export async function seedApplication(
   const applicationId = randomUUID();
   const identityId = randomUUID();
   const certificateIds = Array.from({ length: options.certificates ?? 1 }, () => randomUUID());
-  const sql = database();
+  const sql = await database();
   try {
     const reviewable = options.status === "awaiting_email" ? null : new Date();
-    await sql`insert into public.professional_applications (id, account_id, professional_type, status, current_version, reviewable_at)
+    await sql`insert into professional_applications (id, account_id, professional_type, status, current_version, reviewable_at)
       values (${applicationId}, ${account.id}, 'therapist', ${options.status}, 1, ${reviewable})`;
-    await sql`insert into public.application_versions (application_id, version_no, full_name, years_of_experience, specialty_codes, licence_number, terms_accepted_at, submitted_at)
+    await sql`insert into application_versions (application_id, version_no, full_name, years_of_experience, specialty_codes, licence_number, terms_accepted_at, submitted_at)
       values (${applicationId}, 1, ${options.fullName ?? "Mona Ali"}, 7, ${["individual_therapy", "trauma_ptsd"]}, 'PSY-12345', now(), now())`;
     const files = [{ id: identityId, kind: "identity" }, ...certificateIds.map((id) => ({ id, kind: "certificate" }))];
     for (const file of files) {
       const path = `applications/${applicationId}/${file.id}`;
       const { error } = await adminApi().storage.from("application-documents").upload(path, SEED_JPG, { contentType: "image/jpeg", upsert: false });
       if (error) throw new Error(`Could not store a test document (${error.message}).`);
-      await sql`insert into public.application_documents (id, application_id, kind, storage_path, content_type, size_bytes, added_in_version)
+      await recordRunOwned("storage", path);
+      await sql`insert into application_documents (id, application_id, kind, storage_path, content_type, size_bytes, added_in_version)
         values (${file.id}, ${applicationId}, ${file.kind}::document_kind, ${path}, 'image/jpeg', ${SEED_JPG.length}, 1)`;
     }
     if (options.message && (options.status === "needs_info" || options.status === "rejected")) {
       // A decision needs an admin who decided it. The admin account is a test account too and is removed with the others.
       const admin = await createTestAccount("admin", { fullName: "Review Admin" });
-      await sql`insert into public.review_decisions (application_id, version_no, decision, reason, identity_check, decided_by, decided_at)
+      await sql`insert into review_decisions (application_id, version_no, decision, reason, identity_check, decided_by, decided_at)
         values (${applicationId}, 1, ${options.status === "rejected" ? "reject" : "needs_info"}::review_decision, ${options.message}, true, ${admin.id}, now())`;
     }
   } finally {
