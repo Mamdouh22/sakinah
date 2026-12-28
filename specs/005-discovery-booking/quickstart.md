@@ -4,7 +4,7 @@ This is a run guide for the proposed stages, not permission to implement or migr
 
 ## Prerequisites
 
-- Owner reviews the revised plan/tasks before implementation; T001–T005 setup approvals remain pending.
+- Owner reviews the revised plan/tasks before implementation. As of 2026-12-28, T001/T003 are owner-confirmed complete; T002/T004 designs are delivered with approval pending, and T005 remains pending. Read [test-environment.md](test-environment.md) for the guard, exact migration manifest, provider proposal and unresolved identity/bridge gates. No setup was independently verified by a connection.
 - Use installed dependencies/Node compatible with package.json. Run from `C:\sakinah\sakinah handoff` in PowerShell.
 - Privately configure `.env.local`: `SAKINAH_TEST_DATABASE_URL` must point to a **local database exactly `sakinah_test`** using a direct/session connection. Do not print keys or paste them into chat. Verify target designation before connecting, not by probing a potentially real database. No real-project connection is authorised by this guide.
 - Test harness creates unique per-run schemas and synthetic users/professionals/settings/slots. Apply only test schema migrations during the relevant implementation tests. Extensions, auth and any e2e provider must also be test-only. Existing 004 harness comments allowing same-project testing do not override this requirement.
