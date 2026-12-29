@@ -15,6 +15,10 @@ const withLocales = (paths: string[]) => paths.flatMap((path) => [path, `/en${pa
 
 const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
+  experimental: {
+    // Turbopack's child process runtime needs loopback TCP, which may be blocked in sandboxed environments.
+    turbopackPluginRuntimeStrategy: "forceWorkerThreads",
+  },
   // The development indicator floats over the bottom corner and covers the bottom bar while testing.
   devIndicators: false,
   async headers() {

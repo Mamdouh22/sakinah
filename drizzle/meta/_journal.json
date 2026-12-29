@@ -71,6 +71,34 @@
       "when": 1798030100505,
       "tag": "0009_availability_constraints_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798460000000,
+      "tag": "0010_professional_booking_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798460000001,
+      "tag": "0011_bookings",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798460000002,
+      "tag": "0012_booking_attempts_continuations",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798460000003,
+      "tag": "0013_booking_constraints",
+      "breakpoints": true
     }
   ]
 }

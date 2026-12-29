@@ -1,4 +1,5 @@
-import { boolean, date, foreignKey, index, integer, pgEnum, pgTable, primaryKey, smallint, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, check, date, foreignKey, index, integer, jsonb, pgEnum, pgTable, primaryKey, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { pgSchema } from "drizzle-orm/pg-core";
 
 const testAuthSchema = process.env.SAKINAH_TEST_MODE === "1" ? process.env.SAKINAH_TEST_AUTH_SCHEMA ?? "" : "auth";
@@ -50,7 +51,7 @@ export const accountTokens = pgTable("account_tokens", {
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   usedAt: timestamp("used_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (table) => [uniqueIndex("account_tokens_id_account_id_unique").on(table.id, table.accountId)]);
 
 /** data-model.md, `app_sessions`: the session rules. `id` is the Supabase session id. */
 export const appSessions = pgTable("app_sessions", {
@@ -189,7 +190,26 @@ export const professionalAccounts = pgTable("professional_accounts", {
   approvedAt: timestamp("approved_at", { withTimezone: true }).notNull(),
   suspendedAt: timestamp("suspended_at", { withTimezone: true }),
   licenceRevokedAt: timestamp("licence_revoked_at", { withTimezone: true }),
-});
+  /** Null until a professional chooses a canonical lowercase public handle. */
+  handle: text("handle"),
+  bio: text("bio"),
+  gender: text("gender"),
+  priceIndividualMinor: integer("price_individual_minor"),
+  priceCoupleMinor: integer("price_couple_minor"),
+  holdHours: smallint("hold_hours").notNull().default(24),
+  acceptsShortNotice: boolean("accepts_short_notice").notNull().default(false),
+  policyAr: text("policy_ar"),
+  policyEn: text("policy_en"),
+  bookingTermsRevision: integer("booking_terms_revision").notNull().default(1),
+}, (table) => [
+  uniqueIndex("professional_accounts_handle_unique").on(table.handle).where(sql`${table.handle} IS NOT NULL`),
+  check("professional_accounts_handle_check", sql`${table.handle} IS NULL OR ${table.handle} ~ '^[a-z0-9._-]{3,30}$'`),
+  check("professional_accounts_gender_check", sql`${table.gender} IS NULL OR ${table.gender} IN ('male', 'female')`),
+  check("professional_accounts_price_individual_minor_check", sql`${table.priceIndividualMinor} IS NULL OR (${table.priceIndividualMinor} BETWEEN 5000 AND 500000 AND ${table.priceIndividualMinor} % 100 = 0)`),
+  check("professional_accounts_price_couple_minor_check", sql`${table.priceCoupleMinor} IS NULL OR (${table.priceCoupleMinor} BETWEEN 5000 AND 500000 AND ${table.priceCoupleMinor} % 100 = 0)`),
+  check("professional_accounts_hold_hours_check", sql`${table.holdHours} BETWEEN 1 AND 72`),
+  check("professional_accounts_booking_terms_revision_check", sql`${table.bookingTermsRevision} > 0`),
+]);
 
 /** data-model.md, `pending_uploads`: a stored file that no submitted application owns yet. */
 export const pendingUploads = pgTable(
@@ -271,7 +291,7 @@ export const availabilitySlots = pgTable("availability_slots", {
   state: slotState("state").notNull().default("open"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (table) => [uniqueIndex("availability_slots_id_professional_id_unique").on(table.id, table.professionalId)]);
 
 /** data-model.md, `weekly_days_off`: one row per professional. 0 = Sunday to 6 = Saturday; the default is Friday and Saturday (FR-008). */
 export const weeklyDaysOff = pgTable("weekly_days_off", {
@@ -296,3 +316,114 @@ export const availabilityClosures = pgTable("availability_closures", {
   reason: text("reason"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Slice 005, booking persistence. Hand-written trigger and the column-specific composite-FK action live in 0013 because
+// Drizzle's PostgreSQL foreignKey builder cannot express `ON DELETE SET NULL (slot_id)`; the SQL migration is canonical.
+// All booking and continuation tables use RLS with no policies, matching the server-only access model.
+// ---------------------------------------------------------------------------------------------------------------------
+
+export const bookingSessionType = pgEnum("booking_session_type", ["individual", "couple"]);
+export const bookingStatus = pgEnum("booking_status", ["awaiting", "review", "confirmed", "rejected", "expired", "cancelled"]);
+export const bookingNoticeClass = pgEnum("booking_notice_class", ["standard", "short_notice"]);
+
+export const bookings = pgTable("bookings", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  reference: text("reference").notNull().unique("bookings_reference_key"),
+  slotId: uuid("slot_id"),
+  professionalId: uuid("professional_id").notNull().references(() => profiles.id, { onDelete: "restrict" }),
+  originalSlotId: uuid("original_slot_id").notNull(),
+  clientAccountId: uuid("client_account_id").references(() => profiles.id, { onDelete: "restrict" }),
+  clientName: text("client_name").notNull(),
+  clientEmail: text("client_email").notNull(),
+  clientMobile: text("client_mobile").notNull(),
+  sessionType: bookingSessionType("session_type").notNull(),
+  priceMinor: integer("price_minor").notNull(),
+  policySnapshot: text("policy_snapshot").notNull(),
+  policyLanguage: text("policy_language").notNull(),
+  policyAcceptedAt: timestamp("policy_accepted_at", { withTimezone: true }).notNull(),
+  mandatoryFloorSnapshot: text("mandatory_floor_snapshot").notNull(),
+  termsRevision: integer("terms_revision").notNull(),
+  dataConsentSnapshot: text("data_consent_snapshot").notNull(),
+  dataConsentVersion: text("data_consent_version").notNull(),
+  dataConsentLanguage: text("data_consent_language").notNull(),
+  dataConsentAcceptedAt: timestamp("data_consent_accepted_at", { withTimezone: true }).notNull(),
+  notes: text("notes"),
+  status: bookingStatus("status").notNull(),
+  noticeClass: bookingNoticeClass("notice_class").notNull(),
+  holdHoursSnapshot: smallint("hold_hours_snapshot").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+  configuredHoldExpiresAt: timestamp("configured_hold_expires_at", { withTimezone: true }).notNull(),
+  uploadCutoffAt: timestamp("upload_cutoff_at", { withTimezone: true }).notNull(),
+  standardReviewDeadlineAt: timestamp("standard_review_deadline_at", { withTimezone: true }),
+  receiptUploadedAt: timestamp("receipt_uploaded_at", { withTimezone: true }),
+  reviewDueAt: timestamp("review_due_at", { withTimezone: true }),
+  escalateAt: timestamp("escalate_at", { withTimezone: true }),
+  sessionStartsAtSnapshot: timestamp("session_starts_at_snapshot", { withTimezone: true }).notNull(),
+  durationMinutesSnapshot: smallint("duration_minutes_snapshot").notNull(),
+  sessionLink: text("session_link"),
+  version: integer("version").notNull().default(1),
+  attemptId: uuid("attempt_id").notNull().references(() => bookingAttempts.id, { onDelete: "restrict" }),
+}, (table) => [
+  check("bookings_active_slot_required_check", sql`${table.status} NOT IN ('awaiting', 'review', 'rejected', 'confirmed') OR ${table.slotId} IS NOT NULL`),
+  check("bookings_reference_format_check", sql`${table.reference} ~ '^TH-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{5}$'`),
+  check("bookings_price_minor_check", sql`${table.priceMinor} BETWEEN 5000 AND 500000 AND ${table.priceMinor} % 100 = 0`),
+  check("bookings_policy_evidence_check", sql`length(btrim(${table.policySnapshot})) > 0 AND ${table.policyLanguage} IN ('ar', 'en')`),
+  check("bookings_floor_evidence_check", sql`length(btrim(${table.mandatoryFloorSnapshot})) > 0`),
+  check("bookings_consent_evidence_check", sql`length(btrim(${table.dataConsentSnapshot})) > 0 AND length(btrim(${table.dataConsentVersion})) > 0 AND ${table.dataConsentLanguage} IN ('ar', 'en')`),
+  check("bookings_notes_length_check", sql`${table.notes} IS NULL OR char_length(${table.notes}) <= 500`),
+  check("bookings_terms_revision_check", sql`${table.termsRevision} > 0`),
+  check("bookings_hold_hours_snapshot_check", sql`${table.holdHoursSnapshot} BETWEEN 1 AND 72`),
+  check("bookings_duration_minutes_snapshot_check", sql`${table.durationMinutesSnapshot} BETWEEN 30 AND 120`),
+  check("bookings_version_check", sql`${table.version} > 0`),
+  check("bookings_upload_cutoff_check", sql`${table.uploadCutoffAt} > ${table.createdAt} AND ${table.uploadCutoffAt} < ${table.sessionStartsAtSnapshot}`),
+  check("bookings_configured_hold_check", sql`${table.configuredHoldExpiresAt} > ${table.createdAt}`),
+  check("bookings_confirmed_session_link_check", sql`${table.status} <> 'confirmed' OR (${table.sessionLink} IS NOT NULL AND ${table.sessionLink} ~* '^https://[^[:space:]]+$')`),
+  uniqueIndex("bookings_one_active_per_slot").on(table.slotId).where(sql`${table.status} IN ('awaiting', 'review', 'rejected', 'confirmed')`),
+  uniqueIndex("bookings_attempt_id_key").on(table.attemptId),
+  index("bookings_professional_session_starts_idx").on(table.professionalId, table.sessionStartsAtSnapshot),
+  index("bookings_client_created_idx").on(table.clientAccountId, table.createdAt),
+  index("bookings_status_upload_cutoff_idx").on(table.status, table.uploadCutoffAt),
+  foreignKey({ name: "bookings_slot_professional_fkey", columns: [table.slotId, table.professionalId], foreignColumns: [availabilitySlots.id, availabilitySlots.professionalId] }),
+  uniqueIndex("bookings_id_attempt_id_unique").on(table.id, table.attemptId),
+]);
+
+export const bookingAttempts = pgTable("booking_attempts", {
+  id: uuid("id").primaryKey(),
+  capabilityHash: text("capability_hash").notNull().unique("booking_attempts_capability_hash_key"),
+  professionalId: uuid("professional_id").notNull().references(() => profiles.id, { onDelete: "restrict" }),
+  slotId: uuid("slot_id").references(() => availabilitySlots.id, { onDelete: "set null" }),
+  originalSlotId: uuid("original_slot_id").notNull(),
+  initiatingClientAccountId: uuid("initiating_client_account_id").references(() => profiles.id, { onDelete: "restrict" }),
+  locale: text("locale").notNull(),
+  offers: jsonb("offers").notNull(),
+  currentOfferId: uuid("current_offer_id").notNull(),
+  inputFingerprint: text("input_fingerprint"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+}, (table) => [
+  check("booking_attempts_locale_check", sql`${table.locale} IN ('ar', 'en')`),
+  check("booking_attempts_offers_object_check", sql`jsonb_typeof(${table.offers}) = 'object' AND ${table.offers} ? ${table.currentOfferId}::text`),
+]);
+
+export const bookingContinuations = pgTable("booking_continuations", {
+  id: uuid("id").primaryKey(),
+  secretHash: text("secret_hash").notNull().unique("booking_continuations_secret_hash_key"),
+  attemptId: uuid("attempt_id").notNull().references(() => bookingAttempts.id, { onDelete: "restrict" }),
+  bookingId: uuid("booking_id"),
+  locale: text("locale").notNull(),
+  signupAccountId: uuid("signup_account_id").references(() => profiles.id, { onDelete: "set null" }),
+  confirmationTokenId: uuid("confirmation_token_id").unique("booking_continuations_confirmation_token_id_key"),
+  state: text("state").notNull().default("pending"),
+  confirmationConsumedAt: timestamp("confirmation_consumed_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+  consumedAt: timestamp("consumed_at", { withTimezone: true }),
+}, (table) => [
+  check("booking_continuations_locale_check", sql`${table.locale} IN ('ar', 'en')`),
+  check("booking_continuations_state_check", sql`${table.state} IN ('pending', 'consumed')`),
+  // The canonical composite token/account FK is installed in SQL with column-specific SET NULL on token_id.
+  foreignKey({ name: "booking_continuations_exact_token_account_fkey", columns: [table.confirmationTokenId, table.signupAccountId], foreignColumns: [accountTokens.id, accountTokens.accountId] }),
+  foreignKey({ name: "booking_continuations_exact_booking_attempt_fkey", columns: [table.bookingId, table.attemptId], foreignColumns: [bookings.id, bookings.attemptId] }).onDelete("restrict"),
+]);

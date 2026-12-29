@@ -16,6 +16,10 @@ export const REVIEWED_MIGRATIONS = Object.freeze([
   { idx: 6, file: "0006_onboarding_constraints_rls.sql", sha256: "53cf2fe75577fac730f871b5e7e8c509db09b0754316be0d916dbc1a3bba326e" },
   { idx: 8, file: "0008_availability_tables.sql", sha256: "6b08dd8a8b2f62469d2c0a9c0efdb7c08692bce0396f48f2b08d92d56060e8e7" },
   { idx: 9, file: "0009_availability_constraints_rls.sql", sha256: "d292a54736887d96a2f0381f70738108669d0bd1ac092b7c406b71a4a9f2dd35" },
+  { idx: 10, file: "0010_professional_booking_settings.sql", sha256: "0534052764175b1d374e9ade226d33bec05d31875a02c08e086684787bec3279" },
+  { idx: 11, file: "0011_bookings.sql", sha256: "81789318db9e2456177c3c038d9aba7fb96c39c0f066ab85b04ad7778e158a42" },
+  { idx: 12, file: "0012_booking_attempts_continuations.sql", sha256: "9ecd606dbb7746393d899ba5fac29d4b300221e7eddb0b309f599efb31dfdb2f" },
+  { idx: 13, file: "0013_booking_constraints.sql", sha256: "ccf8419bc23d5066ea7bbe12b2a98713af811ac0efb878e626d243de550da39c" },
 ] as const);
 export const EXCLUDED_MIGRATIONS = Object.freeze(["0002_cron_jobs.sql", "0003_purge_unconfirmed.sql", "0007_onboarding_cron.sql"]);
 
@@ -65,9 +69,9 @@ export async function verifyReviewedManifest(): Promise<void> {
   const journal = JSON.parse(await readFile(resolve(migrationDir, "meta", "_journal.json"), "utf8")) as { entries: { idx: number; tag: string }[] };
   const actual = journal.entries.map((entry) => `${entry.idx}:${entry.tag}.sql`);
   const expected = [
-    "0:0000_accounts_tables.sql", "1:0001_constraints_rls.sql", "4:0004_account_status_values.sql", "5:0005_onboarding_tables.sql", "6:0006_onboarding_constraints_rls.sql", "8:0008_availability_tables.sql", "9:0009_availability_constraints_rls.sql",
+    "0:0000_accounts_tables.sql", "1:0001_constraints_rls.sql", "4:0004_account_status_values.sql", "5:0005_onboarding_tables.sql", "6:0006_onboarding_constraints_rls.sql", "8:0008_availability_tables.sql", "9:0009_availability_constraints_rls.sql", "10:0010_professional_booking_settings.sql", "11:0011_bookings.sql", "12:0012_booking_attempts_continuations.sql", "13:0013_booking_constraints.sql",
   ];
-  if (JSON.stringify(actual) !== JSON.stringify(["0:0000_accounts_tables.sql", "1:0001_constraints_rls.sql", "2:0002_cron_jobs.sql", "3:0003_purge_unconfirmed.sql", "4:0004_account_status_values.sql", "5:0005_onboarding_tables.sql", "6:0006_onboarding_constraints_rls.sql", "7:0007_onboarding_cron.sql", "8:0008_availability_tables.sql", "9:0009_availability_constraints_rls.sql"])) throw new Error("Test manifest rejected: journal contents or order changed.");
+  if (JSON.stringify(actual) !== JSON.stringify(["0:0000_accounts_tables.sql", "1:0001_constraints_rls.sql", "2:0002_cron_jobs.sql", "3:0003_purge_unconfirmed.sql", "4:0004_account_status_values.sql", "5:0005_onboarding_tables.sql", "6:0006_onboarding_constraints_rls.sql", "7:0007_onboarding_cron.sql", "8:0008_availability_tables.sql", "9:0009_availability_constraints_rls.sql", "10:0010_professional_booking_settings.sql", "11:0011_bookings.sql", "12:0012_booking_attempts_continuations.sql", "13:0013_booking_constraints.sql"])) throw new Error("Test manifest rejected: journal contents or order changed.");
   if (REVIEWED_MIGRATIONS.map((m) => `${m.idx}:${m.file}`).join("|") !== expected.join("|")) throw new Error("Test manifest rejected: approved manifest changed.");
   for (const migration of REVIEWED_MIGRATIONS) {
     const contents = await readFile(resolve(migrationDir, migration.file));
@@ -202,16 +206,16 @@ export async function createBookingHarness(source: Record<string, string | undef
     phase = "constraint and RLS verification";
     const constraints = await sql<{ constraint_name: string }[]>`select conname as constraint_name from pg_constraint where connamespace = ${appSchema}::regnamespace`;
     const names = new Set(constraints.map((row) => row.constraint_name));
-    for (const name of ["profiles_mobile_pattern_check", "profiles_preferred_language_check", "application_versions_full_name_check", "application_versions_years_check", "application_versions_specialties_check", "application_versions_licence_check", "application_documents_content_type_check", "application_documents_size_check", "review_decisions_reason_check", "review_decisions_identity_check", "notification_records_language_check", "pending_uploads_content_type_check", "pending_uploads_size_check", "availability_slots_duration_check", "availability_slots_no_overlap", "weekly_days_off_weekdays_range_check", "weekly_days_off_weekdays_sorted_check", "availability_closures_shape_check"]) {
+    for (const name of ["profiles_mobile_pattern_check", "profiles_preferred_language_check", "application_versions_full_name_check", "application_versions_years_check", "application_versions_specialties_check", "application_versions_licence_check", "application_documents_content_type_check", "application_documents_size_check", "review_decisions_reason_check", "review_decisions_identity_check", "notification_records_language_check", "pending_uploads_content_type_check", "pending_uploads_size_check", "availability_slots_duration_check", "availability_slots_no_overlap", "weekly_days_off_weekdays_range_check", "weekly_days_off_weekdays_sorted_check", "availability_closures_shape_check", "professional_accounts_booking_terms_revision_check", "bookings_active_slot_required_check", "bookings_consent_evidence_check", "bookings_price_minor_check", "booking_attempts_offers_object_check", "booking_continuations_state_check"]) {
       if (!names.has(name)) throw new Error("Test harness rejected: required reviewed constraint missing.");
     }
     const rls = await sql<{ relname: string; relrowsecurity: boolean }[]>`select relname, relrowsecurity from pg_class where relnamespace = ${appSchema}::regnamespace and relkind = 'r'`;
-    if (rls.length !== 15 || rls.some((table) => !table.relrowsecurity)) throw new Error("Test harness rejected: reviewed RLS table set is incomplete or disabled.");
+    if (rls.length !== 18 || rls.some((table) => !table.relrowsecurity)) throw new Error("Test harness rejected: reviewed RLS table set is incomplete or disabled.");
     const policies = await sql<{ count: number }[]>`select count(*)::int as count from pg_policies where schemaname = ${appSchema}`;
     if (policies[0]?.count !== 0) throw new Error("Test harness rejected: unexpected RLS policy exists.");
     const triggers = await sql<{ tgname: string }[]>`select t.tgname from pg_trigger t join pg_class c on c.oid=t.tgrelid where c.relnamespace=${appSchema}::regnamespace and not t.tgisinternal`;
     const triggerNames = new Set(triggers.map((row) => row.tgname));
-    if (!triggerNames.has("review_decisions_no_update") || !triggerNames.has("application_documents_after_delete")) throw new Error("Test harness rejected: reviewed B1 triggers are missing.");
+    if (!triggerNames.has("review_decisions_no_update") || !triggerNames.has("application_documents_after_delete") || !triggerNames.has("professional_booking_terms_revision_guard") || !triggerNames.has("booking_attempt_immutable_offer_guard")) throw new Error("Test harness rejected: reviewed triggers are missing.");
     return {
       appSchema,
       authSchema,

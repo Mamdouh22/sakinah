@@ -2,9 +2,9 @@
 
 Reviewed 2026-12-28 against constitution **1.0.1**, the live product rules, all 005 specs, all ten migration files and their journal, the existing harnesses, migration runner and SQL/auth/mail/storage consumers. This is documentation only. No application code, migration, test, server or database connection was run or created. `.env.local` was not read, including its variable names. T001 and T003 are recorded from the owner's confirmation, not independently verified.
 
-**Status (owner decision, 2026-12-28):** T001/T003 are confirmed done. T002, T004 and T005 are approved under the exact decisions below. Stage 1A T008–T010 are complete with owner-verified offline and local-positive results recorded in `tasks.md`.
+**Status (owner decision, 2026-12-28):** T001/T003 are confirmed done. T002, T004 and T005 are approved under the exact decisions below. Stage 1A T008–T010 and owner review T022A are complete. Stage 1B local test work is approved; T007 still blocks all real Supabase access.
 
-**Stage 1A status (2026-12-28, owner verified):** the targeted offline suite passed in 3 files (43 passed, 1 gated test skipped). The manual local-positive suite passed (1 passed, 18 skipped) on PostgreSQL 19 and `sakinah_test`. The reviewed migrations were 0000, 0001, 0004, 0005, 0006, 0008 and 0009; all three service migrations were excluded. Verification found 138 constraints, 15 RLS-enabled tables, 0 policies and expected triggers. `runSchemasCleaned=true`, and the owner independently confirmed no temporary application/auth schemas remained. No hosted provider request was made. Stage 1A is committed; T022A owner review remains pending.
+**Stage 1A status (2026-12-28, owner verified):** the targeted offline suite passed in 3 files (43 passed, 1 gated test skipped). The manual local-positive suite passed (1 passed, 18 skipped) on PostgreSQL 19 and `sakinah_test`. The reviewed Stage 1A baseline was 0000, 0001, 0004, 0005, 0006, 0008 and 0009; all three service migrations were excluded. Verification found 138 constraints, 15 RLS-enabled tables, 0 policies and expected triggers. `runSchemasCleaned=true`, and the owner independently confirmed no temporary application/auth schemas remained. No hosted provider request was made. Stage 1A is committed and T022A was approved after commit `2f61c884844c8a7bbab15f97721b29c5557a3b53`.
 
 ## T002: approved guard
 
@@ -68,7 +68,7 @@ Offline cases must prove rejection without constructing a client or probing a re
 | 8 — `0008_availability_tables.sql` | Slot-state enum; slots, closures and weekly days off; profile FKs and defaults. | 0000 profiles; core arrays/UUIDs/timestamps. | **Yes. Include.** |
 | 9 — `0009_availability_constraints_rls.sql` | `CREATE EXTENSION IF NOT EXISTS btree_gist`; duration check; all-state slot overlap exclusion; sorted/distinct weekday function/checks; closure-shape check; three indexes and RLS. | Owner-installed `btree_gist`, its visible UUID GiST operator class; 0008; core ranges/functions. No cron/net/Vault/auth service. | **Yes, with review flag B2 below. Include every statement after preflight confirms extension already exists.** |
 
-**Summary: seven conditionally local-compatible schema/constraint files; three excluded service files.** No unknown SQL file or file combining a scheduled/external call with required application-table DDL was found. Two boundary cases must still receive explicit owner review: the queue-producing trigger in 0006 and extension DDL in 0009. “Mixed” must never be resolved by deleting statements until a test passes.
+**Stage 1A baseline summary: seven conditionally local-compatible schema/constraint files; three excluded service files.** The Stage 1B review extends that exact baseline with four additive migrations below; it does not alter any baseline digest or exclusion. No unknown SQL file or file combining a scheduled/external call with required application-table DDL was found. The queue-producing trigger in 0006 and extension DDL in 0009 remain intact. “Mixed” must never be resolved by deleting statements until a test passes.
 
 ### Existing harness / runner findings
 
@@ -76,7 +76,7 @@ Offline cases must prove rejection without constructing a client or probing a re
 - `tests/unit/availability/repo.test.ts` uses `DATABASE_DIRECT_URL`, a fixed schema, a one-column profiles stub, extension creation and `max: 1`. It applies 0008/0009 after replacing quoted `public` qualifiers, truncates between cases and drops the schema afterward. Replace this setup in T009; its historical permission comment supplies no current authorisation.
 - `scripts/migrate.ts` loads `.env.local`, opens `DATABASE_DIRECT_URL`, then applies the full journal through Drizzle. It has no local-test guard or service exclusion. It must not be invoked or imported by the local harness. Migration history in a test schema must not claim that skipped jobs ran.
 
-### Proposed explicit local manifest and schema isolation
+### Reviewed local manifest and schema isolation
 
 Apply exactly this ordered list, after approval and guard proof:
 
@@ -87,8 +87,12 @@ Apply exactly this ordered list, after approval and guard proof:
 5. `drizzle/0006_onboarding_constraints_rls.sql`
 6. `drizzle/0008_availability_tables.sql`
 7. `drizzle/0009_availability_constraints_rls.sql`
+8. `drizzle/0010_professional_booking_settings.sql`
+9. `drizzle/0011_bookings.sql`
+10. `drizzle/0012_booking_attempts_continuations.sql`
+11. `drizzle/0013_booking_constraints.sql`
 
-Explicit exclusions are `0002_cron_jobs.sql`, `0003_purge_unconfirmed.sql`, `0007_onboarding_cron.sql`. Do not glob SQL for execution, infer safety from filename/content keywords, or run the production migrator. Maintain reviewed file digests and compare manifest plus exclusion set against the full journal. Added, missing or changed entries stop setup until reviewed, even an apparently harmless new file. Future 005 schema/constraint migrations are added only after T011–T014 review; no filenames or bodies are invented now.
+Explicit exclusions remain `0002_cron_jobs.sql`, `0003_purge_unconfirmed.sql`, `0007_onboarding_cron.sql`. Do not glob SQL for execution, infer safety from filename/content keywords, or run the production migrator. Maintain reviewed file digests and compare manifest plus exclusion set against the full journal. Added, missing or changed entries stop setup until reviewed, even an apparently harmless new file. Stage 1B files are ordered settings → bookings → attempts/continuations and circular booking-attempt FK → constraints/indexes. The booking table is first created without slot/attempt FKs; 0012 adds its attempt FK after attempts exist, and 0013 adds the composite slot FK after its referenced unique key. No statement was moved, removed or weakened.
 
 Create unique per-run application and auth-stand-in schemas only after identity validation. Use the full account/onboarding/availability schema, not the minimal profiles stub. Map `public` objects/references into the application schema and `auth.users` into the run's auth schema. Apply unqualified statements with a controlled search path; resolve `btree_gist` from its inspected installation namespace without creating extension objects inside a disposable schema. Each connection, including the app and coordinator, gets the same mapping. Explicitly qualified helper SQL and the schema declaration's auth mapping need the corresponding test-only dependency; search-path changes alone do not redirect `auth.users` or `public.profiles`.
 
@@ -98,7 +102,7 @@ Create the test-only equivalent of `auth.users` first, with `id uuid` primary ke
 
 Apply in journal order with a commit boundary after 0004 before using its added enum values. Run application SQL as the intended table owner so RLS remains enabled without adding permissive policies. Use independent physical connections for competing writers and a coordinator, never a single serialized queue for race proof. Synthetic fixture writes use the injected clock explicitly.
 
-Preserve **all** existing account/onboarding and availability constraints: especially `availability_slots_no_overlap` in all four states, half-open adjacency, duration, weekday range/order/distinctness, closure shape, profile FKs, indexes and RLS without policies. When 005 migrations exist, also preserve `bookings_one_active_per_slot`, unique attempt/reference, composite slot/professional FK with column-specific SET NULL, active-slot non-null check, consent, piastre, deadline, notes, HTTPS-link and enum constraints from `data-model.md`. Stage 1A cannot claim these not-yet-created booking constraints were tested.
+Preserve **all** existing account/onboarding and availability constraints: especially `availability_slots_no_overlap` in all four states, half-open adjacency, duration, weekday range/order/distinctness, closure shape, profile FKs, indexes and RLS without policies. Stage 1B adds `bookings_one_active_per_slot`, unique attempt/reference, composite slot/professional FK with column-specific SET NULL, active-slot non-null check, consent, piastre, deadline, notes, HTTPS-link and enum constraints from `data-model.md`. The existing 15 RLS tables become 18 after the three booking tables; still no policies.
 
 Cleanup uses a run ledger of created schemas, IDs, rate-limit keys, file paths and provider identities. Validate exact schema ownership and cross-schema dependencies before a bounded drop; a name prefix alone is insufficient. No drop/recreate of a pre-existing schema, whole-bucket rate-limit delete, email-pattern account sweep, public/auth schema drop or extension drop. On partial failure, remove only recorded creations; unknown leftovers require review. Pending storage queue rows may be inspected/removed inside that run, but never drained by an external scheduled job.
 
@@ -113,6 +117,8 @@ Cleanup uses a run ledger of created schemas, IDs, rate-limit keys, file paths a
 | B5 | Provider selection/configuration and whole-process isolation remain unapproved/unimplemented. | T005 decision plus T009 wiring and T010 offline proof; all provider endpoints/keys must belong to the one approved test project. Do not connect to discover whether they are safe. |
 
 No further mixed/unknown migration was identified in this review. Any future mixed schema/service migration becomes a new blocker before harness setup; no automatic filtering or silent equivalent is allowed.
+
+**Stage 1B statement review:** the harness relocates only quoted schema identifiers in each new migration, preserving every SQL statement and its order. PostgreSQL supports column-specific `ON DELETE SET NULL (slot_id)` and `ON DELETE SET NULL (confirmation_token_id)` on the verified PostgreSQL 19 owner test server. Drizzle 0.45's `UpdateDeleteAction` supports only whole-FK `set null`, so it cannot encode PostgreSQL's column list. The schema declares the composite relationships; handwritten SQL keeps the exact canonical deletion actions. T020 directly proves both behaviors. The separate `booking_attempts` single-column slot FK retains ordinary `SET NULL`. No fallback, FK weakening, or SQL statement relocation is used for this tooling limitation.
 
 ## T005 proposal: browser auth, mail and storage
 
@@ -146,4 +152,4 @@ The proposed bridge must cover application signup/confirmation/deletion as well 
 
 ## Review handoff
 
-Owner decisions recorded: T001–T005 are approved/confirmed as stated above. The B4 Auth identity bridge is approved and scheduled for **Stage 2A / T034A**, the first task that runs availability Chromium tests. Stage 2B / T034 also runs browser tests later. Stage 1A owner-verified results are recorded above and in `tasks.md`. T022A review remains pending; no release readiness is claimed.
+Owner decisions recorded: T001–T005 are approved/confirmed as stated above. T022A and Stage 1B are approved following commit `2f61c884844c8a7bbab15f97721b29c5557a3b53` for local test work only. The B4 Auth identity bridge is approved and scheduled for **Stage 2A / T034A**, the first task that runs availability Chromium tests. Stage 2B / T034 also runs browser tests later. Stage 1A owner-verified results are recorded above and in `tasks.md`; Stage 1B real-schema results await the owner's guarded local run. No release readiness or real-project permission is implied.

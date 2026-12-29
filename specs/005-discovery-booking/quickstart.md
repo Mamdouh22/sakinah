@@ -4,7 +4,7 @@ This is a run guide for the proposed stages, not permission to implement or migr
 
 ## Prerequisites
 
-- Owner reviews the revised plan/tasks before implementation. As of 2026-12-28, T001/T003 are owner-confirmed complete; T002/T004 designs are delivered with approval pending, and T005 remains pending. Read [test-environment.md](test-environment.md) for the guard, exact migration manifest, provider proposal and unresolved identity/bridge gates. No setup was independently verified by a connection.
+- Stage 1A and its local-positive harness were owner-verified on 2026-12-28. T022A and Stage 1B are approved for local test work only. Read [test-environment.md](test-environment.md) for the exact extended migration manifest and exclusions. T007 still gates every real Supabase access.
 - Use installed dependencies/Node compatible with package.json. Run from `C:\sakinah\sakinah handoff` in PowerShell.
 - Privately configure `.env.local`: `SAKINAH_TEST_DATABASE_URL` must point to a **local database exactly `sakinah_test`** using a direct/session connection. Do not print keys or paste them into chat. Verify target designation before connecting, not by probing a potentially real database. No real-project connection is authorised by this guide.
 - Test harness creates unique per-run schemas and synthetic users/professionals/settings/slots. Apply only test schema migrations during the relevant implementation tests. Extensions, auth and any e2e provider must also be test-only. Existing 004 harness comments allowing same-project testing do not override this requirement.
@@ -29,11 +29,23 @@ Prove all providers, direct session-helper calls, both Playwright servers and te
 
 ### Stage 1B — schema only (T011–T014/T020)
 
+Run offline proof without the gate first:
+
 ```powershell
-npm test -- tests/unit/booking/schema.test.ts
+npm test -- tests/unit/booking/schema.test.ts tests/unit/booking/harness.test.ts tests/unit/booking/test-target.test.ts tests/unit/e2e-support/accounts.test.ts
 ```
 
-Direct fixture/SQL assertions cover exact fields, FKs, consent, price, immutable offers, named active-owner index, terminal deletion and injected fixture timestamps. Actual repository clock-bypass assertions belong to T033 in 2B. No unfinished lifecycle dependency. Commit T023B, STOP for T022B.
+The guarded schema suite is a separate manual owner run. From the repository root in PowerShell, run exactly:
+
+```powershell
+$env:SAKINAH_TEST_RUN_LOCAL_POSITIVE = "1"
+npm test -- tests/unit/booking/schema.test.ts
+$testExitCode = $LASTEXITCODE
+Remove-Item Env:SAKINAH_TEST_RUN_LOCAL_POSITIVE -ErrorAction SilentlyContinue
+if ($testExitCode -ne 0) { exit $testExitCode }
+```
+
+This non-secret gate enables only this named schema test file; it loads `.env.local` privately inside the test and never prints its values. It does not enable the separate Stage 1A local-positive test or e2e helpers. Direct synthetic SQL assertions cover settings defaults/revisions, ownership/indexes, consent, price, notes, immutable offers/fingerprints, exact token/account binding, rollback, terminal deletion and injected fixture timestamps. Actual repository clock-bypass assertions belong to T033 in 2B. No unfinished lifecycle dependency. The test output is sanitized by the harness; share only pass counts, PostgreSQL major version and `runSchemasCleaned=true`, never connection values or keys. Commit T023B only after the owner confirms this run, then STOP for T022B.
 
 ### Stage 1C — shared rules (T015–T021)
 
