@@ -38,13 +38,13 @@ export function formatPounds(piastres: Piastres): string {
 }
 
 /** Arabic: "135 جنيه". English: "EGP 135". */
-export function formatMoney(piastres: Piastres, locale: Locale): string {
+export function formatMoney(piastres: Piastres, locale: Locale, currencyLabel: string): string {
   const amount = formatPounds(piastres);
-  return locale === "ar" ? `${amount} جنيه` : `EGP ${amount}`;
+  return locale === "ar" ? `${amount} ${currencyLabel}` : `${currencyLabel} ${amount}`;
 }
 
-/** Compact variant, used only inside the price entry field. Arabic: "135 ج.م". English stays "EGP 135". */
-export function formatMoneyCompact(piastres: Piastres, locale: Locale): string {
+/** Compact variant, used only inside the price entry field. The translated label is supplied by the caller. */
+export function formatMoneyCompact(piastres: Piastres, locale: Locale, currencyLabel: string): string {
   const amount = formatPounds(piastres);
-  return locale === "ar" ? `${amount} ج.م` : `EGP ${amount}`;
+  return locale === "ar" ? `${amount} ${currencyLabel}` : `${currencyLabel} ${amount}`;
 }

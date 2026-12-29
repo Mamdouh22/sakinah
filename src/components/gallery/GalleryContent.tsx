@@ -352,11 +352,11 @@ export function GalleryContent({ locale }: { locale: Locale }) {
         <StateGrid>
           <State id="moneyTime:money" caption={cap.money}>
             <ul className="m-0 flex list-none flex-col gap-1 p-0" data-testid="money-list">
-              {[0, 13500, 13550, 125000000].map((p) => <li key={p} data-piastres={p}>{formatMoney(p, locale)}</li>)}
+              {[0, 13500, 13550, 125000000].map((p) => <li key={p} data-piastres={p}>{formatMoney(p, locale, t("sample.currencyLabel"))}</li>)}
             </ul>
           </State>
           <State id="moneyTime:priceField" caption={cap.priceField}>
-            <PriceField locale={locale} label={t("sample.priceLabel")} hint={t("sample.priceHint")} error={t("sample.priceError")} initial={13500} />
+            <PriceField locale={locale} label={t("sample.priceLabel")} hint={t("sample.priceHint")} error={t("sample.priceError")} initial={13500} currencyLabel={t("sample.currencyCompactLabel")} />
           </State>
           <State id="moneyTime:time" caption={cap.time}>
             <p className="m-0 mb-2">{t("sample.dateLabel")}: {formatDate("2026-12-10T08:00:00Z", locale)}</p>
@@ -378,8 +378,8 @@ export function GalleryContent({ locale }: { locale: Locale }) {
                 { key: "a", header: t("sample.colAmount"), numeric: true },
               ]}
               rows={[
-                { id: "1", cells: { s: t("sample.rowOne"), t: time("2026-12-10T09:00:00Z"), st: <StatusPill status="confirmed" label={status.confirmed} />, a: formatMoney(13500, locale) } },
-                { id: "2", cells: { s: t("sample.rowTwo"), t: time("2026-12-13T14:30:00Z"), st: <StatusPill status="awaiting" label={status.awaiting} />, a: formatMoney(25050, locale) } },
+                { id: "1", cells: { s: t("sample.rowOne"), t: time("2026-12-10T09:00:00Z"), st: <StatusPill status="confirmed" label={status.confirmed} />, a: formatMoney(13500, locale, t("sample.currencyLabel")) } },
+                { id: "2", cells: { s: t("sample.rowTwo"), t: time("2026-12-13T14:30:00Z"), st: <StatusPill status="awaiting" label={status.awaiting} />, a: formatMoney(25050, locale, t("sample.currencyLabel")) } },
               ]}
             />
           </State>

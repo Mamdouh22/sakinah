@@ -4,6 +4,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { bookingAttempts, bookingContinuations, bookings, professionalAccounts } from "@/lib/db/schema";
 import { createBookingHarness, EXCLUDED_MIGRATIONS, REVIEWED_MIGRATIONS, verifyReviewedManifest, type BookingHarness } from "./harness";
 import { syntheticMobile } from "./fixtures";
+import { decideLifecycle, type BookingLike } from "@/lib/booking/lifecycle";
+import { createBookingOffer } from "@/lib/booking/terms";
 
 const migrationText = async (file: string) => (await import("node:fs/promises")).readFile(resolve(process.cwd(), "drizzle", file), "utf8");
 const syntheticOfferVersion = (priceMinor: number) => ({
@@ -20,6 +22,27 @@ const syntheticOfferVersion = (priceMinor: number) => ({
 });
 
 describe("T020 offline schema manifest", () => {
+  it("lifecycle integration: keeps the booking and slot paired when a current held booking expires", () => {
+    const booking: BookingLike = {
+      id: "lifecycle-booking", slotId: "lifecycle-slot", status: "awaiting", version: 4, noticeClass: "standard",
+      uploadCutoffAt: new Date("2040-02-03T05:05:06.789Z"), standardReviewDeadlineAt: null,
+      sessionStartsAtSnapshot: new Date("2040-02-03T06:05:06.789Z"), receiptUploadedAt: null,
+      reviewDueAt: null, escalateAt: null, sessionLink: null,
+    };
+    const decision = decideLifecycle({
+      booking,
+      slot: { id: booking.slotId, state: "held" },
+      activeOwnerBookingId: booking.id,
+      expectedVersion: booking.version,
+      actor: "scheduler",
+      authorised: true,
+      event: { type: "expire", now: booking.uploadCutoffAt },
+    });
+    expect(decision).toMatchObject({ ok: true, bookingStatus: "expired", slotState: "open", bookingPatch: {} });
+    expect(booking.uploadCutoffAt.toISOString()).toBe("2040-02-03T05:05:06.789Z");
+    expect(booking.sessionStartsAtSnapshot.toISOString()).toBe("2040-02-03T06:05:06.789Z");
+  });
+
   it("loads the aligned Drizzle declarations without constructing a database client", () => {
     expect([professionalAccounts, bookings, bookingAttempts, bookingContinuations]).toHaveLength(4);
   });
@@ -83,7 +106,7 @@ describe.skipIf(!localPositive)("T020 local PostgreSQL schema invariants", () =>
     if (harness) {
       const serverVersionNum = harness.identity.versionNum;
       await harness.close();
-      console.log(`Stage 1B local schema result: ${JSON.stringify({ database: "sakinah_test", serverVersionNum, runSchemasCleaned: true })}`);
+      console.log(`Guarded local PostgreSQL schema result: ${JSON.stringify({ database: "sakinah_test", serverVersionNum, runSchemasCleaned: true })}`);
     }
   }, 30_000);
 
@@ -184,6 +207,208 @@ describe.skipIf(!localPositive)("T020 local PostgreSQL schema invariants", () =>
       VALUES (${id}, ${fields.reference}, ${fields.slotId}, ${professionalId}, ${fields.originalSlotId}, ${fields.clientAccountId}, ${fields.clientName}, ${fields.clientEmail}, ${fields.clientMobile}, ${fields.sessionType}, ${fields.priceMinor}, ${fields.policySnapshot}, ${fields.policyLanguage}, ${fields.policyAcceptedAt}, ${fields.mandatoryFloorSnapshot}, ${fields.termsRevision}, ${fields.dataConsentSnapshot}, ${fields.dataConsentVersion}, ${fields.dataConsentLanguage}, ${fields.dataConsentAcceptedAt}, ${fields.notes}, ${fields.status}, ${fields.noticeClass}, ${fields.holdHoursSnapshot}, ${injectedAt}, ${injectedAt}, ${fields.configuredHoldExpiresAt}, ${fields.uploadCutoffAt}, ${fields.standardReviewDeadlineAt}, ${fields.receiptUploadedAt}, ${fields.reviewDueAt}, ${fields.escalateAt}, ${fields.startsAt}, ${fields.duration}, ${fields.sessionLink}, ${fields.version}, ${attemptId})`;
     return id;
   }
+
+  async function applyLifecycleDecision(bookingId: string, slotId: string, decision: ReturnType<typeof decideLifecycle>, at: Date) {
+    if (!decision.ok || decision.bookingStatus === null) throw new Error("Expected a paired booking lifecycle decision.");
+    const patch = decision.bookingPatch;
+    await harness.sql.begin(async (tx) => {
+      await tx`UPDATE bookings SET status = ${decision.bookingStatus},
+        receipt_uploaded_at = CASE WHEN ${Object.hasOwn(patch, "receiptUploadedAt")} THEN ${patch.receiptUploadedAt ?? null} ELSE receipt_uploaded_at END,
+        review_due_at = CASE WHEN ${Object.hasOwn(patch, "reviewDueAt")} THEN ${patch.reviewDueAt ?? null} ELSE review_due_at END,
+        escalate_at = CASE WHEN ${Object.hasOwn(patch, "escalateAt")} THEN ${patch.escalateAt ?? null} ELSE escalate_at END,
+        session_link = CASE WHEN ${Object.hasOwn(patch, "sessionLink")} THEN ${patch.sessionLink ?? null} ELSE session_link END,
+        updated_at = ${at}, version = version + 1 WHERE id = ${bookingId}`;
+      await tx`UPDATE availability_slots SET state = ${decision.slotState}, updated_at = ${at} WHERE id = ${slotId}`;
+    });
+  }
+
+  it("lifecycle integration: persists reserve, upload, rejection, reupload, and confirmation decisions with snapshots", async () => {
+    const professionalId = await professional();
+    const selected = await slot(professionalId, 120);
+    const attemptRow = await attempt(professionalId, selected.id);
+    const createdAt = injectedAt;
+    const offerResult = createBookingOffer({
+      settings: { priceIndividualMinor: 50000, priceCoupleMinor: 90000, holdHours: 24, policyAr: null, policyEn: "Synthetic professional policy", revision: 1 },
+      locale: "en", sessionType: "individual", mandatoryFloor: { text: "Synthetic mandatory floor", version: "floor-1" },
+      consent: { text: "DRAFT synthetic consent", version: "consent-1", language: "en", approved: false }, production: false,
+    }, randomUUID());
+    if (!offerResult.ok) throw new Error("Expected synthetic current offer.");
+    const offer = offerResult.offer;
+    const reserve = decideLifecycle({
+      booking: null, slot: { id: selected.id, state: "open" }, activeOwnerBookingId: null, expectedVersion: null,
+      actor: "client", authorised: true,
+      event: {
+        type: "reserve",
+        eligibility: { professional: { id: professionalId, role: "professional", acceptsShortNotice: false },
+          slot: { id: selected.id, professionalId, startsAt: selected.startsAt, durationMinutes: 60, state: "open" },
+          now: createdAt, weekdaysOff: [], closures: [], otherSlots: [] },
+        offers: { [offer.offerId]: offer }, acceptedOfferId: offer.offerId, currentOffer: offer,
+        sessionType: "individual", policyAccepted: true, dataProcessingConsent: true,
+      },
+    });
+    expect(reserve).toMatchObject({ ok: true, bookingStatus: "awaiting", slotState: "held" });
+    if (!reserve.ok || reserve.bookingStatus !== "awaiting") throw new Error("Expected an accepted synthetic reservation decision.");
+    const bookingId = await booking(professionalId, selected.id, attemptRow.id, {
+      status: reserve.bookingStatus, noticeClass: "standard",
+    });
+    await harness.sql`UPDATE availability_slots SET state = ${reserve.slotState}, updated_at = ${createdAt} WHERE id = ${selected.id}`;
+    const original = (await harness.sql`SELECT reference, professional_id, original_slot_id, client_name, client_email, client_mobile,
+      session_type, price_minor, policy_snapshot, policy_language, policy_accepted_at, mandatory_floor_snapshot, terms_revision,
+      data_consent_snapshot, data_consent_version, data_consent_language, data_consent_accepted_at, notes, notice_class,
+      hold_hours_snapshot, configured_hold_expires_at, upload_cutoff_at, standard_review_deadline_at,
+      session_starts_at_snapshot, duration_minutes_snapshot, created_at, version FROM bookings WHERE id = ${bookingId}`)[0];
+    const reservedPair = await harness.sql`SELECT b.status AS booking_status, s.state AS slot_state FROM bookings b
+      JOIN availability_slots s ON s.id = b.slot_id WHERE b.id = ${bookingId}`;
+    expect(reservedPair).toEqual([{ booking_status: "awaiting", slot_state: "held" }]);
+    expect(new Date(original.created_at).toISOString()).toBe(createdAt.toISOString());
+
+    const uploadedAt = new Date(createdAt.getTime() + 30 * 60_000);
+    const awaiting: BookingLike = {
+      id: bookingId, slotId: selected.id, status: "awaiting", version: Number(original.version), noticeClass: "standard",
+      uploadCutoffAt: new Date(original.upload_cutoff_at), standardReviewDeadlineAt: new Date(original.standard_review_deadline_at),
+      sessionStartsAtSnapshot: new Date(original.session_starts_at_snapshot), receiptUploadedAt: null, reviewDueAt: null, escalateAt: null, sessionLink: null,
+    };
+    const upload = decideLifecycle({ booking: awaiting, slot: { id: selected.id, state: "held" }, activeOwnerBookingId: bookingId,
+      expectedVersion: awaiting.version, actor: "client", authorised: true, event: { type: "receiptUpload", now: uploadedAt } });
+    expect(upload).toMatchObject({ ok: true, bookingStatus: "review", slotState: "held",
+      bookingPatch: { receiptUploadedAt: uploadedAt, reviewDueAt: awaiting.standardReviewDeadlineAt, escalateAt: awaiting.standardReviewDeadlineAt } });
+    await applyLifecycleDecision(bookingId, selected.id, upload, uploadedAt);
+    const uploadedPair = await harness.sql`SELECT b.status AS booking_status, s.state AS slot_state, b.receipt_uploaded_at,
+      b.review_due_at, b.escalate_at FROM bookings b JOIN availability_slots s ON s.id = b.slot_id WHERE b.id = ${bookingId}`;
+    expect(uploadedPair).toEqual([{ booking_status: "review", slot_state: "held", receipt_uploaded_at: uploadedAt,
+      review_due_at: awaiting.standardReviewDeadlineAt, escalate_at: awaiting.standardReviewDeadlineAt }]);
+
+    const reviewing: BookingLike = { ...awaiting, status: "review", version: awaiting.version + 1,
+      receiptUploadedAt: uploadedAt, reviewDueAt: awaiting.standardReviewDeadlineAt, escalateAt: awaiting.standardReviewDeadlineAt };
+    const rejectionAt = new Date(uploadedAt.getTime() + 5 * 60_000);
+    const reject = decideLifecycle({ booking: reviewing, slot: { id: selected.id, state: "held" }, activeOwnerBookingId: bookingId,
+      expectedVersion: reviewing.version, actor: "professional", authorised: true, event: { type: "rejectReceipt", reasonValid: true } });
+    expect(reject).toMatchObject({ ok: true, bookingStatus: "rejected", slotState: "held",
+      bookingPatch: { receiptUploadedAt: null, reviewDueAt: null, escalateAt: null } });
+    await applyLifecycleDecision(bookingId, selected.id, reject, rejectionAt);
+    const rejectedCutoff = (await harness.sql`SELECT b.status, s.state AS slot_state, b.upload_cutoff_at FROM bookings b
+      JOIN availability_slots s ON s.id = b.slot_id WHERE b.id = ${bookingId}`)[0];
+    expect(rejectedCutoff).toEqual({ status: "rejected", slot_state: "held", upload_cutoff_at: original.upload_cutoff_at });
+
+    const reuploadedAt = new Date(rejectionAt.getTime() + 5 * 60_000);
+    const rejected: BookingLike = { ...reviewing, status: "rejected", version: reviewing.version + 1,
+      receiptUploadedAt: null, reviewDueAt: null, escalateAt: null };
+    const reupload = decideLifecycle({ booking: rejected, slot: { id: selected.id, state: "held" }, activeOwnerBookingId: bookingId,
+      expectedVersion: rejected.version, actor: "client", authorised: true, event: { type: "receiptUpload", now: reuploadedAt } });
+    expect(reupload).toMatchObject({ ok: true, bookingStatus: "review", slotState: "held",
+      bookingPatch: { receiptUploadedAt: reuploadedAt, reviewDueAt: awaiting.standardReviewDeadlineAt, escalateAt: awaiting.standardReviewDeadlineAt } });
+    await applyLifecycleDecision(bookingId, selected.id, reupload, reuploadedAt);
+
+    const confirmationAt = new Date(reuploadedAt.getTime() + 5 * 60_000);
+    const reviewingAgain: BookingLike = { ...reviewing, version: rejected.version + 1,
+      receiptUploadedAt: reuploadedAt, reviewDueAt: awaiting.standardReviewDeadlineAt, escalateAt: awaiting.standardReviewDeadlineAt };
+    const beforeDeadlineDecision = await harness.sql`SELECT b.status, s.state AS slot_state, b.receipt_uploaded_at,
+      b.review_due_at, b.escalate_at, b.version, b.updated_at FROM bookings b JOIN availability_slots s ON s.id = b.slot_id WHERE b.id = ${bookingId}`;
+    const reviewDeadline = decideLifecycle({ booking: reviewingAgain, slot: { id: selected.id, state: "held" }, activeOwnerBookingId: bookingId,
+      expectedVersion: reviewingAgain.version, actor: "scheduler", authorised: true,
+      event: { type: "reviewDeadline", now: reviewingAgain.reviewDueAt! } });
+    expect(reviewDeadline).toMatchObject({ ok: true, bookingStatus: "review", slotState: "held", escalationDue: true, reviewDue: true, bookingPatch: {} });
+    expect(await harness.sql`SELECT b.status, s.state AS slot_state, b.receipt_uploaded_at,
+      b.review_due_at, b.escalate_at, b.version, b.updated_at FROM bookings b JOIN availability_slots s ON s.id = b.slot_id WHERE b.id = ${bookingId}`)
+      .toEqual(beforeDeadlineDecision);
+    const link = "https://session.example.test/synthetic-room";
+    const confirm = decideLifecycle({ booking: reviewingAgain, slot: { id: selected.id, state: "held" }, activeOwnerBookingId: bookingId,
+      expectedVersion: reviewingAgain.version, actor: "professional", authorised: true,
+      event: { type: "confirmReceipt", now: confirmationAt, sessionLink: link } });
+    expect(confirm).toMatchObject({ ok: true, bookingStatus: "confirmed", slotState: "confirmed", bookingPatch: { sessionLink: link } });
+    await applyLifecycleDecision(bookingId, selected.id, confirm, confirmationAt);
+    const confirmedPair = await harness.sql`SELECT b.status AS booking_status, s.state AS slot_state, b.session_link,
+      b.receipt_uploaded_at, b.review_due_at, b.escalate_at, b.updated_at, b.version FROM bookings b
+      JOIN availability_slots s ON s.id = b.slot_id WHERE b.id = ${bookingId}`;
+    expect(confirmedPair).toEqual([{ booking_status: "confirmed", slot_state: "confirmed", session_link: link,
+      receipt_uploaded_at: reuploadedAt, review_due_at: awaiting.standardReviewDeadlineAt, escalate_at: awaiting.standardReviewDeadlineAt,
+      updated_at: confirmationAt, version: reviewingAgain.version + 1 }]);
+    const retainedSnapshots = (await harness.sql`SELECT reference, professional_id, original_slot_id, client_name, client_email, client_mobile,
+      session_type, price_minor, policy_snapshot, policy_language, policy_accepted_at, mandatory_floor_snapshot, terms_revision,
+      data_consent_snapshot, data_consent_version, data_consent_language, data_consent_accepted_at, notes, notice_class,
+      hold_hours_snapshot, configured_hold_expires_at, upload_cutoff_at, standard_review_deadline_at,
+      session_starts_at_snapshot, duration_minutes_snapshot, created_at FROM bookings WHERE id = ${bookingId}`)[0];
+    expect(retainedSnapshots).toEqual({
+      reference: original.reference, professional_id: original.professional_id, original_slot_id: original.original_slot_id,
+      client_name: original.client_name, client_email: original.client_email, client_mobile: original.client_mobile,
+      session_type: original.session_type, price_minor: original.price_minor,
+      policy_snapshot: original.policy_snapshot, policy_language: original.policy_language,
+      policy_accepted_at: original.policy_accepted_at, mandatory_floor_snapshot: original.mandatory_floor_snapshot, terms_revision: original.terms_revision,
+      data_consent_snapshot: original.data_consent_snapshot, data_consent_version: original.data_consent_version,
+      data_consent_language: original.data_consent_language, data_consent_accepted_at: original.data_consent_accepted_at,
+      notes: original.notes, notice_class: original.notice_class, hold_hours_snapshot: original.hold_hours_snapshot,
+      configured_hold_expires_at: original.configured_hold_expires_at,
+      upload_cutoff_at: original.upload_cutoff_at, standard_review_deadline_at: original.standard_review_deadline_at,
+      session_starts_at_snapshot: original.session_starts_at_snapshot, duration_minutes_snapshot: original.duration_minutes_snapshot,
+      created_at: original.created_at,
+    });
+  });
+
+  it("lifecycle integration: releases expired and cancelled held pairs and preserves terminal snapshots", async () => {
+    const professionalId = await professional();
+    const selected = await slot(professionalId, 120);
+    const attemptRow = await attempt(professionalId, selected.id);
+    const bookingId = await booking(professionalId, selected.id, attemptRow.id);
+    await harness.sql`UPDATE availability_slots SET state = 'held' WHERE id = ${selected.id}`;
+    const stored = (await harness.sql`SELECT status, version, notice_class, upload_cutoff_at, standard_review_deadline_at,
+      session_starts_at_snapshot, original_slot_id, duration_minutes_snapshot, policy_snapshot, data_consent_snapshot FROM bookings WHERE id = ${bookingId}`)[0];
+    const awaiting: BookingLike = { id: bookingId, slotId: selected.id, status: "awaiting", version: Number(stored.version),
+      noticeClass: stored.notice_class, uploadCutoffAt: new Date(stored.upload_cutoff_at), standardReviewDeadlineAt: new Date(stored.standard_review_deadline_at),
+      sessionStartsAtSnapshot: new Date(stored.session_starts_at_snapshot), receiptUploadedAt: null, reviewDueAt: null, escalateAt: null, sessionLink: null };
+    const expiredAt = new Date(awaiting.uploadCutoffAt.getTime());
+    const expire = decideLifecycle({ booking: awaiting, slot: { id: selected.id, state: "held" }, activeOwnerBookingId: bookingId,
+      expectedVersion: awaiting.version, actor: "scheduler", authorised: true, event: { type: "expire", now: expiredAt } });
+    expect(expire).toMatchObject({ ok: true, bookingStatus: "expired", slotState: "open", bookingPatch: {} });
+    await applyLifecycleDecision(bookingId, selected.id, expire, expiredAt);
+    const released = await harness.sql`SELECT b.status, s.state AS slot_state, b.updated_at, b.original_slot_id,
+      b.duration_minutes_snapshot, b.policy_snapshot, b.data_consent_snapshot FROM bookings b
+      JOIN availability_slots s ON s.id = b.slot_id WHERE b.id = ${bookingId}`;
+    expect(released).toEqual([{ status: "expired", slot_state: "open", updated_at: expiredAt,
+      original_slot_id: stored.original_slot_id, duration_minutes_snapshot: stored.duration_minutes_snapshot,
+      policy_snapshot: stored.policy_snapshot, data_consent_snapshot: stored.data_consent_snapshot }]);
+
+    const cancelSlot = await slot(professionalId, 180);
+    const cancelAttempt = await attempt(professionalId, cancelSlot.id);
+    const cancelledId = await booking(professionalId, cancelSlot.id, cancelAttempt.id);
+    await harness.sql`UPDATE availability_slots SET state = 'held' WHERE id = ${cancelSlot.id}`;
+    const cancelRow = (await harness.sql`SELECT version, upload_cutoff_at, standard_review_deadline_at, session_starts_at_snapshot FROM bookings WHERE id = ${cancelledId}`)[0];
+    const cancelBooking: BookingLike = { id: cancelledId, slotId: cancelSlot.id, status: "awaiting", version: Number(cancelRow.version),
+      noticeClass: "standard", uploadCutoffAt: new Date(cancelRow.upload_cutoff_at), standardReviewDeadlineAt: new Date(cancelRow.standard_review_deadline_at),
+      sessionStartsAtSnapshot: new Date(cancelRow.session_starts_at_snapshot), receiptUploadedAt: null, reviewDueAt: null, escalateAt: null, sessionLink: null };
+    const cancelledAt = new Date(injectedAt.getTime() + 10 * 60_000);
+    const cancel = decideLifecycle({ booking: cancelBooking, slot: { id: cancelSlot.id, state: "held" }, activeOwnerBookingId: cancelledId,
+      expectedVersion: cancelBooking.version, actor: "client", authorised: true, event: { type: "cancel", policyAllowsCancellation: true } });
+    expect(cancel).toMatchObject({ ok: true, bookingStatus: "cancelled", slotState: "open" });
+    await applyLifecycleDecision(cancelledId, cancelSlot.id, cancel, cancelledAt);
+    const cancelledPair = await harness.sql`SELECT b.status, s.state AS slot_state, b.updated_at, b.session_starts_at_snapshot
+      FROM bookings b JOIN availability_slots s ON s.id = b.slot_id WHERE b.id = ${cancelledId}`;
+    expect(cancelledPair).toEqual([{ status: "cancelled", slot_state: "open", updated_at: cancelledAt,
+      session_starts_at_snapshot: cancelRow.session_starts_at_snapshot }]);
+  });
+
+  it("lifecycle integration: leaves review held at deadlines and refuses destructive confirmed-session changes", async () => {
+    const professionalId = await professional();
+    const selected = await slot(professionalId, 120);
+    const attemptRow = await attempt(professionalId, selected.id);
+    const bookingId = await booking(professionalId, selected.id, attemptRow.id, { status: "confirmed", sessionLink: "https://session.example.test/protected" });
+    await harness.sql`UPDATE availability_slots SET state = 'confirmed' WHERE id = ${selected.id}`;
+    const stored = (await harness.sql`SELECT * FROM bookings WHERE id = ${bookingId}`)[0];
+    const confirmed: BookingLike = { id: bookingId, slotId: selected.id, status: "confirmed", version: Number(stored.version),
+      noticeClass: stored.notice_class, uploadCutoffAt: new Date(stored.upload_cutoff_at), standardReviewDeadlineAt: new Date(stored.standard_review_deadline_at),
+      sessionStartsAtSnapshot: new Date(stored.session_starts_at_snapshot), receiptUploadedAt: null, reviewDueAt: null, escalateAt: null,
+      sessionLink: stored.session_link };
+    const protectedBefore = await harness.sql`SELECT b.status, s.state AS slot_state, b.session_link, b.session_starts_at_snapshot,
+      b.duration_minutes_snapshot, b.updated_at FROM bookings b JOIN availability_slots s ON s.id = b.slot_id WHERE b.id = ${bookingId}`;
+    const availabilityChange = decideLifecycle({ booking: confirmed, slot: { id: selected.id, state: "confirmed" }, activeOwnerBookingId: bookingId,
+      expectedVersion: confirmed.version, actor: "availability", authorised: true, event: { type: "availabilityChange" } });
+    const billingBlock = decideLifecycle({ booking: confirmed, slot: { id: selected.id, state: "confirmed" }, activeOwnerBookingId: bookingId,
+      expectedVersion: confirmed.version, actor: "billing", authorised: true, event: { type: "billingBlock" } });
+    expect(availabilityChange).toEqual({ ok: false, code: "booking.unavailable" });
+    expect(billingBlock).toEqual({ ok: false, code: "booking.unavailable" });
+    expect(await harness.sql`SELECT b.status, s.state AS slot_state, b.session_link, b.session_starts_at_snapshot,
+      b.duration_minutes_snapshot, b.updated_at FROM bookings b JOIN availability_slots s ON s.id = b.slot_id WHERE b.id = ${bookingId}`).toEqual(protectedBefore);
+    expect(protectedBefore[0].session_link).toBe("https://session.example.test/protected");
+  });
 
   it("enforces professional settings defaults, partial handle uniqueness, whole-EGP prices and increasing revisions", async () => {
     const professionalId = await professional();

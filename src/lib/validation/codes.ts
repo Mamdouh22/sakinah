@@ -35,6 +35,19 @@ export const ERROR_CODES = [
   "closure.reason",
   "closure.past",
   "weekday.invalid",
+  "booking.sessionType",
+  "booking.notesTooLong",
+  "booking.policyRequired",
+  "booking.consentRequired",
+  "booking.referenceInvalid",
+  "booking.linkInvalid",
+  "booking.priceInvalid",
+  "booking.holdHoursInvalid",
+  "booking.settingsMissing",
+  "booking.termsChanged",
+  "booking.unavailable",
+  "booking.stale",
+  "booking.authority",
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

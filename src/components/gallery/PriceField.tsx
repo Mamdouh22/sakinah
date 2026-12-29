@@ -11,7 +11,7 @@ import { toWesternDigits } from "@/lib/validation/normalise-phone";
  * While typing it shows the plain number; when left it shows the amount through formatMoneyCompact.
  * The value is held as whole piastres, never as a float.
  */
-export function PriceField({ locale, label, hint, error: errorText, initial }: { locale: Locale; label: string; hint: string; error: string; initial: Piastres }) {
+export function PriceField({ locale, label, hint, error: errorText, initial, currencyLabel }: { locale: Locale; label: string; hint: string; error: string; initial: Piastres; currencyLabel: string }) {
   const [piastres, setPiastres] = useState<Piastres | null>(initial);
   const [text, setText] = useState(String(initial / 100));
   const [editing, setEditing] = useState(false);
@@ -30,7 +30,7 @@ export function PriceField({ locale, label, hint, error: errorText, initial }: {
       label={label}
       hint={hint}
       inputMode="decimal"
-      value={editing || piastres === null ? text : formatMoneyCompact(piastres, locale)}
+      value={editing || piastres === null ? text : formatMoneyCompact(piastres, locale, currencyLabel)}
       onFocus={() => setEditing(true)}
       onChange={(e) => setText(e.target.value)}
       onBlur={commit}

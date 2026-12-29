@@ -220,6 +220,8 @@
       "priceLabel": "Session price",
       "priceHint": "The amount in Egyptian pounds",
       "priceError": "Please enter a valid amount",
+      "currencyLabel": "EGP",
+      "currencyCompactLabel": "EGP",
       "dateLabel": "Date",
       "deadline": "You can upload the receipt until <ltr>{time}</ltr>"
     }
@@ -287,6 +289,21 @@
       "range": "The end time must be after the start time, on the same day",
       "reason": "The reason is too long. Please keep it to 200 characters or fewer",
       "past": "That day has already passed. Please choose today or a later day"
+    },
+    "booking": {
+      "sessionType": "DRAFT: Choose individual or couple session",
+      "notesTooLong": "DRAFT: Notes must be 500 characters or fewer",
+      "policyRequired": "DRAFT: Accept the professional's cancellation and refund policy to continue",
+      "consentRequired": "DRAFT: Separate data-processing consent is required to continue",
+      "referenceInvalid": "DRAFT: Enter a valid booking reference",
+      "linkInvalid": "DRAFT: Enter a valid HTTPS session link",
+      "priceInvalid": "DRAFT: Enter a whole-EGP price from 50 to 5000",
+      "holdHoursInvalid": "DRAFT: Enter a whole number of hold hours from 1 to 72",
+      "settingsMissing": "DRAFT: Booking settings are incomplete",
+      "termsChanged": "DRAFT: The booking terms changed. Review and accept them again",
+      "unavailable": "DRAFT: This time is no longer available",
+      "stale": "DRAFT: This booking changed. Refresh and try again",
+      "authority": "DRAFT: This booking action is not authorised"
     },
     "weekday": {
       "invalid": "Please choose days of the week from the list, each one once"
