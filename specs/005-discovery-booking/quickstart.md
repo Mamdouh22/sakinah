@@ -58,12 +58,28 @@ T020B labels its added cases `lifecycle integration`. Use exact notice boundarie
 
 ### Stage 2A — availability gate, not yet B-02 verified (T024/T025/T034A)
 
+Offline rules and adapter checks (safe from database, provider, and `.env.local` access):
+
 ```powershell
-npm test -- tests/unit/availability/closures.test.ts tests/unit/availability/weekly-days-off.test.ts tests/unit/availability/actions.test.ts tests/unit/availability/repo.test.ts tests/unit/availability/slots.test.ts
-npm run test:e2e -- tests/e2e/availability.spec.ts --project=chromium --grep "closure|weekly"
+npm test -- tests/unit/availability/closures.test.ts tests/unit/availability/weekly-days-off.test.ts tests/unit/availability/slots.test.ts tests/unit/availability/write-lock.test.ts tests/unit/availability/closure-actions.test.ts tests/unit/auth/test-identity-bridge.test.ts
 ```
 
-Select relevant gate/protection cases and actual nonzero browser titles. Prove parent-before-read, post-wait clock, shared candidates/limit. No booking race verification claimed yet. Commit T036A, STOP for T035A.
+After owner review, the guarded local PostgreSQL and Chromium checks are owner-run outside Codex. The PostgreSQL command loads `.env.local` privately through Node; it prints test results only:
+
+```powershell
+node --env-file=.env.local .\node_modules\vitest\vitest.mjs run tests/unit/availability/repo.test.ts
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+```
+
+The existing `tests/unit/availability/actions.test.ts` uses PGlite, so it is excluded under the explicit no-PGlite instruction. Its Stage 2A action clock handoff has an offline test in `closure-actions.test.ts`; the local PostgreSQL repository suite remains required.
+
+Run only the four real closure/weekly refusal browser cases (two titles in Arabic and English) in Chromium:
+
+```powershell
+npm run test:e2e -- tests/e2e/availability.spec.ts --project=chromium --grep "weekly day off: refused whole|closure: refused over a booked session"
+```
+
+Before either owner-run command, privately verify the SQL target is only local `sakinah_test` through the accepted T002/T009/T010 guard. For Chromium, also verify the hosted endpoint and keys belong to the separate disposable `sakinah-tests` project, its private bucket exists, no ordinary `SUPABASE_*` fallback is used, and no real project is selected. Never share connection strings or keys. Report only test counts, PostgreSQL major version, `runSchemasCleaned=true`, selected browser count, and cleanup completion. Booking race proof remains Stage 2B; this checkpoint is NOT YET B-02 VERIFIED.
 
 ### Stage 2B — reservation and coordinated races (T026–T034)
 

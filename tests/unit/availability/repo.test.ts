@@ -35,7 +35,10 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  if (harness) await harness.close();
+  if (harness) {
+    await harness.close();
+    console.info(`postgresMajor=${Math.floor(harness.identity.versionNum / 10_000)} runSchemasCleaned=true`);
+  }
 });
 
 beforeEach(async () => {
@@ -58,6 +61,7 @@ async function refused(statement: string, ...params: unknown[]) {
 }
 
 const DAY = cairoDay("2027-01-12T12:00:00Z");
+const NOW = new Date("2026-12-23T10:00:00Z");
 const at = (h: number, m = 0, day = DAY) => cairoWallClockToUtc(day, h, m);
 
 /** Writes a slot in any state directly (this slice's own code writes only open and blocked). */
@@ -160,12 +164,13 @@ describe("the CHECK constraints", () => {
 
 describe("row security (research R-06, same pattern as 0001 and 0006)", () => {
   it("is on for the three tables, with no policy", async () => {
+    const testSchema = harness.appSchema;
     const rows = await pg<{ relname: string; relrowsecurity: boolean }[]>`
       select c.relname, c.relrowsecurity from pg_class c join pg_namespace n on n.oid = c.relnamespace
-      where n.nspname = ${TEST_SCHEMA} and c.relname in ('availability_slots', 'weekly_days_off', 'availability_closures')`;
+      where n.nspname = ${testSchema} and c.relname in ('availability_slots', 'weekly_days_off', 'availability_closures')`;
     expect(rows).toHaveLength(3);
     expect(rows.every((r) => r.relrowsecurity)).toBe(true);
-    expect(await pg`select 1 from pg_policies where schemaname = ${TEST_SCHEMA}`).toHaveLength(0);
+    expect(await pg`select 1 from pg_policies where schemaname = ${testSchema}`).toHaveLength(0);
   });
 });
 
@@ -177,8 +182,8 @@ describe("reads", () => {
     await seedSlot(pro, 9, 0, 60, "open");
     await seedSlot(pro, 9, 0, 60, "open", shiftDays(sunday, 7)); // next week
     await seedSlot(pro, 9, 0, 60, "open", shiftDays(sunday, -1)); // last Saturday
-    await insertClosure(db, { professionalId: pro, closure: { wholeDay: true, day: DAY }, reason: "private" });
-    await insertClosure(db, { professionalId: pro, closure: { wholeDay: true, day: shiftDays(sunday, 7) }, reason: null });
+    await insertClosure(db, { professionalId: pro, closure: { wholeDay: true, day: DAY }, reason: "private", now: () => NOW });
+    await insertClosure(db, { professionalId: pro, closure: { wholeDay: true, day: shiftDays(sunday, 7) }, reason: null, now: () => NOW });
     const week = await readWeek(db, pro, sunday);
     expect(week.slots.map((s) => [s.startsAt.toISOString(), s.state])).toEqual([[at(9).toISOString(), "open"], [at(11, 0, shiftDays(DAY, 1)).toISOString(), "held"]]);
     expect(week.closures).toHaveLength(1);
@@ -197,10 +202,10 @@ describe("reads", () => {
 
   it("readUpcomingClosures returns the owner's own closures, soonest first, with the reason, and not other professionals' (FR-016)", async () => {
     const [mine, other] = [await addProfile(), await addProfile()];
-    await insertClosure(db, { professionalId: mine, closure: { wholeDay: true, day: shiftDays(DAY, 3) }, reason: "later" });
-    await insertClosure(db, { professionalId: mine, closure: { wholeDay: true, day: DAY }, reason: "sooner" });
-    await insertClosure(db, { professionalId: mine, closure: { wholeDay: true, day: shiftDays(DAY, -3) }, reason: "past" });
-    await insertClosure(db, { professionalId: other, closure: { wholeDay: true, day: DAY }, reason: "not mine" });
+    await insertClosure(db, { professionalId: mine, closure: { wholeDay: true, day: shiftDays(DAY, 3) }, reason: "later", now: () => NOW });
+    await insertClosure(db, { professionalId: mine, closure: { wholeDay: true, day: DAY }, reason: "sooner", now: () => NOW });
+    await insertClosure(db, { professionalId: mine, closure: { wholeDay: true, day: shiftDays(DAY, -3) }, reason: "past", now: () => NOW });
+    await insertClosure(db, { professionalId: other, closure: { wholeDay: true, day: DAY }, reason: "not mine", now: () => NOW });
     expect((await readUpcomingClosures(db, mine, DAY)).map((c) => c.reason)).toEqual(["sooner", "later"]);
   });
 });
@@ -225,13 +230,12 @@ describe("slot writes", () => {
 });
 
 describe("weekly days off writes (FR-009, FR-013)", () => {
-  const NOW = new Date("2026-12-23T10:00:00Z");
   const FRIDAY = cairoDay("2027-01-15T12:00:00Z");
 
   it("refuses to add a weekday that has a future held or confirmed slot, names the date, and writes nothing", async () => {
     const pro = await addProfile();
     const booked = await seedSlot(pro, 10, 0, 60, "confirmed", shiftDays(DAY, 1)); // Wednesday 2027-01-13
-    const refusal = await replaceWeeklyDaysOff(db, { professionalId: pro, weekdays: [3, 5, 6], now: NOW });
+    const refusal = await replaceWeeklyDaysOff(db, { professionalId: pro, weekdays: [3, 5, 6], now: () => NOW });
     expect(refusal).toEqual({ ok: false, code: "weekday.bookedSlots", dates: ["2027-01-13"] });
     expect(await readWeeklyDaysOff(db, pro)).toEqual([5, 6]);
     expect((await db.select().from(availabilitySlots))[0]).toEqual(booked);
@@ -241,9 +245,9 @@ describe("weekly days off writes (FR-009, FR-013)", () => {
     const pro = await addProfile();
     await seedSlot(pro, 10, 0, 60, "confirmed", FRIDAY); // already a day off by default, so not "newly added"
     await seedSlot(pro, 10, 0, 60, "open", shiftDays(DAY, 1));
-    expect(await replaceWeeklyDaysOff(db, { professionalId: pro, weekdays: [3, 5, 6], now: NOW })).toEqual({ ok: true, weekdays: [3, 5, 6] });
+    expect(await replaceWeeklyDaysOff(db, { professionalId: pro, weekdays: [3, 5, 6], now: () => NOW })).toEqual({ ok: true, weekdays: [3, 5, 6] });
     expect(await readWeeklyDaysOff(db, pro)).toEqual([3, 5, 6]);
-    expect(await replaceWeeklyDaysOff(db, { professionalId: pro, weekdays: [], now: NOW })).toEqual({ ok: true, weekdays: [] });
+    expect(await replaceWeeklyDaysOff(db, { professionalId: pro, weekdays: [], now: () => NOW })).toEqual({ ok: true, weekdays: [] });
     expect(await readWeeklyDaysOff(db, pro)).toEqual([]);
   });
 });
@@ -253,7 +257,7 @@ describe("closure writes (FR-011, FR-013, research R-02)", () => {
     const pro = await addProfile();
     const held = await seedSlot(pro, 10, 0, 60, "held");
     await seedSlot(pro, 12, 0, 60, "open");
-    const refusal = await insertClosure(db, { professionalId: pro, closure: { wholeDay: false, day: DAY, startsAt: at(9, 30), endsAt: at(10, 30) }, reason: null });
+    const refusal = await insertClosure(db, { professionalId: pro, closure: { wholeDay: false, day: DAY, startsAt: at(9, 30), endsAt: at(10, 30) }, reason: null, now: () => NOW });
     expect(refusal.ok).toBe(false);
     if (!refusal.ok) expect(refusal.slots.map((s) => s.id)).toEqual([held.id]);
     expect(await readUpcomingClosures(db, pro, DAY)).toHaveLength(0);
@@ -264,8 +268,8 @@ describe("closure writes (FR-011, FR-013, research R-02)", () => {
     await seedSlot(pro, 9, 0, 60, "open");
     await seedSlot(pro, 11, 0, 60, "blocked");
     const before = await db.select().from(availabilitySlots);
-    const first = await insertClosure(db, { professionalId: pro, closure: { wholeDay: true, day: DAY }, reason: "x" });
-    const second = await insertClosure(db, { professionalId: pro, closure: { wholeDay: false, day: DAY, startsAt: at(8), endsAt: at(10) }, reason: null });
+    const first = await insertClosure(db, { professionalId: pro, closure: { wholeDay: true, day: DAY }, reason: "x", now: () => NOW });
+    const second = await insertClosure(db, { professionalId: pro, closure: { wholeDay: false, day: DAY, startsAt: at(8), endsAt: at(10) }, reason: null, now: () => NOW });
     expect(first.ok && second.ok).toBe(true);
     if (!first.ok || !second.ok) return;
     expect(await db.select().from(availabilitySlots)).toEqual(before); // R-02: slot rows are byte-for-byte unchanged
@@ -284,7 +288,7 @@ describe("closure writes (FR-011, FR-013, research R-02)", () => {
 
   it("deleteClosure only removes the owner's closure", async () => {
     const [pro, other] = [await addProfile(), await addProfile()];
-    const made = await insertClosure(db, { professionalId: pro, closure: { wholeDay: true, day: DAY }, reason: null });
+    const made = await insertClosure(db, { professionalId: pro, closure: { wholeDay: true, day: DAY }, reason: null, now: () => NOW });
     if (!made.ok) throw new Error("setup");
     expect(await deleteClosure(db, { closureId: made.id, professionalId: other })).toBe(false);
     expect(await readUpcomingClosures(db, pro, DAY)).toHaveLength(1);
@@ -310,10 +314,10 @@ describe("the read-time visibility query (FR-012, SC-006, research R-02; tasks.m
     const pro = await addProfile();
     await seedSlot(pro, 9, 0, 60);
     await seedSlot(pro, 14, 0, 60);
-    const part = await insertClosure(db, { professionalId: pro, closure: { wholeDay: false, day: DAY, startsAt: at(8, 30), endsAt: at(9, 30) }, reason: null });
+    const part = await insertClosure(db, { professionalId: pro, closure: { wholeDay: false, day: DAY, startsAt: at(8, 30), endsAt: at(9, 30) }, reason: null, now: () => NOW });
     expect(part.ok).toBe(true);
     expect(await visible(pro)).toEqual([iso(14)]);
-    const whole = await insertClosure(db, { professionalId: pro, closure: { wholeDay: true, day: DAY }, reason: null });
+    const whole = await insertClosure(db, { professionalId: pro, closure: { wholeDay: true, day: DAY }, reason: null, now: () => NOW });
     expect(whole.ok).toBe(true);
     expect(await visible(pro)).toEqual([]);
   });
@@ -323,17 +327,17 @@ describe("the read-time visibility query (FR-012, SC-006, research R-02; tasks.m
     await seedSlot(pro, 9, 0, 60);
     expect(DAY.weekday).toBe(2);
     expect(await visible(pro)).toEqual([iso(9)]); // default Friday and Saturday: a Tuesday is a working day
-    expect((await replaceWeeklyDaysOff(db, { professionalId: pro, weekdays: [2, 5, 6], now: new Date("2026-12-20T10:00:00Z") })).ok).toBe(true);
+    expect((await replaceWeeklyDaysOff(db, { professionalId: pro, weekdays: [2, 5, 6], now: () => new Date("2026-12-20T10:00:00Z") })).ok).toBe(true);
     expect(await visible(pro)).toEqual([]);
-    expect((await replaceWeeklyDaysOff(db, { professionalId: pro, weekdays: [5, 6], now: new Date("2026-12-20T10:00:00Z") })).ok).toBe(true);
+    expect((await replaceWeeklyDaysOff(db, { professionalId: pro, weekdays: [5, 6], now: () => new Date("2026-12-20T10:00:00Z") })).ok).toBe(true);
     expect(await visible(pro)).toEqual([iso(9)]);
   });
 
   it("two closures over the same date: removing one leaves the slot hidden by the other; removing the last restores it unchanged (spec Edge Cases, SC-006)", async () => {
     const pro = await addProfile();
     const slot = await seedSlot(pro, 9, 0, 60);
-    const a = await insertClosure(db, { professionalId: pro, closure: { wholeDay: true, day: DAY }, reason: "one" });
-    const b = await insertClosure(db, { professionalId: pro, closure: { wholeDay: false, day: DAY, startsAt: at(8), endsAt: at(10) }, reason: "two" });
+    const a = await insertClosure(db, { professionalId: pro, closure: { wholeDay: true, day: DAY }, reason: "one", now: () => NOW });
+    const b = await insertClosure(db, { professionalId: pro, closure: { wholeDay: false, day: DAY, startsAt: at(8), endsAt: at(10) }, reason: "two", now: () => NOW });
     if (!a.ok || !b.ok) throw new Error("setup");
     expect(await visible(pro)).toEqual([]);
     expect(await deleteClosure(db, { closureId: a.id, professionalId: pro })).toBe(true);
@@ -346,8 +350,8 @@ describe("the read-time visibility query (FR-012, SC-006, research R-02; tasks.m
   it("a weekly day off and a closure on the same date: removing the closure leaves the weekly day off in force", async () => {
     const pro = await addProfile();
     await seedSlot(pro, 9, 0, 60);
-    await replaceWeeklyDaysOff(db, { professionalId: pro, weekdays: [2], now: new Date("2026-12-20T10:00:00Z") });
-    const closure = await insertClosure(db, { professionalId: pro, closure: { wholeDay: true, day: DAY }, reason: null });
+    await replaceWeeklyDaysOff(db, { professionalId: pro, weekdays: [2], now: () => new Date("2026-12-20T10:00:00Z") });
+    const closure = await insertClosure(db, { professionalId: pro, closure: { wholeDay: true, day: DAY }, reason: null, now: () => NOW });
     if (!closure.ok) throw new Error("setup");
     await deleteClosure(db, { closureId: closure.id, professionalId: pro });
     expect(await visible(pro)).toEqual([]);
@@ -357,7 +361,7 @@ describe("the read-time visibility query (FR-012, SC-006, research R-02; tasks.m
     const [pro, other] = [await addProfile(), await addProfile()];
     await seedSlot(pro, 9, 0, 60);
     await seedSlot(other, 9, 0, 60);
-    await insertClosure(db, { professionalId: other, closure: { wholeDay: true, day: DAY }, reason: "private note" });
+    await insertClosure(db, { professionalId: other, closure: { wholeDay: true, day: DAY }, reason: "private note", now: () => NOW });
     const rows = await readVisibleOpenSlots(db, pro, dayStart, nextDay);
     expect(rows).toHaveLength(1); // the other professional's closure does not hide this one's slot
     expect(JSON.stringify(rows)).not.toContain("private note");
@@ -403,15 +407,15 @@ describe("the calendar heat month read (FR-018, quickstart Open Technical Questi
   it("marks a whole-day closure and the weekly days off, not a part-day closure, and never reads the reason or another professional's rows", async () => {
     const [pro, other] = [await addProfile(), await addProfile()];
     await seedSlot(other, 9, 0, 60);
-    await insertClosure(db, { professionalId: other, closure: { wholeDay: true, day: shiftDays(DAY, 1) }, reason: "someone else" });
-    await insertClosure(db, { professionalId: pro, closure: { wholeDay: true, day: DAY }, reason: "private note" });
-    await insertClosure(db, { professionalId: pro, closure: { wholeDay: false, day: shiftDays(DAY, 2), startsAt: at(10, 0, shiftDays(DAY, 2)), endsAt: at(12, 0, shiftDays(DAY, 2)) }, reason: null });
+    await insertClosure(db, { professionalId: other, closure: { wholeDay: true, day: shiftDays(DAY, 1) }, reason: "someone else", now: () => NOW });
+    await insertClosure(db, { professionalId: pro, closure: { wholeDay: true, day: DAY }, reason: "private note", now: () => NOW });
+    await insertClosure(db, { professionalId: pro, closure: { wholeDay: false, day: shiftDays(DAY, 2), startsAt: at(10, 0, shiftDays(DAY, 2)), endsAt: at(12, 0, shiftDays(DAY, 2)) }, reason: null, now: () => NOW });
     const heat = await readMonthHeat(db, pro, from, to);
     expect(heat.closedDates).toEqual([DAY.key]);
     expect(heat.counts).toEqual({});
     expect(heat.weekdaysOff).toEqual([5, 6]); // the Friday and Saturday default (FR-008)
     expect(JSON.stringify(heat)).not.toContain("private note");
-    await replaceWeeklyDaysOff(db, { professionalId: pro, weekdays: [2], now: new Date("2026-12-20T10:00:00Z") });
+    await replaceWeeklyDaysOff(db, { professionalId: pro, weekdays: [2], now: () => new Date("2026-12-20T10:00:00Z") });
     expect((await readMonthHeat(db, pro, from, to)).weekdaysOff).toEqual([2]);
   });
 });

@@ -29,6 +29,7 @@ export const TEST_PREFIX = "e2e-";
 export const TEST_DOMAIN = "@example.test";
 
 const REQUIRED_NAMES = [
+  "SAKINAH_TEST_SUPABASE_PROJECT_REF",
   "SAKINAH_TEST_SUPABASE_URL",
   "SAKINAH_TEST_SUPABASE_PUBLISHABLE_KEY",
   "SAKINAH_TEST_SUPABASE_SECRET_KEY",
@@ -46,6 +47,9 @@ let envLoaded = false;
 export function loadTestEnv(): void {
   if (envLoaded) return;
   envLoaded = true;
+  // Playwright already loaded .env.local before creating its unique run schemas and ledger. Re-reading it in a
+  // worker can replace those run-scoped values with stale local configuration and detach the worker from setup.
+  if (process.env.SAKINAH_TEST_PREFLIGHT_PASSED === "1" || process.env.TEST_WORKER_INDEX !== undefined) return;
   try {
     process.loadEnvFile(resolve(process.cwd(), ".env.local"));
   } catch {
@@ -111,12 +115,71 @@ function database() {
   return connectTestDatabase(process.env);
 }
 
+function runAuthSchema(): string {
+  const schema = process.env.SAKINAH_TEST_AUTH_SCHEMA?.trim() ?? "";
+  if (!/^sakinah_auth_[a-f0-9]{16}$/.test(schema)) {
+    throw new Error("Test setup rejected: run-owned auth schema is missing or invalid.");
+  }
+  return schema;
+}
+
+async function preflightRunAuthSchema(sql: Awaited<ReturnType<typeof database>>, authSchema: string): Promise<void> {
+  let setupSchemaMatches = false;
+  let schemaPresent = false;
+  let usersRelationPresent = false;
+  let querySucceeded = false;
+  try {
+    const ledger = runLedgerPath();
+    const records = ledger ? (await readFile(ledger, "utf8")).split(/\r?\n/).filter(Boolean).map((line) => JSON.parse(line) as { kind?: unknown; authSchema?: unknown }) : [];
+    const setup = records.find((record) => record.kind === "setup");
+    setupSchemaMatches = setup?.authSchema === authSchema;
+  } catch {
+    setupSchemaMatches = false;
+  }
+  try {
+    const rows = await sql<{ schema_present: boolean; users_relation_present: boolean }[]>`
+      select
+        exists (select 1 from pg_catalog.pg_namespace n where n.nspname = ${authSchema}) as schema_present,
+        exists (
+          select 1 from pg_catalog.pg_namespace n
+          join pg_catalog.pg_class c on c.relnamespace = n.oid
+          where n.nspname = ${authSchema} and c.relname = 'users' and c.relkind = 'r'
+        ) as users_relation_present
+    `;
+    querySucceeded = rows.length === 1;
+    schemaPresent = rows[0]?.schema_present === true;
+    usersRelationPresent = rows[0]?.users_relation_present === true;
+  } catch {
+    querySucceeded = false;
+  }
+  console.info(`testAuthPreflight setupSchemaMatches=${setupSchemaMatches} querySucceeded=${querySucceeded} schemaPresent=${schemaPresent} usersRelationPresent=${usersRelationPresent}`);
+  if (!setupSchemaMatches || !querySucceeded || !schemaPresent || !usersRelationPresent) {
+    throw new Error("Test setup rejected: run-owned auth users preflight failed.");
+  }
+}
+
 const runLedgerPath = () => process.env.SAKINAH_TEST_RUN_LEDGER ?? "";
-async function recordRunOwned(kind: "account" | "storage", value: string): Promise<void> {
+async function recordRunOwned(kind: "account" | "account_removed" | "storage", value: string): Promise<void> {
   const file = runLedgerPath();
   if (!file) throw new Error("Test setup rejected: run ownership ledger missing.");
-  await mkdir(dirname(file), { recursive: true });
-  await appendFile(file, `${JSON.stringify({ kind, value })}\n`, "utf8");
+  try {
+    await mkdir(dirname(file), { recursive: true });
+    await appendFile(file, `${JSON.stringify({ kind, value })}\n`, "utf8");
+  } catch {
+    throw new Error("Test setup rejected: run ownership could not be recorded.");
+  }
+}
+
+function localWriteFailure(error: unknown, phase: string): string {
+  const record = error && typeof error === "object" ? error as Record<string, unknown> : {};
+  const sqlstate = typeof record.code === "string" && /^[0-9A-Z]{5}$/.test(record.code) ? record.code : "";
+  const constraint = typeof record.constraint_name === "string" && /^[a-z_][a-z0-9_]{0,62}$/i.test(record.constraint_name)
+    ? record.constraint_name
+    : "none";
+  if (sqlstate) return `phase=${phase} SQLSTATE=${sqlstate} constraint=${constraint}`;
+  const rawType = error instanceof Error ? error.name : "UnknownError";
+  const errorType = new Set(["Error", "PostgresError", "TypeError", "RangeError"]).has(rawType) ? rawType : "UnknownError";
+  return `phase=${phase} errorType=${errorType}`;
 }
 
 /** Creates one account (confirmed unless told otherwise) with its profile row. Throws if the environment is incomplete. */
@@ -133,34 +196,61 @@ export async function createTestAccount(
     role,
   };
 
-  // A dropped connection to the project is retried a few times; any other error is final.
-  let result = await adminApi().auth.admin.createUser({ email: account.email, password: account.password, email_confirm: options.confirmed ?? true });
-  for (let attempt = 1; attempt < 4 && result.error && /fetch failed|ETIMEDOUT|ECONNRESET|network/i.test(result.error.message); attempt++) {
-    await new Promise((done) => setTimeout(done, 1500 * attempt));
-    result = await adminApi().auth.admin.createUser({ email: account.email, password: account.password, email_confirm: options.confirmed ?? true });
-  }
-  const { data, error } = result;
-  if (error || !data.user) throw new Error(`Could not create the ${role} test account (${error?.message ?? "no user returned"}).`);
-  const id = data.user.id;
-  await recordRunOwned("account", id);
-
+  const authSchema = runAuthSchema();
   const sql = await database();
   try {
-    await sql`
-      insert into profiles (id, full_name, email, mobile, role, preferred_language, terms_accepted_at)
-      values (${id}, ${options.fullName ?? "Test Account"}, ${account.email}, ${account.mobile}, ${role}, ${options.language ?? "ar"}, now())
-    `;
-  } catch (e) {
-    // Do not leave a half-made account behind.
-    await adminApi().auth.admin.deleteUser(id);
-    throw new Error(`Could not create the profile of the ${role} test account (${e instanceof Error ? e.message : "unknown error"}).`);
+    await preflightRunAuthSchema(sql, authSchema);
+
+    // A dropped connection to the project is retried a few times; any other error is final.
+    let result;
+    try {
+      result = await adminApi().auth.admin.createUser({ email: account.email, password: account.password, email_confirm: options.confirmed ?? true });
+      for (let attempt = 1; attempt < 4 && result.error && /fetch failed|ETIMEDOUT|ECONNRESET|network/i.test(result.error.message); attempt++) {
+        await new Promise((done) => setTimeout(done, 1500 * attempt));
+        result = await adminApi().auth.admin.createUser({ email: account.email, password: account.password, email_confirm: options.confirmed ?? true });
+      }
+    } catch {
+      throw new Error(`Could not create the ${role} test account (provider request failed).`);
+    }
+    const { data, error } = result;
+    if (error || !data.user) throw new Error(`Could not create the ${role} test account (provider request failed).`);
+    const id = data.user.id;
+    await recordRunOwned("account", id);
+
+    let phase = "local transaction";
+    try {
+      await sql.begin(async (tx) => {
+        // The FK stand-in table is created by global setup in this exact run-owned auth schema.
+        phase = "auth stand-in";
+        await tx.unsafe(
+          `insert into "${authSchema}"."users" (id, email, email_confirmed_at, created_at) values ($1, $2, $3, $4)`,
+          [id, data.user.email, data.user.email_confirmed_at ? new Date(data.user.email_confirmed_at) : null, new Date(data.user.created_at)],
+        );
+        phase = "profile/role";
+        await tx`
+          insert into profiles (id, full_name, email, mobile, role, preferred_language, terms_accepted_at)
+          values (${id}, ${options.fullName ?? "Test Account"}, ${account.email}, ${account.mobile}, ${role}::account_role, ${options.language ?? "ar"}, now())
+        `;
+      });
+    } catch (error) {
+      const diagnostic = localWriteFailure(error, phase);
+      // Do not leave a half-made account behind.
+      try {
+        const { error: compensationError } = await adminApi().auth.admin.deleteUser(id);
+        if (compensationError) throw new Error("provider compensation failed");
+        await recordRunOwned("account_removed", id);
+      } catch {
+        throw new Error(`Could not create the ${role} test account (local write ${diagnostic}; provider compensation failed; run cleanup remains recorded).`);
+      }
+      throw new Error(`Could not create the ${role} test account (local write ${diagnostic}; provider compensation completed).`);
+    }
+
+    const full: TestAccount = { ...account, id };
+    created.push(full);
+    return full;
   } finally {
     await sql.end({ timeout: 5 });
   }
-
-  const full: TestAccount = { ...account, id };
-  created.push(full);
-  return full;
 }
 
 /** Removes the review decisions an account made or received, so its profile can be deleted (a decision restricts its admin's profile). */
@@ -196,16 +286,20 @@ export async function deleteCreatedAccounts(): Promise<void> {
 }
 
 /** Deletes only provider IDs and storage paths recorded by this Playwright run. */
-export async function deleteRunOwnedResources(): Promise<number> {
+export async function deleteRunOwnedResources(): Promise<{ providerAccounts: number; localStandIns: number; storageObjects: number }> {
   authEnvIsComplete();
   const ledger = runLedgerPath();
   if (!ledger) throw new Error("Test cleanup rejected: run ownership ledger missing.");
   const records = (await readFile(ledger, "utf8")).split(/\r?\n/).filter(Boolean).map((line) => JSON.parse(line) as { kind: string; value: string });
-  const ids = [...new Set(records.filter((r) => r.kind === "account" && /^[0-9a-f-]{36}$/i.test(r.value)).map((r) => r.value))];
-  const paths = [...new Set(records.filter((r) => r.kind === "storage" && /^applications\/[0-9a-f-]{36}\/[0-9a-f-]{36}$/i.test(r.value)).map((r) => r.value))];
-  if (!ids.length && !paths.length) return 0;
-  const authSchema = process.env.SAKINAH_TEST_AUTH_SCHEMA;
-  if (!authSchema || !/^sakinah_auth_[a-f0-9]{16}$/.test(authSchema)) throw new Error("Test cleanup rejected: auth schema is not run-owned.");
+  const owned = records.filter((r) => r.kind === "account" || r.kind === "account_removed" || r.kind === "storage");
+  if (owned.some((r) => typeof r.value !== "string" || (r.kind === "storage" ? !/^applications\/[0-9a-f-]{36}\/[0-9a-f-]{36}$/i.test(r.value) : !/^[0-9a-f-]{36}$/i.test(r.value)))) {
+    throw new Error("Test cleanup rejected: run ownership ledger contains an invalid resource record.");
+  }
+  const removed = new Set(owned.filter((r) => r.kind === "account_removed").map((r) => (r.value as string).toLowerCase()));
+  const ids = [...new Set(owned.filter((r) => r.kind === "account").map((r) => r.value as string).filter((id) => !removed.has(id.toLowerCase())))];
+  const paths = [...new Set(owned.filter((r) => r.kind === "storage").map((r) => r.value as string))];
+  if (!ids.length && !paths.length) return { providerAccounts: 0, localStandIns: 0, storageObjects: 0 };
+  const authSchema = runAuthSchema();
   const sql = await database();
   try {
     const admin = ids.length ? adminApi() : null;
@@ -219,11 +313,18 @@ export async function deleteRunOwnedResources(): Promise<number> {
     if (ids.length) await sql`delete from review_decisions where decided_by = any(${ids}::uuid[]) or application_id in (select id from professional_applications where account_id = any(${ids}::uuid[]))`;
     if (ids.length) await sql`delete from professional_accounts where account_id = any(${ids}::uuid[])`;
     const rows = ids.length ? await sql.unsafe(`delete from "${authSchema}"."users" where id = any($1::uuid[]) returning id`, [ids]) as { id: string }[] : [];
-    if (paths.length) {
-      const { error } = await adminApi().storage.from("application-documents").remove(paths);
-      if (error) throw new Error("Test cleanup failed: run-owned storage removal failed.");
+    if (rows.length !== ids.length || new Set(rows.map((row) => row.id.toLowerCase())).size !== ids.length) {
+      throw new Error("Test cleanup failed: exact local Auth stand-in set did not match run-owned IDs.");
     }
-    return rows.length;
+    if (paths.length) {
+      const { data, error } = await adminApi().storage.from("application-documents").remove(paths);
+      if (error) throw new Error("Test cleanup failed: run-owned storage removal failed.");
+      const removed = new Set((data ?? []).map((file) => file.name));
+      if (removed.size !== paths.length || paths.some((path) => !removed.has(path))) {
+        throw new Error("Test cleanup failed: exact run-owned storage set did not match requested paths.");
+      }
+    }
+    return { providerAccounts: ids.length, localStandIns: rows.length, storageObjects: paths.length };
   } finally {
     await sql.end({ timeout: 5 });
   }

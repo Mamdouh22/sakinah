@@ -19,13 +19,9 @@ export async function refreshSessionCookies(request: { cookies: { getAll(): { na
   let url = process.env.SUPABASE_URL;
   let key = process.env.SUPABASE_PUBLISHABLE_KEY;
   if (process.env.SAKINAH_TEST_MODE === "1") {
-    try {
-      const test = validateTestProviderTarget(process.env);
-      url = test.url;
-      key = test.publishableKey;
-    } catch {
-      return [];
-    }
+    const test = validateTestProviderTarget(process.env);
+    url = test.url;
+    key = test.publishableKey;
   }
   if (!url || !key || url.includes("YOUR_") || key.includes("YOUR_")) return [];
 

@@ -1,11 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
-import { randomUUID } from "node:crypto";
 import { resolve } from "node:path";
 import { validateTestRunConfiguration, pinTestDatabaseTarget } from "./src/lib/db/test-target";
 
 const DEV_PORT = 3000;
 const PROD_PORT = 3100;
-try { process.loadEnvFile(resolve(process.cwd(), ".env.local")); } catch { /* preflight reports missing rules without showing values */ }
 const MULTI_ROLE_SPECS = ["**/auth-roles.spec.ts", "**/onboarding-review.spec.ts", "**/onboarding-responsive.spec.ts"];
 // Playwright runs a dependency project in full even when a file is named on the command line. So the multi-role
 // project is a dependency only for a run with no file named, or one that names a multi-role file; a run for another
@@ -17,19 +15,27 @@ const runsGallery = namedFiles.length > 0 && namedFiles.some((a) => /gallery/i.t
 process.env.EMAIL_TRANSPORT = "dev-file";
 process.env.RESEND_API_KEY = "";
 const initialTestConfig = validateTestRunConfiguration(process.env);
-const runSuffix = randomUUID().replaceAll("-", "").slice(0, 16);
+const runSuffix = process.env.SAKINAH_TEST_RUN_ID?.trim() ?? "";
+if (!/^[a-f0-9]{16}$/.test(runSuffix)) throw new Error("Test run context rejected: parent run ID missing or invalid.");
+const runDirectory = resolve(process.cwd(), ".test-runs");
+const expectedLedger = resolve(runDirectory, `${runSuffix}.jsonl`);
+const expectedMailbox = resolve(runDirectory, runSuffix, "mail");
+if (
+  process.env.SAKINAH_TEST_APP_SCHEMA !== `sakinah_app_${runSuffix}` ||
+  process.env.SAKINAH_TEST_AUTH_SCHEMA !== `sakinah_auth_${runSuffix}` ||
+  !process.env.SAKINAH_TEST_RUN_LEDGER || resolve(process.env.SAKINAH_TEST_RUN_LEDGER) !== expectedLedger ||
+  !process.env.SAKINAH_TEST_MAILBOX_DIRECTORY || resolve(process.env.SAKINAH_TEST_MAILBOX_DIRECTORY) !== expectedMailbox
+) throw new Error("Test run context rejected: parent run schema pair or paths do not match.");
 process.env.SAKINAH_TEST_MODE = "1";
-process.env.SAKINAH_TEST_APP_SCHEMA = `sakinah_app_${runSuffix}`;
-process.env.SAKINAH_TEST_AUTH_SCHEMA = `sakinah_auth_${runSuffix}`;
-process.env.SAKINAH_TEST_RUN_LEDGER = resolve(process.cwd(), ".test-runs", `${runSuffix}.jsonl`);
-process.env.SAKINAH_TEST_MAILBOX_DIRECTORY = resolve(process.cwd(), ".test-runs", runSuffix, "mail");
 process.env.SAKINAH_TEST_PREFLIGHT_PASSED = "1";
 const pinnedDatabase = await pinTestDatabaseTarget(initialTestConfig.database);
 process.env.SAKINAH_TEST_DATABASE_URL = pinnedDatabase.url;
 const testServerEnv = {
   SAKINAH_TEST_MODE: "1",
+  SAKINAH_TEST_RUN_ID: runSuffix,
   SAKINAH_TEST_PREFLIGHT_PASSED: "1",
   SAKINAH_TEST_DATABASE_URL: process.env.SAKINAH_TEST_DATABASE_URL!,
+  SAKINAH_TEST_SUPABASE_PROJECT_REF: process.env.SAKINAH_TEST_SUPABASE_PROJECT_REF!,
   SAKINAH_TEST_SUPABASE_URL: process.env.SAKINAH_TEST_SUPABASE_URL!,
   SAKINAH_TEST_SUPABASE_PUBLISHABLE_KEY: process.env.SAKINAH_TEST_SUPABASE_PUBLISHABLE_KEY!,
   SAKINAH_TEST_SUPABASE_SECRET_KEY: process.env.SAKINAH_TEST_SUPABASE_SECRET_KEY!,

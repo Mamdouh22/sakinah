@@ -16,6 +16,7 @@ import { addSlotCore, blockSlotCore, deleteSlotCore, loadWeekCore, unblockSlotCo
 
 async function deps(path: string): Promise<ActionDeps> {
   const account = await requireProfessionalArea(path);
+  // Pass the clock source through; protected writers sample it only after acquiring their parent-row gate.
   return { db: db(), now, account: { id: account.id, role: account.role } };
 }
 

@@ -58,7 +58,7 @@ export async function setWeeklyDaysOffCore(deps: ActionDeps, input: Record<strin
   const checked = checkWeekdays(raw as number[]);
   if (!checked.ok) return { ok: false, code: checked.code };
 
-  const saved = await replaceWeeklyDaysOff(db, { professionalId: account.id, weekdays: checked.weekdays, now: now() });
+  const saved = await replaceWeeklyDaysOff(db, { professionalId: account.id, weekdays: checked.weekdays, now });
   return saved.ok ? { ok: true, weekdays: saved.weekdays } : { ok: false, code: saved.code, dates: saved.dates };
 }
 
@@ -101,8 +101,11 @@ export async function addClosureCore(deps: ActionDeps, input: Record<string, unk
   if (!reason.ok) return { ok: false, code: reason.code as "closure.reason" };
 
   // The caller's own id: ownership is by construction, there is no existing row to own yet. Never read from `input`.
-  const written = await insertClosure(db, { professionalId: account.id, closure, reason: reason.value === "" ? null : reason.value });
-  if (!written.ok) return { ok: false, code: written.code, count: written.slots.length, link: BOOKINGS_PATH };
+  const written = await insertClosure(db, { professionalId: account.id, closure, reason: reason.value === "" ? null : reason.value, now });
+  if (!written.ok) {
+    if (written.code === "closure.past") return { ok: false, code: "closure.past" };
+    return { ok: false, code: written.code, count: written.slots.length, link: BOOKINGS_PATH };
+  }
   return {
     ok: true,
     closure: {

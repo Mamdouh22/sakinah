@@ -2,9 +2,11 @@ import { and, asc, eq, gte, inArray, lt, lte, ne, sql } from "drizzle-orm";
 import type { AppDb } from "@/lib/db/types";
 import { availabilityClosures, availabilitySlots, weeklyDaysOff } from "@/lib/db/schema";
 import { cairoDay, cairoWallClockToUtc, shiftDays, type CairoDay } from "@/lib/time";
-import { closureFromRow, closureWindow, findProtectedOverlaps, isSlotHidden, type ClosureInput } from "./closures";
-import type { SlotState } from "./slots";
+import { closureCandidateLookbackStart, closureFromRow, closureWindow, findProtectedOverlaps, isSlotHidden, type ClosureInput } from "./closures";
+import { PROTECTED_SLOT_STATES } from "./slots";
 import { DEFAULT_WEEKDAYS_OFF, findProtectedOccurrences, newlyAddedWeekdays } from "./weekly-days-off";
+import { withProfessionalWriteLock } from "./write-lock";
+import { closureDate } from "@/lib/validation";
 
 /**
  * Every query and write for the three availability tables (data-model.md). The rules are decided in the pure modules
@@ -20,7 +22,6 @@ export type ClosureSummary = Pick<typeof availabilityClosures.$inferSelect, "id"
 /** A closure as the owner's own closures page needs it, with the private reason (FR-016). */
 export type OwnClosure = ClosureSummary & { reason: string | null };
 
-const protectedStates: SlotState[] = ["held", "confirmed"];
 const iso = (d: Date) => d.toISOString();
 
 /** The SQLSTATE of a database error, however many layers the driver wrapped it in. */
@@ -166,47 +167,50 @@ export type SetWeeklyDaysOffResult = { ok: true; weekdays: number[] } | { ok: fa
  * whole call is refused and nothing is written, naming each date (FR-009, FR-013). The weekdays must already be checked
  * with `checkWeekdays`.
  */
-export async function replaceWeeklyDaysOff(db: AppDb, input: { professionalId: string; weekdays: number[]; now: Date }): Promise<SetWeeklyDaysOffResult> {
-  return db.transaction(async (tx) => {
+export async function replaceWeeklyDaysOff(db: AppDb, input: { professionalId: string; weekdays: number[]; now: () => Date }): Promise<SetWeeklyDaysOffResult> {
+  return withProfessionalWriteLock(db, input.professionalId, async (tx) => {
+    const protectionNow = input.now();
     const current = await readWeeklyDaysOff(tx as unknown as AppDb, input.professionalId);
     const added = newlyAddedWeekdays(current, input.weekdays);
     if (added.length > 0) {
       const booked = await tx
         .select({ startsAt: availabilitySlots.startsAt, durationMinutes: availabilitySlots.durationMinutes, state: availabilitySlots.state })
         .from(availabilitySlots)
-        .where(and(eq(availabilitySlots.professionalId, input.professionalId), inArray(availabilitySlots.state, protectedStates), gte(availabilitySlots.startsAt, input.now)));
-      const dates = findProtectedOccurrences(added, booked, input.now);
+        .where(and(eq(availabilitySlots.professionalId, input.professionalId), inArray(availabilitySlots.state, PROTECTED_SLOT_STATES), gte(availabilitySlots.startsAt, protectionNow)));
+      const dates = findProtectedOccurrences(added, booked, protectionNow);
       if (dates.length > 0) return { ok: false as const, code: "weekday.bookedSlots" as const, dates };
     }
     await tx
       .insert(weeklyDaysOff)
-      .values({ professionalId: input.professionalId, weekdays: input.weekdays, updatedAt: input.now })
-      .onConflictDoUpdate({ target: weeklyDaysOff.professionalId, set: { weekdays: input.weekdays, updatedAt: input.now } });
+      .values({ professionalId: input.professionalId, weekdays: input.weekdays, updatedAt: protectionNow })
+      .onConflictDoUpdate({ target: weeklyDaysOff.professionalId, set: { weekdays: input.weekdays, updatedAt: protectionNow } });
     return { ok: true as const, weekdays: input.weekdays };
   });
 }
 
 /** Writes: closures ---------------------------------------------------------------------------------------------- */
 
-export type InsertClosureResult = { ok: true; id: string } | { ok: false; code: "closure.bookedSlots"; slots: SlotRow[] };
+export type InsertClosureResult = { ok: true; id: string } | { ok: false; code: "closure.past" } | { ok: false; code: "closure.bookedSlots"; slots: SlotRow[] };
 
 /**
  * Adds a one-off day off or block. If it would cover a `held` or `confirmed` slot it is refused, nothing is written and
  * the covered slots are returned so the caller can name the count and link the bookings (FR-011, FR-013). It never
  * writes to `availability_slots` (research R-02). The shape must already be checked with `checkClosureShape`.
  */
-export async function insertClosure(db: AppDb, input: { professionalId: string; closure: ClosureInput; reason: string | null }): Promise<InsertClosureResult> {
+export async function insertClosure(db: AppDb, input: { professionalId: string; closure: ClosureInput; reason: string | null; now: () => Date }): Promise<InsertClosureResult> {
   const window = closureWindow(input.closure);
-  return db.transaction(async (tx) => {
+  return withProfessionalWriteLock(db, input.professionalId, async (tx) => {
+    const protectionNow = input.now();
+    const date = closureDate(input.closure.day.key, cairoDay(protectionNow).key);
+    if (!date.ok) return { ok: false as const, code: "closure.past" as const };
     const candidates = await tx
       .select()
       .from(availabilitySlots)
       .where(
         and(
           eq(availabilitySlots.professionalId, input.professionalId),
-          inArray(availabilitySlots.state, protectedStates),
-          // Any slot starting up to its longest length (120 minutes) before the window can still reach into it.
-          gte(availabilitySlots.startsAt, new Date(window.from.getTime() - 120 * 60_000)),
+          inArray(availabilitySlots.state, PROTECTED_SLOT_STATES),
+          gte(availabilitySlots.startsAt, closureCandidateLookbackStart(window.from)),
           lt(availabilitySlots.startsAt, window.to),
         ),
       );

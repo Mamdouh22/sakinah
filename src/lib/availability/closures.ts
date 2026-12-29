@@ -2,6 +2,7 @@ import { cairoDay, cairoWallClockToUtc, shiftDays, type CairoDay } from "@/lib/t
 import { closureRange } from "@/lib/validation";
 import { isProtectedState, rangesOverlap, slotEnd, type SlotLike } from "./slots";
 import { startsOnWeekday } from "./weekly-days-off";
+import { SLOT_DURATION_MAX } from "@/lib/validation/limits";
 
 /** A one-off day off or block (data-model.md `availability_closures`). The reason is private and never read here (FR-016). */
 export type ClosureInput =
@@ -23,6 +24,11 @@ export function checkClosureShape(input: ClosureInput): ClosureShapeCheck {
 export function closureWindow(input: ClosureInput): { from: Date; to: Date } {
   if (!input.wholeDay) return { from: input.startsAt, to: input.endsAt };
   return { from: cairoWallClockToUtc(input.day, 0, 0), to: cairoWallClockToUtc(shiftDays(input.day, 1), 0, 0) };
+}
+
+/** Earliest slot start that can still overlap a closure, using the shared maximum duration. */
+export function closureCandidateLookbackStart(windowFrom: Date): Date {
+  return new Date(windowFrom.getTime() - SLOT_DURATION_MAX * 60_000);
 }
 
 /** True when any part of the slot falls inside the closure. */

@@ -5,12 +5,15 @@ import { slotDuration, slotWindow, type ErrorCode } from "@/lib/validation";
 /** The four slot states (data-model.md `availability_slots.state`, FR-019). */
 export type SlotState = (typeof slotState.enumValues)[number];
 
+/** Shared authority for in-memory protection checks and SQL candidate filtering. */
+export const PROTECTED_SLOT_STATES = ["held", "confirmed"] as const satisfies readonly SlotState[];
+
 /** The minimum a pure check needs to know about a stored slot. */
 export type SlotLike = { startsAt: Date; durationMinutes: number; state: SlotState };
 
 /** `held` and `confirmed` belong to a booking: this slice never deletes, blocks, hides or overwrites them (FR-007, FR-013). */
 export function isProtectedState(state: SlotState): boolean {
-  return state === "held" || state === "confirmed";
+  return (PROTECTED_SLOT_STATES as readonly string[]).includes(state);
 }
 
 /** When a slot ends. Slots are half-open: `[startsAt, endsAt)`, so two slots that exactly abut do not overlap (FR-017). */

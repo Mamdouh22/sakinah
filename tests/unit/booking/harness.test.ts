@@ -95,15 +95,17 @@ describe("T010 offline harness and reviewed migration manifest", () => {
     };
     const fake = Object.assign(new Error(`connect failed for ${url}; password=fixture-password; host localhost port 5433`), {
       code: "42601",
-      detail: `detail echoed ${url} fixture-provider-key fixture-hmac-secret`,
+      detail: `detail echoed ${url} fixture-provider-key fixture-hmac-secret SQL fixture row private-row-value`,
     });
     const diagnostic = sanitizePostgresDiagnostic(fake, source);
     const formatted = formatHarnessFailure("manifest application", fake, source, "0009_availability_constraints_rls.sql", 3);
     const output = `${JSON.stringify(diagnostic)} ${formatted}`;
-    for (const forbidden of [url, "fixture-password", "fixture-provider-key", "fixture-hmac-secret", "localhost", "5433", "postgres"]) {
+    for (const forbidden of [url, "fixture-password", "fixture-provider-key", "fixture-hmac-secret", "private-row-value", "localhost", "5433", "postgres"]) {
       expect(output.toLowerCase()).not.toContain(forbidden.toLowerCase());
     }
     expect(diagnostic.sqlstate).toBe("42601");
+    expect(diagnostic.message).toBe("database operation failed");
+    expect(diagnostic.detail).toBe("omitted");
     expect(formatted).toContain("phase=manifest application; file=0009_availability_constraints_rls.sql; statement=3; SQLSTATE=42601");
     expect(formatted).toContain("message=");
     expect(formatted).toContain("detail=");

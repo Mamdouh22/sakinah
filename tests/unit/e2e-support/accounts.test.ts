@@ -42,6 +42,7 @@ describe("e2e test account helpers", () => {
 
   it("names missing or placeholder variables and never shows a value", () => {
     const missing = missingAuthEnv({
+      SAKINAH_TEST_SUPABASE_PROJECT_REF: "abcdefghijklmnopqrst",
       SAKINAH_TEST_SUPABASE_URL: "https://example.invalid",
       SAKINAH_TEST_SUPABASE_PUBLISHABLE_KEY: "publishable",
       SAKINAH_TEST_SUPABASE_SECRET_KEY: "YOUR_SECRET_KEY",
@@ -57,7 +58,8 @@ describe("e2e test account helpers", () => {
 
   it("is complete only for the approved local SQL, separate hosted provider and local mail configuration", () => {
     const filled = {
-      SAKINAH_TEST_SUPABASE_URL: "https://testproject.supabase.co",
+      SAKINAH_TEST_SUPABASE_PROJECT_REF: "abcdefghijklmnopqrst",
+      SAKINAH_TEST_SUPABASE_URL: "https://abcdefghijklmnopqrst.supabase.co",
       SAKINAH_TEST_SUPABASE_PUBLISHABLE_KEY: "publishable",
       SAKINAH_TEST_SUPABASE_SECRET_KEY: "secret",
       SAKINAH_TEST_DATABASE_URL: "postgresql://postgres:secret@localhost:5433/sakinah_test",

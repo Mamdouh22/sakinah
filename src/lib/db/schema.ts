@@ -4,7 +4,12 @@ import { pgSchema } from "drizzle-orm/pg-core";
 
 const testAuthSchema = process.env.SAKINAH_TEST_MODE === "1" ? process.env.SAKINAH_TEST_AUTH_SCHEMA ?? "" : "auth";
 if (process.env.SAKINAH_TEST_MODE === "1" && !/^sakinah_auth_[a-f0-9]{16}$/.test(testAuthSchema)) throw new Error("Test schema mapping rejected: auth schema is not run-owned.");
-const authUsers = pgSchema(testAuthSchema).table("users", { id: uuid("id").primaryKey() });
+export const authUsers = pgSchema(testAuthSchema).table("users", {
+  id: uuid("id").primaryKey(),
+  email: text("email"),
+  emailConfirmedAt: timestamp("email_confirmed_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+});
 
 /**
  * The four tables of the accounts slice. Follows specs/002-accounts-sign-in/data-model.md exactly.

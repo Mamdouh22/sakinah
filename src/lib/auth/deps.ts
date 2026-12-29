@@ -1,12 +1,15 @@
 import "server-only";
+import { appendFile, mkdir } from "node:fs/promises";
+import { dirname } from "node:path";
 import { after } from "next/server";
 import { db } from "@/lib/db/client";
 import { getEnv } from "@/lib/env";
 import { confirmEmailLink, resetPasswordLink } from "@/lib/email/links";
 import { sendEmail } from "@/lib/email/send";
 import { confirmEmailMessage, passwordChangedMessage, resetPasswordMessage } from "@/lib/email/templates";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { logError } from "@/lib/log";
+import { authUsers } from "@/lib/db/schema";
 import { makeReviewable } from "@/lib/onboarding/applications-repo";
 import { scheduleNotifications } from "@/lib/onboarding/schedule";
 import { now } from "./clock";
@@ -16,6 +19,25 @@ import { requestOrigin } from "./request-origin";
 import type { SignInDeps } from "./sign-in";
 import type { AuthAdmin, SignUpDeps } from "./sign-up";
 import { adminClient, signInWithPassword } from "./supabase";
+import { confirmTestIdentityBridge, createTestIdentityBridge, deleteTestIdentityBridge } from "./test-identity-bridge";
+
+async function recordTestIdentity(id: string): Promise<void> {
+  const ledger = process.env.SAKINAH_TEST_RUN_LEDGER;
+  if (!ledger) throw new Error("Test identity bridge rejected: run ownership ledger missing.");
+  try {
+    await mkdir(dirname(ledger), { recursive: true });
+    await appendFile(ledger, `${JSON.stringify({ kind: "account", value: id })}\n`, "utf8");
+  } catch {
+    throw new Error("Test identity bridge rejected: run ownership could not be recorded.");
+  }
+}
+
+async function recordTestIdentityRemoved(id: string): Promise<void> {
+  const ledger = process.env.SAKINAH_TEST_RUN_LEDGER;
+  if (!ledger) throw new Error("Test identity bridge rejected: run ownership ledger missing.");
+  try { await appendFile(ledger, `${JSON.stringify({ kind: "account_removed", value: id })}\n`, "utf8"); }
+  catch { throw new Error("Test identity bridge failed: cleanup evidence could not be recorded."); }
+}
 
 /**
  * The real dependencies the cores are given: the database, the Supabase admin client and the mailer. This is the
@@ -24,28 +46,72 @@ import { adminClient, signInWithPassword } from "./supabase";
 
 export function authAdmin(): AuthAdmin & ConfirmDeps["auth"] {
   const admin = adminClient();
+  const testMode = getEnv().SAKINAH_TEST_MODE;
   return {
     async createUser(email, password) {
-      const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: false });
-      if (error || !data.user) {
-        if (error?.code === "email_exists") return { ok: false, reason: "exists" };
-        logError("auth_create_user_failed", error, { status: error?.status });
-        return { ok: false, reason: "failed" };
+      const create = () => admin.auth.admin.createUser({ email, password, email_confirm: false });
+      if (!testMode) {
+        const { data, error } = await create();
+        if (error || !data.user) {
+          if (error?.code === "email_exists") return { ok: false, reason: "exists" };
+          logError("auth_create_user_failed", error, { status: error?.status });
+          return { ok: false, reason: "failed" };
+        }
+        return { ok: true, id: data.user.id };
       }
-      return { ok: true, id: data.user.id };
+      let providerReason: "exists" | "failed" = "failed";
+      const bridged = await createTestIdentityBridge(async () => {
+        const { data, error } = await create();
+        if (error || !data.user) {
+          if (error?.code === "email_exists") { providerReason = "exists"; return { ok: false as const }; }
+          logError("auth_create_user_failed", error, { status: error?.status });
+          return { ok: false as const };
+        }
+        return { ok: true as const, identity: { id: data.user.id, email, createdAt: new Date(data.user.created_at), emailConfirmedAt: data.user.email_confirmed_at ? new Date(data.user.email_confirmed_at) : null } };
+      }, async (identity) => {
+        await recordTestIdentity(identity.id);
+        await db().insert(authUsers).values(identity);
+      }, async (id) => {
+        const { error } = await admin.auth.admin.deleteUser(id);
+        if (error) throw error;
+        await recordTestIdentityRemoved(id);
+      });
+      if (bridged.ok) return { ok: true, id: bridged.identity.id };
+      return { ok: false, reason: providerReason };
     },
     async deleteUser(id) {
-      const { error } = await admin.auth.admin.deleteUser(id);
-      if (error) logError("auth_delete_user_failed", error);
+      if (!testMode) {
+        const { error } = await admin.auth.admin.deleteUser(id);
+        if (error) logError("auth_delete_user_failed", error);
+        return;
+      }
+      const deleted = await deleteTestIdentityBridge(async () => {
+        const { error } = await admin.auth.admin.deleteUser(id);
+        if (error) logError("auth_delete_user_failed", error);
+        return !error;
+      }, async () => {
+        await db().delete(authUsers).where(eq(authUsers.id, id));
+      });
+      if (deleted) await recordTestIdentityRemoved(id);
+      else logError("auth_test_identity_bridge_delete_failed", new Error("Test identity bridge deletion did not complete."));
     },
     async isConfirmed(id) {
       const { data } = await admin.auth.admin.getUserById(id);
       return Boolean(data.user?.email_confirmed_at);
     },
     async confirmEmail(id) {
-      const { error } = await admin.auth.admin.updateUserById(id, { email_confirm: true });
-      if (error) logError("auth_confirm_email_failed", error);
-      return !error;
+      if (!testMode) {
+        const { error } = await admin.auth.admin.updateUserById(id, { email_confirm: true });
+        if (error) logError("auth_confirm_email_failed", error);
+        return !error;
+      }
+      return confirmTestIdentityBridge(async () => {
+        const { data, error } = await admin.auth.admin.updateUserById(id, { email_confirm: true });
+        if (error) logError("auth_confirm_email_failed", error);
+        return !error && data.user?.email_confirmed_at ? new Date(data.user.email_confirmed_at) : null;
+      }, async (confirmedAt) => {
+        await db().update(authUsers).set({ emailConfirmedAt: confirmedAt }).where(eq(authUsers.id, id));
+      });
     },
   };
 }

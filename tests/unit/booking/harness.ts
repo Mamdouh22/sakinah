@@ -30,33 +30,10 @@ export function sanitizePostgresDiagnostic(error: unknown, source: Record<string
   const record = error && typeof error === "object" ? error as Record<string, unknown> : {};
   const state = typeof record.code === "string" && /^[0-9A-Z]{5}$/.test(record.code) && !["ENOMEM", "EPIPE", "EAIAG"].includes(record.code)
     ? record.code : "none";
-  const rawMessage = error instanceof Error ? error.message : String(error ?? "Unknown database failure");
-  const rawDetail = typeof record.detail === "string" ? record.detail : "";
-  const secrets = new Set<string>();
-  for (const value of Object.values(source)) {
-    if (!value) continue;
-    secrets.add(value);
-    try {
-      const parsed = new URL(value);
-      for (const part of [parsed.hostname, parsed.port, parsed.username, parsed.password, parsed.pathname.slice(1)]) if (part) secrets.add(part);
-    } catch { /* Not every environment value is a URL. */ }
-  }
-  const clean = (input: string): string => {
-    let value = input;
-    for (const secret of [...secrets].sort((a, b) => b.length - a.length)) {
-      const escaped = secret.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      value = value.replace(new RegExp(escaped, "gi"), "[redacted]");
-    }
-    value = value
-      .replace(/\b(?:postgres(?:ql)?|https?):\/\/[^\s"'<>]+/gi, "[redacted URL]")
-      .replace(/\b(?:localhost|127(?:\.\d{1,3}){3})\b|::1/gi, "[redacted host]")
-      .replace(/:\d{2,5}\b/g, ":[redacted]")
-      .replace(/(\b(?:password|secret|key|user(?:name)?)\s*[:=])\s*[^\s,;]+/gi, "$1[redacted]")
-      .replace(/[\r\n\t]+/g, " ")
-      .slice(0, 1200);
-    return value || "[empty after sanitization]";
-  };
-  return Object.freeze({ sqlstate: state, message: clean(rawMessage), detail: rawDetail ? clean(rawDetail) : "none" });
+  // PostgreSQL detail/context can include entire fixture rows and query text. Keep only the reviewed SQLSTATE.
+  void error;
+  void source;
+  return Object.freeze({ sqlstate: state, message: "database operation failed", detail: "omitted" });
 }
 
 export function formatHarnessFailure(phase: string, error: unknown, source: Record<string, string | undefined>, file?: string, statementIndex?: number): string {
@@ -254,12 +231,21 @@ export async function createBookingHarness(source: Record<string, string | undef
 export async function cleanupRunSchemas(source: Record<string, string | undefined>, appSchema: string, authSchema: string): Promise<void> {
   if (!/^sakinah_app_([a-f0-9]{16})$/.test(appSchema) || authSchema !== `sakinah_auth_${appSchema.slice(-16)}`) throw new Error("Test cleanup rejected: schema pair is not run-owned.");
   const target = await pinTestDatabaseTarget(validateTestDatabaseTarget(source));
-  const sql = postgres(target.url, { max: 1, idle_timeout: false, max_lifetime: false, prepare: false, connect_timeout: 5, onnotice: () => {} });
+  let sql: ReturnType<typeof postgres>;
+  let connectionLost = false;
+  sql = postgres(target.url, { max: 1, idle_timeout: false, max_lifetime: false, prepare: false, connect_timeout: 5, onnotice: () => {}, onclose: () => { connectionLost = true; void sql.end({ timeout: 0 }); } });
   try {
     const identity = await inspectTestDatabaseIdentity(sql as never);
     if (identity.database !== "sakinah_test") throw new Error("Test cleanup rejected: database identity mismatch.");
+    const present = await sql<{ nspname: string }[]>`select nspname from pg_namespace where nspname in (${appSchema}, ${authSchema}) order by nspname`;
+    if (connectionLost || present.length !== 2 || present[0]?.nspname !== [appSchema, authSchema].sort()[0] || present[1]?.nspname !== [appSchema, authSchema].sort()[1]) {
+      throw new Error("Test cleanup rejected: exact run schema pair is incomplete or connection changed.");
+    }
     await sql.unsafe(`DROP SCHEMA IF EXISTS "${appSchema}" CASCADE`);
+    if (connectionLost) throw new Error("Test cleanup failed: database connection changed during schema removal.");
     await sql.unsafe(`DROP SCHEMA IF EXISTS "${authSchema}" CASCADE`);
+    const remaining = await sql<{ nspname: string }[]>`select nspname from pg_namespace where nspname in (${appSchema}, ${authSchema})`;
+    if (connectionLost || remaining.length !== 0) throw new Error("Test cleanup failed: exact run schema pair remains.");
   } catch (error) {
     throw new Error(formatHarnessFailure("cleanup", error, source));
   } finally {

@@ -1,5 +1,5 @@
 import { lookup } from "node:dns/promises";
-import postgres from "postgres";
+import postgres, { type ReservedSql, type Sql, type TransactionSql } from "postgres";
 
 /** Safe, non-secret description of the only SQL target permitted for integration tests. */
 export type TestDatabaseTarget = Readonly<{
@@ -11,6 +11,7 @@ export type TestDatabaseTarget = Readonly<{
 }>;
 
 export type TestProviderTarget = Readonly<{
+  projectRef: string;
   url: string;
   publishableKey: string;
   secretKey: string;
@@ -95,13 +96,15 @@ export async function pinTestDatabaseTarget(target: TestDatabaseTarget): Promise
 
 /** Test Auth/Storage configuration gate. It performs no network request and constructs no provider client. */
 export function validateTestProviderTarget(source: Record<string, string | undefined>): TestProviderTarget {
+  const projectRef = configured(source, "SAKINAH_TEST_SUPABASE_PROJECT_REF");
+  if (!/^[a-z0-9]{20}$/.test(projectRef)) return BAD("test provider project reference is malformed");
   const url = configured(source, "SAKINAH_TEST_SUPABASE_URL");
   const publishableKey = configured(source, "SAKINAH_TEST_SUPABASE_PUBLISHABLE_KEY");
   const secretKey = configured(source, "SAKINAH_TEST_SUPABASE_SECRET_KEY");
   const rateLimitHmacSecret = configured(source, "SAKINAH_TEST_RATE_LIMIT_HMAC_SECRET");
   let parsed: URL;
   try { parsed = new URL(url); } catch { return BAD("test provider URL malformed"); }
-  if (parsed.protocol !== "https:" || parsed.hostname.split(".").length !== 3 || !parsed.hostname.endsWith(".supabase.co") || parsed.pathname !== "/" || parsed.search || parsed.hash) {
+  if (parsed.protocol !== "https:" || parsed.hostname !== `${projectRef}.supabase.co` || parsed.pathname !== "/" || parsed.search || parsed.hash) {
     return BAD("test provider URL is not one Supabase project origin");
   }
   if (publishableKey === secretKey) return BAD("test provider keys are not distinct");
@@ -110,7 +113,13 @@ export function validateTestProviderTarget(source: Record<string, string | undef
   for (const [name, testValue] of productionPairs) {
     if (source[name]?.trim() === testValue) return BAD("test and production provider configuration is mixed");
   }
-  return Object.freeze({ url: parsed.origin, publishableKey, secretKey, rateLimitHmacSecret });
+  const productionUrl = source.SUPABASE_URL?.trim();
+  if (productionUrl) {
+    let production: URL;
+    try { production = new URL(productionUrl); } catch { return BAD("production provider URL cannot be safely compared"); }
+    if (production.hostname.toLowerCase() === parsed.hostname.toLowerCase()) return BAD("test provider project matches production");
+  }
+  return Object.freeze({ projectRef, url: parsed.origin, publishableKey, secretKey, rateLimitHmacSecret });
 }
 
 /** Complete preflight used by launchers: nothing may construct a client before this returns. */
@@ -123,15 +132,26 @@ export function validateTestRunConfiguration(source: Record<string, string | und
   return Object.freeze({ database, providers, mailboxDirectory: source.SAKINAH_TEST_MAILBOX_DIRECTORY?.trim() || "" });
 }
 
+type IdentityQueryClient = Pick<Sql, "unsafe"> | Pick<ReservedSql, "unsafe"> | Pick<TransactionSql, "unsafe"> | {
+  <T extends Record<string, unknown>>(strings: TemplateStringsArray, ...values: unknown[]): PromiseLike<T[]>;
+};
+
 /** Read-only identity proof. Call before any DDL/DML, on every physical connection. */
-export async function inspectTestDatabaseIdentity(sql: { <T extends Record<string, unknown>>(strings: TemplateStringsArray, ...values: unknown[]): Promise<T[]> }) {
-  const rows = await sql<{
-    database_name: string; server_address: string | null; server_port: number; current_role: string; session_role: string; version_num: number;
-    btree_gist_schema: string | null;
-  }>`select current_database() as database_name, host(inet_server_addr()) as server_address,
+export async function inspectTestDatabaseIdentity(sql: IdentityQueryClient) {
+  const query = `select current_database() as database_name, host(inet_server_addr()) as server_address,
     inet_server_port() as server_port, current_user as current_role, session_user as session_role,
     current_setting('server_version_num')::int as version_num,
     (select n.nspname from pg_extension e join pg_namespace n on n.oid=e.extnamespace where e.extname='btree_gist') as btree_gist_schema`;
+  type IdentityRow = {
+    database_name: string; server_address: string | null; server_port: number; current_role: string; session_role: string; version_num: number;
+    btree_gist_schema: string | null;
+  };
+  const rows = "unsafe" in sql
+    ? await sql.unsafe<IdentityRow[]>(query)
+    : await sql<IdentityRow[]>`select current_database() as database_name, host(inet_server_addr()) as server_address,
+      inet_server_port() as server_port, current_user as current_role, session_user as session_role,
+      current_setting('server_version_num')::int as version_num,
+      (select n.nspname from pg_extension e join pg_namespace n on n.oid=e.extnamespace where e.extname='btree_gist') as btree_gist_schema`;
   const row = rows[0];
   if (!row) return BAD("database identity query returned no row");
   if (row.database_name !== TEST_DB) return BAD("connected database is not sakinah_test");
@@ -150,7 +170,7 @@ export async function connectTestDatabase(source: Record<string, string | undefi
   if (!/^sakinah_app_[a-f0-9]{16}$/.test(appSchema) || !/^sakinah_auth_[a-f0-9]{16}$/.test(authSchema)) return BAD("run-owned SQL schemas are missing");
   const sql = postgres(target.url, { max: 1, idle_timeout: false, max_lifetime: false, prepare: false, connect_timeout: 5, onnotice: () => {}, connection: { search_path: `"${appSchema}","${authSchema}",public` } });
   try {
-    const identity = await inspectTestDatabaseIdentity(sql as never);
+    const identity = await inspectTestDatabaseIdentity(sql);
     if (identity.extensionSchema !== "public" && !/^[a-z_][a-z0-9_]*$/.test(identity.extensionSchema)) return BAD("extension schema identifier invalid");
     await sql.unsafe(`SET search_path TO "${appSchema}", "${authSchema}", "${identity.extensionSchema}", public`);
     return sql;

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { checkClosureShape, closureCoversSlot, closureFromRow, findProtectedOverlaps, isHiddenByClosures, isSlotHidden, type ClosureInput } from "@/lib/availability/closures";
+import { checkClosureShape, closureCandidateLookbackStart, closureCoversSlot, closureFromRow, findProtectedOverlaps, isHiddenByClosures, isSlotHidden, type ClosureInput } from "@/lib/availability/closures";
+import { SLOT_DURATION_MAX } from "@/lib/validation/limits";
 import type { SlotLike, SlotState } from "@/lib/availability/slots";
 import { cairoDay, cairoWallClockToUtc, shiftDays } from "@/lib/time";
 
@@ -29,6 +30,13 @@ describe("closure shape", () => {
 describe("a closure over a booked slot, FR-011", () => {
   const held = slot(10, 0, 60, "held");
   const confirmed = slot(14, 0, 60, "confirmed");
+
+  it("includes the exact shared maximum-duration lookback boundary for SQL candidates", () => {
+    const from = new Date("2027-01-12T10:00:00Z");
+    const start = closureCandidateLookbackStart(from);
+    expect(from.getTime() - start.getTime()).toBe(SLOT_DURATION_MAX * 60_000);
+    expect(from.getTime() - start.getTime()).toBe(120 * 60_000);
+  });
 
   it("finds a held and a confirmed slot inside a whole-day closure", () => {
     expect(findProtectedOverlaps(wholeDay(), [held, confirmed, slot(16, 0, 60, "open")])).toEqual([held, confirmed]);
