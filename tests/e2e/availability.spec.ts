@@ -18,7 +18,7 @@ import { VIEWPORTS, hasHorizontalOverflow } from "./helpers";
 test.skip(!authEnvIsComplete(), authSkipReason());
 test.describe.configure({ timeout: 180_000 });
 
-const BASE = "http://localhost:3000";
+const BASE = process.env.SAKINAH_TEST_DISCOVERY_RUN === "1" ? "http://localhost:3005" : "http://localhost:3000";
 const DIRECTION = { ar: "rtl", en: "ltr" } as const;
 
 let pro: TestAccount;

@@ -24,6 +24,12 @@ export type TestAccount = {
   role: TestRole;
 };
 
+/** An injected fixture/session instant is copied, never replaced by database now(). */
+export function testFixtureTime(instant = new Date()): Date {
+  if (!(instant instanceof Date) || !Number.isFinite(instant.getTime())) throw new Error("Invalid test fixture instant.");
+  return new Date(instant.getTime());
+}
+
 /** Every test email starts with this and ends with TEST_DOMAIN. The cleanup deletes only emails of exactly this shape. */
 export const TEST_PREFIX = "e2e-";
 export const TEST_DOMAIN = "@example.test";
@@ -185,9 +191,10 @@ function localWriteFailure(error: unknown, phase: string): string {
 /** Creates one account (confirmed unless told otherwise) with its profile row. Throws if the environment is incomplete. */
 export async function createTestAccount(
   role: TestRole,
-  options: { fullName?: string; language?: "ar" | "en"; /** Default true. False leaves the email unconfirmed, like a fresh sign-up. */ confirmed?: boolean; /** Default: a random one. */ password?: string } = {},
+  options: { fullName?: string; language?: "ar" | "en"; now?: Date; /** Default true. False leaves the email unconfirmed, like a fresh sign-up. */ confirmed?: boolean; /** Default: a random one. */ password?: string } = {},
 ): Promise<TestAccount> {
   if (!authEnvIsComplete()) throw new Error(authSkipReason());
+  const fixtureNow = testFixtureTime(options.now);
 
   const account: Omit<TestAccount, "id"> = {
     email: randomTestEmail(role),
@@ -224,12 +231,12 @@ export async function createTestAccount(
         phase = "auth stand-in";
         await tx.unsafe(
           `insert into "${authSchema}"."users" (id, email, email_confirmed_at, created_at) values ($1, $2, $3, $4)`,
-          [id, data.user.email ?? account.email, data.user.email_confirmed_at ? new Date(data.user.email_confirmed_at) : null, new Date(data.user.created_at)],
+          [id, data.user.email ?? account.email, data.user.email_confirmed_at ? fixtureNow : null, fixtureNow],
         );
         phase = "profile/role";
         await tx`
-          insert into profiles (id, full_name, email, mobile, role, preferred_language, terms_accepted_at)
-          values (${id}, ${options.fullName ?? "Test Account"}, ${account.email}, ${account.mobile}, ${role}::account_role, ${options.language ?? "ar"}, now())
+          insert into profiles (id, full_name, email, mobile, role, preferred_language, terms_accepted_at, created_at, updated_at)
+          values (${id}, ${options.fullName ?? "Test Account"}, ${account.email}, ${account.mobile}, ${role}::account_role, ${options.language ?? "ar"}, ${fixtureNow}, ${fixtureNow}, ${fixtureNow})
         `;
       });
     } catch (error) {
@@ -364,13 +371,14 @@ export async function clearSignInLimits(): Promise<void> {
 }
 
 /** Writes the `app_sessions` row the guards look for, for a browser session built by tests/e2e/support/session.ts. */
-export async function seedAppSession(id: string, accountId: string, keepSignedIn = false): Promise<void> {
+export async function seedAppSession(id: string, accountId: string, keepSignedIn = false, instant?: Date): Promise<void> {
   if (!authEnvIsComplete()) return;
+  const fixtureNow = testFixtureTime(instant);
   const sql = await database();
   try {
     await sql`
       insert into app_sessions (id, account_id, keep_signed_in, created_at, last_seen_at)
-      values (${id}, ${accountId}, ${keepSignedIn}, now(), now())
+      values (${id}, ${accountId}, ${keepSignedIn}, ${fixtureNow}, ${fixtureNow})
       on conflict (id) do nothing
     `;
   } finally {

@@ -2,7 +2,7 @@ import "server-only";
 import { createHash, randomInt, randomUUID } from "node:crypto";
 import { and, eq, inArray } from "drizzle-orm";
 import type { AppDb } from "@/lib/db/types";
-import { availabilitySlots, bookingAttempts, bookingContinuations, bookings, professionalAccounts, profiles } from "@/lib/db/schema";
+import { availabilitySlots, bookingAttempts, bookingContinuations, bookings, professionalAccounts, professionalApplications, profiles, reviewDecisions } from "@/lib/db/schema";
 import { permitsContinuation, readContinuation, type ContinuationAuthority, type VerifiedClient } from "./continuation";
 import { withProfessionalWriteLock, type WriteProbe } from "@/lib/availability/write-lock";
 import { findOverlappingSlots, readClosuresOnDay, readWeeklyDaysOff } from "@/lib/availability/repo";
@@ -151,8 +151,11 @@ export async function readSummary(deps: Pick<ReservationDeps, "db" | "authority"
   if (!row) return denied;
   const [attempt] = await deps.db.select().from(bookingAttempts).where(eq(bookingAttempts.id, row.attemptId));
   if (!attempt || !ownsSummary(row, attempt, deps.authority)) return denied;
-  const [professional] = await deps.db.select({ name: profiles.fullName }).from(profiles).where(eq(profiles.id, row.professionalId));
-  return { ok: true as const, booking: { ...summary(row), professionalName: professional?.name ?? "", startsAt: row.sessionStartsAtSnapshot.toISOString(), uploadCutoffAt: row.uploadCutoffAt.toISOString() } };
+  const [professional] = await deps.db.select({ name: profiles.fullName, type:professionalApplications.professionalType }).from(profiles)
+    .leftJoin(professionalAccounts,eq(professionalAccounts.accountId,profiles.id))
+    .leftJoin(reviewDecisions,eq(reviewDecisions.id,professionalAccounts.approvalDecisionId))
+    .leftJoin(professionalApplications,eq(professionalApplications.id,reviewDecisions.applicationId)).where(eq(profiles.id, row.professionalId));
+  return { ok: true as const, booking: { ...summary(row), professionalName: professional?.name ?? "", professionalType:professional?.type ?? null, startsAt: row.sessionStartsAtSnapshot.toISOString(), uploadCutoffAt: row.uploadCutoffAt.toISOString() } };
 }
 async function activeOwner(tx: AppDb, slotId: string) {
   const [owner] = await tx.select({ id: bookings.id }).from(bookings)

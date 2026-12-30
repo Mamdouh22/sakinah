@@ -6,7 +6,7 @@ import { sessionCookiesWithId } from "./support/session";
 import { reservationFixture, bookingDb } from "../unit/booking/fixtures";
 import type { BookingHarness } from "../unit/booking/harness";
 import { cairoDay, cairoWallClockToUtc, shiftDays, weekOf } from "../../src/lib/time";
-import { LOCALES, VIEWPORTS, hasHorizontalOverflow } from "./helpers";
+import { LOCALES, VIEWPORTS, hasHorizontalOverflow, bookingKeyboardAndDigits } from "./helpers";
 import ar from "../../messages/ar.json" with { type: "json" };
 import en from "../../messages/en.json" with { type: "json" };
 
@@ -36,6 +36,7 @@ test.beforeAll(async () => {
 });
 
 async function accessible(page: Page) {
+  await bookingKeyboardAndDigits(page);
   expect(await hasHorizontalOverflow(page)).toBe(false);
   const axe = await new AxeBuilder({ page }).analyze();
   expect(axe.violations).toEqual([]);
@@ -74,6 +75,12 @@ for (const locale of LOCALES) for (const viewport of VIEWPORTS) {
     await page.getByRole("link", { name: t.chooseTime, exact: true }).click();
     if (week) await page.getByRole("button", { name: t.next, exact: true }).click();
     await expect(page.locator('[data-day]')).toHaveCount(7);
+    if(viewport.width===360){
+      const tiles=await page.locator('[data-day]').evaluateAll(els=>els.map(el=>{const b=el.getBoundingClientRect();return{x:b.x,y:b.y,right:b.right};}));
+      expect(Math.max(...tiles.map(t=>t.y))-Math.min(...tiles.map(t=>t.y))).toBeLessThan(2);
+      expect(tiles.every(tile=>tile.x>=0&&tile.right<=360)).toBe(true);
+      await expect(page.locator('[data-day][data-state="open"] span[aria-hidden="true"]').first()).toBeVisible();
+    }
     const time = page.getByRole("group", { name: t.availableTimes }).getByRole("button").first();
     await time.click();
     const selection = page.getByTestId("selection");

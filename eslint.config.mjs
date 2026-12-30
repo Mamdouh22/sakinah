@@ -9,6 +9,7 @@ const config = [
       ".next/**",
       ".next-prod/**",
       ".next-preview/**",
+      ".test-runs/**",
       "node_modules/**",
       "coverage/**",
       "playwright-report/**",

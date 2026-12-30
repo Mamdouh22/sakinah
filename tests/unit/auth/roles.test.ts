@@ -21,6 +21,10 @@ function walk(dir: string, out: string[] = []): string[] {
 }
 const rel = (file: string) => relative(root, file).split("\\").join("/");
 const srcFiles = () => walk(join(root, "src")).map((file) => ({ path: rel(file), text: readFileSync(file, "utf8") }));
+function readsAccountRole(text: string) {
+  const withoutAria = text.replace(/(<[A-Za-z][^>]*?)\brole\s*=\s*["'](?:status|alert)["']/g, "$1");
+  return /\brole\b\s*[:=]|formData\.get\(\s*["'](?:role|isAdmin)/i.test(withoutAria);
+}
 
 describe("sign-up cannot assign a role", () => {
   it("creates a client whatever role-like fields are submitted", async () => {
@@ -69,6 +73,10 @@ describe("sign-up cannot assign a role", () => {
 });
 
 describe("no form can send a role", () => {
+  it("distinguishes static ARIA status/alert attributes from account-role payloads", () => {
+    for (const text of ['<p role="status">Neutral confirmation</p>', '<div role="alert">Error</div>']) expect(readsAccountRole(text)).toBe(false);
+    for (const text of ['const payload = { role: "admin" }', 'role = "professional"', 'formData.get("role")', '<input name="role" role="admin" />']) expect(readsAccountRole(text)).toBe(true);
+  });
   it("has no input, select or hidden field named or labelled as a role in src/components or src/app", () => {
     const offenders: string[] = [];
     for (const { path, text } of srcFiles()) {
@@ -84,7 +92,7 @@ describe("no form can send a role", () => {
   it("has no form component that reads or sends a role field", () => {
     const forms = srcFiles().filter((f) => f.path.startsWith("src/components/auth/"));
     expect(forms.length).toBeGreaterThan(5);
-    const offenders = forms.filter((f) => /\brole\b\s*[:=]|formData\.get\(\s*["'](?:role|isAdmin)/i.test(f.text)).map((f) => f.path);
+    const offenders = forms.filter((f) => readsAccountRole(f.text)).map((f) => f.path);
     // SignInForm uses the word for the landing area only; none may build or send a role value.
     expect(offenders.filter((p) => !p.endsWith("SignInForm.tsx"))).toEqual([]);
   });

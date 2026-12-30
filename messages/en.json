@@ -850,7 +850,8 @@
     "estimatedCutoff": "DRAFT: Estimated receipt upload cutoff",
     "held": "DRAFT: Reserved, awaiting payment. Payment is not confirmed.",
     "savedState": "DRAFT: Saved reservation status: {status}",
-    "invalid": "DRAFT: Please review the marked fields."
+    "invalid": "DRAFT: Please review the marked fields.",
+    "remaining": "DRAFT: Time remaining before the upload cutoff: {time}"
   },
   "bookingAuth": {
     "title": "Continue with an account",

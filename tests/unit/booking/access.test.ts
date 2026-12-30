@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { newCapability, capabilityHash, ownsAttempt, ownsSummary, capabilityCookieOptions, bookingInstant } from "@/lib/booking/access";
+import { newCapability, capabilityHash, ownsAttempt, ownsSummary, capabilityCookieOptions, bookingInstant, confirmedBookingEntitlement } from "@/lib/booking/access";
 const mocks = vi.hoisted(() => ({ state: vi.fn(), user: vi.fn(), database: vi.fn(), cookie: vi.fn() }));
 vi.mock("@/lib/auth/guards", () => ({ getAccountState: mocks.state }));
 vi.mock("@/lib/auth/supabase", () => ({ serverClient: async () => ({ auth: { getUser: mocks.user } }) }));
@@ -67,5 +67,20 @@ describe("Stage 4B offline replay authority after sign-in", () => {
     mocks.user.mockResolvedValue({ data: { user: { id: "owner", email_confirmed_at: null } } });
     expect(await bookingContext("en", input)).toBeNull();
     mocks.cookie.mockReset();
+  });
+});
+
+describe("Stage 5 offline confirmed entitlement", () => {
+  it("retains the confirmed link/time/status under false visibility and billing flags, for exact entitled identities only", () => {
+    const attempt = {capabilityHash:"original-capability",initiatingClientAccountId:null};
+    const booking = {clientAccountId:null as string|null,professionalId:"professional",status:"confirmed",sessionStartsAtSnapshot:new Date("2026-10-30T12:00:00Z"),sessionLink:"https://meet.example.test/private",publicVisible:false,billingBlocked:true};
+    const expected = {status:"confirmed",startsAt:booking.sessionStartsAtSnapshot,sessionLink:booking.sessionLink};
+    expect(confirmedBookingEntitlement(booking,attempt,{kind:"guest",capabilityHash:attempt.capabilityHash})).toEqual(expected);
+    expect(confirmedBookingEntitlement(booking,attempt,{kind:"professional",accountId:"professional",verified:true})).toEqual(expected);
+    expect(confirmedBookingEntitlement(booking,attempt,{kind:"guest",capabilityHash:"foreign"})).toBeNull();
+    expect(confirmedBookingEntitlement({...booking,clientAccountId:"client"},attempt,{kind:"client",accountId:"client",verified:true})).toEqual(expected);
+    expect(confirmedBookingEntitlement({...booking,clientAccountId:"client"},attempt,{kind:"client",accountId:"foreign",verified:true})).toBeNull();
+    expect(confirmedBookingEntitlement({...booking,status:"review"},attempt,{kind:"guest",capabilityHash:attempt.capabilityHash})).toBeNull();
+    expect(confirmedBookingEntitlement(booking,attempt,{kind:"professional",accountId:"foreign",verified:true})).toBeNull();
   });
 });

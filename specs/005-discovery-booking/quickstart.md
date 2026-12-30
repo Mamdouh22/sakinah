@@ -135,8 +135,10 @@ npm test -- tests/unit/auth/clock.test.ts tests/unit/e2e-support/accounts.test.t
 npm test -- tests/unit/booking/lifecycle.test.ts tests/unit/booking/access.test.ts tests/unit/booking/repo.test.ts
 npm run test:e2e -- tests/e2e/booking-dst.spec.ts --project=chromium --workers=1
 # Stop the dedicated DST app/clock before ordinary suites.
-npm run test:e2e -- tests/e2e/discovery.spec.ts tests/e2e/booking.spec.ts tests/e2e/booking-auth.spec.ts --project=chromium
-npm run test:e2e -- tests/e2e/availability.spec.ts tests/e2e/availability-keyboard.spec.ts --project=chromium --grep "closure|weekly|protected|keyboard"
+npm run test:e2e -- tests/e2e/discovery.spec.ts --project=chromium --workers=1 --grep "guest discovery|signed-in client reuses"
+npm run test:e2e -- tests/e2e/booking.spec.ts --project=chromium --workers=1 --grep "guest reservation|verified client"
+npm run test:e2e -- tests/e2e/booking-auth.spec.ts --project=chromium --workers=1 --grep "guest-first signup|selection/sign-in return"
+npm run test:e2e -- tests/e2e/availability.spec.ts tests/e2e/availability-keyboard.spec.ts --project=chromium --workers=1 --grep "weekly day off: refused whole|closure: refused over a booked session|keyboard only: skip link|weekly day off over a booked session is refused|a refused add keeps focus"
 npm run check
 ```
 

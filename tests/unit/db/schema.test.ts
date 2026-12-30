@@ -15,6 +15,9 @@ import {
   availabilitySlots,
   weeklyDaysOff,
   availabilityClosures,
+  bookingAttempts,
+  bookingContinuations,
+  bookings,
 } from "@/lib/db/schema";
 import { getTableColumns } from "drizzle-orm";
 import { createTestDb, testMigrationNames, type TestDb } from "./harness";
@@ -60,7 +63,7 @@ async function failure(promise: Promise<unknown>): Promise<string> {
 
 describe("migrations", () => {
   it("run in order in the test database, and the cron file is left out", () => {
-    expect(testMigrationNames()).toEqual(["0000_accounts_tables", "0001_constraints_rls", "0004_account_status_values", "0005_onboarding_tables", "0006_onboarding_constraints_rls", "0008_availability_tables", "0009_availability_constraints_rls"]);
+    expect(testMigrationNames()).toEqual(["0000_accounts_tables", "0001_constraints_rls", "0004_account_status_values", "0005_onboarding_tables", "0006_onboarding_constraints_rls", "0008_availability_tables", "0009_availability_constraints_rls", "0010_professional_booking_settings", "0011_bookings", "0012_booking_attempts_continuations", "0013_booking_constraints"]);
   });
 });
 
@@ -139,7 +142,7 @@ describe("deleting the auth user", () => {
 });
 
 describe("row security", () => {
-  it("is on for all fifteen tables (four of slice 002, eight of slice 003, three of slice 004), with no policies", async () => {
+  it("is on for all eighteen reviewed tables through slice 005, with no policies", async () => {
     const rows = (await t.pg.query<{ relname: string; relrowsecurity: boolean }>(
       `SELECT c.relname, c.relrowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public' AND c.relkind = 'r' ORDER BY c.relname`,
     )).rows;
@@ -150,6 +153,9 @@ describe("row security", () => {
       "application_versions",
       "availability_closures",
       "availability_slots",
+      "booking_attempts",
+      "booking_continuations",
+      "bookings",
       "notification_records",
       "pending_uploads",
       "professional_accounts",
@@ -171,10 +177,10 @@ describe("no credentials in these tables (FR-019)", () => {
       `SELECT table_name, column_name FROM information_schema.columns WHERE table_schema = 'public' ORDER BY table_name, ordinal_position`,
     )).rows;
     expect(columns.length).toBeGreaterThan(20);
-    const suspicious = columns.filter((c) => /pass|pwd|credential|secret|salt|otp|pin\b/i.test(c.column_name));
+    const suspicious = columns.filter((c) => /pass|pwd|credential|secret|salt|otp|pin\b/i.test(c.column_name) && !(c.table_name === "booking_continuations" && c.column_name === "secret_hash"));
     expect(suspicious).toEqual([]);
-    // The only hashes are of one-time links and of rate-limit keys, never of a password.
-    expect(columns.filter((c) => /hash/.test(c.column_name)).map((c) => `${c.table_name}.${c.column_name}`).sort()).toEqual(["account_tokens.token_hash", "rate_limits.key_hash"]);
+    // Exact hash-only allowlist: links, capabilities and rate-limit keys; never raw secrets/passwords.
+    expect(columns.filter((c) => /hash/.test(c.column_name)).map((c) => `${c.table_name}.${c.column_name}`).sort()).toEqual(["account_tokens.token_hash", "booking_attempts.capability_hash", "booking_continuations.secret_hash", "rate_limits.key_hash"]);
   });
 
   it("the Drizzle definitions list the same columns as the database", async () => {
@@ -194,6 +200,9 @@ describe("no credentials in these tables (FR-019)", () => {
       availabilitySlots,
       weeklyDaysOff,
       availabilityClosures,
+      bookingAttempts,
+      bookingContinuations,
+      bookings,
     ].flatMap((table) => Object.values(getTableColumns(table)).map((c) => c.name));
     const actual = (await t.pg.query<{ column_name: string }>(`SELECT column_name FROM information_schema.columns WHERE table_schema = 'public'`)).rows.map((r) => r.column_name);
     expect(actual.sort()).toEqual(defined.sort());

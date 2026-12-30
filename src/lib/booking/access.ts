@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import type { ReservationAuthority } from "./repo";
+import { bookingHttpsUrl } from "@/lib/validation";
 
 export const bookingIdIsValid = (id: unknown): id is string => typeof id === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
 export function newCapability() { return randomBytes(32).toString("hex"); }
@@ -17,6 +18,17 @@ export function ownsSummary(booking: { clientAccountId: string | null }, attempt
   return authority.kind === "client"
     ? authority.verified === true && booking.clientAccountId === authority.accountId
     : booking.clientAccountId === null && ownsAttempt(attempt, authority);
+}
+
+/** Internal confirmed entitlement for 006. Public visibility/billing never select or redact this evidence. */
+export function confirmedBookingEntitlement(
+  booking: { clientAccountId:string|null; professionalId:string; status:string; sessionStartsAtSnapshot:Date; sessionLink:string|null },
+  attempt: Parameters<typeof ownsAttempt>[0],
+  authority: ReservationAuthority | {kind:"professional";accountId:string;verified:true},
+) {
+  const entitled = authority.kind === "professional" ? authority.verified && authority.accountId === booking.professionalId : ownsSummary(booking,attempt,authority);
+  if (!entitled || booking.status !== "confirmed" || !booking.sessionLink || !bookingHttpsUrl(booking.sessionLink).ok) return null;
+  return { status:"confirmed" as const, startsAt:new Date(booking.sessionStartsAtSnapshot), sessionLink:booking.sessionLink };
 }
 export const capabilityCookie = (attemptId: string) => `sk-booking-${attemptId}`;
 export const capabilityCookieOptions = { httpOnly: true, secure: true, sameSite: "lax", path: "/" } as const;

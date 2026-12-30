@@ -68,7 +68,7 @@ describe("readVerificationBadge", () => {
 
   it("is not stored anywhere: no column of professional_accounts holds it", async () => {
     const columns = await t.pg.query<{ column_name: string }>("SELECT column_name FROM information_schema.columns WHERE table_name = 'professional_accounts'");
-    expect(columns.rows.map((c) => c.column_name).sort()).toEqual(["account_id", "approval_decision_id", "approved_at", "licence_revoked_at", "suspended_at"]);
+    expect(columns.rows.map((c) => c.column_name).sort()).toEqual(["accepts_short_notice", "account_id", "approval_decision_id", "approved_at", "bio", "booking_terms_revision", "gender", "handle", "hold_hours", "licence_revoked_at", "policy_ar", "policy_en", "price_couple_minor", "price_individual_minor", "suspended_at"]);
   });
 
   it.each<[string, "applicant" | "rejected" | "client", SeedStatus | null]>([

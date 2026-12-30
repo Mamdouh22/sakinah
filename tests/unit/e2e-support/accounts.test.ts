@@ -6,11 +6,13 @@ import {
   randomMobile,
   randomPassword,
   randomTestEmail,
+  testFixtureTime,
 } from "../../e2e/support/accounts";
 import { linkIn } from "../../e2e/support/mailbox";
 import { loadTestEnv } from "../../e2e/support/accounts";
 import { signInResult } from "../../e2e/support/session";
 import globalTeardown from "../../e2e/support/global-teardown";
+import { now, setTestInstant, setTestOffset } from "@/lib/auth/clock";
 
 const { createClient, postgresConstructor } = vi.hoisted(() => ({ createClient: vi.fn(), postgresConstructor: vi.fn() }));
 vi.mock("@supabase/supabase-js", () => ({ createClient }));
@@ -18,6 +20,17 @@ vi.mock("@supabase/ssr", () => ({ createServerClient: vi.fn() }));
 vi.mock("postgres", () => ({ default: postgresConstructor }));
 
 describe("e2e test account helpers", () => {
+  it("Stage 5 seeds account/session fixtures from the exact frozen instant and clears it for ordinary runs", () => {
+    const instant = new Date("2026-10-29T16:00:00Z");
+    try {
+      expect(setTestInstant(instant)).toBe(true);
+      expect(testFixtureTime(now())).toEqual(instant);
+      const copy = testFixtureTime(instant); copy.setUTCFullYear(2020);
+      expect(now()).toEqual(instant);
+      expect(() => testFixtureTime(new Date(NaN))).toThrow("Invalid test fixture instant");
+    } finally { setTestOffset(0); }
+    expect(Math.abs(testFixtureTime().getTime()-Date.now())).toBeLessThan(100);
+  });
   beforeAll(() => { loadTestEnv(); });
   it("makes a different password every time, with letters and digits and at least 8 characters", () => {
     const a = randomPassword();

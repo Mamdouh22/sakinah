@@ -18,6 +18,7 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 const srcFiles = () => walk(join(root, "src")).map((file) => ({ path: relative(root, file).split("\\").join("/"), text: readFileSync(file, "utf8") }));
+const mutatesProfiles = (text: string) => /(?:insert|update|upsert)\(\s*profiles\s*\)|(?:into|update)\s+(?:public\.)?profiles\b/i.test(text);
 
 /** Which role values may appear as `role: "<value>"` in which file. A file not named here may not write the value. */
 const ONLY_WRITER: Record<string, string[]> = {
@@ -42,10 +43,14 @@ function enclosingFunction(lines: string[], index: number): string | null {
 }
 
 describe("role values are written in named places only", () => {
+  it("distinguishes profile mutations from read-only eligibility role metadata", () => {
+    expect(mutatesProfiles('const eligibility = { professional: { role: "professional" } }')).toBe(false);
+    for (const text of ['db.update(profiles).set({ role: "professional" })', 'db.insert(profiles).values({ role: "admin" })', 'UPDATE profiles SET role = $1']) expect(mutatesProfiles(text)).toBe(true);
+  });
   for (const value of Object.keys(ONLY_WRITER)) {
     it(`"${value}" is written only in ${ONLY_WRITER[value].join(", ")}`, () => {
       const pattern = new RegExp(`\\brole\\s*[:=]\\s*["'\`]${value}["'\`]`);
-      const writers = srcFiles().filter((f) => pattern.test(f.text));
+      const writers = srcFiles().filter((f) => mutatesProfiles(f.text) && pattern.test(f.text));
       for (const file of writers) {
         // Other code may read or compare the value (for example a guard); only an assignment of it is a write.
         expect(ONLY_WRITER[value], `${file.path} writes the role "${value}"`).toContain(file.path);

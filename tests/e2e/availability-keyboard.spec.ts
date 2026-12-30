@@ -14,7 +14,7 @@ import { LANGS, SLOW, expect } from "./support/sign-in-ui";
 test.skip(!authEnvIsComplete(), authSkipReason());
 test.describe.configure({ timeout: 180_000 });
 
-const BASE = "http://localhost:3000";
+const BASE = process.env.SAKINAH_TEST_DISCOVERY_RUN === "1" ? "http://localhost:3005" : "http://localhost:3000";
 
 let pro: TestAccount;
 let cookies: BrowserCookie[];

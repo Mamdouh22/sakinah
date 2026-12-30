@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 function walk(dir: string, acc: string[] = []): string[] {
@@ -13,7 +14,7 @@ function walk(dir: string, acc: string[] = []): string[] {
 
 describe("self-hosted fonts and icons", () => {
   it("has no external font or icon URL in src/", () => {
-    const root = new URL("../../src", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+    const root = fileURLToPath(new URL("../../src", import.meta.url));
     const offenders = walk(root).filter((f) => /https?:\/\/(fonts\.|[^"'\s)]*(googleapis|gstatic))/.test(readFileSync(f, "utf8")));
     expect(offenders).toEqual([]);
   });

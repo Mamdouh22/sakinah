@@ -9,7 +9,7 @@ import { linkIn, waitForMessage } from "./support/mailbox";
 import { reservationFixture, bookingDb } from "../unit/booking/fixtures";
 import type { BookingHarness } from "../unit/booking/harness";
 import { cairoDay, cairoWallClockToUtc, shiftDays, weekOf } from "../../src/lib/time";
-import { LOCALES, VIEWPORTS, hasHorizontalOverflow } from "./helpers";
+import { LOCALES, VIEWPORTS, hasHorizontalOverflow, bookingKeyboardAndDigits } from "./helpers";
 import ar from "../../messages/ar.json" with { type: "json" };
 import en from "../../messages/en.json" with { type: "json" };
 
@@ -54,8 +54,10 @@ async function signup(page: Page, locale: string, email: string, mobile: string,
   await page.getByRole("button", { name: t.signUp.submit, exact: true }).click();
   await expect(page).toHaveURL(/\/sign-up\/check-email\?booking=/);
   await expect(page.getByRole("status")).toHaveText(t.bookingNeutral);
+  await accessible(page);
 }
 async function accessible(page: Page) {
+  await bookingKeyboardAndDigits(page);
   expect(await hasHorizontalOverflow(page)).toBe(false);
   await page.locator("main").evaluate(async (element) => { await Promise.all(element.getAnimations({ subtree: true }).filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))); });
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
@@ -77,6 +79,7 @@ for (const locale of LOCALES) for (const viewport of VIEWPORTS) {
     await page.getByRole("button", { name: m.bookingAuth.options, exact: true }).click();
     await expect(page).toHaveURL(/\/reserve\/continue\/[a-f0-9-]+$/);
     const bridge = page.url();
+    await accessible(page);
     await page.getByRole("link", { name: m.bookingAuth.signUp, exact: true }).click();
     await expect(page).toHaveURL(/\/sign-up\?booking=/);
     const signupURL = page.url();
@@ -100,8 +103,8 @@ for (const locale of LOCALES) for (const viewport of VIEWPORTS) {
     const receiver = await browser.newContext({ baseURL, viewport });
     try {
       const remote = await receiver.newPage();
-      await remote.goto(oldLink); await expect(remote.getByTestId("confirm-email-button")).toHaveCount(0);
-      await remote.goto(link); await expect(remote.getByTestId("confirm-email-button")).toBeEnabled(); await remote.getByTestId("confirm-email-button").click();
+      await remote.goto(oldLink); await expect(remote.getByTestId("confirm-email-button")).toHaveCount(0); await accessible(remote);
+      await remote.goto(link); await expect(remote.getByTestId("confirm-email-button")).toBeEnabled(); await accessible(remote); await remote.getByTestId("confirm-email-button").click();
       await expect(remote).toHaveURL(/\/sign-in\?notice=confirmed&next=/);
       expect((await receiver.cookies()).some((c) => c.name.startsWith("sb-"))).toBe(false);
       expect((await receiver.cookies()).find((c) => c.name.startsWith("sk-continuation-"))).toMatchObject({ httpOnly: true, secure: true, sameSite: "Lax" });

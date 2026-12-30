@@ -84,6 +84,12 @@ export async function issueTokenInTransaction(tx: AppDb, accountId: string, purp
  * both succeed, and an expired, used, replaced or unknown token returns null (all look the same to the person).
  */
 export async function consumeToken(db: AppDb, token: unknown, purpose: TokenPurpose, now: Date) {
+  const consumed = await consumeTokenWithContext(db, token, purpose, now);
+  return consumed ? { accountId: consumed.accountId } : null;
+}
+
+/** Exact identity handoff for confirmation; ordinary token callers retain their original result shape. */
+export async function consumeTokenWithContext(db: AppDb, token: unknown, purpose: TokenPurpose, now: Date) {
   if (!usable(token)) return null;
   return db.transaction(async (tx) => {
     const [hint] = await tx.select({ accountId: accountTokens.accountId }).from(accountTokens).where(and(eq(accountTokens.tokenHash, hashToken(token)), eq(accountTokens.purpose, purpose)));

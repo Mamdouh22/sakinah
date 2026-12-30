@@ -7,7 +7,7 @@ import { sessionCookiesWithId } from "./support/session";
 import { reservationFixture, bookingDb } from "../unit/booking/fixtures";
 import type { BookingHarness } from "../unit/booking/harness";
 import { cairoDay, cairoWallClockToUtc, shiftDays, weekOf } from "../../src/lib/time";
-import { LOCALES, VIEWPORTS, hasHorizontalOverflow } from "./helpers";
+import { LOCALES, VIEWPORTS, hasHorizontalOverflow, bookingKeyboardAndDigits } from "./helpers";
 import ar from "../../messages/ar.json" with { type: "json" };
 import en from "../../messages/en.json" with { type: "json" };
 
@@ -47,6 +47,7 @@ async function ticks(page: Page, locale: "ar" | "en") {
   }
 }
 async function accessible(page: Page) {
+  await bookingKeyboardAndDigits(page);
   expect(await hasHorizontalOverflow(page)).toBe(false);
   await page.locator("main").evaluate(async (element) => {
     await Promise.all(element.getAnimations({ subtree: true }).filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity).map((animation) => animation.finished.catch(() => {})));

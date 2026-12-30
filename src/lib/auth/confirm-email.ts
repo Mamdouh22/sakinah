@@ -1,6 +1,6 @@
 import { isLocale, type Locale } from "@/i18n/routing";
 import { findProfileByEmail, findProfileByMobile } from "@/lib/auth/accounts";
-import { consumeToken, isTokenUsable, issueToken } from "@/lib/auth/tokens";
+import { consumeTokenWithContext, isTokenUsable, issueToken } from "@/lib/auth/tokens";
 import type { AppDb } from "@/lib/db/types";
 import { logError } from "@/lib/log";
 import { identifierKey } from "@/lib/rate-limit/keys";
@@ -92,7 +92,7 @@ export type ConfirmResult = { ok: true; continuation?: { id: string; locale: str
  * Supabase. A used, expired, replaced or unknown token all give `auth.linkInvalid`.
  */
 export async function confirmEmailCore(deps: ConfirmDeps, token: unknown): Promise<ConfirmResult> {
-  const consumed = await consumeToken(deps.db, token, "confirm_email", deps.now());
+  const consumed = await consumeTokenWithContext(deps.db, token, "confirm_email", deps.now());
   if (!consumed) return { ok: false, code: "auth.linkInvalid" };
   let confirmed = false;
   try { confirmed = await deps.auth.confirmEmail(consumed.accountId); } catch { /* Used links stay used; recovery is a new rate-limited link. */ }

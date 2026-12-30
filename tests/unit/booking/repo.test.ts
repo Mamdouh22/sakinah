@@ -2,7 +2,9 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { bookings, availabilitySlots } from "@/lib/db/schema";
-import { persistLifecycle, postgresFailure, reserve } from "@/lib/booking/repo";
+import { persistLifecycle, postgresFailure, reserve, readForm, readSummary } from "@/lib/booking/repo";
+import { confirmedBookingEntitlement } from "@/lib/booking/access";
+import { readProfessional } from "@/lib/discovery/repo";
 import { deleteOpenSlot, insertClosure } from "@/lib/availability/repo";
 import { cairoDay } from "@/lib/time";
 import { createBookingHarness, writeBarrier, type BookingHarness } from "./harness";
@@ -10,6 +12,60 @@ import { bookingDb, reservationFixture, reservationAttempt, RESERVATION_NOW, syn
 import { withProfessionalWriteLock } from "@/lib/availability/write-lock";
 import { observeBlocked } from "./harness";
 import { submitReservation } from "@/lib/booking/service";
+
+describe.skipIf(process.env.SAKINAH_TEST_RUN_LOCAL_POSITIVE !== "1")("Stage 5 local 005 to 006 handoff", () => {
+  let h: BookingHarness;
+  beforeAll(async()=>{h=await createBookingHarness();});
+  afterAll(async()=>{if(h){await h.close();console.info("Stage 5 handoff runSchemasCleaned=true");}});
+  it("confirmed evidence and entitlement survive false visibility and billing/destructive/stale events",async()=>{
+    const f=await reservationFixture(h), saved=await reserve(f.deps,f.input);
+    if(!saved.ok)throw new Error("Expected synthetic booking");
+    const base={bookingId:saved.booking.id,authorise:()=>true,now:()=>RESERVATION_NOW};
+    expect((await persistLifecycle(f.deps.db,{...base,actor:"client",expectedVersion:1,event:{type:"receiptUpload",now:RESERVATION_NOW}})).ok).toBe(true);
+    expect((await persistLifecycle(f.deps.db,{...base,actor:"professional",expectedVersion:2,event:{type:"confirmReceipt",now:RESERVATION_NOW,sessionLink:"https://meet.example.test/confirmed"}})).ok).toBe(true);
+    const [before]=await h.sql`select * from bookings where id=${saved.booking.id}`;
+    await h.sql`update profiles set role='client' where id=${f.professionalId}`;
+    expect(await readProfessional(f.deps.db,f.professionalId)).toBeNull();
+    for(const [actor,event] of [["billing",{type:"billingBlock"}],["availability",{type:"availabilityChange"}],["scheduler",{type:"expire",now:saved.booking.uploadCutoffAt}]] as const) expect((await persistLifecycle(f.deps.db,{...base,actor,event,expectedVersion:3})).ok).toBe(false);
+    expect((await insertClosure(f.deps.db,{professionalId:f.professionalId,closure:{day:cairoDay(before.session_starts_at_snapshot),wholeDay:true},reason:null,now:()=>RESERVATION_NOW})).ok).toBe(false);
+    const [after]=await h.sql`select * from bookings where id=${saved.booking.id}`; expect(after).toEqual(before);
+    const [orm]=await f.deps.db.select().from(bookings).where(eq(bookings.id,saved.booking.id));
+    expect(confirmedBookingEntitlement(orm,{capabilityHash:(f.deps.authority as {capabilityHash:string}).capabilityHash,initiatingClientAccountId:null},f.deps.authority)).toEqual({status:"confirmed",startsAt:orm.sessionStartsAtSnapshot,sessionLink:orm.sessionLink});
+    const summary=await readSummary(f.deps,saved.booking.id); expect(summary).toMatchObject({ok:true,booking:{professionalType:"therapist",status:"confirmed",reference:before.reference,priceMinor:50000,policySnapshot:before.policy_snapshot,mandatoryFloorSnapshot:before.mandatory_floor_snapshot,termsRevision:1,dataConsentVersion:before.data_consent_version,uploadCutoffAt:new Date(before.upload_cutoff_at).toISOString()}});
+    for(const field of ["sessionLink","clientEmail","clientMobile","notes"])expect(JSON.stringify(summary)).not.toContain(field);
+  });
+  it.each([false,true])("review remains held at cutoff; immutable summary/deadlines cross the 006 boundary, short=%s",async(short)=>{
+    const f=await reservationFixture(h);
+    if(short){
+      await h.sql`update availability_slots set starts_at=${new Date(+RESERVATION_NOW+4*3600000)} where id=${f.slotId}`;
+      await h.sql`update professional_accounts set accepts_short_notice=true,booking_terms_revision=2 where account_id=${f.professionalId}`;
+      const form=await readForm(f.deps,f.input.attemptId,"en");if(!form.ok||!form.form)throw new Error("Expected revised offer");f.input.acceptedOfferId=form.form.offer.offerId;
+    }
+    const saved=await reserve(f.deps,f.input);if(!saved.ok)throw new Error("Expected synthetic booking");
+    const uploaded=new Date(+RESERVATION_NOW+3600000), base={bookingId:saved.booking.id,authorise:()=>true};
+    expect((await persistLifecycle(f.deps.db,{...base,actor:"client",expectedVersion:1,now:()=>uploaded,event:{type:"receiptUpload",now:uploaded}})).ok).toBe(true);
+    const cutoff=saved.booking.uploadCutoffAt;
+    expect((await persistLifecycle(f.deps.db,{...base,actor:"scheduler",expectedVersion:2,now:()=>cutoff,event:{type:"expire",now:cutoff}})).ok).toBe(false);
+    expect(await persistLifecycle(f.deps.db,{...base,actor:"scheduler",expectedVersion:2,now:()=>cutoff,event:{type:"reviewDeadline",now:cutoff}})).toMatchObject({ok:true,bookingStatus:"review",slotState:"held",escalationDue:true,reviewDue:true});
+    const [stored]=await h.sql`select * from bookings where id=${saved.booking.id}`;
+    expect(stored).toMatchObject({status:"review",price_minor:50000,policy_snapshot:"Synthetic policy",policy_language:"en",terms_revision:short?2:1,hold_hours_snapshot:24,notice_class:short?"short_notice":"standard",data_consent_snapshot:syntheticTerms.consent.text,data_consent_version:syntheticTerms.consent.version});
+    expect(+new Date(stored.upload_cutoff_at)-+RESERVATION_NOW).toBe(short?3*3600000:8*3600000-RESERVATION_NOW.getUTCMilliseconds());
+    expect(+new Date(stored.configured_hold_expires_at)-+RESERVATION_NOW).toBe(24*3600000);
+    expect(+new Date(stored.review_due_at)).toBe(short?+uploaded+3600000:+cutoff);
+    expect(+new Date(stored.escalate_at)).toBe(short?+uploaded+1800000:+cutoff);
+    expect((await h.sql`select state from availability_slots where id=${f.slotId}`)[0].state).toBe("held");
+  });
+  it("a delayed expiry cannot release a newer booking's active slot",async()=>{
+    const f=await reservationFixture(h), first=await reserve(f.deps,f.input);if(!first.ok)throw new Error("Expected booking");
+    const expiry={bookingId:first.booking.id,authorise:()=>true,actor:"scheduler" as const,expectedVersion:1,now:()=>first.booking.uploadCutoffAt,event:{type:"expire" as const,now:first.booking.uploadCutoffAt}};
+    expect((await persistLifecycle(f.deps.db,expiry)).ok).toBe(true);
+    const next=await reservationAttempt(h,f.professionalId,f.slotId), second=await reserve(next.deps,next.input);if(!second.ok)throw new Error("Expected later owner");
+    const [before]=await h.sql`select * from bookings where id=${second.booking.id}`;
+    expect(await persistLifecycle(f.deps.db,expiry)).toEqual({ok:false,code:"booking.stale"});
+    expect((await h.sql`select * from bookings where id=${second.booking.id}`)[0]).toEqual(before);
+    expect((await h.sql`select state from availability_slots where id=${f.slotId}`)[0].state).toBe("held");
+  });
+});
 
 describe.skipIf(process.env.SAKINAH_TEST_RUN_LOCAL_POSITIVE !== "1")("Stage 4A local Q9 integrated action races", () => {
   let h: BookingHarness;

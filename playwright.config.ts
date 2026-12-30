@@ -10,7 +10,10 @@ const MULTI_ROLE_SPECS = ["**/auth-roles.spec.ts", "**/onboarding-review.spec.ts
 const namedFiles = process.argv.slice(2).filter((a) => !a.startsWith("-") && /[\\/]|\.spec/.test(a));
 // Discovery uses a fresh isolated server without disturbing an owner's ordinary dev server on 3000.
 // Worker processes re-read this config without the original file arguments; inherit the coordinator's choice.
-const runsDiscovery = namedFiles.some((file) => /(?:discovery|booking(?:-auth)?)\.spec/.test(file)) || process.env.SAKINAH_TEST_DISCOVERY_RUN === "1";
+const runsDST = namedFiles.some((file) => /booking-dst\.spec/.test(file)) || process.env.SAKINAH_TEST_DST_RUN === "1";
+if (runsDST) process.env.SAKINAH_TEST_DST_RUN = "1";
+if (runsDST && namedFiles.some((file) => /\.spec/.test(file) && !/booking-dst\.spec/.test(file))) throw new Error("DST requires its own exclusive app and clock.");
+const runsDiscovery = runsDST || namedFiles.some((file) => /(?:discovery|booking(?:-auth)?|availability(?:-keyboard)?)\.spec/.test(file)) || process.env.SAKINAH_TEST_DISCOVERY_RUN === "1";
 if (runsDiscovery) process.env.SAKINAH_TEST_DISCOVERY_RUN = "1";
 const DEV_PORT = runsDiscovery ? 3005 : 3000;
 const runsMultiRole = namedFiles.length === 0 || namedFiles.some((a) => a.includes("auth-roles") || a.includes("onboarding-review") || a.includes("onboarding-responsive"));
@@ -35,7 +38,7 @@ process.env.SAKINAH_TEST_PREFLIGHT_PASSED = "1";
 const pinnedDatabase = await pinTestDatabaseTarget(initialTestConfig.database);
 process.env.SAKINAH_TEST_DATABASE_URL = pinnedDatabase.url;
 const testServerEnv = {
-  NEXT_DIST_DIR: DEV_PORT === 3005 ? ".test-runs/discovery-next" : ".next",
+  NEXT_DIST_DIR: runsDST ? ".test-runs/dst-next" : DEV_PORT === 3005 ? ".test-runs/discovery-next" : ".next",
   SAKINAH_TEST_MODE: "1",
   SAKINAH_TEST_RUN_ID: runSuffix,
   SAKINAH_TEST_PREFLIGHT_PASSED: "1",

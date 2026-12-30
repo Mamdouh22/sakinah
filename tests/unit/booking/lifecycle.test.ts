@@ -36,6 +36,17 @@ const input = (overrides: Partial<LifecycleInput> = {}): LifecycleInput => ({
 });
 
 describe("shared booking lifecycle", () => {
+  it("Stage 5 preserves confirmed time/status/link against billing/availability and stale expiry inputs", () => {
+    const confirmed = { ...booking, status:"confirmed" as const, sessionLink:"https://meet.example.test/confirmed" }, before = structuredClone(confirmed);
+    for (const event of [{type:"billingBlock"},{type:"availabilityChange"},{type:"expire",now:cutoff}] as const) {
+      expect(decideLifecycle(input({ booking:confirmed,slot:{id:booking.slotId,state:"confirmed"},actor:event.type === "expire" ? "scheduler" : event.type === "billingBlock" ? "billing" : "availability",event })).ok).toBe(false);
+      expect(confirmed).toEqual(before);
+    }
+    expect(decideLifecycle(input({activeOwnerBookingId:"later-owner"}))).toEqual({ok:false,code:"booking.stale"});
+    const pending = {...booking,status:"review" as const,reviewDueAt:cutoff,escalateAt:cutoff};
+    expect(decideLifecycle(input({booking:pending,event:{type:"reviewDeadline",now:cutoff}}))).toMatchObject({ok:true,bookingStatus:"review",slotState:"held",escalationDue:true});
+    expect(decideLifecycle(input({event:{type:"expire",now:"2027-01-12T00:00:00" as never}})).ok).toBe(false);
+  });
   it("pairs reservation and confirmation states and requires current authority and a valid HTTPS link", () => {
     const reservation = decideLifecycle(input({
       booking: null, slot: { id: "slot-1", state: "open" }, activeOwnerBookingId: null, expectedVersion: null,
