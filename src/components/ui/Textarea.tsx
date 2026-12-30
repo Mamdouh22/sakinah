@@ -25,7 +25,7 @@ export function Textarea({ label, max, counterText, hint, error, className = "",
         defaultValue={defaultValue}
         disabled={disabled}
         aria-invalid={error ? true : undefined}
-        aria-describedby={`${id}-count${hint ? ` ${id}-hint` : ""}`}
+        aria-describedby={`${id}-count${hint ? ` ${id}-hint` : ""}${error ? ` ${id}-error` : ""}`}
         onChange={(e) => {
           setCount(e.target.value.length);
           onChange?.(e);
@@ -44,7 +44,7 @@ export function Textarea({ label, max, counterText, hint, error, className = "",
           {counterText(count, max)}
         </p>
       </div>
-      {error ? <p className="text-caption text-clay-deep">{error}</p> : null}
+      {error ? <p id={`${id}-error`} className="text-caption text-clay-deep">{error}</p> : null}
     </div>
   );
 }

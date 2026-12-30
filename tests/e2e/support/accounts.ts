@@ -285,7 +285,19 @@ export async function deleteCreatedAccounts(): Promise<void> {
   for (const account of [...created]) await deleteTestAccount(account);
 }
 
-/** Deletes only provider IDs and storage paths recorded by this Playwright run. */
+/** Verify the exact run-owned FK stand-ins. They are removed by the subsequent verified schema-pair drop,
+ * not by cascading a user deletion through immutable booking evidence. */
+export async function verifyRunStandIns(sql: Awaited<ReturnType<typeof connectTestDatabase>>, authSchema: string, ids: string[]) {
+  if (!/^sakinah_auth_[a-f0-9]{16}$/.test(authSchema) || ids.some((id) => !/^[0-9a-f-]{36}$/i.test(id))) throw new Error("Test cleanup rejected: invalid stand-in scope.");
+  const rows = ids.length ? await sql.unsafe(`select id from "${authSchema}"."users" where id = any($1::uuid[])`, [ids]) as { id: string }[] : [];
+  if (rows.length !== ids.length || new Set(rows.map((row) => row.id.toLowerCase())).size !== ids.length || rows.some((row) => !ids.some((id) => id.toLowerCase() === row.id.toLowerCase()))) {
+    throw new Error("Test cleanup failed: exact local Auth stand-in set did not match run-owned IDs.");
+  }
+  return rows.length;
+}
+
+/** Deletes only provider IDs and storage paths recorded by this Playwright run. Local rows are removed
+ * by global teardown's guarded exact schema-pair drop, which also verifies both schemas are gone. */
 export async function deleteRunOwnedResources(): Promise<{ providerAccounts: number; localStandIns: number; storageObjects: number }> {
   authEnvIsComplete();
   const ledger = runLedgerPath();
@@ -302,19 +314,12 @@ export async function deleteRunOwnedResources(): Promise<{ providerAccounts: num
   const authSchema = runAuthSchema();
   const sql = await database();
   try {
+    const localStandIns = await verifyRunStandIns(sql, authSchema, ids);
     const admin = ids.length ? adminApi() : null;
     for (const id of ids) {
       const { error } = await admin!.auth.admin.deleteUser(id);
-      if (error) throw new Error("Test cleanup failed: run-owned Auth account removal failed.");
-    }
-    if (ids.length) await sql`delete from professional_accounts where approval_decision_id in (
-      select id from review_decisions where decided_by = any(${ids}::uuid[])
-        or application_id in (select id from professional_applications where account_id = any(${ids}::uuid[])))`;
-    if (ids.length) await sql`delete from review_decisions where decided_by = any(${ids}::uuid[]) or application_id in (select id from professional_applications where account_id = any(${ids}::uuid[]))`;
-    if (ids.length) await sql`delete from professional_accounts where account_id = any(${ids}::uuid[])`;
-    const rows = ids.length ? await sql.unsafe(`delete from "${authSchema}"."users" where id = any($1::uuid[]) returning id`, [ids]) as { id: string }[] : [];
-    if (rows.length !== ids.length || new Set(rows.map((row) => row.id.toLowerCase())).size !== ids.length) {
-      throw new Error("Test cleanup failed: exact local Auth stand-in set did not match run-owned IDs.");
+      // Exact run ID only; a prior interrupted teardown may already have removed this disposable provider user.
+      if (error && error.status !== 404) throw new Error("Test cleanup failed: run-owned Auth account removal failed.");
     }
     if (paths.length) {
       const { data, error } = await adminApi().storage.from("application-documents").remove(paths);
@@ -324,7 +329,7 @@ export async function deleteRunOwnedResources(): Promise<{ providerAccounts: num
         throw new Error("Test cleanup failed: exact run-owned storage set did not match requested paths.");
       }
     }
-    return { providerAccounts: ids.length, localStandIns: rows.length, storageObjects: paths.length };
+    return { providerAccounts: ids.length, localStandIns, storageObjects: paths.length };
   } finally {
     await sql.end({ timeout: 5 });
   }

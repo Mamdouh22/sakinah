@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { acceptedOfferIsCurrent, appendOffer, createBookingOffer, policyForLocale, type BookingOffer, type TermsInput } from "@/lib/booking/terms";
+import { acceptedOfferIsCurrent, appendOffer, createBookingOffer, policyForLocale, sameOffer, type BookingOffer, type TermsInput } from "@/lib/booking/terms";
 
 const input = (): TermsInput => ({
   settings: { priceIndividualMinor: 50_000, priceCoupleMinor: 90_000, holdHours: 24, policyAr: null, policyEn: "Authored English policy", revision: 3 },
@@ -15,6 +15,15 @@ const builtOffer = (id?: string) => {
   if (!result.ok) throw new Error("test offer should be valid");
   return result.offer;
 };
+
+describe("Stage 4A offline full offer comparison", () => {
+  it.each(["policyText", "policyLanguage", "mandatoryFloorText", "mandatoryFloorVersion", "consentText", "consentVersion", "consentLanguage", "sessionType", "priceMinor", "professionalRevision", "offerId"] as const)("%s changes cannot reuse an acceptance", (key) => {
+    const first = builtOffer();
+    const changed = { ...first, [key]: typeof first[key] === "number" ? Number(first[key]) + 1 : `${first[key]}-changed` } as BookingOffer;
+    expect(sameOffer(first, changed)).toBe(false);
+    expect(acceptedOfferIsCurrent({ [first.offerId]: first }, first.offerId, changed, "individual", true, true)).toBe(false);
+  });
+});
 
 describe("booking terms and immutable offers", () => {
   it("requires complete settings and supplied floor and consent evidence", () => {

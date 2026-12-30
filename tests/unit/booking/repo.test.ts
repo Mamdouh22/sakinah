@@ -9,6 +9,35 @@ import { createBookingHarness, writeBarrier, type BookingHarness } from "./harne
 import { bookingDb, reservationFixture, reservationAttempt, RESERVATION_NOW, syntheticTerms } from "./fixtures";
 import { withProfessionalWriteLock } from "@/lib/availability/write-lock";
 import { observeBlocked } from "./harness";
+import { submitReservation } from "@/lib/booking/service";
+
+describe.skipIf(process.env.SAKINAH_TEST_RUN_LOCAL_POSITIVE !== "1")("Stage 4A local Q9 integrated action races", () => {
+  let h: BookingHarness;
+  beforeAll(async () => { h = await createBookingHarness(); });
+  afterAll(async () => { if (h) { await h.close(); console.info("Stage 4A Q9 runSchemasCleaned=true"); } });
+  it.each([false, true])("settings edit versus reservation action; booking-first=%s", async (bookingFirst) => {
+    const f = await reservationFixture(h), a = await h.connection(), b = await h.connection();
+    const [firstPid] = await a`select pg_backend_pid() as pid`, [secondPid] = await b`select pg_backend_pid() as pid`;
+    const barrier = writeBarrier("afterRead");
+    const edit = (db: ReturnType<typeof bookingDb>, pause: boolean) => withProfessionalWriteLock(db, f.professionalId, async (tx) => {
+      const before = await tx.select().from(bookings).where(eq(bookings.professionalId, f.professionalId));
+      if (pause) await barrier.probe("afterRead", tx);
+      await tx.execute((await import("drizzle-orm")).sql`update professional_accounts set price_individual_minor=60000, policy_en='Edited policy', booking_terms_revision=2 where account_id=${f.professionalId}`);
+      return before.length;
+    });
+    const action = (db: ReturnType<typeof bookingDb>, pause: boolean) => submitReservation({ ...f.deps, db, releaseReady: false, probe: pause ? barrier.probe : undefined }, f.input);
+    const first = bookingFirst ? action(bookingDb(a), true) : edit(bookingDb(a), true);
+    let second: ReturnType<typeof action> | ReturnType<typeof edit> | undefined;
+    try {
+      await barrier.arrived(); second = bookingFirst ? edit(bookingDb(b), false) : action(bookingDb(b), false);
+      await observeBlocked(h.sql, secondPid.pid, firstPid.pid);
+    } finally { barrier.release(); }
+    const results = [await first, await second!], result = results[bookingFirst ? 0 : 1];
+    expect(result).toMatchObject(bookingFirst ? { ok: true, booking: { priceMinor: 50000, policySnapshot: "Synthetic policy" } } : { ok: false, code: "booking.termsChanged" });
+    expect(await h.sql`select id from bookings where original_slot_id=${f.slotId}`).toHaveLength(bookingFirst ? 1 : 0);
+    expect((await h.sql`select state from availability_slots where id=${f.slotId}`)[0].state).toBe(bookingFirst ? "held" : "open");
+  });
+});
 
 describe("Stage 2B offline repository boundaries", () => {
   it("recognises exact server constraint names through wrapped errors", () => {

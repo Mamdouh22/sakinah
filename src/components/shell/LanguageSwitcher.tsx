@@ -30,7 +30,7 @@ export function LanguageSwitcher({ className = "" }: { className?: string }) {
       onChange={(next) => {
         if (!isLocale(next) || next === locale) return;
         document.cookie = buildLocaleCookie(next);
-        const query = pathname.startsWith("/professionals/") || pathname === "/client/new-booking" ? search.toString() : "";
+        const query = pathname.startsWith("/professionals/") || pathname === "/client/new-booking" || pathname === "/reserve" ? search.toString() : "";
         router.replace(query ? `${pathname}?${query}` : pathname, { locale: next });
       }}
     />

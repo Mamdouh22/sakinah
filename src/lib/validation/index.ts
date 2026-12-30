@@ -26,7 +26,7 @@ export { slotDuration } from "./rules/slot-duration";
 export { slotWindow } from "./rules/slot-window";
 export { weekdaySet } from "./rules/weekday-set";
 export { validateFile, type FileMeta, type FileResult } from "./rules/file";
-export { bookingContact, bookingDataConsent, bookingHttpsUrl, bookingNotes, bookingPolicyAcceptance, bookingReference, bookingSessionType } from "./rules/booking";
+export { bookingContact, bookingDataConsent, bookingFieldErrors, bookingHttpsUrl, bookingNotes, bookingPolicyAcceptance, bookingReference, bookingSessionType } from "./rules/booking";
 export { bookingHoldHours, bookingPrice, bookingSettings } from "./rules/booking-settings";
 export * from "./limits";
 

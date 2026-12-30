@@ -1,5 +1,5 @@
 import "server-only";
-import { createHash, randomInt, randomUUID, timingSafeEqual } from "node:crypto";
+import { createHash, randomInt, randomUUID } from "node:crypto";
 import { and, eq, inArray } from "drizzle-orm";
 import type { AppDb } from "@/lib/db/types";
 import { availabilitySlots, bookingAttempts, bookings, professionalAccounts, profiles } from "@/lib/db/schema";
@@ -12,8 +12,11 @@ import { bookingContact, bookingNotes, bookingSessionType, type BookingSessionTy
 import { decideLifecycle, type LifecycleEvent, type LifecycleInput } from "./lifecycle";
 import { calculateCreationDeadlines, classifyNotice } from "./notice";
 import { appendOffer, createBookingOffer, sameOffer, type BookingOffer, type TermsInput } from "./terms";
+import { bookingIdIsValid, bookingInstant, ownsAttempt as owns, ownsSummary } from "./access";
+import { evaluateEligibility } from "./eligibility";
+import { readProfessional } from "@/lib/discovery/repo";
+import type { ErrorCode } from "@/lib/validation/codes";
 
-type Attempt = typeof bookingAttempts.$inferSelect;
 type Booking = typeof bookings.$inferSelect;
 const ACTIVE = ["awaiting", "review", "rejected", "confirmed"] as const;
 /** Internal trusted handoff: callers resolve provider-verified identity/capability before entering SQL. No action accepts this object. */
@@ -42,12 +45,6 @@ export function postgresFailure(error: unknown): { code?: string; constraint?: s
   }
   return {};
 }
-function owns(attempt: Pick<Attempt, "capabilityHash" | "initiatingClientAccountId">, authority: ReservationAuthority) {
-  if (authority.kind === "client") return authority.verified === true && attempt.initiatingClientAccountId === authority.accountId;
-  const actual = Buffer.from(attempt.capabilityHash);
-  const supplied = Buffer.from(authority.capabilityHash);
-  return actual.length === supplied.length && timingSafeEqual(actual, supplied);
-}
 export function generateBookingReference() {
   const alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
   return `TH-${Array.from({ length: 5 }, () => alphabet[randomInt(alphabet.length)]).join("")}`;
@@ -63,6 +60,77 @@ function summary(row: Booking) {
     dataConsentVersion: row.dataConsentVersion, dataConsentLanguage: row.dataConsentLanguage,
   };
 }
+
+/** All selection checks use the same eligibility module as atomic reservation. Called under the parent lock. */
+async function selection(tx: AppDb, slotId: string, now: Date) {
+  const [slot] = await tx.select().from(availabilitySlots).where(eq(availabilitySlots.id, slotId));
+  if (!slot) return null;
+  const professional = await readProfessional(tx, slot.professionalId);
+  const [settings] = await tx.select().from(professionalAccounts).where(eq(professionalAccounts.accountId, slot.professionalId));
+  if (!professional || !settings || !bookingInstant(slot.startsAt.toISOString())) return null;
+  const closures = (await readClosuresOnDay(tx, slot.professionalId, cairoDay(slot.startsAt))).flatMap((row) => closureFromRow(row) ?? []);
+  const eligible = evaluateEligibility({ professional: { id: slot.professionalId, role: "professional", acceptsShortNotice: settings.acceptsShortNotice }, slot, now,
+    closures, weekdaysOff: await readWeeklyDaysOff(tx, slot.professionalId), otherSlots: await findOverlappingSlots(tx, slot.professionalId, slot.startsAt, slotEnd(slot)) });
+  if (!eligible.ok) return null;
+  const deadlines = calculateCreationDeadlines(now, slot.startsAt, settings.holdHours, eligible.noticeClass);
+  return deadlines ? { slot, professional, settings, noticeClass: eligible.noticeClass, cutoff: deadlines.uploadCutoffAt } : null;
+}
+
+export async function createAttempt(deps: ReservationDeps, input: { slotId: string; sessionType: "individual" | "couple"; locale: "ar" | "en"; capabilityHash: string }) {
+  if (!bookingIdIsValid(input.slotId)) return unavailable;
+  const [hint] = await deps.db.select({ professionalId: availabilitySlots.professionalId }).from(availabilitySlots).where(eq(availabilitySlots.id, input.slotId));
+  if (!hint) return unavailable;
+  return withProfessionalWriteLock(deps.db, hint.professionalId, async (tx) => {
+    const now = deps.now(), chosen = await selection(tx, input.slotId, now);
+    if (!chosen) return unavailable;
+    const built = createBookingOffer({ ...deps.terms, settings: { ...chosen.settings, revision: chosen.settings.bookingTermsRevision }, locale: input.locale, sessionType: input.sessionType }, randomUUID());
+    if (!built.ok) return built;
+    const id = randomUUID();
+    await tx.insert(bookingAttempts).values({ id, capabilityHash: input.capabilityHash, professionalId: hint.professionalId, slotId: input.slotId, originalSlotId: input.slotId,
+      initiatingClientAccountId: deps.authority.kind === "client" ? deps.authority.accountId : null, locale: input.locale,
+      offers: { [built.offer.offerId]: built.offer }, currentOfferId: built.offer.offerId, createdAt: now, updatedAt: now });
+    return { ok: true as const, attemptId: id };
+  });
+}
+
+export async function readForm(deps: ReservationDeps, id: string, locale: "ar" | "en", type?: "individual" | "couple") {
+  if (!bookingIdIsValid(id)) return denied;
+  const [hint] = await deps.db.select().from(bookingAttempts).where(eq(bookingAttempts.id, id));
+  if (!hint || !owns(hint, deps.authority)) return denied;
+  return withProfessionalWriteLock(deps.db, hint.professionalId, async (tx) => {
+    const [attempt] = await tx.select().from(bookingAttempts).where(eq(bookingAttempts.id, id)).for("update");
+    if (!attempt || !owns(attempt, deps.authority)) return denied;
+    const [existing] = await tx.select({ id: bookings.id }).from(bookings).where(eq(bookings.attemptId, id));
+    if (existing) return { ok: true as const, bookingId: existing.id };
+    const chosen = attempt.slotId ? await selection(tx, attempt.slotId, deps.now()) : null;
+    if (!chosen || chosen.slot.professionalId !== attempt.professionalId) return unavailable;
+    const history = attempt.offers as Record<string, BookingOffer>, old = history[attempt.currentOfferId];
+    if (!old) return denied;
+    const built = createBookingOffer({ ...deps.terms, settings: { ...chosen.settings, revision: chosen.settings.bookingTermsRevision }, locale, sessionType: type ?? old.sessionType }, attempt.currentOfferId);
+    if (!built.ok) return built;
+    const offer = sameOffer(old, built.offer) ? old : { ...built.offer, offerId: randomUUID() };
+    if (offer.offerId !== old.offerId || attempt.locale !== locale) {
+      await tx.update(bookingAttempts).set({ locale, offers: offer.offerId === old.offerId ? history : appendOffer(history, offer)!, currentOfferId: offer.offerId, updatedAt: deps.now() }).where(eq(bookingAttempts.id, id));
+    }
+    let prefill = { name: "", mobile: "", email: "" };
+    if (deps.authority.kind === "client") {
+      const [own] = await tx.select({ name: profiles.fullName, mobile: profiles.mobile, email: profiles.email }).from(profiles).where(eq(profiles.id, deps.authority.accountId));
+      if (own) prefill = own;
+    }
+    return { ok: true as const, form: { attemptId: id, offer, professionalName: chosen.professional.name,
+      startsAt: chosen.slot.startsAt.toISOString(), durationMinutes: chosen.slot.durationMinutes, noticeClass: chosen.noticeClass, uploadCutoffAt: chosen.cutoff.toISOString(), prefill } };
+  });
+}
+
+export async function readSummary(deps: Pick<ReservationDeps, "db" | "authority">, id: string) {
+  if (!bookingIdIsValid(id)) return denied;
+  const [row] = await deps.db.select().from(bookings).where(eq(bookings.id, id));
+  if (!row) return denied;
+  const [attempt] = await deps.db.select().from(bookingAttempts).where(eq(bookingAttempts.id, row.attemptId));
+  if (!attempt || !ownsSummary(row, attempt, deps.authority)) return denied;
+  const [professional] = await deps.db.select({ name: profiles.fullName }).from(profiles).where(eq(profiles.id, row.professionalId));
+  return { ok: true as const, booking: { ...summary(row), professionalName: professional?.name ?? "", startsAt: row.sessionStartsAtSnapshot.toISOString(), uploadCutoffAt: row.uploadCutoffAt.toISOString() } };
+}
 async function activeOwner(tx: AppDb, slotId: string) {
   const [owner] = await tx.select({ id: bookings.id }).from(bookings)
     .where(and(eq(bookings.slotId, slotId), inArray(bookings.status, [...ACTIVE])));
@@ -72,7 +140,7 @@ class RestartReplay extends Error {}
 class AtomicWriteFailed extends Error {}
 
 /** Whole-transaction reference retry: a failed INSERT never leaves an aborted transaction in use. */
-export async function reserve(deps: ReservationDeps, input: ReserveInput) {
+export async function reserve(deps: ReservationDeps, input: ReserveInput): Promise<{ ok: true; booking: ReturnType<typeof summary> } | { ok: false; code: ErrorCode; offer?: BookingOffer }> {
   const contact = bookingContact(input.contact);
   const notes = bookingNotes(input.notes);
   for (const result of [contact.name, contact.email, contact.mobile, notes, bookingSessionType(input.sessionType)]) {

@@ -11,6 +11,9 @@ import { WeekStrip } from "@/components/ui/WeekStrip";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { useState, useTransition } from "react";
+import { createBookingAttempt } from "@/lib/booking/actions";
+import { useHydrated } from "@/components/auth/use-hydrated";
 
 export type PickerData = { professional: PublicProfessional; slots: PublicSlot[]; settingsReady: boolean; week: number; now: string };
 export function SlotPicker({ data }: { data: PickerData }) {
@@ -18,6 +21,10 @@ export function SlotPicker({ data }: { data: PickerData }) {
   const locale = useLocale() as Locale;
   const search = useSearchParams();
   const router = useRouter();
+  const [pending, transition] = useTransition();
+  const ready = useHydrated();
+  const [error, setError] = useState("");
+  const r = useTranslations("reservation"), v = useTranslations("validation");
   const pathname = usePathname();
   const type = search.get("type") === "couple" ? "couple" : "individual";
   const selectedId = search.get("slot");
@@ -57,6 +64,14 @@ export function SlotPicker({ data }: { data: PickerData }) {
           {price !== null ? <p>{formatMoney(price, locale, t("currency"))}</p> : null}
           <p>{t(selected.noticeClass === "short_notice" ? "shortNotice" : "standardNotice")}</p>
           <p className="text-ui text-ink-2">{t("selectionOnly")}</p>
+          <Button disabled={pending || !ready} onClick={() => transition(async () => {
+            try {
+              const result = await createBookingAttempt({ slotId: selected.id, sessionType: type });
+              if (result.ok) router.push(`/reserve?attempt=${result.attemptId}`);
+              else setError(result.code);
+            } catch { setError("booking.retryable"); }
+          })}>{r(pending ? "pending" : "continue")}</Button>
+          {error ? <p role="alert">{v(error as never)}</p> : null}
         </div> : <p>{t("noSelection")}</p>}
       </Card>
     </div>

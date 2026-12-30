@@ -10,7 +10,7 @@ const MULTI_ROLE_SPECS = ["**/auth-roles.spec.ts", "**/onboarding-review.spec.ts
 const namedFiles = process.argv.slice(2).filter((a) => !a.startsWith("-") && /[\\/]|\.spec/.test(a));
 // Discovery uses a fresh isolated server without disturbing an owner's ordinary dev server on 3000.
 // Worker processes re-read this config without the original file arguments; inherit the coordinator's choice.
-const runsDiscovery = namedFiles.some((file) => /discovery\.spec/.test(file)) || process.env.SAKINAH_TEST_DISCOVERY_RUN === "1";
+const runsDiscovery = namedFiles.some((file) => /(?:discovery|booking)\.spec/.test(file)) || process.env.SAKINAH_TEST_DISCOVERY_RUN === "1";
 if (runsDiscovery) process.env.SAKINAH_TEST_DISCOVERY_RUN = "1";
 const DEV_PORT = runsDiscovery ? 3005 : 3000;
 const runsMultiRole = namedFiles.length === 0 || namedFiles.some((a) => a.includes("auth-roles") || a.includes("onboarding-review") || a.includes("onboarding-responsive"));

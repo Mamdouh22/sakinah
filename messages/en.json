@@ -39,7 +39,7 @@
     "duration": "{count} minutes",
     "shortNotice": "Short notice: receipt upload is due by the earlier of the configured hold deadline and one hour before the session, if a reservation is made.",
     "standardNotice": "Receipt upload is due by the earlier of the configured hold deadline and twelve hours before the session, if a reservation is made.",
-    "selectionOnly": "Selecting a time does not hold it. Reservation is not available at this checkpoint.",
+    "selectionOnly": "DRAFT: Selecting a time does not hold it. It is held after submitting the reservation details and both independent acceptances.",
     "noSelection": "Choose a day and time to see the session details.",
     "error": "Discovery could not load. Please try again.",
     "retry": "Try again"
@@ -826,5 +826,28 @@
       "notFound": "This day off or block could not be found.",
       "weeklyBooked": "A weekly day off can't be added on a day that already has booked sessions: {dates}. Nothing was changed."
     }
+  },
+  "reservation": {
+    "title": "DRAFT: Reservation details",
+    "summary": "DRAFT: Reservation summary",
+    "intro": "DRAFT: Contact details are required for this reservation. Notes are optional and private to the session professional.",
+    "name": "Full name",
+    "mobile": "Mobile number",
+    "email": "Email address",
+    "notes": "Notes (optional, up to 500 characters)",
+    "policy": "DRAFT: Cancellation and refund policy",
+    "policyTick": "DRAFT: I have read and accept the cancellation and refund policy and mandatory refund floor.",
+    "consentTick": "DRAFT: I separately consent to processing my personal data for this reservation.",
+    "consentText": "DRAFT - pending professional/legal and owner review: personal data is processed to arrange this reservation. Retention periods and deletion rules are awaiting approval. This wording is not approved for production.",
+    "floor": "DRAFT: A full refund applies if the professional cancels, the session starts without confirmed payment, a rejected receipt cannot be resolved before the session, or a Sakinah failure prevents the session. The professional transfers the refund; Sakinah does not hold the money.",
+    "submit": "DRAFT: Reserve this session",
+    "continue": "DRAFT: Continue to reservation",
+    "pending": "DRAFT: Please wait...",
+    "reference": "DRAFT: Booking reference",
+    "cutoff": "DRAFT: Receipt upload cutoff",
+    "estimatedCutoff": "DRAFT: Estimated receipt upload cutoff",
+    "held": "DRAFT: Reserved, awaiting payment. Payment is not confirmed.",
+    "savedState": "DRAFT: Saved reservation status: {status}",
+    "invalid": "DRAFT: Please review the marked fields."
   }
 }

@@ -1,16 +1,17 @@
 "use client";
 
-import type { InputHTMLAttributes, ReactNode } from "react";
+import { useId, type InputHTMLAttributes, type ReactNode } from "react";
 import { Icon } from "./Icon";
 
 type Props = { label: ReactNode; error?: string; forceFocus?: boolean } & Omit<InputHTMLAttributes<HTMLInputElement>, "type">;
 
 /** 24px mark inside a 44px hit area. */
 export function Checkbox({ label, error, className = "", disabled, forceFocus, ...rest }: Props) {
+  const errorId = `${useId()}-error`;
   return (
     <div className={className}>
       <label className={`flex min-h-touch items-center gap-3 ${disabled ? "cursor-not-allowed text-ink-3" : "cursor-pointer text-ink"}`}>
-        <input type="checkbox" disabled={disabled} aria-invalid={error ? true : undefined} className="peer sr-only" {...rest} />
+        <input type="checkbox" disabled={disabled} aria-invalid={error ? true : undefined} aria-describedby={error ? errorId : undefined} className="peer sr-only" {...rest} />
         <span
           aria-hidden="true"
           data-force={forceFocus ? "focus" : undefined}
@@ -20,7 +21,7 @@ export function Checkbox({ label, error, className = "", disabled, forceFocus, .
         </span>
         <span className="text-body break-words">{label}</span>
       </label>
-      {error ? <p className="ms-9 text-caption text-clay-deep">{error}</p> : null}
+      {error ? <p id={errorId} className="ms-9 text-caption text-clay-deep">{error}</p> : null}
     </div>
   );
 }

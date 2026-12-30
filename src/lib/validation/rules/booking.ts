@@ -1,4 +1,4 @@
-import type { Result } from "../codes";
+import type { ErrorCode, Result } from "../codes";
 import { email } from "./email";
 import { mobile } from "./mobile";
 import { name } from "./name";
@@ -51,4 +51,14 @@ export function bookingContact(input: { name: string; mobile: string; email: str
   const validMobile = input.mobile ? mobile(input.mobile) : { ok: false as const, code: "required" as const };
   const validEmail = input.email ? email(input.email) : { ok: false as const, code: "required" as const };
   return { name: validName, mobile: validMobile, email: validEmail, ok: validName.ok && validMobile.ok && validEmail.ok };
+}
+
+/** Shared form validation; field association is identical in the browser and server action. */
+export function bookingFieldErrors(input: { contact: { name: string; mobile: string; email: string }; notes?: string | null; sessionType: string; policyAccepted: boolean; dataProcessingConsent: boolean }) {
+  const contact = bookingContact(input.contact);
+  const checks = { name: contact.name, mobile: contact.mobile, email: contact.email, notes: bookingNotes(input.notes),
+    sessionType: bookingSessionType(input.sessionType), policyAccepted: bookingPolicyAcceptance(input.policyAccepted === true), dataProcessingConsent: bookingDataConsent(input.dataProcessingConsent === true) };
+  const errors: Record<string, ErrorCode> = {};
+  for (const [field, result] of Object.entries(checks)) if (!result.ok) errors[field] = result.code;
+  return errors;
 }
