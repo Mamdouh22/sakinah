@@ -23,7 +23,8 @@ export function Dropdown({ label, options, value, onChange, placeholder = "", em
   const id = useId();
   const [open, setOpen] = useState(Boolean(forceOpen));
   const [active, setActive] = useState(0);
-  const [current, setCurrent] = useState(value ?? "");
+  const [localValue, setCurrent] = useState(value ?? "");
+  const current = value ?? localValue;
   const typed = useRef({ text: "", at: 0 });
   const root = useRef<HTMLDivElement>(null);
   const selected = options.find((o) => o.value === current);

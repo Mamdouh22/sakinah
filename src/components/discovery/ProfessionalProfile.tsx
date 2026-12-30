@@ -1,0 +1,38 @@
+"use client";
+
+import { useLocale, useTranslations } from "next-intl";
+import type { Locale } from "@/i18n/routing";
+import type { PublicProfessional } from "@/lib/discovery/view";
+import { formatMoney } from "@/lib/money";
+import { VerificationBadge } from "@/components/onboarding/VerificationBadge";
+import { Card } from "@/components/ui/Card";
+import { Button } from "@/components/ui/Button";
+
+export function ProfessionalDetails({ professional: p, heading = false }: { professional: PublicProfessional; heading?: boolean }) {
+  const t = useTranslations("discovery");
+  const specialties = useTranslations("specialties");
+  const locale = useLocale() as Locale;
+  return <div className="flex min-w-0 flex-col gap-3 break-words">
+    {heading ? <h1 className="text-page font-semibold text-deep">{p.name}</h1> : <h2 className="text-card font-semibold text-deep">{p.name}</h2>}
+    {p.handle ? <p><bdi dir="ltr">@{p.handle}</bdi></p> : null}
+    <p>{t(p.professionalType)} · {t("experience", { count: p.yearsOfExperience })}</p>
+    <VerificationBadge verified={p.verified} concise />
+    <div className="flex flex-wrap gap-2">{p.specialties.map((code) => <span key={code} className="rounded-pill bg-sand px-3 py-1 text-ui">{specialties(code)}</span>)}</div>
+    {p.gender ? <p>{t("gender")}: {t(p.gender)}</p> : null}
+    <dl className="flex flex-col gap-2 border-t border-line pt-3">{(["individual", "couple"] as const).map((type) => {
+      const price = type === "individual" ? p.priceIndividualMinor : p.priceCoupleMinor;
+      return price !== null ? <div key={type} className="flex flex-wrap justify-between gap-2"><dt>{t(type)}</dt><dd>{formatMoney(price, locale, t("currency"))}</dd></div> : null;
+    })}</dl>
+    <p className="text-ui text-ink-2">{t("noReviews")}</p>
+  </div>;
+}
+export function ProfessionalProfile({ professional }: { professional: PublicProfessional }) {
+  const t = useTranslations("discovery");
+  return <div className="grid gap-6 xl:grid-cols-3">
+    <div className="flex min-w-0 flex-col gap-6 xl:col-span-2">
+      <Card><ProfessionalDetails professional={professional} heading /></Card>
+      {professional.bio ? <Card><h2 className="mb-3 text-section font-semibold">{t("bio")}</h2><p className="whitespace-pre-wrap break-words" dir="auto">{professional.bio}</p></Card> : null}
+    </div>
+    <Card><h2 className="mb-4 text-section font-semibold">{t("online")}</h2><Button href={`/professionals/${professional.id}/slots`}>{t("chooseTime")}</Button></Card>
+  </div>;
+}

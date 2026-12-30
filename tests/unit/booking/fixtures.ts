@@ -15,7 +15,7 @@ export const bookingDb = createAppDb;
 let mobileSequence = 500_000;
 
 /** Complete approved professional fixture, using the same canonical schema pattern as T020. */
-export async function reservationFixture(h: BookingHarness) {
+export async function reservationFixture(h: BookingHarness, options: { verified?: boolean } = {}) {
   const professionalId = randomUUID(), reviewerId = randomUUID(), applicationId = randomUUID(), decisionId = randomUUID();
   for (const [id, role] of [[professionalId, "professional"], [reviewerId, "admin"]]) {
     await h.sql`insert into users (id, email, email_confirmed_at, created_at) values (${id}, ${`${id}@example.test`}, ${RESERVATION_NOW}, ${RESERVATION_NOW})`;
@@ -24,10 +24,10 @@ export async function reservationFixture(h: BookingHarness) {
   }
   await h.sql`insert into professional_applications (id, account_id, professional_type, status, current_version, created_at, decided_at, updated_at)
     values (${applicationId}, ${professionalId}, 'therapist', 'approved', 1, ${RESERVATION_NOW}, ${RESERVATION_NOW}, ${RESERVATION_NOW})`;
-  await h.sql`insert into application_versions (application_id, version_no, full_name, years_of_experience, specialty_codes, terms_accepted_at, submitted_at)
-    values (${applicationId}, 1, 'Synthetic User', 1, ARRAY['individual_therapy'], ${RESERVATION_NOW}, ${RESERVATION_NOW})`;
-  await h.sql`insert into review_decisions (id, application_id, version_no, decision, identity_check, decided_by, decided_at)
-    values (${decisionId}, ${applicationId}, 1, 'approve', true, ${reviewerId}, ${RESERVATION_NOW})`;
+  await h.sql`insert into application_versions (application_id, version_no, full_name, years_of_experience, specialty_codes, licence_number, terms_accepted_at, submitted_at)
+    values (${applicationId}, 1, 'Synthetic User', 1, ARRAY['individual_therapy'], ${options.verified ? "PSY-12345" : null}, ${RESERVATION_NOW}, ${RESERVATION_NOW})`;
+  await h.sql`insert into review_decisions (id, application_id, version_no, decision, identity_check, licence_check, decided_by, decided_at)
+    values (${decisionId}, ${applicationId}, 1, 'approve', true, ${options.verified ? true : null}, ${reviewerId}, ${RESERVATION_NOW})`;
   await h.sql`insert into professional_accounts (account_id, approval_decision_id, approved_at, price_individual_minor, price_couple_minor, policy_en)
     values (${professionalId}, ${decisionId}, ${RESERVATION_NOW}, 50000, 90000, 'Synthetic policy')`;
   const slotId = await syntheticReservationSlot(h, professionalId);

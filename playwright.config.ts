@@ -2,13 +2,17 @@ import { defineConfig, devices } from "@playwright/test";
 import { resolve } from "node:path";
 import { validateTestRunConfiguration, pinTestDatabaseTarget } from "./src/lib/db/test-target";
 
-const DEV_PORT = 3000;
 const PROD_PORT = 3100;
 const MULTI_ROLE_SPECS = ["**/auth-roles.spec.ts", "**/onboarding-review.spec.ts", "**/onboarding-responsive.spec.ts"];
 // Playwright runs a dependency project in full even when a file is named on the command line. So the multi-role
 // project is a dependency only for a run with no file named, or one that names a multi-role file; a run for another
 // file (the day-to-day case) skips it and stays fast.
 const namedFiles = process.argv.slice(2).filter((a) => !a.startsWith("-") && /[\\/]|\.spec/.test(a));
+// Discovery uses a fresh isolated server without disturbing an owner's ordinary dev server on 3000.
+// Worker processes re-read this config without the original file arguments; inherit the coordinator's choice.
+const runsDiscovery = namedFiles.some((file) => /discovery\.spec/.test(file)) || process.env.SAKINAH_TEST_DISCOVERY_RUN === "1";
+if (runsDiscovery) process.env.SAKINAH_TEST_DISCOVERY_RUN = "1";
+const DEV_PORT = runsDiscovery ? 3005 : 3000;
 const runsMultiRole = namedFiles.length === 0 || namedFiles.some((a) => a.includes("auth-roles") || a.includes("onboarding-review") || a.includes("onboarding-responsive"));
 const runs005 = namedFiles.length === 0 || namedFiles.some((a) => /(?:booking|discovery|availability)/i.test(a));
 const runsGallery = namedFiles.length > 0 && namedFiles.some((a) => /gallery/i.test(a));
@@ -31,6 +35,7 @@ process.env.SAKINAH_TEST_PREFLIGHT_PASSED = "1";
 const pinnedDatabase = await pinTestDatabaseTarget(initialTestConfig.database);
 process.env.SAKINAH_TEST_DATABASE_URL = pinnedDatabase.url;
 const testServerEnv = {
+  NEXT_DIST_DIR: DEV_PORT === 3005 ? ".test-runs/discovery-next" : ".next",
   SAKINAH_TEST_MODE: "1",
   SAKINAH_TEST_RUN_ID: runSuffix,
   SAKINAH_TEST_PREFLIGHT_PASSED: "1",

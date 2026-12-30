@@ -1,8 +1,10 @@
-import { PlaceholderPage } from "@/components/shell/PlaceholderPage";
+import { Directory } from "@/components/discovery/Directory";
+import { readDirectory } from "@/lib/discovery/repo";
+import { db } from "@/lib/db/client";
 import { requireRole } from "@/lib/auth/guards";
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
+  await params;
   await requireRole(["client"], "/client/new-booking");
-  return <PlaceholderPage locale={locale} area="client" id="new-booking" />;
+  return <Directory professionals={await readDirectory(db())} />;
 }

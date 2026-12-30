@@ -6,13 +6,13 @@ import { Icon } from "@/components/ui/Icon";
  * from current rows each time, never stored) and draws nothing when it is false. Neutral tokens, so it never reads as a
  * status colour. The accessible name says what the mark means.
  */
-export function VerificationBadge({ verified }: { verified: boolean }) {
+export function VerificationBadge({ verified, concise = false }: { verified: boolean; concise?: boolean }) {
   const t = useTranslations("badge");
   if (!verified) return null;
   return (
     <span
       role="img"
-      aria-label={t("name")}
+      aria-label={t(concise ? "label" : "name")}
       data-testid="verification-badge"
       className="inline-flex min-h-7 items-center gap-1 rounded-pill bg-sand px-3 text-ui font-medium text-primary"
     >

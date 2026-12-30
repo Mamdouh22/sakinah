@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "@/i18n/navigation";
 import { buildLocaleCookie } from "@/i18n/locale-cookie";
 import { isLocale } from "@/i18n/routing";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { useSearchParams } from "next/navigation";
 
 /**
  * Each language is named in its own language. The choice keeps the current path and is written to
@@ -15,6 +16,7 @@ export function LanguageSwitcher({ className = "" }: { className?: string }) {
   const locale = useLocale();
   const pathname = usePathname();
   const router = useRouter();
+  const search = useSearchParams();
 
   return (
     <SegmentedControl
@@ -28,7 +30,8 @@ export function LanguageSwitcher({ className = "" }: { className?: string }) {
       onChange={(next) => {
         if (!isLocale(next) || next === locale) return;
         document.cookie = buildLocaleCookie(next);
-        router.replace(pathname, { locale: next });
+        const query = pathname.startsWith("/professionals/") || pathname === "/client/new-booking" ? search.toString() : "";
+        router.replace(query ? `${pathname}?${query}` : pathname, { locale: next });
       }}
     />
   );
