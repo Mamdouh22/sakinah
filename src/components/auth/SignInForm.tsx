@@ -29,7 +29,7 @@ const linkClass = "focus-ring inline-flex min-h-touch items-center rounded-pill 
  * password all show the same alert and name no field (FR-015). The password stays in this component only while the
  * person types, and is sent to the server action, never to the address bar.
  */
-export function SignInForm({ next }: { next?: string }) {
+export function SignInForm({ next, bookingSignup }: { next?: string; bookingSignup?: string }) {
   const t = useTranslations();
   const locale = useLocale();
   const [identifier, setIdentifier] = useState("");
@@ -67,7 +67,8 @@ export function SignInForm({ next }: { next?: string }) {
 
   function resend() {
     startTransition(async () => {
-      const result = await resendConfirmation({ identifier, locale });
+      const booking = next?.match(/^\/reserve\/continue\/([a-f0-9-]{36})$/)?.[1];
+      const result = await resendConfirmation({ identifier, locale, ...(booking ? { booking } : {}) });
       if (result.ok) setNote("sent");
       else if (result.code === "auth.cooldown") setNote("cooldown");
       else if (result.code === "auth.paused") setNote({ paused: result.retryInMinutes });
@@ -114,12 +115,12 @@ export function SignInForm({ next }: { next?: string }) {
           {t("auth.forgotPassword")}
         </Link>
       </p>
-      <p className="m-0 text-center text-ui text-ink-2">
+      {(!next?.match(/^(?:\/en)?\/reserve\/continue\/[a-f0-9-]{36}$/) || bookingSignup) ? <p className="m-0 text-center text-ui text-ink-2">
         {t("auth.signIn.noAccount")}{" "}
-        <Link href="/sign-up" className={linkClass}>
+        <Link href={bookingSignup ? `/sign-up?booking=${bookingSignup}` : "/sign-up"} className={linkClass}>
           {t("auth.signIn.createAccount")}
         </Link>
-      </p>
+      </p> : null}
     </form>
   );
 }

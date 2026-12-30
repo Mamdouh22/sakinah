@@ -2,7 +2,8 @@ import "server-only";
 import { createHash, randomInt, randomUUID } from "node:crypto";
 import { and, eq, inArray } from "drizzle-orm";
 import type { AppDb } from "@/lib/db/types";
-import { availabilitySlots, bookingAttempts, bookings, professionalAccounts, profiles } from "@/lib/db/schema";
+import { availabilitySlots, bookingAttempts, bookingContinuations, bookings, professionalAccounts, profiles } from "@/lib/db/schema";
+import { permitsContinuation, readContinuation, type ContinuationAuthority, type VerifiedClient } from "./continuation";
 import { withProfessionalWriteLock, type WriteProbe } from "@/lib/availability/write-lock";
 import { findOverlappingSlots, readClosuresOnDay, readWeeklyDaysOff } from "@/lib/availability/repo";
 import { closureFromRow } from "@/lib/availability/closures";
@@ -36,6 +37,28 @@ const denied = { ok: false as const, code: "booking.authority" as const };
 const unavailable = { ok: false as const, code: "booking.unavailable" as const };
 const stale = { ok: false as const, code: "booking.stale" as const };
 const retryable = { ok: false as const, code: "booking.retryable" as const };
+
+/** Attachment changes ownership only. It never refreshes a hold, rewrites evidence or claims another booking. */
+export async function attachGuestBooking(db: AppDb, authority: ContinuationAuthority, client: VerifiedClient, now: Date) {
+  if (!client.verified || client.role !== "client") return denied;
+  const hint = await readContinuation(db, authority);
+  if (!hint?.bookingId) return denied;
+  const [bookingHint] = await db.select().from(bookings).where(eq(bookings.id, hint.bookingId));
+  if (!bookingHint) return denied;
+  return withProfessionalWriteLock(db, bookingHint.professionalId, async (tx) => {
+    if (bookingHint.slotId) await tx.select({ id: availabilitySlots.id }).from(availabilitySlots).where(eq(availabilitySlots.id, bookingHint.slotId)).for("update");
+    const [booking] = await tx.select().from(bookings).where(eq(bookings.id, bookingHint.id)).for("update");
+    const [row] = await tx.select().from(bookingContinuations).where(eq(bookingContinuations.id, hint.id)).for("update");
+    if (!booking || !row || !permitsContinuation(row, authority) || row.bookingId !== booking.id || row.attemptId !== booking.attemptId ||
+      booking.clientEmail.toLowerCase() !== client.email.trim().toLowerCase() ||
+      (row.signupAccountId !== null && row.signupAccountId !== client.accountId) ||
+      (booking.clientAccountId !== null && booking.clientAccountId !== client.accountId) ||
+      (row.state === "consumed" && booking.clientAccountId !== client.accountId)) return denied;
+    await tx.update(bookings).set({ clientAccountId: client.accountId }).where(eq(bookings.id, booking.id));
+    await tx.update(bookingContinuations).set({ signupAccountId: client.accountId, state: "consumed", consumedAt: row.consumedAt ?? now, updatedAt: now }).where(eq(bookingContinuations.id, row.id));
+    return { ok: true as const, bookingId: booking.id };
+  });
+}
 
 export function postgresFailure(error: unknown): { code?: string; constraint?: string } {
   for (let e = error, depth = 0; e && typeof e === "object" && depth < 6; depth++) {

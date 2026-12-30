@@ -11,5 +11,5 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const result = deps ? await reservationForm(deps, attempt!, locale) : null;
   if (result?.ok && "bookingId" in result) redirect({ href: `/reserve/summary/${result.bookingId}`, locale });
   const t = await getTranslations("validation");
-  return result?.ok && result.form ? <ReservationForm key={result.form.offer.offerId} data={result.form} /> : <p role="alert">{t(result && !result.ok ? result.code : "booking.authority")}</p>;
+  return result?.ok && result.form ? <ReservationForm key={result.form.offer.offerId} data={result.form} guest={deps?.authority.kind === "guest"} /> : <p role="alert">{t(result && !result.ok ? result.code : "booking.authority")}</p>;
 }

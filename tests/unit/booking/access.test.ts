@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { newCapability, capabilityHash, ownsAttempt, ownsSummary, capabilityCookieOptions, bookingInstant } from "@/lib/booking/access";
-const mocks = vi.hoisted(() => ({ state: vi.fn(), user: vi.fn(), database: vi.fn() }));
+const mocks = vi.hoisted(() => ({ state: vi.fn(), user: vi.fn(), database: vi.fn(), cookie: vi.fn() }));
 vi.mock("@/lib/auth/guards", () => ({ getAccountState: mocks.state }));
 vi.mock("@/lib/auth/supabase", () => ({ serverClient: async () => ({ auth: { getUser: mocks.user } }) }));
 vi.mock("@/lib/db/client", () => ({ db: mocks.database }));
-vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: mocks.cookie }) }));
 vi.mock("next-intl/server", () => ({ getTranslations: async () => (key: string) => key }));
 import { bookingContext } from "@/lib/booking/context";
 
@@ -47,5 +47,25 @@ describe("Stage 4A offline access boundaries", () => {
     const result = await bookingContext("en", {});
     expect(result?.authority).toEqual({ kind: "client", accountId: "owner", verified: true });
     expect(result?.releaseReady).toBe(false);
+  });
+});
+
+describe("Stage 4B offline replay authority after sign-in", () => {
+  it("retains only the exact guest attempt capability after verified sign-in and attachment", async () => {
+    const secret = newCapability(), hash = capabilityHash(secret)!;
+    mocks.state.mockResolvedValue({ kind: "ok", account: { id: "owner", role: "client" } });
+    mocks.user.mockResolvedValue({ data: { user: { id: "owner", email_confirmed_at: "yes" } } });
+    mocks.cookie.mockReturnValue({ value: secret });
+    let row = { capabilityHash: hash, initiatingClientAccountId: null as string | null };
+    mocks.database.mockReturnValue({ select: () => ({ from: () => ({ where: async () => [row] }) }) });
+    const input = { attemptId: "11111111-1111-4111-8111-111111111111" };
+    expect((await bookingContext("en", input))?.authority).toEqual({ kind: "guest", capabilityHash: hash });
+    row = { ...row, initiatingClientAccountId: "owner" };
+    expect((await bookingContext("en", input))?.authority).toEqual({ kind: "client", accountId: "owner", verified: true });
+    row = { capabilityHash: "foreign", initiatingClientAccountId: null };
+    expect((await bookingContext("en", input))?.authority).toEqual({ kind: "client", accountId: "owner", verified: true });
+    mocks.user.mockResolvedValue({ data: { user: { id: "owner", email_confirmed_at: null } } });
+    expect(await bookingContext("en", input)).toBeNull();
+    mocks.cookie.mockReset();
   });
 });

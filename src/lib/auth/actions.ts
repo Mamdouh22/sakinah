@@ -17,6 +17,9 @@ import { signInCore, type SignInResult } from "./sign-in";
 import { signUpCore, type SignUpResult } from "./sign-up";
 import { serverClient } from "./supabase";
 import { withTimeFloor } from "./timing";
+import { continuationAuthority, confirmationProof } from "@/lib/booking/continuation-http";
+import { bridgePath, continuationCookie } from "@/lib/booking/continuation";
+import { capabilityCookieOptions, capabilityHash } from "@/lib/booking/access";
 
 /**
  * Server actions of the accounts slice (contracts/auth-actions.md). The browser calls these; it never calls Supabase.
@@ -25,18 +28,38 @@ import { withTimeFloor } from "./timing";
  */
 
 export async function signUp(input: Record<string, unknown>): Promise<SignUpResult> {
-  return signUpCore(await signUpDeps(), input ?? {});
+  const data = input ?? {}, deps = await signUpDeps();
+  if (data.booking !== undefined) {
+    const booking = await continuationAuthority(data.booking);
+    if (!booking) return { ok: false, code: "auth.genericError" };
+    return withTimeFloor(() => signUpCore({ ...deps, booking }, data));
+  }
+  return signUpCore(deps, data);
 }
 
 /** Always answers the same (neutral) unless a limit is hit. The response takes at least 600 ms for any input. */
 export async function resendConfirmation(input: Record<string, unknown>): Promise<ResendResult> {
-  return withTimeFloor(async () => resendConfirmationCore(confirmDeps(), input ?? {}));
+  return withTimeFloor(async () => {
+    const data = input ?? {}, deps = confirmDeps();
+    if (data.booking !== undefined) {
+      const booking = await continuationAuthority(data.booking);
+      if (!booking) return { ok: true as const };
+      return resendConfirmationCore({ ...deps, booking }, data);
+    }
+    return resendConfirmationCore(deps, data);
+  });
 }
 
 /** The confirm page button. On success it redirects to sign-in with the `confirmed` notice. */
 export async function confirmEmail(token: string, locale: string): Promise<Exclude<ConfirmResult, { ok: true }>> {
   const result = await confirmEmailCore(confirmDeps(), token);
   if (result.ok) {
+    if (result.continuation) {
+      const context = result.continuation, store = await cookies();
+      // Keep the original browser's capability, including its rate-limited recovery path.
+      if (!capabilityHash(store.get(continuationCookie(context.id))?.value)) store.set(continuationCookie(context.id), confirmationProof(context.accountId, context.tokenId, context.id), capabilityCookieOptions);
+      redirect({ href: { pathname: "/sign-in", query: { notice: "confirmed", next: bridgePath(context.id) } }, locale: isLocale(context.locale) ? context.locale : "ar" });
+    }
     redirect({ href: { pathname: "/sign-in", query: { notice: "confirmed" } }, locale: isLocale(locale) ? locale : "ar" });
   }
   return result as Exclude<ConfirmResult, { ok: true }>;

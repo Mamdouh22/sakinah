@@ -50,6 +50,8 @@ export function safeNextPath(next: string | null | undefined, role: Role): strin
   if (segments.some((s) => s === "." || s === "..")) return landing;
 
   const withoutLocale = segments[0] === "en" ? segments.slice(1) : segments;
+  // Exact bridge grammar only. The bridge independently checks its private HTTP-only capability.
+  if (role === "client" && /^(?:\/en)?\/reserve\/continue\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(next)) return next;
   const area = AREA_SEGMENT[role];
   if (withoutLocale[0] !== area) return landing;
 

@@ -6,6 +6,7 @@ import { identifierKey, originKey } from "@/lib/rate-limit/keys";
 import { checkBuckets, recordEvent } from "@/lib/rate-limit/store";
 import { passwordConfirm, validate, type ErrorCode } from "@/lib/validation";
 import type { FieldCode, SignUpField } from "./sign-up-codes";
+import { issueContinuationToken, readContinuation, type ContinuationAuthority } from "@/lib/booking/continuation";
 
 export type { FieldCode, SignUpField } from "./sign-up-codes";
 
@@ -30,6 +31,7 @@ export type AuthAdmin = {
 };
 
 export type SignUpDeps = {
+  booking?: ContinuationAuthority;
   db: AppDb;
   hmacSecret: string;
   now: () => Date;
@@ -46,6 +48,10 @@ function text(value: unknown): string {
 
 export async function signUpCore(deps: SignUpDeps, input: Record<string, unknown>): Promise<SignUpResult> {
   const { db, hmacSecret, now } = deps;
+  if (deps.booking) {
+    const context = await readContinuation(db, deps.booking);
+    if (!context?.bookingId || context.state !== "pending") return { ok: false, code: "auth.genericError" };
+  }
   const locale: Locale = isLocale(input.locale) ? input.locale : "ar";
 
   // 1. Validate with the shared module. Input that fails is not counted (it is not a guess).
@@ -123,10 +129,17 @@ export async function signUpCore(deps: SignUpDeps, input: Record<string, unknown
   }
 
   // 6. The confirmation token and the email (after the response). The send also starts the one-per-minute resend gap.
-  const token = await issueToken(db, created.id, "confirm_email", now());
+  let token: string;
+  try {
+    token = deps.booking ? await issueContinuationToken(db, deps.booking, created.id, now(), "signup") : await issueToken(db, created.id, "confirm_email", now());
+  } catch (error) {
+    if (!deps.booking) throw error;
+    await deps.auth.deleteUser(created.id);
+    return { ok: false, code: "auth.genericError" };
+  }
   await recordEvent(db, "confirm_target", identifierKey(hmacSecret, email), now());
   deps.queueConfirmation({ to: email, token, locale });
-  return { ok: true, email };
+  return { ok: true, email: deps.booking ? "" : email };
 }
 
 function clashErrors(emailTaken: boolean, mobileTaken: boolean): Partial<Record<SignUpField, FieldCode>> | null {
@@ -139,6 +152,7 @@ function clashErrors(emailTaken: boolean, mobileTaken: boolean): Partial<Record<
 
 async function taken(deps: SignUpDeps, origin: string, fieldErrors: Partial<Record<SignUpField, FieldCode>>): Promise<SignUpResult> {
   await recordEvent(deps.db, "signup_clash_origin", origin, deps.now());
+  if (deps.booking) return { ok: true, email: "" };
   return { ok: false, code: "taken", fieldErrors };
 }
 

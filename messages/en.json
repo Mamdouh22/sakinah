@@ -441,7 +441,9 @@
       "privacyTitle": "Privacy policy",
       "placeholder": "The text will be published here soon.",
       "back": "Back"
-    }
+    },
+    "bookingNeutral": "If confirmation is needed, a link will be sent. You can also sign in and return. Your guest reservation remains available.",
+    "bookingReturn": "Return to this reservation"
   },
   "areas": {
     "client": "Your account",
@@ -849,5 +851,16 @@
     "held": "DRAFT: Reserved, awaiting payment. Payment is not confirmed.",
     "savedState": "DRAFT: Saved reservation status: {status}",
     "invalid": "DRAFT: Please review the marked fields."
+  },
+  "bookingAuth": {
+    "title": "Continue with an account",
+    "optional": "An account is optional. The guest reservation stays available.",
+    "options": "Account options (optional)",
+    "signIn": "Sign in and return",
+    "signUp": "Create an account (optional)",
+    "guest": "Return to the guest reservation",
+    "attach": "Attach this reservation to my account",
+    "returnSelection": "Return to this selected time",
+    "refused": "This continuation is unavailable for this account. The original guest reservation is unchanged."
   }
 }

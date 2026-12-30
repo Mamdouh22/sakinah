@@ -16,7 +16,7 @@ const COOLDOWN_SECONDS = 60;
  * The "check your email" state. The address comes from the page state the sign-up form left in this tab
  * (sessionStorage), never from the URL, so it is not written into history or logs.
  */
-export function CheckEmailPanel() {
+export function CheckEmailPanel({ booking }: { booking?: string }) {
   const t = useTranslations("auth");
   const locale = useLocale();
   // The server renders without an address; the browser reads it after hydration.
@@ -51,7 +51,7 @@ export function CheckEmailPanel() {
     setBusy(true);
     setNote(null);
     try {
-      const result = await resendConfirmation({ identifier: email, locale });
+      const result = await resendConfirmation({ identifier: email, locale, ...(booking ? { booking } : {}) });
       if (result.ok) {
         setNote({ tone: "info", text: t("confirmationResent") });
         setWaiting(COOLDOWN_SECONDS);
@@ -67,7 +67,7 @@ export function CheckEmailPanel() {
 
   return (
     <div className="flex flex-col gap-4">
-      <FormAlert state="checkEmail" email={email} />
+      {booking ? <p role="status">{t("bookingNeutral")}</p> : <FormAlert state="checkEmail" email={email} />}
       {note?.tone === "paused" ? <FormAlert state="paused" retryInMinutes={note.minutes} /> : null}
       {note?.tone === "info" ? <Alert tone="info" title={note.text ?? ""} polite /> : null}
       <Button variant="ghost" loading={busy} disabled={waiting > 0} onClick={resend} className="w-full" data-testid="resend-confirmation">
@@ -79,10 +79,11 @@ export function CheckEmailPanel() {
         </p>
       ) : null}
       <p className="m-0 text-center text-ui text-ink-2">
-        <Link href="/sign-in" className="focus-ring inline-flex min-h-touch items-center rounded-pill px-1 font-medium text-primary underline">
+        <Link href={booking ? `/sign-in?next=${encodeURIComponent(`/reserve/continue/${booking}`)}` : "/sign-in"} className="focus-ring inline-flex min-h-touch items-center rounded-pill px-1 font-medium text-primary underline">
           {t("signUp.signIn")}
         </Link>
       </p>
+      {booking ? <Button variant="ghost" href={`/reserve/continue/${booking}`}>{t("bookingReturn")}</Button> : null}
     </div>
   );
 }

@@ -3,11 +3,11 @@ import { cookies } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db/client";
-import { bookings } from "@/lib/db/schema";
+import { bookingAttempts, bookings } from "@/lib/db/schema";
 import { getAccountState } from "@/lib/auth/guards";
 import { serverClient } from "@/lib/auth/supabase";
 import { now } from "@/lib/auth/clock";
-import { bookingIdIsValid, capabilityCookie, capabilityHash } from "./access";
+import { bookingIdIsValid, capabilityCookie, capabilityHash, ownsAttempt } from "./access";
 import type { BookingDeps } from "./service";
 
 export async function bookingContext(locale: "ar" | "en", input: { attemptId?: string; bookingId?: string; newHash?: string }): Promise<BookingDeps | null> {
@@ -22,6 +22,15 @@ async function resolveBookingContext(locale: "ar" | "en", input: { attemptId?: s
     const { data, error } = await (await serverClient()).auth.getUser();
     if (error || data.user?.id !== state.account.id || !data.user.email_confirmed_at) return null;
     authority = { kind: "client", accountId: state.account.id, verified: true };
+    // A successful guest submit keeps its exact replay capability after sign-in/attachment.
+    // A new or client-initiated attempt still uses the verified client's authority.
+    if (bookingIdIsValid(input.attemptId)) {
+      const hash = capabilityHash((await cookies()).get(capabilityCookie(input.attemptId))?.value);
+      if (hash) {
+        const [attempt] = await db().select({ capabilityHash: bookingAttempts.capabilityHash, initiatingClientAccountId: bookingAttempts.initiatingClientAccountId }).from(bookingAttempts).where(eq(bookingAttempts.id, input.attemptId));
+        if (attempt && ownsAttempt(attempt, { kind: "guest", capabilityHash: hash })) authority = { kind: "guest", capabilityHash: hash };
+      }
+    }
   } else {
     if (state.kind !== "signedOut") return null;
     let attemptId = input.attemptId;

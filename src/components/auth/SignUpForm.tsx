@@ -43,7 +43,7 @@ function checkValues(v: Values): Errors {
   return out;
 }
 
-export function SignUpForm() {
+export function SignUpForm({ booking }: { booking?: string }) {
   const t = useTranslations();
   const locale = useLocale();
   const router = useRouter();
@@ -82,10 +82,11 @@ export function SignUpForm() {
         passwordConfirm: values.passwordConfirm,
         acceptTerms: values.acceptTerms ? "on" : "",
         locale,
+        ...(booking ? { booking } : {}),
       });
       if (result.ok) {
-        sessionStorage.setItem(CHECK_EMAIL_STORAGE_KEY, result.email);
-        router.push("/sign-up/check-email");
+        sessionStorage.setItem(CHECK_EMAIL_STORAGE_KEY, booking ? values.email : result.email);
+        router.push(booking ? `/sign-up/check-email?booking=${booking}` : "/sign-up/check-email");
         return;
       }
       if (result.code === "invalid") setServerErrors(result.fieldErrors);
@@ -184,7 +185,7 @@ export function SignUpForm() {
 
       <p className="m-0 text-center text-ui text-ink-2">
         {t("auth.signUp.haveAccount")}{" "}
-        <Link href="/sign-in" className="focus-ring inline-flex min-h-touch items-center rounded-pill px-1 font-medium text-primary underline">
+        <Link href={booking ? `/sign-in?next=${encodeURIComponent(`/reserve/continue/${booking}`)}` : "/sign-in"} className="focus-ring inline-flex min-h-touch items-center rounded-pill px-1 font-medium text-primary underline">
           {t("auth.signUp.signIn")}
         </Link>
       </p>

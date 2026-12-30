@@ -13,9 +13,10 @@ import type { readForm } from "@/lib/booking/repo";
 import { ReservationSummary } from "./ReservationSummary";
 import { useHydrated } from "@/components/auth/use-hydrated";
 import { bookingFieldErrors } from "@/lib/validation";
+import { BookingAccount } from "./BookingAccount";
 
 export type ReservationFormData = Extract<Awaited<ReturnType<typeof readForm>>, { form: unknown }>["form"];
-export function ReservationForm({ data }: { data: ReservationFormData }) {
+export function ReservationForm({ data, guest = false }: { data: ReservationFormData; guest?: boolean }) {
   const t = useTranslations("reservation"), d = useTranslations("discovery"), v = useTranslations("validation"), router = useRouter();
   const [offer, setOffer] = useState(data.offer), [values, setValues] = useState({ ...data.prefill, notes: "" });
   const [policy, setPolicy] = useState(false), [consent, setConsent] = useState(false);
@@ -30,6 +31,7 @@ export function ReservationForm({ data }: { data: ReservationFormData }) {
   return <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
     <h1 className="text-page font-semibold text-deep">{t("title")}</h1>
     <ReservationSummary data={{ ...data, sessionType: offer.sessionType, priceMinor: offer.priceMinor }} />
+    {guest ? <BookingAccount attemptId={data.attemptId} /> : null}
     <form method="post" noValidate aria-label={t("title")} className="flex min-w-0 flex-col gap-6" onSubmit={(event) => {
       event.preventDefault(); if (pending) return;
       if (Object.keys(currentErrors).length) { setErrors(currentErrors); setAlert("invalid"); return; }

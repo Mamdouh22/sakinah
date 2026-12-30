@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
-import { and, eq, gt, isNull } from "drizzle-orm";
-import { accountTokens } from "@/lib/db/schema";
+import { and, eq, gt, isNull, or } from "drizzle-orm";
+import { accountTokens, bookingContinuations, profiles } from "@/lib/db/schema";
 import type { AppDb } from "@/lib/db/types";
 
 /**
@@ -57,23 +57,39 @@ function usable(token: unknown): token is string {
  * (newer replaces older). Returns the raw token, which goes into the email link and is never stored.
  */
 export async function issueToken(db: AppDb, accountId: string, purpose: TokenPurpose, now: Date): Promise<string> {
+  return (await db.transaction((tx) => issueTokenInTransaction(tx, accountId, purpose, now))).token;
+}
+
+/** Profile → ordered token rows → ordered continuation rows, shared by every token writer. */
+async function lockAccountTokens(tx: AppDb, accountId: string, continuationId?: string) {
+  await tx.select({ id: profiles.id }).from(profiles).where(eq(profiles.id, accountId)).for("no key update");
+  await tx.select({ id: accountTokens.id }).from(accountTokens).where(eq(accountTokens.accountId, accountId)).orderBy(accountTokens.id).for("update");
+  await tx.select({ id: bookingContinuations.id }).from(bookingContinuations)
+    .where(continuationId ? or(eq(bookingContinuations.signupAccountId, accountId), eq(bookingContinuations.id, continuationId)) : eq(bookingContinuations.signupAccountId, accountId))
+    .orderBy(bookingContinuations.id).for("update");
+}
+
+/** The caller binds the returned exact ID in this same transaction, before mail is queued. */
+export async function issueTokenInTransaction(tx: AppDb, accountId: string, purpose: TokenPurpose, now: Date, continuationId?: string) {
+  await lockAccountTokens(tx, accountId, continuationId);
   const { token, tokenHash, expiresAt } = newToken(purpose, now);
-  await db.transaction(async (tx) => {
-    await tx
-      .delete(accountTokens)
-      .where(and(eq(accountTokens.accountId, accountId), eq(accountTokens.purpose, purpose), isNull(accountTokens.usedAt)));
-    await tx.insert(accountTokens).values({ accountId, purpose, tokenHash, expiresAt, createdAt: now });
-  });
-  return token;
+  await tx.delete(accountTokens)
+    .where(and(eq(accountTokens.accountId, accountId), eq(accountTokens.purpose, purpose), isNull(accountTokens.usedAt)));
+  const [row] = await tx.insert(accountTokens).values({ accountId, purpose, tokenHash, expiresAt, createdAt: now }).returning({ id: accountTokens.id });
+  return { token, tokenId: row.id, accountId };
 }
 
 /**
  * Uses the token once, atomically: `UPDATE … WHERE used_at IS NULL AND expires_at > now RETURNING`. Two clicks cannot
  * both succeed, and an expired, used, replaced or unknown token returns null (all look the same to the person).
  */
-export async function consumeToken(db: AppDb, token: unknown, purpose: TokenPurpose, now: Date): Promise<{ accountId: string } | null> {
+export async function consumeToken(db: AppDb, token: unknown, purpose: TokenPurpose, now: Date) {
   if (!usable(token)) return null;
-  const rows = await db
+  return db.transaction(async (tx) => {
+    const [hint] = await tx.select({ accountId: accountTokens.accountId }).from(accountTokens).where(and(eq(accountTokens.tokenHash, hashToken(token)), eq(accountTokens.purpose, purpose)));
+    if (!hint) return null;
+    await lockAccountTokens(tx, hint.accountId);
+    const rows = await tx
     .update(accountTokens)
     .set({ usedAt: now })
     .where(
@@ -84,8 +100,15 @@ export async function consumeToken(db: AppDb, token: unknown, purpose: TokenPurp
         gt(accountTokens.expiresAt, now),
       ),
     )
-    .returning({ accountId: accountTokens.accountId });
-  return rows[0] ?? null;
+    .returning({ accountId: accountTokens.accountId, tokenId: accountTokens.id });
+    const consumed = rows[0];
+    if (!consumed) return null;
+    const [continuation] = purpose === "confirm_email" ? await tx.update(bookingContinuations)
+      .set({ confirmationConsumedAt: now, updatedAt: now })
+      .where(and(eq(bookingContinuations.confirmationTokenId, consumed.tokenId), eq(bookingContinuations.signupAccountId, consumed.accountId), eq(bookingContinuations.state, "pending")))
+      .returning({ id: bookingContinuations.id, locale: bookingContinuations.locale }) : [];
+    return { ...consumed, ...(continuation ? { continuation } : {}) };
+  });
 }
 
 /** Whether the token could be used right now. Reads only: opening a link does not use it (research R-05). */
