@@ -72,10 +72,10 @@ describe("T010 offline test target guard", () => {
     expect(source).toContain("const guardedClient = new Proxy(sql");
     expect(source).toContain("return Reflect.get(client, property, receiver)");
     expect(source).toContain("await inspectTestDatabaseIdentity(connection)");
-    expect(source).toContain("const pending = connection.unsafe(...args)");
+    expect(source).toContain("const pending = Reflect.apply(connection.unsafe, connection, args)");
     expect(source).toContain("connectionLost = true");
     expect(source).toContain("void sql.end({ timeout: 0 })");
-    expect(source.indexOf("await inspectTestDatabaseIdentity(connection)")).toBeLessThan(source.indexOf("const pending = connection.unsafe(...args)"));
+    expect(source.indexOf("await inspectTestDatabaseIdentity(connection)")).toBeLessThan(source.indexOf("const pending = Reflect.apply(connection.unsafe, connection, args)"));
     expect(source).toContain("max: 1");
   });
 

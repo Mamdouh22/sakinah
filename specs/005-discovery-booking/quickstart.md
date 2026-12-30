@@ -83,12 +83,21 @@ Before either owner-run command, privately verify the SQL target is only local `
 
 ### Stage 2B — reservation and coordinated races (T026–T034)
 
-```powershell
-npm test -- tests/unit/booking/races.test.ts tests/unit/booking/repo.test.ts tests/unit/availability/closures.test.ts tests/unit/availability/weekly-days-off.test.ts tests/unit/availability/actions.test.ts tests/unit/availability/repo.test.ts tests/unit/availability/slots.test.ts
-npm run test:e2e -- tests/e2e/availability.spec.ts --project=chromium --grep "closure|weekly|protected"
-```
+**Verified and closed for implementation — 2026-12-30. B-02 VERIFIED.** The owner confirms the final real PostgreSQL race and required Chromium runs passed. Retain the successful evidence across runs; do not rerun these green suites for closeout:
 
-Prove both writer orders, phantom closure, default/custom weekdays, overlap/adjacency, rollback, same-slot ownership, deleted-slot replay and unrelated insert progress. Verify delegation/drift and date/count plus existing bookings-area navigation; no individual booking destination. Commit T036, STOP for T035.
+| Suite | Passing result |
+|---|---|
+| `tests/unit/availability/repo.test.ts` | 43/43 |
+| `tests/unit/availability/actions.test.ts` | 101/101 |
+| `tests/unit/booking/repo.test.ts` | 27/27 (25 PostgreSQL, 2 offline) |
+| `tests/unit/booking/races.test.ts` | 42/42 |
+| Chromium `availability.spec.ts`, weekly day-off "refused whole" and closure "refused over a booked session", ar/en | 4/4; preflight and guarded startup passed |
+
+The [Stage 2B closing record](tasks.md#stage-2b--reservation-lifecycle-and-b-02-proof) maps every acceptance criterion to the passing evidence. The complete result is 213 repository/race cases across successful runs plus four Chromium cases, with no claim of a combined rerun. Earlier targeted offline, codec, lint, translation and type evidence is retained. No full check was run at this checkpoint.
+
+Cleanup is complete: PostgreSQL harness application/auth schemas were cleaned; the final browser receipt `.test-runs/9b0549d801ab4378.jsonl` records removal of the exact schema pair, mailbox, 5 synthetic provider accounts and 5 local stand-ins, with 0 storage objects. `test-results/.last-run.json` records passed with no failed tests. These existing local records and owner confirmation were reviewed without service access. Ignored run receipts, mailbox files and `.env.local` must not be committed.
+
+**Owner action: manual Stage 2B commit only.** Exact message: `Complete Stage 2B reservation lifecycle and verify B-02`. T026–T034 are complete; T036 stays pending until the manual commit exists. Then STOP for T035 post-commit owner review before any Stage 3 work. No test rerun, deployment or real migration is requested. B-06 remains deferred; T007 still requires a fresh explicit owner yes for any real-project access.
 
 ### Stage 3 — discovery/picker (T042/T043)
 

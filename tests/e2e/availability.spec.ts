@@ -3,7 +3,7 @@ import { test, type Page } from "@playwright/test";
 import { connectTestDatabase } from "../../src/lib/db/test-target";
 import { cairoWallClockToUtc, cairoDay, dayNoon, formatDate } from "../../src/lib/time";
 import { authEnvIsComplete, authSkipReason, clearSignInLimits, createTestAccount, loadTestEnv, seedAppSession, type TestAccount } from "./support/accounts";
-import { freshPro, seedClosureOn, seedSlotsOn } from "./support/fresh-pro";
+import { freshPro, seedClosureOn, seedSlotsOn, seedProtectedReservationOn } from "./support/fresh-pro";
 import { sessionCookiesWithId, type BrowserCookie } from "./support/session";
 import { LANGS, SLOW, expect, signInViaScreen } from "./support/sign-in-ui";
 import { VIEWPORTS, hasHorizontalOverflow } from "./helpers";
@@ -316,9 +316,10 @@ for (const lang of LANGS) {
   test(`weekly day off: refused whole, naming the date, when a booked session is on that weekday (${lang.code})`, async ({ browser }) => {
     const { pro: own, cookies: ownCookies } = await freshProHere();
     const tuesday = nextWeekDay(2 + 7); // two weeks ahead
-    await seedSlotsOn(own.id, tuesday, [[10, 0, 60, "held"]]);
     const context = await browser.newContext({ baseURL: BASE, viewport: { width: 1280, height: 900 } });
+    let protectedReservation: Awaited<ReturnType<typeof seedProtectedReservationOn>> | undefined;
     try {
+      protectedReservation = await seedProtectedReservationOn(own.id, tuesday);
       await context.addCookies(ownCookies);
       const page = await context.newPage();
       await openClosures(page, lang.prefix);
@@ -332,8 +333,9 @@ for (const lang of LANGS) {
       await page.reload();
       await expect(page.locator('[data-weekday="1"]')).toHaveAttribute("aria-pressed", "true"); // Monday, saved by the call before
       await expect(page.locator('[data-weekday="2"]')).toHaveAttribute("aria-pressed", "false"); // Tuesday: nothing was saved
+      expect(await protectedReservation.read()).toEqual(protectedReservation.before);
     } finally {
-      await context.close();
+      try { await protectedReservation?.cleanup(); } finally { await context.close(); }
     }
   });
 
@@ -391,9 +393,10 @@ for (const lang of LANGS) {
   test(`closure: refused over a booked session, with the count and a link to the bookings; a range that misses it is accepted (${lang.code})`, async ({ browser }) => {
     const { pro: own, cookies: ownCookies } = await freshProHere();
     const target = nextWeekDay(3 + offset);
-    await seedSlotsOn(own.id, target, [[10, 0, 60, "held"]]);
     const context = await browser.newContext({ baseURL: BASE, viewport: { width: 1280, height: 900 } });
+    let protectedReservation: Awaited<ReturnType<typeof seedProtectedReservationOn>> | undefined;
     try {
+      protectedReservation = await seedProtectedReservationOn(own.id, target, true);
       await context.addCookies(ownCookies);
       const page = await context.newPage();
       await openClosures(page, lang.prefix);
@@ -424,8 +427,9 @@ for (const lang of LANGS) {
       await page.getByTestId("add-closure-panel").getByRole("textbox", { name: m.closures.field_to, exact: true }).fill("14:00");
       await submit.click();
       await expect(page.locator('[data-refusal="closure.range"]')).toBeVisible(SLOW);
+      expect(await protectedReservation.read()).toEqual(protectedReservation.before);
     } finally {
-      await context.close();
+      try { await protectedReservation?.cleanup(); } finally { await context.close(); }
     }
   });
 

@@ -5,7 +5,7 @@ import { cairoDay, cairoWallClockToUtc, shiftDays, type CairoDay } from "@/lib/t
 import { closureCandidateLookbackStart, closureFromRow, closureWindow, findProtectedOverlaps, isSlotHidden, type ClosureInput } from "./closures";
 import { PROTECTED_SLOT_STATES } from "./slots";
 import { DEFAULT_WEEKDAYS_OFF, findProtectedOccurrences, newlyAddedWeekdays } from "./weekly-days-off";
-import { withProfessionalWriteLock } from "./write-lock";
+import { withProfessionalWriteLock, type WriteProbe } from "./write-lock";
 import { closureDate } from "@/lib/validation";
 
 /**
@@ -167,7 +167,7 @@ export type SetWeeklyDaysOffResult = { ok: true; weekdays: number[] } | { ok: fa
  * whole call is refused and nothing is written, naming each date (FR-009, FR-013). The weekdays must already be checked
  * with `checkWeekdays`.
  */
-export async function replaceWeeklyDaysOff(db: AppDb, input: { professionalId: string; weekdays: number[]; now: () => Date }): Promise<SetWeeklyDaysOffResult> {
+export async function replaceWeeklyDaysOff(db: AppDb, input: { professionalId: string; weekdays: number[]; now: () => Date; probe?: WriteProbe }): Promise<SetWeeklyDaysOffResult> {
   return withProfessionalWriteLock(db, input.professionalId, async (tx) => {
     const protectionNow = input.now();
     const current = await readWeeklyDaysOff(tx as unknown as AppDb, input.professionalId);
@@ -180,12 +180,14 @@ export async function replaceWeeklyDaysOff(db: AppDb, input: { professionalId: s
       const dates = findProtectedOccurrences(added, booked, protectionNow);
       if (dates.length > 0) return { ok: false as const, code: "weekday.bookedSlots" as const, dates };
     }
+    await input.probe?.("afterRead", tx);
+    await input.probe?.("beforeWrite", tx);
     await tx
       .insert(weeklyDaysOff)
       .values({ professionalId: input.professionalId, weekdays: input.weekdays, updatedAt: protectionNow })
       .onConflictDoUpdate({ target: weeklyDaysOff.professionalId, set: { weekdays: input.weekdays, updatedAt: protectionNow } });
     return { ok: true as const, weekdays: input.weekdays };
-  });
+  }, input.probe);
 }
 
 /** Writes: closures ---------------------------------------------------------------------------------------------- */
@@ -197,7 +199,7 @@ export type InsertClosureResult = { ok: true; id: string } | { ok: false; code: 
  * the covered slots are returned so the caller can name the count and link the bookings (FR-011, FR-013). It never
  * writes to `availability_slots` (research R-02). The shape must already be checked with `checkClosureShape`.
  */
-export async function insertClosure(db: AppDb, input: { professionalId: string; closure: ClosureInput; reason: string | null; now: () => Date }): Promise<InsertClosureResult> {
+export async function insertClosure(db: AppDb, input: { professionalId: string; closure: ClosureInput; reason: string | null; now: () => Date; probe?: WriteProbe }): Promise<InsertClosureResult> {
   const window = closureWindow(input.closure);
   return withProfessionalWriteLock(db, input.professionalId, async (tx) => {
     const protectionNow = input.now();
@@ -216,6 +218,8 @@ export async function insertClosure(db: AppDb, input: { professionalId: string; 
       );
     const covered = findProtectedOverlaps(input.closure, candidates);
     if (covered.length > 0) return { ok: false as const, code: "closure.bookedSlots" as const, slots: covered };
+    await input.probe?.("afterRead", tx);
+    await input.probe?.("beforeWrite", tx);
     const { closure } = input;
     const [row] = await tx
       .insert(availabilityClosures)
@@ -226,10 +230,11 @@ export async function insertClosure(db: AppDb, input: { professionalId: string; 
         startsAt: closure.wholeDay ? null : closure.startsAt,
         endsAt: closure.wholeDay ? null : closure.endsAt,
         reason: input.reason,
+        createdAt: protectionNow,
       })
       .returning({ id: availabilityClosures.id });
     return { ok: true as const, id: row.id };
-  });
+  }, input.probe);
 }
 
 /** Removes a closure the professional owns. Never refused for a protection reason: removing a closure only ever frees time (SC-006). Returns whether a row was removed. */

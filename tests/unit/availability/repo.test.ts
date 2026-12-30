@@ -258,8 +258,8 @@ describe("closure writes (FR-011, FR-013, research R-02)", () => {
     const held = await seedSlot(pro, 10, 0, 60, "held");
     await seedSlot(pro, 12, 0, 60, "open");
     const refusal = await insertClosure(db, { professionalId: pro, closure: { wholeDay: false, day: DAY, startsAt: at(9, 30), endsAt: at(10, 30) }, reason: null, now: () => NOW });
-    expect(refusal.ok).toBe(false);
-    if (!refusal.ok) expect(refusal.slots.map((s) => s.id)).toEqual([held.id]);
+    expect(refusal).toMatchObject({ ok: false, code: "closure.bookedSlots" });
+    if (!refusal.ok && refusal.code === "closure.bookedSlots") expect(refusal.slots.map((s) => s.id)).toEqual([held.id]);
     expect(await readUpcomingClosures(db, pro, DAY)).toHaveLength(0);
   });
 

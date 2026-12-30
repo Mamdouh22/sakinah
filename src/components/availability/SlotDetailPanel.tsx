@@ -10,6 +10,7 @@ import { formatDate, formatTimeRange } from "@/lib/time";
 import { endsAt } from "./model";
 import { RefusalMessage, type Refusal } from "./Refusal";
 import { StateLabel } from "./StateLabel";
+import { isProtectedState } from "@/lib/availability/slots";
 
 export type SlotChange = "deleted" | "blocked" | "unblocked";
 
@@ -48,7 +49,7 @@ export function SlotDetailPanel({ slot, onClose, onChanged, onStale, showHeading
     });
   };
 
-  const protectedSlot = slot.state === "held" || slot.state === "confirmed";
+  const protectedSlot = isProtectedState(slot.state);
   return (
     <section aria-labelledby="slot-detail-heading" data-testid="slot-detail" className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">

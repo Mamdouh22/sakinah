@@ -148,7 +148,7 @@ export async function inspectTestDatabaseIdentity(sql: IdentityQueryClient) {
   };
   const rows = "unsafe" in sql
     ? await sql.unsafe<IdentityRow[]>(query)
-    : await sql<IdentityRow[]>`select current_database() as database_name, host(inet_server_addr()) as server_address,
+    : await sql<IdentityRow>`select current_database() as database_name, host(inet_server_addr()) as server_address,
       inet_server_port() as server_port, current_user as current_role, session_user as session_role,
       current_setting('server_version_num')::int as version_num,
       (select n.nspname from pg_extension e join pg_namespace n on n.oid=e.extnamespace where e.extname='btree_gist') as btree_gist_schema`;

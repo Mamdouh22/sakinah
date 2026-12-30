@@ -48,6 +48,8 @@ export const ERROR_CODES = [
   "booking.unavailable",
   "booking.stale",
   "booking.authority",
+  "booking.replayConflict",
+  "booking.retryable",
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

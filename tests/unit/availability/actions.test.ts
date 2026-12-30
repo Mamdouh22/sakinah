@@ -1,4 +1,5 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
+import { randomUUID } from "node:crypto";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { eq } from "drizzle-orm";
@@ -10,19 +11,23 @@ import { readVisibleOpenSlots } from "@/lib/availability/repo";
 import { addSlotCore, blockSlotCore, deleteSlotCore, loadWeekCore, unblockSlotCore, type ActionDeps } from "@/lib/availability/slot-actions";
 import { CLOSURE_REASON_MAX } from "@/lib/validation/limits";
 import { cairoDay, cairoWallClockToUtc } from "@/lib/time";
-import { createTestDb, type TestDb } from "../db/harness";
+import { createBookingHarness, type BookingHarness } from "../booking/harness";
+import { bookingDb, syntheticMobile } from "../booking/fixtures";
+import type { AppDb } from "@/lib/db/types";
 
 /**
  * tasks.md T027 and T029: the four slot actions (addSlot, deleteSlot, blockSlot, unblockSlot). The cores run against an
- * in-process Postgres that has the real migrations, including the overlap EXCLUDE constraint, so the overlap refusals
+ * guarded real local PostgreSQL with the reviewed migrations, including the overlap EXCLUDE constraint, so the overlap refusals
  * here come from the database itself. `actions.ts` is a thin wrapper; a source test at the end checks it calls the guard first.
  */
-let t: TestDb;
+let t: { db: AppDb };
+let harness: BookingHarness;
 beforeAll(async () => {
-  t = await createTestDb();
+  harness = await createBookingHarness();
+  t = { db: bookingDb(harness.sql) };
 });
 afterAll(async () => {
-  await t.close();
+  if (harness) { await harness.close(); console.info("004 actions runSchemasCleaned=true"); }
 });
 
 const NOW = new Date("2026-12-20T10:00:00Z");
@@ -31,13 +36,14 @@ const KEY = DAY.key;
 const at = (h: number, m = 0, day = DAY) => cairoWallClockToUtc(day, h, m);
 
 beforeEach(async () => {
-  await t.pg.exec("DELETE FROM availability_slots; DELETE FROM availability_closures; DELETE FROM weekly_days_off");
+  await harness.sql.unsafe("TRUNCATE availability_slots, availability_closures, weekly_days_off CASCADE");
 });
 
 let counter = 0;
 async function account(role: Role = "professional") {
-  const id = await t.createAuthUser(`a${++counter}-${Math.random().toString(36).slice(2, 7)}@example.test`);
-  await t.db.insert(profiles).values({ id, fullName: "Mona Ali", email: `p${id}@example.test`, mobile: `+2010${Math.floor(10_000_000 + Math.random() * 89_999_999)}`, role, preferredLanguage: "ar", termsAcceptedAt: NOW });
+  const id = randomUUID();
+  await harness.sql`insert into users (id, email, created_at, email_confirmed_at) values (${id}, ${`a${++counter}@example.test`}, ${NOW}, ${NOW})`;
+  await t.db.insert(profiles).values({ id, fullName: "Mona Ali", email: `p${id}@example.test`, mobile: syntheticMobile(counter), role, preferredLanguage: "ar", termsAcceptedAt: NOW, createdAt: NOW, updatedAt: NOW });
   return { id, role };
 }
 const depsFor = (who: { id: string; role: Role } | null): ActionDeps => ({ db: t.db, now: () => NOW, account: who });

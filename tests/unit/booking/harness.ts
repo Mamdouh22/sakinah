@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import postgres from "postgres";
+import type { WriteProbe } from "@/lib/availability/write-lock";
 import { inspectTestDatabaseIdentity, pinTestDatabaseTarget, validateTestDatabaseTarget, type TestDatabaseTarget } from "@/lib/db/test-target";
 
 const root = process.cwd();
@@ -133,6 +134,7 @@ export type BookingHarness = {
   identity: Awaited<ReturnType<typeof inspectTestDatabaseIdentity>>;
   verification: Readonly<{ migrationIndices: readonly number[]; excludedMigrations: readonly string[]; constraints: number; rlsTables: number; policies: number; triggers: readonly string[] }>;
   sql: ReturnType<typeof postgres>;
+  connection(): Promise<ReturnType<typeof postgres>>;
   disconnect(): Promise<void>;
   close(): Promise<void>;
 };
@@ -154,6 +156,7 @@ export async function createBookingHarness(source: Record<string, string | undef
   let currentMigration = "";
   let currentStatementIndex: number | undefined;
   let extensionStatement = false;
+  const writers: ReturnType<typeof postgres>[] = [];
   try {
     const identity = await inspectTestDatabaseIdentity(sql as never);
     phase = "extension check";
@@ -200,10 +203,20 @@ export async function createBookingHarness(source: Record<string, string | undef
       identity,
       verification: Object.freeze({ migrationIndices: REVIEWED_MIGRATIONS.map(({ idx }) => idx), excludedMigrations: EXCLUDED_MIGRATIONS, constraints: names.size, rlsTables: rls.length, policies: policies[0]?.count ?? -1, triggers: [...triggerNames] }),
       sql,
+      async connection() {
+        const writer = postgres(target.url, { max: 1, idle_timeout: false, max_lifetime: false, prepare: false, connect_timeout: 5,
+          onnotice: () => {}, onclose: () => { void writer.end({ timeout: 0 }); },
+          connection: { search_path: `"${appSchema}","${authSchema}","${identity.extensionSchema}",public`, lock_timeout: 5000, statement_timeout: 10000 } });
+        try { await inspectTestDatabaseIdentity(writer as never); }
+        catch (error) { await writer.end({ timeout: 0 }); throw new Error(formatHarnessFailure("writer identity check", error, source)); }
+        writers.push(writer);
+        return writer;
+      },
       disconnect: () => sql.end({ timeout: 5 }),
       async close() {
         if (identity.database !== "sakinah_test" || !appSchema.startsWith("sakinah_app_") || !authSchema.startsWith("sakinah_auth_")) throw new Error("Test cleanup rejected: run ownership could not be verified.");
         try {
+          await Promise.all(writers.map((writer) => writer.end({ timeout: 5 })));
           await sql.unsafe(`DROP SCHEMA IF EXISTS "${appSchema}" CASCADE`);
           await sql.unsafe(`DROP SCHEMA IF EXISTS "${authSchema}" CASCADE`);
           await sql.end({ timeout: 5 });
@@ -227,13 +240,46 @@ export async function createBookingHarness(source: Record<string, string | undef
   }
 }
 
+/** A bounded signal, not a sleep: a failed schedule cannot hang the suite. */
+export function bounded<T>(operation: PromiseLike<T>, label: string, milliseconds = 8000): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`Race deadline: ${label}`)), milliseconds);
+    Promise.resolve(operation).then(resolve, reject).finally(() => clearTimeout(timer));
+  });
+}
+
+/** Pause only after the real repository reaches the chosen lock/read/write boundary. */
+export function writeBarrier(stage: Parameters<WriteProbe>[0] = "beforeWrite", rollback = false) {
+  let signal!: () => void, release!: () => void;
+  const arrived = new Promise<void>((resolve) => { signal = resolve; });
+  const released = new Promise<void>((resolve) => { release = resolve; });
+  const probe: WriteProbe = async (current) => {
+    if (current !== stage) return;
+    signal();
+    await bounded(released, "barrier release");
+    if (rollback) throw new Error("Synthetic first-writer rollback");
+  };
+  return { probe, arrived: () => bounded(arrived, "barrier arrival"), release };
+}
+
+/** Observe the actual blocker PID. Fresh coordinator queries yield naturally; elapsed time is never evidence. */
+export async function observeBlocked(coordinator: ReturnType<typeof postgres>, waiter: number, blocker: number) {
+  const deadline = Date.now() + 4000;
+  for (;;) {
+      const [row] = await coordinator`select ${blocker}::int = any(pg_blocking_pids(${waiter}::int)) as blocked,
+        wait_event_type, query from pg_stat_activity where pid = ${waiter}::int`;
+      if (row?.blocked && row.wait_event_type === "Lock") return;
+      if (Date.now() >= deadline) throw new Error("Race deadline: PostgreSQL lock wait not observed");
+      await new Promise<void>((resolve) => setImmediate(resolve));
+  }
+}
+
 /** Drops only the exact per-run schema pair recorded by this harness, after fresh identity inspection. */
 export async function cleanupRunSchemas(source: Record<string, string | undefined>, appSchema: string, authSchema: string): Promise<void> {
   if (!/^sakinah_app_([a-f0-9]{16})$/.test(appSchema) || authSchema !== `sakinah_auth_${appSchema.slice(-16)}`) throw new Error("Test cleanup rejected: schema pair is not run-owned.");
   const target = await pinTestDatabaseTarget(validateTestDatabaseTarget(source));
-  let sql: ReturnType<typeof postgres>;
   let connectionLost = false;
-  sql = postgres(target.url, { max: 1, idle_timeout: false, max_lifetime: false, prepare: false, connect_timeout: 5, onnotice: () => {}, onclose: () => { connectionLost = true; void sql.end({ timeout: 0 }); } });
+  const sql = postgres(target.url, { max: 1, idle_timeout: false, max_lifetime: false, prepare: false, connect_timeout: 5, onnotice: () => {}, onclose: () => { connectionLost = true; void sql.end({ timeout: 0 }); } });
   try {
     const identity = await inspectTestDatabaseIdentity(sql as never);
     if (identity.database !== "sakinah_test") throw new Error("Test cleanup rejected: database identity mismatch.");

@@ -1,8 +1,7 @@
 import "server-only";
-import { drizzle } from "drizzle-orm/postgres-js";
-import postgres from "postgres";
+import { createAppDb } from "./postgres-js";
+import postgres, { type TransactionSql } from "postgres";
 import { getEnv } from "@/lib/env";
-import * as schema from "./schema";
 import type { AppDb } from "./types";
 import { inspectTestDatabaseIdentity, validateTestDatabaseTarget } from "./test-target";
 
@@ -21,9 +20,8 @@ export function db(): AppDb {
     const app = env.SAKINAH_TEST_APP_SCHEMA, auth = env.SAKINAH_TEST_AUTH_SCHEMA;
     const key = `test:${target.url}:${app}:${auth}`;
     if (holder.__sakinahDb?.key !== key) {
-      let sql: ReturnType<typeof postgres>;
       let connectionLost = false;
-      sql = postgres(target.url, {
+      const sql = postgres(target.url, {
         prepare: false,
         max: 1,
         idle_timeout: false,
@@ -42,7 +40,8 @@ export function db(): AppDb {
         get(query, property, receiver) {
           if (property === "then") return (resolve: (value: unknown) => unknown, reject: (reason: unknown) => unknown) => run(false).then(resolve, reject);
           if (property === "values") return (...args: unknown[]) => {
-            const valuesQuery = Reflect.apply(Reflect.get(query, property, receiver), query, args);
+            const valuesMethod = Reflect.get(query, property, receiver) as (...args: unknown[]) => object;
+            const valuesQuery = Reflect.apply(valuesMethod, query, args) as object;
             return guardPendingQuery(valuesQuery, () => run(true));
           };
           if (property === "execute") return () => {
@@ -81,7 +80,7 @@ export function db(): AppDb {
                   try {
                     if (connectionLost) throw new Error("Test database rejected: app connection was replaced.");
                     await inspectTestDatabaseIdentity(connection);
-                    const pending = connection.unsafe(...args);
+                    const pending = Reflect.apply(connection.unsafe, connection, args) as ReturnType<typeof connection.unsafe>;
                     return values ? await pending.values() : await pending;
                   } finally {
                     connection.release();
@@ -97,7 +96,7 @@ export function db(): AppDb {
                 const callback = args[args.length - 1];
                 if (typeof callback !== "function") throw new Error("Test database rejected: invalid transaction callback.");
                 const guardedArgs = [...args];
-                guardedArgs[guardedArgs.length - 1] = async (connection: Parameters<typeof callback>[0]) => {
+                guardedArgs[guardedArgs.length - 1] = async (connection: TransactionSql) => {
                   if (connectionLost) throw new Error("Test database rejected: app connection was replaced.");
                   await inspectTestDatabaseIdentity(connection);
                   if (connectionLost) throw new Error("Test database rejected: app connection was replaced.");
@@ -110,13 +109,13 @@ export function db(): AppDb {
           return Reflect.get(client, property, receiver);
         },
       });
-      holder.__sakinahDb = { key, db: drizzle(guardedClient, { schema }) as unknown as AppDb };
+      holder.__sakinahDb = { key, db: createAppDb(guardedClient) };
     }
     return holder.__sakinahDb.db;
   }
   if (!holder.__sakinahDb || holder.__sakinahDb.key !== "production") {
     const sql = postgres(env.DATABASE_URL, { prepare: false, max: 10, idle_timeout: 20, connect_timeout: 10 });
-    holder.__sakinahDb = { key: "production", db: drizzle(sql, { schema }) as unknown as AppDb };
+    holder.__sakinahDb = { key: "production", db: createAppDb(sql) };
   }
   return holder.__sakinahDb.db;
 }

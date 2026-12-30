@@ -73,3 +73,4 @@ export type RuleName = keyof typeof rules;
 export function validate(rule: RuleName, value: string): Result {
   return rules[rule](value);
 }
+export type { BookingSessionType } from "./rules/booking";

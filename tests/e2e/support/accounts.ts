@@ -224,7 +224,7 @@ export async function createTestAccount(
         phase = "auth stand-in";
         await tx.unsafe(
           `insert into "${authSchema}"."users" (id, email, email_confirmed_at, created_at) values ($1, $2, $3, $4)`,
-          [id, data.user.email, data.user.email_confirmed_at ? new Date(data.user.email_confirmed_at) : null, new Date(data.user.created_at)],
+          [id, data.user.email ?? account.email, data.user.email_confirmed_at ? new Date(data.user.email_confirmed_at) : null, new Date(data.user.created_at)],
         );
         phase = "profile/role";
         await tx`

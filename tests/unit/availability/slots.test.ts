@@ -2,6 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import { checkNewSlot, crossesMidnight, isProtectedState, rangesOverlap, slotEnd } from "@/lib/availability/slots";
 import { cairoDay, cairoWallClockToUtc, formatTime } from "@/lib/time";
 import { slotDuration, slotWindow } from "@/lib/validation";
+import { readFile } from "node:fs/promises";
+import { PROTECTED_SLOT_STATES } from "@/lib/availability/slots";
+import { SLOT_DURATION_MAX } from "@/lib/validation/limits";
 
 // Spies that call through: every test below runs the real rules, and one test proves slots.ts asks them (Constitution VI).
 vi.mock("@/lib/validation", async (importOriginal) => {
@@ -94,5 +97,19 @@ describe("one source for the window and the duration (Constitution VI, analysis-
 describe("protected states", () => {
   it("only held and confirmed are protected", () => {
     expect(["open", "blocked", "held", "confirmed"].map((s) => isProtectedState(s as never))).toEqual([false, false, true, true]);
+  });
+  it("screen, lifecycle and action callers delegate protection; SQL candidates and lookback use shared sources", async () => {
+    expect(PROTECTED_SLOT_STATES.every(isProtectedState)).toBe(true);
+    for (const path of ["components/availability/SlotDetailPanel.tsx", "lib/booking/lifecycle.ts", "lib/availability/slot-actions.ts"]) {
+      const source = await readFile(new URL(`../../../src/${path}`, import.meta.url), "utf8");
+      expect(source).toMatch(/import[^;]*isProtectedState[^;]*from/);
+      expect(source).toContain("isProtectedState(");
+      expect(source).not.toMatch(/state === "held" \|\| .*state === "confirmed"/);
+    }
+    const repository = await readFile(new URL("../../../src/lib/availability/repo.ts", import.meta.url), "utf8");
+    expect(repository.match(/inArray\(availabilitySlots.state, PROTECTED_SLOT_STATES\)/g)).toHaveLength(2);
+    const closures = await readFile(new URL("../../../src/lib/availability/closures.ts", import.meta.url), "utf8");
+    expect(closures).toContain("SLOT_DURATION_MAX");
+    expect(SLOT_DURATION_MAX).toBe(120);
   });
 });

@@ -303,7 +303,9 @@
       "termsChanged": "DRAFT: The booking terms changed. Review and accept them again",
       "unavailable": "DRAFT: This time is no longer available",
       "stale": "DRAFT: This booking changed. Refresh and try again",
-      "authority": "DRAFT: This booking action is not authorised"
+      "authority": "DRAFT: This booking action is not authorised",
+      "replayConflict": "DRAFT: These details differ from the saved reservation",
+      "retryable": "DRAFT: This time is being updated. Please try again"
     },
     "weekday": {
       "invalid": "Please choose days of the week from the list, each one once"

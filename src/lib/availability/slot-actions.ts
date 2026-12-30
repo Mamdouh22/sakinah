@@ -109,11 +109,15 @@ async function changeSlot(deps: ActionDeps, input: Record<string, unknown>, chan
   if (slot.state !== change.need) return { ok: false, code: "slot.wrongState" };
 
   if (change.action === "delete") {
-    return (await deleteOpenSlot(db, { slotId: slot.id, professionalId: account.id })) ? { ok: true, slot: null } : { ok: false, code: "slot.wrongState" };
+    if (await deleteOpenSlot(db, { slotId: slot.id, professionalId: account.id })) return { ok: true, slot: null };
+    const current = await findSlotById(db, slot.id);
+    return { ok: false, code: !current || current.professionalId !== account.id ? "slot.notFound" : isProtectedState(current.state) ? "slot.protected" : "slot.wrongState" };
   }
   const to = change.action === "block" ? "blocked" : "open";
   const moved = await moveSlotState(db, { slotId: slot.id, professionalId: account.id, from: change.need, to, now: now() });
-  return moved ? { ok: true, slot: view(moved) } : { ok: false, code: "slot.wrongState" };
+  if (moved) return { ok: true, slot: view(moved) };
+  const current = await findSlotById(db, slot.id);
+  return { ok: false, code: !current || current.professionalId !== account.id ? "slot.notFound" : isProtectedState(current.state) ? "slot.protected" : "slot.wrongState" };
 }
 
 export const deleteSlotCore = (deps: ActionDeps, input: Record<string, unknown>) => changeSlot(deps, input, { action: "delete", need: "open" });

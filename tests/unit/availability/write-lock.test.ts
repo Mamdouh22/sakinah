@@ -6,9 +6,9 @@ import { withProfessionalWriteLock } from "@/lib/availability/write-lock";
 const PRO = "11111111-1111-4111-8111-111111111111";
 
 function fakeDb(rows: Array<{ id: string }> = [{ id: PRO }]) {
-  const execute = vi.fn(async () => rows);
+  const execute = vi.fn(async (statement: unknown) => { void statement; return rows; });
   const tx = { execute };
-  const transaction = vi.fn(async (work: (tx: typeof tx) => Promise<unknown>, options: unknown) => {
+  const transaction = vi.fn(async (work: (transactionDb: { execute: typeof execute }) => Promise<unknown>, options: unknown) => {
     expect(options).toEqual({ isolationLevel: "read committed" });
     return work(tx);
   });
@@ -40,5 +40,19 @@ describe("professional write gate", () => {
     const protectedWork = vi.fn(async () => "unreachable");
     await expect(withProfessionalWriteLock(db, PRO, protectedWork)).rejects.toThrow("parent profile is missing");
     expect(protectedWork).not.toHaveBeenCalled();
+  });
+  it("test barrier runs after the actual parent lock and before protected reads", async () => {
+    const { db } = fakeDb();
+    const order: string[] = [];
+    await withProfessionalWriteLock(db, PRO, async () => { order.push("read"); }, async (stage) => { order.push(stage); });
+    expect(order).toEqual(["afterLock", "read"]);
+  });
+  it("rejects test probes outside the test runner before SQL", async () => {
+    const { db, transaction } = fakeDb();
+    vi.stubEnv("NODE_ENV", "production");
+    try {
+      await expect(withProfessionalWriteLock(db, PRO, async () => {}, async () => {})).rejects.toThrow("test-only");
+      expect(transaction).not.toHaveBeenCalled();
+    } finally { vi.unstubAllEnvs(); }
   });
 });
