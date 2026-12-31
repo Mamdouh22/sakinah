@@ -1,6 +1,6 @@
 # Slice 005 production migration evidence
 
-**Completed 2026-12-31.** Owner approved T067 for implementation commit `c46be7a`, then gave a fresh explicit T007 yes limited to target/history verification, backup preparation, pending migrations 0010–0013 and read-only verification. Implementation and this database rollout are complete. Production booking and release remain blocked; T064/T065 are not approved.
+**Completed 2026-12-31.** Owner approved T067 for implementation commit `c46be7a`, then gave a fresh explicit T007 yes limited to target/history verification, backup preparation, pending migrations 0010–0013 and read-only verification. Slice 005 is technically complete and migrated, not release-ready. The later [partial owner acceptance](owner-acceptance-pack.md) records C's conditional routine-copy acceptance, P/R's explicit legal/release deferral and S's accepted implementation order. Final legal/visual review and dependent release work remain outstanding; booking stays disabled.
 
 ## Target and prerequisites
 
@@ -51,9 +51,9 @@ T066 remains complete on the recorded evidence: tokens/translations/logical chec
 
 Remaining release work only:
 
-- **T064 — copy:** owner approval of all draft Arabic/English interface, account, gender-label, short-notice, mandatory-refund-floor and separate-consent wording, plus both languages at 360/768/1280. Recommendation: use a single bilingual copy pack with the retained screenshots.
-- **T064 — privacy/consent/retention/deletion:** owner supplies and approves purposes, exact wording, retention periods and deletion treatment, including account deletion, at the live rule sources with professional/legal review. No period or legal promise is inferred.
-- **T065 — settings and dependent flows:** schedule real profile/settings editors using the professional lock/terms-revision protocol, then the complete 006 payment/review/expiry/escalation/status/tracking flows and client/professional booking-created notifications. No next-slice work is authorised by this record.
+- **T064 — copy:** reviewed routine Arabic/English wording is approved in principle, with the suggested refund clarification, subject to legal and final visual review. No exact replacement bilingual refund sentence or completed owner visual cells were supplied. Source copy is unchanged; all applicable Arabic/English 360/768/1280 visual sign-off remains outstanding. See [owner decision record](owner-acceptance-pack.md).
+- **T064 — privacy/consent/retention/deletion:** P/R are explicitly deferred legal/release blockers. No final legal text, retention period or new deletion promise is approved. Owner-supplied decisions and professional/legal review are still required at the live rule sources before release.
+- **T065 — settings and dependent flows:** S accepts the proposed implementation order, not execution: settle C/P/R, schedule real profile/settings editors using the professional lock/terms-revision protocol, complete 006 payment/review/expiry/escalation/status/tracking and client/professional booking-created notifications, resolve owning-slice policy conflicts, then separate release review. No dates, later implementation or production enablement are authorised by this record.
 - **Future owning-slice policy reconciliation:** suspension beyond protected confirmed entitlement; internal force-confirm versus professional-confirmed commission; day-8/day-3 billing blocks; general reversal versus the late-cancellation commission exception. Recommendation: resolve explicitly in `brief.md`/`commission.md` when those slices are planned. These did not block the schema-only rollout.
 
 T007 permission was exercised only for this completed operation. Future real-project access requires a fresh explicit yes. T067 closes implementation, not release.
