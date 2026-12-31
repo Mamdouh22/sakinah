@@ -21,6 +21,7 @@ export const REVIEWED_MIGRATIONS = Object.freeze([
   { idx: 11, file: "0011_bookings.sql", sha256: "81789318db9e2456177c3c038d9aba7fb96c39c0f066ab85b04ad7778e158a42" },
   { idx: 12, file: "0012_booking_attempts_continuations.sql", sha256: "9ecd606dbb7746393d899ba5fac29d4b300221e7eddb0b309f599efb31dfdb2f" },
   { idx: 13, file: "0013_booking_constraints.sql", sha256: "ccf8419bc23d5066ea7bbe12b2a98713af811ac0efb878e626d243de550da39c" },
+  { idx: 14, file: "0014_professional_profile.sql", sha256: "2fce507ca13be8e84cf101727858de42c8c54d6dd5c6390530a44df56ac05837" },
 ] as const);
 export const EXCLUDED_MIGRATIONS = Object.freeze(["0002_cron_jobs.sql", "0003_purge_unconfirmed.sql", "0007_onboarding_cron.sql"]);
 
@@ -31,6 +32,7 @@ export const REVIEWED_APP_TABLES = Object.freeze([
   "professional_accounts", "professional_applications", "review_decisions", "storage_deletions",
   "availability_closures", "availability_slots", "weekly_days_off",
   "bookings", "booking_attempts", "booking_continuations",
+  "professional_specialties", "professional_career_entries", "professional_handles",
 ] as const);
 
 export function verifyRunSchemaPair(appSchema: string, authSchema: string): void {
@@ -62,9 +64,9 @@ export async function verifyReviewedManifest(): Promise<void> {
   const journal = JSON.parse(await readFile(resolve(migrationDir, "meta", "_journal.json"), "utf8")) as { entries: { idx: number; tag: string }[] };
   const actual = journal.entries.map((entry) => `${entry.idx}:${entry.tag}.sql`);
   const expected = [
-    "0:0000_accounts_tables.sql", "1:0001_constraints_rls.sql", "4:0004_account_status_values.sql", "5:0005_onboarding_tables.sql", "6:0006_onboarding_constraints_rls.sql", "8:0008_availability_tables.sql", "9:0009_availability_constraints_rls.sql", "10:0010_professional_booking_settings.sql", "11:0011_bookings.sql", "12:0012_booking_attempts_continuations.sql", "13:0013_booking_constraints.sql",
+    "0:0000_accounts_tables.sql", "1:0001_constraints_rls.sql", "4:0004_account_status_values.sql", "5:0005_onboarding_tables.sql", "6:0006_onboarding_constraints_rls.sql", "8:0008_availability_tables.sql", "9:0009_availability_constraints_rls.sql", "10:0010_professional_booking_settings.sql", "11:0011_bookings.sql", "12:0012_booking_attempts_continuations.sql", "13:0013_booking_constraints.sql", "14:0014_professional_profile.sql",
   ];
-  if (JSON.stringify(actual) !== JSON.stringify(["0:0000_accounts_tables.sql", "1:0001_constraints_rls.sql", "2:0002_cron_jobs.sql", "3:0003_purge_unconfirmed.sql", "4:0004_account_status_values.sql", "5:0005_onboarding_tables.sql", "6:0006_onboarding_constraints_rls.sql", "7:0007_onboarding_cron.sql", "8:0008_availability_tables.sql", "9:0009_availability_constraints_rls.sql", "10:0010_professional_booking_settings.sql", "11:0011_bookings.sql", "12:0012_booking_attempts_continuations.sql", "13:0013_booking_constraints.sql"])) throw new Error("Test manifest rejected: journal contents or order changed.");
+  if (JSON.stringify(actual) !== JSON.stringify(["0:0000_accounts_tables.sql", "1:0001_constraints_rls.sql", "2:0002_cron_jobs.sql", "3:0003_purge_unconfirmed.sql", "4:0004_account_status_values.sql", "5:0005_onboarding_tables.sql", "6:0006_onboarding_constraints_rls.sql", "7:0007_onboarding_cron.sql", "8:0008_availability_tables.sql", "9:0009_availability_constraints_rls.sql", "10:0010_professional_booking_settings.sql", "11:0011_bookings.sql", "12:0012_booking_attempts_continuations.sql", "13:0013_booking_constraints.sql", "14:0014_professional_profile.sql"])) throw new Error("Test manifest rejected: journal contents or order changed.");
   if (REVIEWED_MIGRATIONS.map((m) => `${m.idx}:${m.file}`).join("|") !== expected.join("|")) throw new Error("Test manifest rejected: approved manifest changed.");
   for (const migration of REVIEWED_MIGRATIONS) {
     const contents = await readFile(resolve(migrationDir, migration.file));
@@ -155,7 +157,8 @@ export type BookingHarness = {
 };
 
 /** Creates only a per-run application/auth schema after T009 identity verification. */
-export async function createBookingHarness(source: Record<string, string | undefined> = process.env): Promise<BookingHarness> {
+export async function createBookingHarness(source: Record<string, string | undefined> = process.env, beforeProfileMigration?: (sql: ReturnType<typeof postgres>) => Promise<void>): Promise<BookingHarness> {
+  if (beforeProfileMigration && process.env.NODE_ENV !== "test") throw new Error("Migration fixture seam is test-only.");
   try { await verifyReviewedManifest(); }
   catch (error) { throw new Error(formatHarnessFailure("manifest verification", error, source)); }
   let target: TestDatabaseTarget;
@@ -185,6 +188,7 @@ export async function createBookingHarness(source: Record<string, string | undef
     phase = "auth stand-in";
     await sql.unsafe(`CREATE TABLE "${authSchema}"."users" (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), email text, email_confirmed_at timestamptz, created_at timestamptz NOT NULL DEFAULT now())`);
     for (const migration of REVIEWED_MIGRATIONS) {
+      if (migration.idx === 14) await beforeProfileMigration?.(sql);
       phase = "manifest application";
       currentMigration = migration.file;
       currentStatementIndex = undefined;

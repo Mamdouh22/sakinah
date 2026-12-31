@@ -12,7 +12,8 @@ export const syntheticTerms = {
   production: false,
 };
 export const bookingDb = createAppDb;
-let mobileSequence = 500_000;
+// Chromium files share one run schema, while each worker loads its own module instance.
+let mobileSequence = 500_000 + Number(process.env.TEST_WORKER_INDEX ?? 0) * 10_000;
 
 /** Complete approved professional fixture, using the same canonical schema pattern as T020. */
 export async function reservationFixture(h: BookingHarness, options: { verified?: boolean } = {}) {

@@ -22,7 +22,7 @@ describe("T010 offline harness and reviewed migration manifest", () => {
   });
   it("preserves the approved Stage 1A migrations, appends Stage 1B, and excludes all three service migrations", async () => {
     await verifyReviewedManifest();
-    expect(REVIEWED_MIGRATIONS.map((migration) => migration.idx)).toEqual([0, 1, 4, 5, 6, 8, 9, 10, 11, 12, 13]);
+    expect(REVIEWED_MIGRATIONS.map((migration) => migration.idx)).toEqual([0, 1, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14]);
     expect(EXCLUDED_MIGRATIONS).toEqual(["0002_cron_jobs.sql", "0003_purge_unconfirmed.sql", "0007_onboarding_cron.sql"]);
   });
 
@@ -163,7 +163,7 @@ describe("T010 local positive harness", () => {
     try {
       expect(harness.identity).toMatchObject({ database: "sakinah_test", port: 5433, role: "postgres", extensionSchema: expect.any(String) });
       expect(harness.identity.address === "127.0.0.1" || harness.identity.address === "::1").toBe(true);
-      expect(harness.verification).toMatchObject({ migrationIndices: [0, 1, 4, 5, 6, 8, 9, 10, 11, 12, 13], excludedMigrations: ["0002_cron_jobs.sql", "0003_purge_unconfirmed.sql", "0007_onboarding_cron.sql"], constraints: expect.any(Number), rlsTables: 18, policies: 0 });
+      expect(harness.verification).toMatchObject({ migrationIndices: [0, 1, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14], excludedMigrations: ["0002_cron_jobs.sql", "0003_purge_unconfirmed.sql", "0007_onboarding_cron.sql"], constraints: expect.any(Number), rlsTables: 21, policies: 0 });
       expect(harness.verification.constraints).toBeGreaterThanOrEqual(40);
       expect(harness.verification.triggers).toContain("application_documents_after_delete");
       expect(harness.appSchema).toMatch(/^sakinah_app_[a-f0-9]{16}$/);

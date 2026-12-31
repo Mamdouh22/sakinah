@@ -1,12 +1,14 @@
 import type { Locale } from "@/i18n/routing";
 import { cairoDay, shiftDays, weekOf, cairoWallClockToUtc } from "@/lib/time";
 
-/** The complete public allowlist. There is no public career/languages/reviews provider yet. */
+/** Public allowlist: authored editor content, never private evidence or destinations. */
 export type PublicProfessional = {
   id: string;
   name: string;
   professionalType: "therapist" | "psychiatrist";
   specialties: string[];
+  specialtyEntries?: import("@/lib/validation/rules/professional-profile").ProfileSpecialty[];
+  career?: Omit<import("@/lib/validation/rules/professional-profile").CareerEntry, "id">[];
   yearsOfExperience: number;
   handle: string | null;
   bio: string | null;
@@ -30,7 +32,7 @@ export function filterProfessionals(rows: readonly PublicProfessional[], filters
     (!filters.role || row.professionalType === filters.role) &&
     (!filters.specialty || row.specialties.includes(filters.specialty)) &&
     (!filters.gender || row.gender === filters.gender) &&
-    (!query || [row.name, ...row.specialties.flatMap((code) => [code, specialtyLabel(code)])]
+    (!query || [row.name, ...row.specialties.flatMap((code) => [code, specialtyLabel(code)]), ...(row.specialtyEntries ?? []).flatMap(s => s.kind === "custom" ? [s.label] : [])]
       .some((text) => text.toLocaleLowerCase(locale).includes(query))),
   ).sort((a, b) => collator.compare(a.name, b.name) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }

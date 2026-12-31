@@ -14,6 +14,8 @@ const TOKEN_PATHS = ["/confirm-email", "/reset-password"];
 const withLocales = (paths: string[]) => paths.flatMap((path) => [path, `/en${path}`]);
 
 const nextConfig: NextConfig = {
+  ...(process.env.SAKINAH_TEST_MODE === "1" && /^[a-f0-9]{16}$/.test(process.env.SAKINAH_TEST_RUN_ID ?? "")
+    ? { typescript: { tsconfigPath: `.test-runs/${process.env.SAKINAH_TEST_RUN_ID}/tsconfig.json` } } : {}),
   distDir: process.env.NEXT_DIST_DIR || ".next",
   experimental: {
     // Turbopack's child process runtime needs loopback TCP, which may be blocked in sandboxed environments.

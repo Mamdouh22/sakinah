@@ -1,7 +1,7 @@
 import "server-only";
-import { and, eq, sql } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import type { AppDb } from "@/lib/db/types";
-import { profiles, professionalAccounts as accounts, professionalApplications as applications, applicationVersions as versions, reviewDecisions as decisions } from "@/lib/db/schema";
+import { profiles, professionalAccounts as accounts, professionalApplications as applications, applicationVersions as versions, reviewDecisions as decisions, professionalSpecialties, professionalCareerEntries } from "@/lib/db/schema";
 import { canShowAvailabilityToClients } from "@/lib/availability/visibility";
 import { readVisibleOpenSlots } from "@/lib/availability/repo";
 import { evaluateEligibility } from "@/lib/booking/eligibility";
@@ -14,8 +14,8 @@ import { discoveryWeek, type PublicProfessional, type PublicSlot } from "./view"
 function approvedRows(db: AppDb, id?: string) {
   return db.select({
     id: accounts.accountId, accountRole: profiles.role,
-    name: versions.fullName, professionalType: applications.professionalType,
-    specialties: versions.specialtyCodes, yearsOfExperience: versions.yearsOfExperience,
+    name: sql<string>`coalesce(${accounts.publicDisplayName}, ${versions.fullName})`, professionalType: applications.professionalType,
+    specialties: versions.specialtyCodes, yearsOfExperience: sql<number>`coalesce(${accounts.yearsOfExperience}, ${versions.yearsOfExperience})`,
     handle: accounts.handle, bio: accounts.bio, gender: accounts.gender,
     priceIndividualMinor: accounts.priceIndividualMinor, priceCoupleMinor: accounts.priceCoupleMinor,
     hasLicence: sql<boolean>`nullif(trim(${versions.licenceNumber}), '') is not null`,
@@ -40,16 +40,27 @@ function publicView(row: ApprovedRow): PublicProfessional {
     verified: hasVerificationBadge({ licenceNumber: row.hasLicence ? "present" : null, licenceCheck: row.licenceCheck, suspendedAt: row.suspendedAt, licenceRevokedAt: row.licenceRevokedAt }),
   };
 }
+async function editedPublicView(db: AppDb, row: ApprovedRow): Promise<PublicProfessional> {
+  const result = publicView(row);
+  const entries = await db.select({ kind: professionalSpecialties.kind, code: professionalSpecialties.listedCode, label: professionalSpecialties.customLabel }).from(professionalSpecialties).where(eq(professionalSpecialties.professionalId, row.id)).orderBy(asc(professionalSpecialties.position));
+  if (entries.length) {
+    result.specialties = entries.filter(e => e.kind === "listed").map(e => e.code!);
+    result.specialtyEntries = entries.map(e => e.kind === "listed" ? { kind: "listed", code: e.code! } : { kind: "custom", label: e.label! });
+  }
+  const career = await db.select({ kind: professionalCareerEntries.kind, title: professionalCareerEntries.title, institution: professionalCareerEntries.institution, description: professionalCareerEntries.description, startYear: professionalCareerEntries.startYear, endYear: professionalCareerEntries.endYear }).from(professionalCareerEntries).where(eq(professionalCareerEntries.professionalId,row.id)).orderBy(asc(professionalCareerEntries.position));
+  if (career.length) result.career = career as NonNullable<PublicProfessional["career"]>;
+  return result;
+}
 const visible = (row: ApprovedRow) => canShowAvailabilityToClients({ role: row.accountRole });
 const validId = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
 
 export async function readDirectory(db: AppDb): Promise<PublicProfessional[]> {
-  return (await approvedRows(db)).filter(visible).map(publicView);
+  return Promise.all((await approvedRows(db)).filter(visible).map(row => editedPublicView(db, row)));
 }
 export async function readProfessional(db: AppDb, id: string): Promise<PublicProfessional | null> {
   if (!validId(id)) return null;
   const [row] = await approvedRows(db, id);
-  return row && visible(row) ? publicView(row) : null;
+  return row && visible(row) ? editedPublicView(db, row) : null;
 }
 export async function readBookableWeek(db: AppDb, id: string, now: Date, week?: string) {
   if (!validId(id)) return null;
@@ -67,5 +78,5 @@ export async function readBookableWeek(db: AppDb, id: string, now: Date, week?: 
       if (result.ok) slots.push({ id: slot.id, startsAt: slot.startsAt.toISOString(), durationMinutes: slot.durationMinutes, noticeClass: result.noticeClass });
     }
   }
-  return { professional: publicView(row), slots, settingsReady: ready, week: range.offset, now: now.toISOString() };
+  return { professional: await editedPublicView(db, row), slots, settingsReady: ready, week: range.offset, now: now.toISOString() };
 }

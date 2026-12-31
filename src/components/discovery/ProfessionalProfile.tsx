@@ -17,7 +17,7 @@ export function ProfessionalDetails({ professional: p, heading = false }: { prof
     {p.handle ? <p><bdi dir="ltr">@{p.handle}</bdi></p> : null}
     <p>{t(p.professionalType)} · {t("experience", { count: p.yearsOfExperience })}</p>
     <VerificationBadge verified={p.verified} concise />
-    <div className="flex flex-wrap gap-2">{p.specialties.map((code) => <span key={code} className="rounded-pill bg-sand px-3 py-1 text-ui">{specialties(code)}</span>)}</div>
+    <div className="flex flex-wrap gap-2">{(p.specialtyEntries ?? p.specialties.map(code => ({ kind: "listed" as const, code }))).map((entry, index) => <span key={index} className="rounded-pill bg-sand px-3 py-1 text-ui">{entry.kind === "listed" ? specialties(entry.code) : <bdi dir="auto">{entry.label}</bdi>}</span>)}</div>
     {p.gender ? <p>{t("gender")}: {t(p.gender)}</p> : null}
     <dl className="flex flex-col gap-2 border-t border-line pt-3">{(["individual", "couple"] as const).map((type) => {
       const price = type === "individual" ? p.priceIndividualMinor : p.priceCoupleMinor;
@@ -32,6 +32,7 @@ export function ProfessionalProfile({ professional }: { professional: PublicProf
     <div className="flex min-w-0 flex-col gap-6 xl:col-span-2">
       <Card><ProfessionalDetails professional={professional} heading /></Card>
       {professional.bio ? <Card><h2 className="mb-3 text-section font-semibold">{t("bio")}</h2><p className="whitespace-pre-wrap break-words" dir="auto">{professional.bio}</p></Card> : null}
+      {(["education", "work"] as const).map(kind => professional.career?.some(e => e.kind === kind) ? <Card key={kind}><h2 className="mb-3 text-section font-semibold">{t(kind)}</h2><ol className="flex flex-col gap-4">{professional.career.filter(e => e.kind === kind).map((entry,index) => <li key={index} className="break-words" dir="auto"><h3 className="font-semibold">{entry.title}</h3><p>{entry.institution}</p>{entry.startYear !== null || entry.endYear !== null ? <p dir="ltr">{entry.startYear}{entry.startYear !== null && entry.endYear !== null ? " - " : ""}{entry.endYear}</p> : null}{entry.description ? <p className="whitespace-pre-wrap">{entry.description}</p> : null}</li>)}</ol></Card> : null)}
     </div>
     <Card><h2 className="mb-4 text-section font-semibold">{t("online")}</h2><Button href={`/professionals/${professional.id}/slots`}>{t("chooseTime")}</Button></Card>
   </div>;

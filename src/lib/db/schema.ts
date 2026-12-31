@@ -197,6 +197,10 @@ export const professionalAccounts = pgTable("professional_accounts", {
   licenceRevokedAt: timestamp("licence_revoked_at", { withTimezone: true }),
   /** Null until a professional chooses a canonical lowercase public handle. */
   handle: text("handle"),
+  /** Slice 006 editor data; null uses the genuine approved version until first save. */
+  publicDisplayName: text("public_display_name"),
+  yearsOfExperience: smallint("years_of_experience"),
+  editorVersion: integer("editor_version").notNull().default(0),
   bio: text("bio"),
   gender: text("gender"),
   priceIndividualMinor: integer("price_individual_minor"),
@@ -432,3 +436,21 @@ export const bookingContinuations = pgTable("booking_continuations", {
   foreignKey({ name: "booking_continuations_exact_token_account_fkey", columns: [table.confirmationTokenId, table.signupAccountId], foreignColumns: [accountTokens.id, accountTokens.accountId] }),
   foreignKey({ name: "booking_continuations_exact_booking_attempt_fkey", columns: [table.bookingId, table.attemptId], foreignColumns: [bookings.id, bookings.attemptId] }).onDelete("restrict"),
 ]);
+
+// Slice 006: independent public editor values and permanently owned canonical aliases.
+export const professionalSpecialties = pgTable("professional_specialties", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  professionalId: uuid("professional_id").notNull().references(() => professionalAccounts.accountId, { onDelete: "cascade" }),
+  kind: text("kind").notNull(), listedCode: text("listed_code"), customLabel: text("custom_label"), position: integer("position").notNull(),
+});
+export const professionalCareerEntries = pgTable("professional_career_entries", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  professionalId: uuid("professional_id").notNull().references(() => professionalAccounts.accountId, { onDelete: "cascade" }),
+  kind: text("kind").notNull(), title: text("title").notNull(), institution: text("institution").notNull(), description: text("description"),
+  startYear: smallint("start_year"), endYear: smallint("end_year"), position: integer("position").notNull(),
+});
+export const professionalHandles = pgTable("professional_handles", {
+  canonicalHandle: text("canonical_handle").primaryKey(),
+  professionalId: uuid("professional_id").notNull().references(() => professionalAccounts.accountId, { onDelete: "cascade" }),
+  firstReservedAt: timestamp("first_reserved_at", { withTimezone: true }).notNull().defaultNow(),
+});

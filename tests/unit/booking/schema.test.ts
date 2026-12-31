@@ -71,9 +71,9 @@ describe("T020 offline schema manifest", () => {
     });
   });
 
-  it("preserves the Stage 1A baseline, appends only the four Stage 1B migrations, and keeps service exclusions", async () => {
+  it("preserves the 005 baseline, appends the 006 profile migration, and keeps service exclusions", async () => {
     await verifyReviewedManifest();
-    expect(REVIEWED_MIGRATIONS.map(({ idx }) => idx)).toEqual([0, 1, 4, 5, 6, 8, 9, 10, 11, 12, 13]);
+    expect(REVIEWED_MIGRATIONS.map(({ idx }) => idx)).toEqual([0, 1, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14]);
     expect(EXCLUDED_MIGRATIONS).toEqual(["0002_cron_jobs.sql", "0003_purge_unconfirmed.sql", "0007_onboarding_cron.sql"]);
   });
 
@@ -414,6 +414,7 @@ describe.skipIf(!localPositive)("T020 local PostgreSQL schema invariants", () =>
     const professionalId = await professional();
     const defaults = await harness.sql`SELECT hold_hours, accepts_short_notice, booking_terms_revision FROM professional_accounts WHERE account_id = ${professionalId}`;
     expect(defaults[0]).toEqual({ hold_hours: 24, accepts_short_notice: false, booking_terms_revision: 1 });
+    await harness.sql`INSERT INTO professional_handles (canonical_handle, professional_id) VALUES ('synthetic-pro', ${professionalId})`;
     await harness.sql`UPDATE professional_accounts SET handle = 'synthetic-pro', price_individual_minor = 50000, price_couple_minor = 100000, booking_terms_revision = 2 WHERE account_id = ${professionalId}`;
     await expect(harness.sql`UPDATE professional_accounts SET price_individual_minor = 50050 WHERE account_id = ${professionalId}`).rejects.toMatchObject({ code: "23514" });
     await expect(harness.sql`UPDATE professional_accounts SET handle = 'ab' WHERE account_id = ${professionalId}`).rejects.toMatchObject({ code: "23514", constraint_name: "professional_accounts_handle_check" });

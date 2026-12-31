@@ -4,6 +4,7 @@ import { readBookableWeek, readDirectory, readProfessional } from "@/lib/discove
 import { bookingDb, reservationFixture, RESERVATION_NOW, RESERVATION_START } from "../booking/fixtures";
 import { createBookingHarness, type BookingHarness } from "../booking/harness";
 import { cairoDay } from "@/lib/time";
+import { saveProfile } from "@/lib/professional/repo";
 
 describe("Stage 3 public reads offline", () => {
   it("rejects malformed IDs before constructing any query", async () => {
@@ -17,6 +18,15 @@ describe.skipIf(process.env.SAKINAH_TEST_RUN_LOCAL_POSITIVE !== "1")("Stage 3 gu
   beforeAll(async () => { h = await createBookingHarness(); });
   afterAll(async () => { if (h) { await h.close(); console.info("Stage 3 discovery runSchemasCleaned=true"); } });
   const db = () => bookingDb(h.sql);
+  it("006 US1.2/5/8/23–25/29 publishes custom-only content and omits private evidence", async () => {
+    const f = await reservationFixture(h);
+    expect(await saveProfile(db(), f.professionalId, f.professionalId, 0, { publicDisplayName: "Custom", yearsOfExperience: 60, handle: "", bio: "", gender: "", career: [], specialties: [{ kind: "custom", label: "CBT-I" }] })).toMatchObject({ ok: true });
+    const p = await readProfessional(db(),f.professionalId);
+    expect(p).toMatchObject({ name: "Custom", specialties: [], specialtyEntries: [{ kind: "custom", label: "CBT-I" }], bio: null, handle: null, gender: null });
+    expect(p).not.toHaveProperty("career");
+    expect((await readDirectory(db())).find(p=>p.id===f.professionalId)).toEqual(p);
+    expect(JSON.stringify(p)).not.toMatch(/email|mobile|licence|approval|policy|payment/);
+  });
   it("reads approval's exact version, badge and allowlist, never account name or private fields", async () => {
     const f = await reservationFixture(h, { verified: true });
     const [{ approval_decision_id: decisionId }] = await h.sql`select approval_decision_id from professional_accounts where account_id=${f.professionalId}`;

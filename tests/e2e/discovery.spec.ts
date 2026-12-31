@@ -30,6 +30,7 @@ test.beforeAll(async () => {
     await sql`update availability_slots set starts_at=${startsAt} where id=${slotId}`;
     await sql`insert into weekly_days_off (professional_id, weekdays) values (${professionalId}, ARRAY[]::smallint[])`;
     await sql`update application_versions set full_name=${name}, licence_number='PSY-12345' where application_id=(select application_id from review_decisions where id=(select approval_decision_id from professional_accounts where account_id=${professionalId}))`;
+    await sql`insert into professional_handles (canonical_handle,professional_id) values ('discovery-alpha',${professionalId})`;
     await sql`update professional_accounts set gender='female', bio='Authored public biography', handle='discovery-alpha' where account_id=${professionalId}`;
     await sql`update application_versions set full_name='Discovery Beta', specialty_codes=ARRAY['couples_therapy'] where application_id=(select application_id from review_decisions where id=(select approval_decision_id from professional_accounts where account_id=${other.professionalId}))`;
   } finally { await sql.end({ timeout: 5 }); }
