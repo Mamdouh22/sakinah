@@ -31,7 +31,17 @@ export async function reservationFixture(h: BookingHarness, options: { verified?
   await h.sql`insert into professional_accounts (account_id, approval_decision_id, approved_at, price_individual_minor, price_couple_minor, policy_en)
     values (${professionalId}, ${decisionId}, ${RESERVATION_NOW}, 50000, 90000, 'Synthetic policy')`;
   const slotId = await syntheticReservationSlot(h, professionalId);
-  return { professionalId, slotId, ...await reservationAttempt(h, professionalId, slotId) };
+  return { professionalId, reviewerId, applicationId, decisionId, slotId, ...await reservationAttempt(h, professionalId, slotId) };
+}
+
+/** Wrong-actor fixtures for future editor authority checks; no professional approval is fabricated. */
+export async function syntheticEditorActor(h: BookingHarness, role: "client" | "applicant" | "rejected" | "admin") {
+  const id = randomUUID();
+  await h.sql`insert into users (id, email, email_confirmed_at, created_at)
+    values (${id}, ${`${id}@example.test`}, ${RESERVATION_NOW}, ${RESERVATION_NOW})`;
+  await h.sql`insert into profiles (id, full_name, email, mobile, role, preferred_language, terms_accepted_at, created_at, updated_at)
+    values (${id}, 'Synthetic Editor Actor', ${`${id}@example.test`}, ${syntheticMobile(mobileSequence++)}, ${role}::account_role, 'en', ${RESERVATION_NOW}, ${RESERVATION_NOW}, ${RESERVATION_NOW})`;
+  return { id, role };
 }
 export async function syntheticReservationSlot(h: BookingHarness, professionalId: string, startsAt = RESERVATION_START, state: "open" | "held" | "confirmed" = "open") {
   const slotId = randomUUID();

@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { validateLocalResolution, validateTestDatabaseTarget, validateTestProviderTarget, validateTestRunConfiguration } from "@/lib/db/test-target";
+import { createE2eRunContext } from "../../../scripts/e2e-run-context.mjs";
+import { selectIsolatedSpecs, SLICE_006_SPECS } from "../../e2e/support/spec-selection";
 
 const db = (value = "postgresql://postgres:secret@localhost:5433/sakinah_test") => ({ SAKINAH_TEST_DATABASE_URL: value });
 const providers = {
@@ -13,6 +15,35 @@ const providers = {
 };
 
 describe("T010 offline test target guard", () => {
+  it("006 T005 allocates distinct schema pairs, mailboxes and ledgers and resets inherited server selection", () => {
+    const first = createE2eRunContext(process.cwd());
+    const second = createE2eRunContext(process.cwd());
+    for (const key of ["SAKINAH_TEST_RUN_ID", "SAKINAH_TEST_APP_SCHEMA", "SAKINAH_TEST_AUTH_SCHEMA", "SAKINAH_TEST_RUN_LEDGER", "SAKINAH_TEST_MAILBOX_DIRECTORY"]) {
+      expect(first[key]).not.toBe(second[key]);
+    }
+    expect(first.SAKINAH_TEST_AUTH_SCHEMA).toBe(`sakinah_auth_${first.SAKINAH_TEST_RUN_ID}`);
+    expect(first.SAKINAH_TEST_APP_SCHEMA).toBe(`sakinah_app_${first.SAKINAH_TEST_RUN_ID}`);
+    expect(first.SAKINAH_TEST_MAILBOX_DIRECTORY).toBe(resolve(process.cwd(), ".test-runs", first.SAKINAH_TEST_RUN_ID, "mail"));
+    expect(first.SAKINAH_TEST_DST_RUN).toBe("0");
+    expect(first.SAKINAH_TEST_DISCOVERY_RUN).toBe("0");
+  });
+
+  it.each(SLICE_006_SPECS)("006 T005 selects a fresh isolated server for %s, including Windows paths", (file) => {
+    expect(selectIsolatedSpecs([`tests/e2e/${file}`])).toEqual({ runsDST: false, runsDiscovery: true, runs006: true });
+    expect(selectIsolatedSpecs([`tests\\e2e\\${file}`]).runsDiscovery).toBe(true);
+    expect(() => selectIsolatedSpecs([file, "booking-dst.spec.ts"])).toThrow("exclusive app and clock");
+  });
+
+  it("006 T005 retains existing selection and propagates the coordinator's choice to workers", () => {
+    for (const file of ["discovery", "booking", "booking-auth", "availability", "availability-keyboard"]) {
+      expect(selectIsolatedSpecs([`${file}.spec.ts`]).runsDiscovery).toBe(true);
+    }
+    expect(selectIsolatedSpecs(["booking-dst.spec.ts"])).toMatchObject({ runsDST: true, runsDiscovery: true });
+    expect(selectIsolatedSpecs([], { SAKINAH_TEST_DISCOVERY_RUN: "1" }).runsDiscovery).toBe(true);
+    expect(selectIsolatedSpecs([], { SAKINAH_TEST_DST_RUN: "1" }).runsDST).toBe(true);
+    expect(selectIsolatedSpecs(["gallery.spec.ts"]).runsDiscovery).toBe(false);
+  });
+
   it.each([
     ["missing", {}],
     ["remote host", db("postgresql://postgres:secret@evil.example:5433/sakinah_test")],

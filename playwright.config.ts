@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 import { resolve } from "node:path";
 import { validateTestRunConfiguration, pinTestDatabaseTarget } from "./src/lib/db/test-target";
+import { selectIsolatedSpecs } from "./tests/e2e/support/spec-selection";
 
 const PROD_PORT = 3100;
 const MULTI_ROLE_SPECS = ["**/auth-roles.spec.ts", "**/onboarding-review.spec.ts", "**/onboarding-responsive.spec.ts"];
@@ -10,14 +11,12 @@ const MULTI_ROLE_SPECS = ["**/auth-roles.spec.ts", "**/onboarding-review.spec.ts
 const namedFiles = process.argv.slice(2).filter((a) => !a.startsWith("-") && /[\\/]|\.spec/.test(a));
 // Discovery uses a fresh isolated server without disturbing an owner's ordinary dev server on 3000.
 // Worker processes re-read this config without the original file arguments; inherit the coordinator's choice.
-const runsDST = namedFiles.some((file) => /booking-dst\.spec/.test(file)) || process.env.SAKINAH_TEST_DST_RUN === "1";
+const { runsDST, runsDiscovery, runs006 } = selectIsolatedSpecs(namedFiles, process.env);
 if (runsDST) process.env.SAKINAH_TEST_DST_RUN = "1";
-if (runsDST && namedFiles.some((file) => /\.spec/.test(file) && !/booking-dst\.spec/.test(file))) throw new Error("DST requires its own exclusive app and clock.");
-const runsDiscovery = runsDST || namedFiles.some((file) => /(?:discovery|booking(?:-auth)?|availability(?:-keyboard)?)\.spec/.test(file)) || process.env.SAKINAH_TEST_DISCOVERY_RUN === "1";
 if (runsDiscovery) process.env.SAKINAH_TEST_DISCOVERY_RUN = "1";
 const DEV_PORT = runsDiscovery ? 3005 : 3000;
 const runsMultiRole = namedFiles.length === 0 || namedFiles.some((a) => a.includes("auth-roles") || a.includes("onboarding-review") || a.includes("onboarding-responsive"));
-const runs005 = namedFiles.length === 0 || namedFiles.some((a) => /(?:booking|discovery|availability)/i.test(a));
+const runs005 = runs006 || namedFiles.length === 0 || namedFiles.some((a) => /(?:booking|discovery|availability)/i.test(a));
 const runsGallery = namedFiles.length > 0 && namedFiles.some((a) => /gallery/i.test(a));
 process.env.EMAIL_TRANSPORT = "dev-file";
 process.env.RESEND_API_KEY = "";

@@ -2,9 +2,24 @@ import { describe, expect, it, vi } from "vitest";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { inspectTestDatabaseIdentity } from "@/lib/db/test-target";
-import { createBookingHarness, EXCLUDED_MIGRATIONS, formatHarnessFailure, REVIEWED_MIGRATIONS, relocateMigrationSql, sanitizePostgresDiagnostic, verifyReviewedManifest, withVerifiedTestIdentity } from "./harness";
+import { createBookingHarness, EXCLUDED_MIGRATIONS, formatHarnessFailure, REVIEWED_MIGRATIONS, REVIEWED_APP_TABLES, relocateMigrationSql, sanitizePostgresDiagnostic, verifyReviewedManifest, verifyRunSchemaPair, withVerifiedTestIdentity } from "./harness";
+import { reservationFixture, syntheticEditorActor } from "./fixtures";
 
 describe("T010 offline harness and reviewed migration manifest", () => {
+  it("006 T005 registers exactly the tables created by the reviewed manifest", async () => {
+    const tables: string[] = [];
+    for (const migration of REVIEWED_MIGRATIONS) {
+      const sql = await readFile(resolve(process.cwd(), "drizzle", migration.file), "utf8");
+      tables.push(...[...sql.matchAll(/CREATE TABLE "([a-z_]+)"/g)].map((match) => match[1]));
+    }
+    expect([...REVIEWED_APP_TABLES].sort()).toEqual(tables.sort());
+  });
+
+  it("006 T005 rejects mismatched schema ownership before client construction", () => {
+    expect(() => verifyRunSchemaPair("sakinah_app_0123456789abcdef", "sakinah_auth_0123456789abcdef")).not.toThrow();
+    expect(() => verifyRunSchemaPair("sakinah_app_0123456789abcdef", "sakinah_auth_fedcba9876543210")).toThrow("schema pair is invalid");
+    expect(() => verifyRunSchemaPair("public", "auth")).toThrow("schema pair is invalid");
+  });
   it("preserves the approved Stage 1A migrations, appends Stage 1B, and excludes all three service migrations", async () => {
     await verifyReviewedManifest();
     expect(REVIEWED_MIGRATIONS.map((migration) => migration.idx)).toEqual([0, 1, 4, 5, 6, 8, 9, 10, 11, 12, 13]);
@@ -117,6 +132,31 @@ describe("T010 offline harness and reviewed migration manifest", () => {
 });
 
 describe("T010 local positive harness", () => {
+  it.skipIf(process.env.SAKINAH_TEST_RUN_LOCAL_POSITIVE !== "1")("006 T005 isolates two local runs and registers protected approval and wrong-actor fixtures", async () => {
+    try { process.loadEnvFile(resolve(process.cwd(), ".env.local")); } catch { /* guarded below */ }
+    // Do not inherit a prior e2e run's schema pair into these independently allocated runs.
+    const source = { ...process.env, SAKINAH_TEST_APP_SCHEMA: undefined, SAKINAH_TEST_AUTH_SCHEMA: undefined };
+    const first = await createBookingHarness(source);
+    try {
+      const second = await createBookingHarness(source);
+      try {
+        expect(first.appSchema).not.toBe(second.appSchema);
+        expect(first.authSchema).not.toBe(second.authSchema);
+        const owner = await reservationFixture(first, { verified: true });
+        const peer = await reservationFixture(first);
+        expect(peer.professionalId).not.toBe(owner.professionalId);
+        for (const role of ["client", "applicant", "rejected", "admin"] as const) {
+          const actor = await syntheticEditorActor(first, role);
+          expect(await first.sql`select account_id from professional_accounts where account_id=${actor.id}`).toHaveLength(0);
+        }
+        expect(await second.sql`select id from profiles`).toHaveLength(0);
+        const evidence = await first.sql`select v.licence_number, d.licence_check from application_versions v
+          join review_decisions d on d.application_id=v.application_id and d.version_no=v.version_no where d.id=${owner.decisionId}`;
+        expect(evidence[0]).toMatchObject({ licence_number: "PSY-12345", licence_check: true });
+        expect(await first.sql`select id from bookings`).toHaveLength(0);
+      } finally { await second.close(); }
+    } finally { await first.close(); }
+  });
   it.skipIf(process.env.SAKINAH_TEST_RUN_LOCAL_POSITIVE !== "1")("local positive applies the reviewed manifest and cleans its unique schema pair", async () => {
     try { process.loadEnvFile(resolve(process.cwd(), ".env.local")); } catch { /* the guard reports the missing variable by name */ }
     const harness = await createBookingHarness(process.env);

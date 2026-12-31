@@ -24,6 +24,21 @@ export const REVIEWED_MIGRATIONS = Object.freeze([
 ] as const);
 export const EXCLUDED_MIGRATIONS = Object.freeze(["0002_cron_jobs.sql", "0003_purge_unconfirmed.sql", "0007_onboarding_cron.sql"]);
 
+/** Current reviewed schema registration. Add future 006 tables only with their owning migration stage. */
+export const REVIEWED_APP_TABLES = Object.freeze([
+  "account_tokens", "app_sessions", "profiles", "rate_limits",
+  "application_documents", "application_versions", "notification_records", "pending_uploads",
+  "professional_accounts", "professional_applications", "review_decisions", "storage_deletions",
+  "availability_closures", "availability_slots", "weekly_days_off",
+  "bookings", "booking_attempts", "booking_continuations",
+] as const);
+
+export function verifyRunSchemaPair(appSchema: string, authSchema: string): void {
+  if (!/^sakinah_app_[a-f0-9]{16}$/.test(appSchema) || authSchema !== `sakinah_auth_${appSchema.slice(-16)}`) {
+    throw new Error("Test harness setup failed: run schema pair is invalid.");
+  }
+}
+
 export type SafePostgresDiagnostic = Readonly<{ sqlstate: string; message: string; detail: string }>;
 
 /** Keep server diagnostics useful while removing every configured value and connection identifier. */
@@ -149,7 +164,7 @@ export async function createBookingHarness(source: Record<string, string | undef
   const suffix = randomUUID().replaceAll("-", "").slice(0, 16);
   const appSchema = source.SAKINAH_TEST_APP_SCHEMA?.trim() || `sakinah_app_${suffix}`;
   const authSchema = source.SAKINAH_TEST_AUTH_SCHEMA?.trim() || `sakinah_auth_${appSchema.slice(-16)}`;
-  if (!/^sakinah_app_[a-f0-9]{16}$/.test(appSchema) || !/^sakinah_auth_[a-f0-9]{16}$/.test(authSchema)) throw new Error("Test harness setup failed: run schema name is invalid.");
+  verifyRunSchemaPair(appSchema, authSchema);
   const sql = postgres(target.url, { max: 1, idle_timeout: false, max_lifetime: false, prepare: false, connect_timeout: 5, onnotice: () => {}, connection: { search_path: `"${appSchema}","${authSchema}",public` } });
   let created = false;
   let phase = "identity check";
@@ -190,7 +205,7 @@ export async function createBookingHarness(source: Record<string, string | undef
       if (!names.has(name)) throw new Error("Test harness rejected: required reviewed constraint missing.");
     }
     const rls = await sql<{ relname: string; relrowsecurity: boolean }[]>`select relname, relrowsecurity from pg_class where relnamespace = ${appSchema}::regnamespace and relkind = 'r'`;
-    if (rls.length !== 18 || rls.some((table) => !table.relrowsecurity)) throw new Error("Test harness rejected: reviewed RLS table set is incomplete or disabled.");
+    if (rls.length !== REVIEWED_APP_TABLES.length || rls.some((table) => !table.relrowsecurity || !(REVIEWED_APP_TABLES as readonly string[]).includes(table.relname))) throw new Error("Test harness rejected: reviewed RLS table set is incomplete or disabled.");
     const policies = await sql<{ count: number }[]>`select count(*)::int as count from pg_policies where schemaname = ${appSchema}`;
     if (policies[0]?.count !== 0) throw new Error("Test harness rejected: unexpected RLS policy exists.");
     const triggers = await sql<{ tgname: string }[]>`select t.tgname from pg_trigger t join pg_class c on c.oid=t.tgrelid where c.relnamespace=${appSchema}::regnamespace and not t.tgisinternal`;
