@@ -66,6 +66,8 @@ for (const locale of LOCALES) for (const viewport of VIEWPORTS) {
     await expect(page.getByRole("status")).toHaveText(t.saved);
     await page.reload();
     await expect(page.getByLabel(t.name, { exact: true })).toHaveValue("Nour");
+    // The saved career entry reopens as a read-only card; open it to reach its fields.
+    await page.getByRole("button", { name: t.edit, exact: true }).click();
     await expect(page.getByLabel(t.title, { exact: true })).toHaveValue("<b>Degree</b>");
     await expect(page.getByLabel(t.endYear, { exact: true })).toHaveValue("");
     await bookingKeyboardAndDigits(page);
@@ -101,7 +103,8 @@ for (const locale of LOCALES) for (const viewport of VIEWPORTS.filter(v => v.wid
     await expect(status).toHaveText(t.saved);
     await expect(status).toBeInViewport({ ratio: 1 });
     await expect(save).toBeInViewport({ ratio: 1 });
-    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
+    // Save and its status live in the page header now, so no scroll is needed to reach them.
+    expect(await page.evaluate(() => window.scrollY)).toBeLessThan(10);
     await page.screenshot({ path: resolve(directory, `feedback-success-${locale.code}-${viewport.width}.png`), fullPage: false });
     const sql = await connectTestDatabase(process.env);
     try {
@@ -119,7 +122,7 @@ for (const locale of LOCALES) for (const viewport of VIEWPORTS.filter(v => v.wid
       await expect(save).toBeInViewport({ ratio: 1 });
       const link = page.getByRole("link", { name: t.goToError });
       await expect(link).toBeInViewport({ ratio: 1 });
-      expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
+      expect(await page.evaluate(() => window.scrollY)).toBeLessThan(10);
       await page.screenshot({ path: resolve(directory, `feedback-validation-${locale.code}-${viewport.width}.png`), fullPage: false });
       // Only after capturing the immediate result, use the keyboard to visit the invalid control.
       await save.focus();

@@ -208,6 +208,11 @@ Owner actions required later: authorise implementation/source edits; review each
 
 No implementation tasks for billing/ledger/commission postings, statements/subscriptions, financial reversals or new penalties/broader suspension. S10 day-3/day-8, S11 general reversal/late exception financial text and subscriber-statement inconsistencies remain explicit future billing dependencies; decided day 3 and <=12h classification are not reopened. The limited live-source cutoff recording T030 supports 006 facts only. Reminders, rating invitations/reviews, favourites, referrals, treatment files, rescheduling, self-service lost-reference recovery, dedicated licence-review UI and retention/deletion jobs remain deferred. Existing cleanup, deletion protections and recovery archive are preserved; required separately owned compliance work can still block release.
 
+**Owner decisions, 2027-01-01 (documentation only, no task added):**
+- **Profile photo** (`brief.md` §12 item 16): approved as separate work, its own task/stage after this slice's Phase 1. Not built in T006–T027.
+- **"Show my profile in the directory" toggle** (`brief.md` §12 item 17): not approved now; no task exists or is added for it.
+- **Workspace sidebar/bottom bar:** already exists and is already wired up — `src/components/shell/{Sidebar,BottomBar,Header,ProfessionalShell,ClientShell,NavLink}.tsx` and `src/config/navigation.ts` (Slice 001 Foundation), applied to every `/pro/*` page via `src/app/[locale]/(professional)/layout.tsx`. No new stage is needed; an earlier report in this turn's conversation wrongly said it was missing, found by an invalid `Glob` pattern that silently matched nothing.
+
 ## Task inventory and current stop
 
 | Delivery phase | Tasks | Count |

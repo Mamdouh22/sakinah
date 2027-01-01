@@ -1,5 +1,42 @@
 # Slice 006 implementation evidence
 
+## Stage 1B profile-screen design alignment - 2027-01-01 - PASSED
+
+Owner-requested, read-only alignment of `ProfileEditor.tsx`/`pro/profile/page.tsx` with `design/screens/admin-profile-web.dc.html` (never copied; read only for layout/copy/states), after a prior turn's design-comparison report. No database, migration or validation-rule change. `design/`, `design-system/`, `prototype-reference/` and `phase2.md` were not touched.
+
+Changes: two-column layout at >=768px (general info + specialties left, career right), single column below that; header row with title, a conditional "preview public page" link (`/professionals/<handle-or-id>`, shown because that route already exists) and, directly under it, the save button plus the saved/error status message and "go to error" link — all reachable without scrolling, replacing the previous bottom-of-form placement; career entries now render as read-only cards (title/institution/years, Edit/Remove) that open into the existing editable fieldset (kind, title, institution, start/end year, description, reorder, remove, "done editing"); an entry with a live validation error force-opens regardless of its card state. New entries still open already-editable, as before. Specialties and gender are unchanged and kept. No photo field, no directory-listing toggle, no reviews panel and no live handle-availability check were added, per `brief.md` §12 items 16–17 and §8 item 7. New copy (`previewPublicPage`, `edit`, `doneEditing`) is marked DRAFT in both `messages/ar.json` and `messages/en.json`.
+
+`ProfileEditor` now takes a `professionalId` prop (the signed-in account id, from `requireProfessionalArea`), used only to build the preview link when no handle is set yet; no other signature changed.
+
+Two pre-existing assertions in `tests/e2e/professional-profile.spec.ts` were updated to match the new layout, with the owner's explicit sign-off before either was touched:
+- `T015 Save feedback`: replaced `expect(scrollY).toBeGreaterThan(300)` (true only because Save sat at the bottom of the long form) with `expect(scrollY).toBeLessThan(10)`, since Save and its status now sit in the header and need no scroll to reach, at 360px and 768px, in both locales. The existing `toBeInViewport({ratio:1})` checks on the status message, the save button and the "go to error" link, and the Shift+Tab-to-link-then-Enter-focuses-the-field keyboard path, are unchanged and still pass.
+- `US1 profile save/reopen/public`: after `page.reload()`, the saved career entry now reopens as a read-only card, so the test clicks its new "Edit" button before reading the title/end-year fields. Nothing else in that test changed.
+
+No other existing assertion changed. No test guard was weakened or removed.
+
+Exact commands, in order:
+
+```powershell
+node node_modules/typescript/bin/tsc --noEmit
+node node_modules/eslint/bin/eslint.js src/components/professional/ProfileEditor.tsx "src/app/[locale]/(professional)/pro/profile/page.tsx" tests/e2e/professional-profile.spec.ts
+node scripts/check-translations.mjs
+node scripts/check-tokens.mjs
+node scripts/check-logical-props.mjs
+node --env-file=.env.local node_modules/vitest/vitest.mjs run tests/unit/professional/profile.test.ts
+$env:SAKINAH_TEST_RUN_LOCAL_POSITIVE='1'
+node --env-file=.env.local node_modules/vitest/vitest.mjs run tests/unit/professional/profile.test.ts
+node scripts/run-e2e.mjs tests/e2e/professional-profile.spec.ts --project=chromium --workers=1
+```
+
+- Typecheck, targeted ESLint, translations, design-tokens and logical-properties checks: **passed**, exit code 0 each.
+- Unit `tests/unit/professional/profile.test.ts`: first run (without the local-positive guard) **15 passed, 0 failed, 4 skipped** (the guarded persisted-profile describe block); with `SAKINAH_TEST_RUN_LOCAL_POSITIVE=1` and `.env.local` loaded, the same file is **19 passed, 0 failed, 0 skipped**.
+- Chromium `tests/e2e/professional-profile.spec.ts --project=chromium --workers=1`: **11 passed, 0 failed, 0 skipped** (1.6 minutes), covering both locales at 360/768/1280, the stale-save/historical-redirect/hidden-link test, and the updated feedback-placement assertions.
+- Screenshots captured for Arabic and English at 360, 768 and 1280: full-page editor/public-profile captures under `test-results/professional-profile-US1-*-chromium/{editor,public}-<locale>-<width>.png`, plus the existing 360/768-only save/validation-feedback captures under `.test-runs/<run-id>/review/feedback-{success,validation}-<locale>-<width>.png` (1280 is excluded from that second test by its own existing viewport filter).
+- No full `npm run check`, no Firefox/WebKit run, as required for a targeted stage check.
+- Database work used only the guarded loopback `sakinah_test` on port 5433 with disposable per-run schemas; cleanup reported complete for both the unit and Chromium runs. `.env.local` was not edited or printed. No production database/storage access, deployment, migration or release-flag change occurred.
+
+This does not reopen Stage 1C, start T027 or any Phase 2 task. The two owner decisions recorded alongside this (profile photo deferred to its own later work; directory-listing toggle not approved now) and the sidebar/bottom-bar existence finding are documentation only, in `brief.md` §12 items 16–17 and in this file's companion `tasks.md` note — no task was added, removed or marked complete by them.
+
 ## Stage 1C final split-run gate - 2027-01-01 - PASSED
 
 This is the current disposition and supersedes the historical failed-gate/no-commit statements below. The owner identified the combined-run mailbox conflict and explicitly authorised two separate Chromium invocations without any code/test changes, retaining the existing 254/254 unit result. Both invocations passed with zero failed and zero skipped tests. T026 is complete. The owner authorises one Stage 1C commit and a normal push to origin master, then STOP; T027 and every Phase 2 task remain unchecked and unauthorised. This does not grant owner visual acceptance, Phase 1 acceptance, release approval, deployment or booking enablement.
