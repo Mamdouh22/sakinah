@@ -17,6 +17,7 @@ import { bookingIdIsValid, bookingInstant, ownsAttempt as owns, ownsSummary } fr
 import { evaluateEligibility } from "./eligibility";
 import { readProfessional } from "@/lib/discovery/repo";
 import type { ErrorCode } from "@/lib/validation/codes";
+import { bookingReady, paymentInstructions } from "@/lib/validation/rules/booking-settings";
 
 type Booking = typeof bookings.$inferSelect;
 const ACTIVE = ["awaiting", "review", "rejected", "confirmed"] as const;
@@ -90,7 +91,7 @@ async function selection(tx: AppDb, slotId: string, now: Date) {
   if (!slot) return null;
   const professional = await readProfessional(tx, slot.professionalId);
   const [settings] = await tx.select().from(professionalAccounts).where(eq(professionalAccounts.accountId, slot.professionalId));
-  if (!professional || !settings || !bookingInstant(slot.startsAt.toISOString())) return null;
+  if (!professional || !settings || !bookingReady(settings) || !bookingInstant(slot.startsAt.toISOString())) return null;
   const closures = (await readClosuresOnDay(tx, slot.professionalId, cairoDay(slot.startsAt))).flatMap((row) => closureFromRow(row) ?? []);
   const eligible = evaluateEligibility({ professional: { id: slot.professionalId, role: "professional", acceptsShortNotice: settings.acceptsShortNotice }, slot, now,
     closures, weekdaysOff: await readWeeklyDaysOff(tx, slot.professionalId), otherSlots: await findOverlappingSlots(tx, slot.professionalId, slot.startsAt, slotEnd(slot)) });
@@ -205,7 +206,7 @@ export async function reserve(deps: ReservationDeps, input: ReserveInput): Promi
         const now = deps.now();
         const [professional] = await tx.select().from(profiles).where(eq(profiles.id, professionalId));
         const [settings] = await tx.select().from(professionalAccounts).where(eq(professionalAccounts.accountId, professionalId));
-        if (!professional || !settings) return { ok: false as const, code: "booking.settingsMissing" as const };
+        if (!professional || !settings || !bookingReady(settings)) return { ok: false as const, code: "booking.settingsMissing" as const };
         const offers = attempt.offers as Record<string, BookingOffer>;
         const accepted = offers[input.acceptedOfferId];
         const current = createBookingOffer({ ...deps.terms,
@@ -236,6 +237,7 @@ export async function reserve(deps: ReservationDeps, input: ReserveInput): Promi
         await deps.probe?.("beforeWrite", tx);
         const offer = current.offer;
         const [booking] = await tx.insert(bookings).values({
+          paymentInstructionsSnapshot: paymentInstructions(settings),
           id: randomUUID(), reference: (deps.reference ?? generateBookingReference)(), attemptId: attempt.id,
           slotId: slot.id, originalSlotId: slot.id, professionalId, clientAccountId: deps.authority.kind === "client" ? deps.authority.accountId : null,
           clientName: normalized.name!, clientMobile: normalized.mobile!, clientEmail: normalized.email!, notes: normalized.notes,

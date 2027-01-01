@@ -16,6 +16,8 @@ Public names never overwrite account/application names. Licence requests link to
 
 ## Save and retry semantics
 
+**B09 review clarification, 2027-01-01:** refuse every InstaPay value containing `/`, with or without `https://` (for example `pay.example/name@instapay` or `name/tag@instapay`), as well as the existing whitespace/invisible/structure rejections. No address extraction, provider alphabet or length cap is added.
+
 1. Authenticate server-side, validate shared bilingual rules, acquire professional parent lock, recheck authority/editor version and reread current values. Compare against current state, never trust submitted owner IDs or role fields.
 2. Refuse any malformed nonblank submitted settings value with no partial values/revision. Missing booking prerequisites may save a draft, but profile experience and one-specialty minimum remain required. Persist career/order/specialty edits atomically within the submitted section.
 3. Changed prices/policies/hold/opt-in and `booking_terms_revision` update in the same transaction. Payment-only changes do not change acceptance revision or require new policy/data consent. Editor version can change independently. Idempotent no-change save does not advance acceptance revision.

@@ -1,5 +1,327 @@
 # Slice 006 implementation evidence
 
+## Stage 1C final split-run gate - 2027-01-01 - PASSED
+
+This is the current disposition and supersedes the historical failed-gate/no-commit statements below. The owner identified the combined-run mailbox conflict and explicitly authorised two separate Chromium invocations without any code/test changes, retaining the existing 254/254 unit result. Both invocations passed with zero failed and zero skipped tests. T026 is complete. The owner authorises one Stage 1C commit and a normal push to origin master, then STOP; T027 and every Phase 2 task remain unchecked and unauthorised. This does not grant owner visual acceptance, Phase 1 acceptance, release approval, deployment or booking enablement.
+
+No code, test, migration, guard or configuration changed after the successful 254-test run. The 24 non-Markdown changed/new files have their latest write before that unit run; their combined SHA-256 before/after these browser runs is identical: `07a693ef665066b6442be2ab8c17123876dbb7a413f2dd8862efbc635a3f59fa`. Only this evidence file and tasks.md are updated in this final follow-up.
+
+The previous four-file invocation shared one run mailbox. booking-auth.spec.ts legitimately created 12 confirmation-message JSON files, while booking.spec.ts:194 asserted the entire mailbox was empty in afterAll. That hook failure was reported against the last booking case even though its locale/stale-selection assertions passed. The owner required separate invocations, each receiving a fresh schema pair and mailbox through the unchanged runner. No assertion was removed or weakened and no mailbox was manually cleared to satisfy a test.
+
+Exact final commands, in order:
+
+```powershell
+npm run test:e2e -- --project=chromium --workers=1 tests/e2e/booking.spec.ts
+npm run test:e2e -- --project=chromium --workers=1 tests/e2e/booking-settings.spec.ts tests/e2e/booking-auth.spec.ts tests/e2e/professional-profile.spec.ts
+```
+
+Both commands used the existing output-only provider-reference redaction from earlier runs; exit status was preserved. The commands above reproduce their test selection exactly.
+
+| Verification | Passed | Failed | Skipped | Run / elapsed |
+| --- | ---: | ---: | ---: | --- |
+| Previously executed exact 12-file unit command below; retained by owner instruction | 254 | 0 | 0 | 39.34 seconds; no code changes since |
+| Standalone booking.spec.ts, including empty-mailbox afterAll | 9 | 0 | 0 | fa2e4ea5bf1d4513 / 2.6 minutes |
+| Settings, booking authentication and professional profile | 36 | 0 | 0 | 1a9eb6b5cec74026 / 10.0 minutes |
+
+Cleanup receipts: [standalone booking](../../.test-runs/fa2e4ea5bf1d4513.jsonl) and [three-file run](../../.test-runs/1a9eb6b5cec74026.jsonl). Both report cleanup complete, exact disposable schema pair and mailbox removed, guarded loopback sakinah_test / 5433 and zero storage objects. The first removed 1 synthetic provider account and 1 local stand-in; the second removed 15 of each. No real database/Supabase migration, deployment or release-flag change occurred. Existing TypeScript and targeted ESLint passes remain applicable; no full npm run check, Firefox or WebKit run was performed, as required for this stage.
+
+The two original parallel-run failures remain reported historically: new tablet feedback clipped Save (corrected in the prior implementation), and an existing guest-navigation assertion timed out after five seconds with its server action pending under parallel development-server load. Unchanged assertions now pass in the required serial runs; the original timing explanation is not a newly established root cause.
+
+Commit scope is exactly the following 32 Stage 1C paths, including the two requested test-only repair files added to the original 30-path stage scope. The earlier changes to shared fixtures belong to this stage. Review the staged diff and whitespace before committing. No .env.local, secret, test output, phase2.md, frozen reference or unrelated work is included. Use only the owner-approved command-scoped safe.directory exception for the exact repository path, with no force-push or history rewrite. Commit message: `feat: complete Slice 006 Stage 1C booking settings and payment evidence`. The resulting full commit hash and verified push/remote match are reported after Git completes; they cannot be embedded in their own commit.
+
+```text
+drizzle/0015_settings_payment_evidence.sql
+drizzle/meta/_journal.json
+messages/ar.json
+messages/en.json
+specs/006-settings-booking-journey/contracts/booking-journey.md
+specs/006-settings-booking-journey/contracts/notifications.md
+specs/006-settings-booking-journey/contracts/settings.md
+specs/006-settings-booking-journey/data-model.md
+specs/006-settings-booking-journey/implementation-evidence.md
+specs/006-settings-booking-journey/source-alignment.md
+specs/006-settings-booking-journey/spec.md
+specs/006-settings-booking-journey/tasks.md
+src/app/[locale]/(professional)/pro/settings/page.tsx
+src/components/booking/ReservationForm.tsx
+src/components/professional/SettingsEditor.tsx
+src/lib/booking/repo.ts
+src/lib/booking/terms.ts
+src/lib/db/schema.ts
+src/lib/professional/actions.ts
+src/lib/professional/settings.ts
+src/lib/validation/rules/booking-settings.ts
+tests/e2e/booking-settings.spec.ts
+tests/e2e/support/fresh-pro.ts
+tests/unit/booking/compatibility.test.ts
+tests/unit/booking/fixtures.ts
+tests/unit/booking/harness.test.ts
+tests/unit/booking/harness.ts
+tests/unit/booking/payment-snapshot.test.ts
+tests/unit/booking/races.test.ts
+tests/unit/booking/schema.test.ts
+tests/unit/professional/compatibility.test.ts
+tests/unit/professional/settings.test.ts
+```
+
+Remaining unverified items belong to later authorised work: the six actual owner visual decisions, final bilingual copy/legal/privacy/retention gates, Phase 1 acceptance T027, Phase 2 payment/receipt/dispute/refund presentation and real migration application/release. These are not claimed completed by the technical Stage 1C gate or commit. **STOP after commit/push verification and wait for the owner.**
+
+## Stage 1C test-only repair and complete rerun - 2027-01-01 - browser gate FAILED
+
+This is the current disposition, superseding the earlier failed-unit gate below. The owner authorised fixing exactly the four unit failures in test code, then the same complete unit/browser sequence. Commit/push requires zero failures and zero skipped tests. That condition was not met. T026 remains unchecked; no commit or push, T027 or Phase 2 work.
+
+The repair changes only three test-code files: `tests/unit/booking/harness.test.ts` now expects migration 15 in both exact migration lists; `tests/unit/booking/fixtures.ts` accepts an explicit historical-fixture option that omits payment-column writes before migration 15; and the two pre-profile migration fixtures in `tests/unit/professional/compatibility.test.ts` use that option. Normal fixtures still set a valid payment destination. Every assertion is retained, including the original collision SQLSTATE 23505 assertion, which now passes. No migration, production code or test guard was changed by this repair; no test was deleted, weakened or newly skipped.
+
+Executed the exact 12-file unit command and conditional four-file Chromium command recorded immediately below, in one PowerShell invocation with `SAKINAH_TEST_RUN_LOCAL_POSITIVE=1`. All required tests ran:
+
+- Unit: **254 passed / 0 failed / 0 skipped**, all 12 files passed, 39.34 seconds. Includes both account-attachment schema cases and existing continuation integration, all six T026 files, professional profile/handles/compatibility and booking harness/test-target checks.
+- Chromium: **44 passed / 1 failed / 0 skipped**, 45 cases across all four requested files with `--workers=1`, 11.0 minutes. Run `ec1011c9528a4955`.
+- Failure is the `tests/e2e/booking.spec.ts:194` afterAll assertion, reported against that file's last case (locale/type refresh and stale selection at line 166). The hook assumes the whole run mailbox has no JSON messages. The combined invocation runs booking-auth first and shares one mailbox; its signup/resend tests generate confirmation mail. The hook finds 12 JSON messages rather than an empty array. This is a shared-mailbox assertion conflict in the combined run, not a failure of the last case's locale/stale-selection assertions. No mailbox deletion, assertion weakening, isolation change or retry was attempted after failure.
+- TypeScript `node node_modules/typescript/bin/tsc --noEmit --incremental false` passed. Targeted ESLint `node node_modules/eslint/bin/eslint.js tests/unit/booking/fixtures.ts tests/unit/booking/harness.test.ts tests/unit/professional/compatibility.test.ts` passed.
+- [Cleanup receipt](../../.test-runs/ec1011c9528a4955.jsonl): complete, loopback test database `sakinah_test` / 5433, exact schema pair removed, mailbox removed, 16 synthetic provider accounts and 16 local stand-ins removed, zero storage objects. No real Supabase migration or real database access occurred.
+
+The index remains empty. No commit/message/hash was created and no push was attempted. HEAD and cached origin/master remain `604e54c1facd2986ff04b4281a81ab44a0a77075`; live `git -c safe.directory='C:/sakinah/sakinah handoff' ls-remote origin refs/heads/master` also matched that hash before the browser run completed. No global/system Git configuration was changed. All stage changes remain unstaged; secrets, .env.local, phase2.md and test outputs are excluded. **STOP for owner review of the failed browser gate.**
+
+## Stage 1C final owner-requested gate - 2027-01-01 - FAILED; no commit or push
+
+This record supersedes earlier Stage 1C completion/no-commit dispositions. The owner now authorises commit and push to origin master only after all requested checks pass, with only the exact command-scoped Git safe.directory exception. The final gate failed; stop without committing, pushing, fixing unrelated tests, starting T027 or starting Phase 2.
+
+Before the run, added the missing one-way client attachment guard to the new uncommitted migration 0015 and updated only its reviewed digest. NULL-to-account attachment and identical retries remain allowed; reassignment and clearing are refused. Two schema cases verify full-row preservation. Historical migrations/digests are unchanged. Corrected data-model.md and T033/T057: a client refund-report dispute has an empty recording staff actor and is attributed to the client response; staff-recorded support disputes require that actor.
+
+The single requested sequence used SAKINAH_TEST_RUN_LOCAL_POSITIVE=1 and the following unit command, followed conditionally by the browser command only on unit exit zero:
+
+```powershell
+$env:SAKINAH_TEST_RUN_LOCAL_POSITIVE='1'
+node --env-file=.env.local node_modules/vitest/vitest.mjs run tests/unit/professional/settings.test.ts tests/unit/booking/payment-snapshot.test.ts tests/unit/booking/races.test.ts tests/unit/booking/terms.test.ts tests/unit/booking/schema.test.ts tests/unit/booking/compatibility.test.ts tests/unit/booking/continuation.test.ts tests/unit/professional/profile.test.ts tests/unit/professional/handles.test.ts tests/unit/professional/compatibility.test.ts tests/unit/booking/harness.test.ts tests/unit/booking/test-target.test.ts
+# Only if the unit run succeeds:
+npm run test:e2e -- --project=chromium --workers=1 tests/e2e/booking-settings.spec.ts tests/e2e/booking.spec.ts tests/e2e/booking-auth.spec.ts tests/e2e/professional-profile.spec.ts
+```
+
+Unit result: **250 passed / 4 failed / 0 skipped**, 254 tests in 12 files (10 passed, 2 failed), 44.97 seconds. All six T026 files, continuation attachment coverage, profile, handles and test-target passed. Chromium was **not run** because the unit gate failed. No repeat or unrelated fix was attempted.
+
+- booking/harness.test.ts:25 and :166 expect migration indices ending at 14; the Stage 1C manifest correctly includes 15. Both assertions fail.
+- professional/compatibility.test.ts:18 and :39 run reservationFixture before migration 14. Its Stage 1C insert now includes instapay_address, which does not exist until migration 15. Both fail with SQLSTATE 42703; the collision case never reaches the expected 23505 collision. The harness diagnostic retains the preceding migration/statement label because this failure happens in the fixture callback, not that SQL statement.
+
+Earlier parallel browser failures (run 1aaa231acb3f47f4): the new tablet Settings feedback left Save partly outside the viewport; the earlier Stage 1C implementation already added scroll spacing and subsequently passed its focused cells. The existing guest reservation URL assertion reached its five-second timeout with the server action pending under parallel dev-server load. The earlier serial run passed unchanged assertions; load sensitivity is the recorded explanation, not a newly proven root cause. No unrelated browser behavior was changed during this follow-up. Current final four-file Chromium behavior remains unverified.
+
+Diff whitespace check passed; index remains empty. No .env.local, secret, test output, phase2.md or frozen reference is staged. Only synthetic isolated test schemas were used; no real database was accessed. Local HEAD and the cached origin/master ref both remain 604e54c1facd2986ff04b4281a81ab44a0a77075. The live remote was not queried in this failed-gate follow-up. No commit/hash/message was created; no push occurred. **STOP for owner review.**
+
+
+## Stage 1C completed locally — 2027-01-01 — STOP for owner review
+
+**T016–T026 are complete with the evidence below. No commit or push. T027 and every Phase 2 task remain unchecked.** This is technical completion, not owner visual acceptance, Phase 1 acceptance or release approval. The earlier blocked attempt below is historical and is superseded by the owner's resume instruction and the successful approved commands recorded here.
+
+The owner reported that the original schema test passed 15/15 in a normal PowerShell terminal and authorised resumption, with a separate approval request for each command requiring localhost:5433 access. Each database unit/Chromium invocation below requested command-specific approval; no reusable approval prefix or permanent sandbox change was made. Resumed from HEAD `604e54c` with exactly the eight previously documented Markdown files modified and an empty index. Final HEAD/branch remain `604e54c` / `master`; all 30 changed/new paths remain unstaged.
+
+Applied [.claude/skills/speckit-implement/SKILL.md](../../.claude/skills/speckit-implement/SKILL.md) with the T016–T026 filter. Existing prerequisite selection remains this feature. The checklist remains read-only at 16 total / 14 checked / 2 documented owner-required technical-detail exceptions (CHK001/CHK016). No extension file/hooks exist. Reviewed the existing lock, reserve/offer/replay, profile-authority, schema, fixture and control integration points and installed Next server-action/data-security/client-boundary guidance. No new product decision was required.
+
+### Implemented behavior and task evidence
+
+| Tasks | Delivered and verified |
+| --- | --- |
+| T016/T018 | Shared Settings draft/readiness/payment validation, whole-EGP form parsing to integer piastres, exact authored policy/fallback, inclusive price/hold/policy bounds, no invented values, B09 slash/URL/whitespace/invisible/exact-suffix cases and long/punctuation prefix acceptance, B10 existing phone normalisation. Malformed nonblank input refuses the whole save. Tests in professional/settings.test.ts and booking/payment-snapshot.test.ts. |
+| T017 | New migration `0015_settings_payment_evidence.sql`, journal entry, Drizzle fields and matching reviewed harness manifest/hash/trigger registration. Added nullable destinations and nullable legacy payment instructions; no backfill. New accepted-evidence trigger protects identity, contacts/notes, accepted price/policy/floor/consent/versions, session/duration/notice/original clocks and payment snapshot. Lifecycle fields and client attachment remain mutable; existing active-slot constraint and terminal column-specific SET NULL behavior remain authoritative. Schema tests exercise protected updates and allowed lifecycle changes. |
+| T019 | Owner-approved-only Settings read/save under the existing professional parent lock; authority/version rechecked after waiting. Atomic prices/policies/hold/opt-in/revision save. Payment-only saves change editor version only. Identical retries/no-ops do not increment either revision; stale changed input refuses. Injected protected fields and post-write failure leave all prior data/evidence intact. |
+| T020 | Existing service boundary uses the updated locked reservation repository and shared rules: complete prerequisites before hold; current valid methods snapshotted atomically; fresh independent acceptances after changed terms; no payment-only reacceptance; exact replay returns the original booking/evidence even after Settings/cutoff changes. Reference collision retries the whole transaction; snapshot-insert failure rolls back booking/slot/attempt together. Valid synthetic payment added to both requested fixture files. |
+| T021/T022 | Persisted bilingual Settings page/editor using existing tokens/controls, draft/readiness/error/stale/reload/uncertain-response states, inline errors and keyboard focus link. Feedback/Save remain visible above fixed navigation; no global joining-link field. Existing reservation form clears both acceptances on incomplete-settings refusal and retains inherited changed-offer behavior. 32 matching new translation leaves per language, labelled DRAFT; policies stay authored. Existing hydration helper plus POST fallback prevent pre-script form submission into a URL. |
+| T023 | 61 real PostgreSQL race cases in the targeted race file, including inherited reservation/availability coverage and new Settings cases. Distinct backend PIDs and observed blocking prove two independent connections. Both settings/reserve lock orders, complete/payment/mixed/incomplete/malformed saves, commit/rollback, post-wait authoritative clock, both Settings/availability orders, competing reservations/replays and original evidence/hold pairing verified. |
+| T024 | Synthetic legacy awaiting/review/rejected/confirmed/cancelled/expired rows retain null/unknown instructions with no live-settings fallback/backfill; terminal slot deletion and active/FK protections preserved. Newly confirmed snapshot/time/link survive Settings edits, availability refusal and visibility loss. Existing targeted schema tests retain billing/availability confirmed protection. No real legacy inventory. |
+| T025 | Six Arabic/English × 360/768/1280 Settings save/reopen/error/draft cells and six payment-only/changed-price-policy/incomplete no-hold reservation cells, plus stale editor and no-script cases. Payment-page/copy-control assertions remain dependent on T043; this stage proves stored snapshots, not an implemented Phase 2 payment page. |
+| T026 | Final six unit files: 157/157 passed, zero skipped. Full two-file Chromium run: 22/22 passed; subsequent focused 7/7 and final 6/6 passed after the last startup/feedback refinements. 23 distinct browser cases verified across these runs, not a claim that 35 are distinct. Final TypeScript, changed-code ESLint, translation parity and diff whitespace checks passed. Captures and actual run boundaries below. |
+
+### Exact test commands and outcomes
+
+All unit commands used the existing guarded local database when enabled; no database fallback, test-guard change or PGlite. Every harness cleanup completed. Browser runs used the existing isolated runner/server at localhost:3005, loopback 5433 / `sakinah_test`, disposable app/auth schemas, synthetic test-provider accounts and `dev-file` mail; zero storage objects. No real Supabase project, production database/storage, deployment, booking enablement or `db:migrate` operation.
+
+The initial test-first probe was intentionally offline:
+
+```powershell
+node node_modules/vitest/vitest.mjs run tests/unit/professional/settings.test.ts -t 'T016 exposes'
+```
+
+Result: expected **1 failed / 43 filtered**, proving the shared validator was absent before implementation; this temporary export-presence probe was subsequently removed in favour of behavioral assertions. The remaining database/race cases were completed alongside implementation, rather than each receiving a separately executed red run. This is a test-order deviation, not an assertion that every new case was run red.
+
+The six-file unit command was run initially and again on the final shared validation/evidence code:
+
+```powershell
+$env:SAKINAH_TEST_RUN_LOCAL_POSITIVE='1'
+node --env-file=.env.local node_modules/vitest/vitest.mjs run tests/unit/professional/settings.test.ts tests/unit/booking/payment-snapshot.test.ts tests/unit/booking/races.test.ts tests/unit/booking/terms.test.ts tests/unit/booking/schema.test.ts tests/unit/booking/compatibility.test.ts
+```
+
+- Initial: **145 passed / 6 failed / 0 skipped**. Failures identified order-sensitive no-op comparison, changed active-slot refusal diagnostic, and four expected synthetic rollback exceptions not yet caught by the new race tests. Fixed the comparison, retained the existing active-slot constraint as the SET NULL refusal authority, and explicitly caught only the expected injected rollback in the tests. No production guard was relaxed.
+- Final: **157 passed / 0 failed / 0 skipped**, six files, **81.53 seconds**. Added coverage since the initial run includes form/whitespace boundaries, invisible suffix/prefix edge cases, caller-injected instruction refusal, snapshot rollback, both availability lock orders and new confirmed compatibility checks.
+
+Focused approved unit reruns between those two full targeted runs:
+
+```powershell
+$env:SAKINAH_TEST_RUN_LOCAL_POSITIVE='1'
+node --env-file=.env.local node_modules/vitest/vitest.mjs run tests/unit/professional/settings.test.ts tests/unit/booking/schema.test.ts tests/unit/booking/races.test.ts
+$env:SAKINAH_TEST_RUN_LOCAL_POSITIVE='1'
+node --env-file=.env.local node_modules/vitest/vitest.mjs run tests/unit/professional/settings.test.ts tests/unit/booking/payment-snapshot.test.ts tests/unit/booking/races.test.ts tests/unit/booking/compatibility.test.ts
+```
+
+Results respectively: **126/126 passed**, zero skipped, 48.96 seconds; **124/124 passed**, zero skipped, 83.43 seconds. These repeat checks are not additional distinct acceptance cases.
+
+Browser commands, in order:
+
+```powershell
+npm run test:e2e -- --project=chromium tests/e2e/booking-settings.spec.ts tests/e2e/booking.spec.ts
+npm run test:e2e -- --project=chromium --workers=1 tests/e2e/booking-settings.spec.ts tests/e2e/booking.spec.ts
+npm run test:e2e -- --project=chromium --workers=1 tests/e2e/booking-settings.spec.ts --grep 'Settings save/reopen/errors/draft|US2 no-script' 2>&1 | ForEach-Object { "$_" -replace 'providerProjectRef=[a-z0-9]+', 'providerProjectRef=[redacted]' }
+exit $LASTEXITCODE
+# The final focused run was a separate PowerShell invocation:
+npm run test:e2e -- --project=chromium --workers=1 tests/e2e/booking-settings.spec.ts --grep 'Settings save/reopen/errors/draft' 2>&1 | ForEach-Object { "$_" -replace 'providerProjectRef=[a-z0-9]+', 'providerProjectRef=[redacted]' }
+exit $LASTEXITCODE
+```
+
+| Run | Actual result / disposition | Cleanup receipt |
+| --- | --- | --- |
+| `1aaa231acb3f47f4` | **1 passed, 2 failed, 14 did not run**, 1.8 min. New tablet feedback clipped Save by a fraction of a pixel; existing guest reservation URL wait ended after 5 seconds while its Action was still pending. Added feedback scroll spacing and used one worker for subsequent runs. Existing booking assertions were unchanged. | [receipt](../../.test-runs/1aaa231acb3f47f4.jsonl): complete, 1 synthetic provider account/local stand-in removed, zero objects, exact schema pair/mailbox removed. |
+| `e58b882bfde34f69` | **22/22 passed**, zero skipped, 9.0 min: complete two-file run with expanded six-cell reservation coverage. Includes all 9 existing booking tests, including the signed-in six-cell loop, contact/notes/terms/retry and stale-selection cases. | [receipt](../../.test-runs/e58b882bfde34f69.jsonl): complete, 2 provider accounts/local stand-ins removed, zero objects, exact pair/mailbox removed. |
+| `aa1cd2d8475c4ae3` | **7/7 selected passed**, 2.7 min, after hydration/POST safeguard and final exact-format validation. Six editor cells plus new no-script check. Other already-passing cases were excluded by the explicit filter. Earlier screenshot-induced caret-style hydration warnings were addressed by waiting for the existing hydration safeguard. | [receipt](../../.test-runs/aa1cd2d8475c4ae3.jsonl): complete, 1 account/stand-in removed, zero objects, exact pair/mailbox removed. |
+| `277029a83d714fc1` | **6/6 selected passed**, 2.7 min, final editor/error/draft cells after extra fixed-navigation scroll space and screenshot-before-focus ordering. Save is entirely in viewport, and hit tests at its center and four edge midpoints show no overlay. No manual scrolling/focus/reload occurs between validation feedback and the error capture. The subsequent keyboard link still focuses the invalid field with its associated inline error. | [receipt](../../.test-runs/277029a83d714fc1.jsonl): complete, 1 account/stand-in removed, zero objects, exact pair/mailbox removed. |
+
+The successful serialized run reproduced every existing booking case with unchanged assertions and booking behavior. The initial Action-pending timeout was not reproduced. Targeted failures were localised to the new implementation/tests and development-server timing; no earlier-stage behavior regression remained. **No full `npm run check`, Firefox or WebKit run.** The final six-cell CSS/capture refinement did not change shared rules; the 157-case unit result remains the final shared-rule verification.
+
+### Static verification and scope review
+
+```powershell
+node node_modules/typescript/bin/tsc --noEmit --incremental false
+node node_modules/eslint/bin/eslint.js src/lib/validation/rules/booking-settings.ts src/lib/professional/settings.ts src/lib/professional/actions.ts src/lib/booking/repo.ts src/lib/booking/terms.ts src/lib/db/schema.ts src/components/professional/SettingsEditor.tsx src/components/booking/ReservationForm.tsx 'src/app/[locale]/(professional)/pro/settings/page.tsx' tests/unit/professional/settings.test.ts tests/unit/booking/payment-snapshot.test.ts tests/unit/booking/compatibility.test.ts tests/unit/booking/races.test.ts tests/unit/booking/schema.test.ts tests/unit/booking/fixtures.ts tests/unit/booking/harness.ts tests/e2e/booking-settings.spec.ts tests/e2e/support/fresh-pro.ts
+git -c safe.directory='C:/sakinah/sakinah handoff' -c core.safecrlf=false diff --check
+git -c safe.directory='C:/sakinah/sakinah handoff' diff --cached --stat
+git -c safe.directory='C:/sakinah/sakinah handoff' rev-parse --short HEAD
+```
+
+Final TypeScript and changed-code ESLint: **passed**, exit 0. The first TypeScript check found one possibly-undefined form union member in a new test; the explicit narrowing was fixed before passing reruns. Diff whitespace passed; index empty and HEAD unchanged. Final document audit confirms only T016–T026 were newly checked and all 29 current evidence links resolve. The offline schema manifest checks confirm every old migration digest is unchanged. No diff in `brief.md`, `commission.md`, `src/lib/db/test-target.ts`, frozen references or release flags; `.env.local` was not edited. No permanent Git/sandbox configuration change, commit or push.
+
+The exact additional offline translation check was:
+
+```powershell
+@'
+const fs=require('node:fs');
+const ar=JSON.parse(fs.readFileSync('messages/ar.json','utf8')).settingsEditor;
+const en=JSON.parse(fs.readFileSync('messages/en.json','utf8')).settingsEditor;
+const flat=(value,prefix='')=>Object.entries(value).flatMap(([key,v])=>typeof v==='object'?flat(v,prefix+key+'.'):[[prefix+key,v]]);
+const a=flat(ar),e=flat(en);
+if(JSON.stringify(a.map(([k])=>k).sort())!==JSON.stringify(e.map(([k])=>k).sort())) throw new Error('Settings translation key mismatch');
+if([...a,...e].some(([,v])=>!v.trim()||/[\u0660-\u0669\u06f0-\u06f9]/.test(v)))throw new Error('Settings translation empty value or non-Western digit');
+console.log(`Settings translation keys matched: ${a.length}; nonempty text and Western digits verified.`);
+'@ | node
+```
+
+Result: **passed**, 32 matching nonempty leaves per language, Western digits. All new copy remains DRAFT; this check is not content/legal approval.
+
+### Changed files (30)
+
+```text
+drizzle/0015_settings_payment_evidence.sql
+drizzle/meta/_journal.json
+messages/ar.json
+messages/en.json
+specs/006-settings-booking-journey/contracts/booking-journey.md
+specs/006-settings-booking-journey/contracts/notifications.md
+specs/006-settings-booking-journey/contracts/settings.md
+specs/006-settings-booking-journey/data-model.md
+specs/006-settings-booking-journey/implementation-evidence.md
+specs/006-settings-booking-journey/source-alignment.md
+specs/006-settings-booking-journey/spec.md
+specs/006-settings-booking-journey/tasks.md
+src/app/[locale]/(professional)/pro/settings/page.tsx
+src/components/booking/ReservationForm.tsx
+src/components/professional/SettingsEditor.tsx
+src/lib/booking/repo.ts
+src/lib/booking/terms.ts
+src/lib/db/schema.ts
+src/lib/professional/actions.ts
+src/lib/professional/settings.ts
+src/lib/validation/rules/booking-settings.ts
+tests/e2e/booking-settings.spec.ts
+tests/e2e/support/fresh-pro.ts
+tests/unit/booking/compatibility.test.ts
+tests/unit/booking/fixtures.ts
+tests/unit/booking/harness.ts
+tests/unit/booking/payment-snapshot.test.ts
+tests/unit/booking/races.test.ts
+tests/unit/booking/schema.test.ts
+tests/unit/professional/settings.test.ts
+```
+
+### Owner review captures — all decisions PENDING
+
+Final Settings captures are retained under `277029a83d714fc1`; reservation captures are from the complete successful `e58b882bfde34f69` run. These contain synthetic data only. Automated checks cover labels, keyboard focus, errors, axe, Western digits and no horizontal overflow. Agent inspection of Arabic mobile/tablet and English desktop captures supports review but grants no owner visual acceptance.
+
+| Locale / width | Saved Settings | Validation before focus | Incomplete draft | Reservation refusal / saved-policy fallback | Owner decision |
+| --- | --- | --- | --- | --- | --- |
+| Arabic / 360 | [saved](../../.test-runs/277029a83d714fc1/review/settings-ar-360.png) | [error](../../.test-runs/277029a83d714fc1/review/settings-error-ar-360.png) | [draft](../../.test-runs/277029a83d714fc1/review/settings-draft-ar-360.png) | [reservation](../../.test-runs/e58b882bfde34f69/review/settings-reservation-ar-360.png) | Pending |
+| Arabic / 768 | [saved](../../.test-runs/277029a83d714fc1/review/settings-ar-768.png) | [error](../../.test-runs/277029a83d714fc1/review/settings-error-ar-768.png) | [draft](../../.test-runs/277029a83d714fc1/review/settings-draft-ar-768.png) | [reservation](../../.test-runs/e58b882bfde34f69/review/settings-reservation-ar-768.png) | Pending |
+| Arabic / 1280 | [saved](../../.test-runs/277029a83d714fc1/review/settings-ar-1280.png) | [error](../../.test-runs/277029a83d714fc1/review/settings-error-ar-1280.png) | [draft](../../.test-runs/277029a83d714fc1/review/settings-draft-ar-1280.png) | [reservation](../../.test-runs/e58b882bfde34f69/review/settings-reservation-ar-1280.png) | Pending |
+| English / 360 | [saved](../../.test-runs/277029a83d714fc1/review/settings-en-360.png) | [error](../../.test-runs/277029a83d714fc1/review/settings-error-en-360.png) | [draft](../../.test-runs/277029a83d714fc1/review/settings-draft-en-360.png) | [reservation](../../.test-runs/e58b882bfde34f69/review/settings-reservation-en-360.png) | Pending |
+| English / 768 | [saved](../../.test-runs/277029a83d714fc1/review/settings-en-768.png) | [error](../../.test-runs/277029a83d714fc1/review/settings-error-en-768.png) | [draft](../../.test-runs/277029a83d714fc1/review/settings-draft-en-768.png) | [reservation](../../.test-runs/e58b882bfde34f69/review/settings-reservation-en-768.png) | Pending |
+| English / 1280 | [saved](../../.test-runs/277029a83d714fc1/review/settings-en-1280.png) | [error](../../.test-runs/277029a83d714fc1/review/settings-error-en-1280.png) | [draft](../../.test-runs/277029a83d714fc1/review/settings-draft-en-1280.png) | [reservation](../../.test-runs/e58b882bfde34f69/review/settings-reservation-en-1280.png) | Pending |
+
+**Hand review:** inspect these six rows for Arabic/English wording, layout, readable digits, authored policy line breaks/fallback, clear incomplete-setup wording and readable error/Save controls above navigation. The synthetic accounts/server have been cleaned up; the images are the retained review material, not a persistent demo. No manual database operation or secret sharing is needed.
+
+**Deviations/limits:** the first existing schema file was run early in the previous attempt as a readiness check, and only the shared-validator absence had an explicit red execution before implementation. `src/lib/booking/service.ts` needed no edit: its existing authority/release/error boundary already delegates to the locked repository; adding another rule there would duplicate the shared validation. Later focused reruns followed actual corrections/refinements rather than repeating broad suites. The owner explicitly overrides stage commits for this turn, so no commit. B35/B36 and the related Phase 2 task corrections remain documentation only; `brief.md` reconciliation belongs to T030. Phase 2 payment/status/receipt/dispute/refund UI, real migration application, final content/legal/privacy/retention review and release are not claimed verified or performed. No booking/consent release flag changed. **STOP here for owner review; do not start T027 or Phase 2.**
+
+## Historical Stage 1C attempt — 2027-01-01 — BLOCKED before application changes
+
+The current owner instruction authorises document corrections followed by `/speckit-implement` for T016–T026 only, with no commit/push. It explicitly requires stopping if a test cannot run and forbids widening sandbox permissions. **No Stage 1C task is marked complete. T016–T026, T027 and all Phase 2 tasks remain unchecked.**
+
+Baseline verified before edits: `master`, HEAD `604e54c`, empty index and clean working tree. Initial plain Git commands were refused by Git's different-owner check; repeated read-only checks with command-local `-c safe.directory='C:/sakinah/sakinah handoff'` succeeded. No global Git setting changed.
+
+### Document work completed (Step 1)
+
+Updated only `spec.md`, `data-model.md`, `contracts/settings.md`, `contracts/booking-journey.md`, `contracts/notifications.md`, `tasks.md` and `source-alignment.md` in this feature. This evidence file is the separately requested Step 2 record.
+
+- Recorded owner decisions B35/B36 dated 2027-01-01, integrated FR-010/SC-007 and US5 scenarios, staff-recorded dispute storage/action/tests (T033/T057/T052), accepted-receipt prerequisite (including later rejection) and no-receipt support routing (T056/T052), and rejected-expiry mandatory full refund (T063).
+- Recorded B09 refusal of any `/`, including scheme-free values; preserved other format-only rules and existing B16/B17 authority limits.
+- Corrected the nonexistent booking immutability-trigger assumption: T017 must create a trigger protecting accepted evidence including `payment_instructions_snapshot`, preserving lifecycle updates and terminal-slot deletion; verification belongs in `tests/unit/booking/schema.test.ts`.
+- Added T020's synthetic valid-payment fixture requirement for `tests/unit/booking/fixtures.ts` and `tests/e2e/support/fresh-pro.ts`. Those fixture files have not been edited.
+- Recorded the current limited execution authority and no-commit instruction. `brief.md` remains unchanged; T030 retains the pending live-source reconciliation. No Phase 2 implementation occurred.
+
+### Workflow and commands
+
+Applied [.claude/skills/speckit-implement/SKILL.md](../../.claude/skills/speckit-implement/SKILL.md) with the owner's Stage 1C filter and stop conditions. The read-only requirements checklist remains **16 total / 14 checked / 2 unchecked**, with the previously documented owner-required CHK001/CHK016 technical-detail exceptions preserved. `.specify/extensions.yml` is absent; no before/after hooks apply. Existing Node/ESLint ignores were inspected without edits. Installed Next server-action/data-security guidance was consulted before the attempted test; no application code was written.
+
+```powershell
+git -c safe.directory='C:/sakinah/sakinah handoff' branch --show-current
+git -c safe.directory='C:/sakinah/sakinah handoff' rev-parse --short HEAD
+git -c safe.directory='C:/sakinah/sakinah handoff' status --porcelain=v1
+git -c safe.directory='C:/sakinah/sakinah handoff' diff --cached --stat
+.specify/scripts/powershell/check-prerequisites.ps1 -Json -RequireTasks -IncludeTasks
+powershell -NoProfile -ExecutionPolicy Bypass -File .specify/scripts/powershell/check-prerequisites.ps1 -Json -RequireTasks -IncludeTasks
+$env:SAKINAH_TEST_RUN_LOCAL_POSITIVE='1'
+node --env-file=.env.local node_modules/vitest/vitest.mjs run tests/unit/booking/schema.test.ts
+git -c safe.directory='C:/sakinah/sakinah handoff' diff --check
+```
+
+| Check | Actual result |
+| --- | --- |
+| Baseline Git checks | Passed: expected branch/HEAD, clean index/tree before edits. |
+| Direct prerequisite script invocation | Blocked by PowerShell signing policy: `PSSecurityException`, `UnauthorizedAccess`; script is not digitally signed. |
+| Prerequisite script in child PowerShell with process-only execution policy | Passed, exit 0: selected this feature's absolute directory; available research/data-model/contracts/quickstart/tasks. No sandbox escalation or persistent policy change. |
+| Initial targeted schema verification (one existing T026 file) | **Failed suite setup**, exit 1: **6 passed, 9 skipped, 15 total**. Database identity check failed before local database cases could execute; this is not evidence of an application regression. |
+| Other five T026 unit files and both Chromium files | **Not run** after the required stop. No six-cell captures produced. |
+| Diff whitespace check | Passed before the test and after recording the blocked attempt (exit 0). Final status shows only the eight documented Markdown files modified, an empty index and unchanged HEAD `604e54c`. |
+| Full check, Firefox/WebKit, deployment, migrations against a real project, booking enablement | Not run. |
+
+Exact sanitized test error:
+
+```text
+FAIL tests/unit/booking/schema.test.ts > T020 local PostgreSQL schema invariants
+Error: Test harness setup failed: phase=identity check; SQLSTATE=none; message=database operation failed; detail=omitted
+at createBookingHarness (tests/unit/booking/harness.ts:258:11)
+at tests/unit/booking/schema.test.ts:102:15
+Test Files 1 failed (1)
+Tests 6 passed | 9 skipped (15)
+Duration 22.90s
+```
+
+The unchanged harness uses only guarded `SAKINAH_TEST_DATABASE_URL` (loopback / 5433 / `sakinah_test`), with no production fallback. No secret values were printed or requested. The sanitized error does not establish whether service availability, connection access or another identity prerequisite caused the failure. No retry, alternate database, guard weakening, wider sandbox permission, real Supabase access, storage operation, commit or push was attempted.
+
+**Unverified / deviation:** Stage 1C implementation has not started. One existing T026 unit file was run early as a local-test readiness check, before T016, to avoid changing application code without a usable required verification path. Step 1 document corrections are complete, but the requested Stage 1C outcome is blocked. Resume only after the owner reviews this record and the local test environment is usable. The owner should review the B35/B36/B09 document wording and task mappings, then check that local PostgreSQL on port 5433/database `sakinah_test` is running and accessible; the same targeted command must pass before relying on database verification. No secret sharing is needed.
+
 ## Authority and Stage 1A scope — 2026-12-31
 
 The implementation instruction authorised T001 and T005 and Stage 1A only, with no commit or push during implementation. Stage 1A comprises T001–T005; T002–T004 were already completed under the recorded source-only exception. The subsequent owner decision accepts Stage 1A and authorises one local Stage 1A commit; see the acceptance record below. T027 remains unchecked. No Stage 1B/1C, Phase 2, legacy inventory, deployment or release action is authorised.

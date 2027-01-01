@@ -56,11 +56,14 @@ Proposed one-minute pg_cron/pg_net invocation follows existing authenticated int
 | Client/guest cancellation reason | Optional, <=500 characters. |
 | Refund transfer report | Owning professional reports amount/date/optional reference; no claim of verified transfer. |
 | Acknowledge or dispute | Entitled client, separate attributed record. |
+| Record support-raised dispute (B35) | Either client/guest or owning professional contacts existing support; only explicitly authorised booking-review staff record booking, requesting party, subject, actor and UTC time. This persisted record supplies B13–B15 dispute context; client refund-report disputes also open it. Support contact alone grants no role; no self-service dispute form. B16/B17 limits remain. |
 | Dispute outcome | Explicitly authorised staff, with permitted evidence only. Receipt-dependent insufficient evidence remains unresolved. |
 
 Terminal repeat cancellation refuses/no-ops without a new release. Permitted current cancellation pairs cancelled/open in one transaction and preserves evidence. Reopened availability still uses present eligibility/closure/notice rules. Settings, availability, visibility or billing changes never substitute for explicit cancellation or remove existing confirmed joining access.
 
 Mandatory full-refund floor overrides professional policy for: professional cancellation at any notice; start without confirmed payment; rejected receipt unresolved before the session; Sakinah failure preventing session. Client-caused cancellation uses manually reviewed **saved** policy; no prose parser, invented tiers or refund deadline. Obligation, professional-reported transfer, client acknowledgement/dispute and staff outcome remain distinct. Sakinah never moves the money. Professional cancellation <=12 elapsed hours is late for future billing classification; record facts only, no commission/reversal/penalty/ledger writes.
+
+B36 (2027-01-01) qualifies every refund obligation: the booking must have at least one server-accepted receipt, including a later-rejected one. Otherwise record only cancellation/expiry and send a client claiming payment to existing support; staging, abandoned uploads and claims do not count. Expiry of a rejected booking with accepted receipt history records the mandatory full-refund obligation atomically with expiry. Do not infer that a receipt proves payment or widen B16/B17 authority.
 
 If a saved destination becomes unavailable, paid clients may submit eligible same-booking proof within unchanged cutoff; unpaid clients use another saved method or existing support. Never replace instructions with current Settings, extend cutoff, automatically cancel or resurrect terminal bookings. Lost-reference support is human-only; no self-service recovery or automatic account attachment.
 

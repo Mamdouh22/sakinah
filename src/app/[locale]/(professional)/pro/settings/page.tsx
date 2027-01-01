@@ -1,8 +1,8 @@
-import { PlaceholderPage } from "@/components/shell/PlaceholderPage";
+import { SettingsEditor } from "@/components/professional/SettingsEditor";
+import { readOwnSettings } from "@/lib/professional/actions";
 import { requireProfessionalArea } from "@/lib/auth/guards";
 
-export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
+export default async function Page() {
   await requireProfessionalArea("/pro/settings");
-  return <PlaceholderPage locale={locale} area="professional" id="settings" />;
+  return <SettingsEditor initial={await readOwnSettings()} />;
 }

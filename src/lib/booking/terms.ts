@@ -1,4 +1,5 @@
 import { bookingPrice, bookingSettings, type BookingSessionType } from "@/lib/validation";
+import { bookingPolicy } from "@/lib/validation/rules/booking-settings";
 
 export type BookingLocale = "ar" | "en";
 export type BookingSettings = {
@@ -8,6 +9,9 @@ export type BookingSettings = {
   policyAr: string | null;
   policyEn: string | null;
   revision: number;
+  // Payment destinations never enter the accepted offer tuple. Readiness is checked under the reservation lock.
+  instapayAddress?: string | null;
+  vodafoneCashNumber?: string | null;
 };
 export type VersionedText = { text: string; version: string; language: BookingLocale; approved: boolean };
 export type BookingOffer = {
@@ -52,6 +56,7 @@ export function createBookingOffer(input: TermsInput, offerId: string): TermsRes
   if (
     !Number.isSafeInteger(settings.revision) || settings.revision < 1 ||
     !bookingSettings(settings).ok ||
+    !bookingPolicy(settings.policyAr) || !bookingPolicy(settings.policyEn) ||
     !nonBlank(mandatoryFloor?.text) || !nonBlank(mandatoryFloor?.version) ||
     !consent || !nonBlank(consent.text) || !nonBlank(consent.version) ||
     !/^[0-9a-f-]{36}$/i.test(offerId)

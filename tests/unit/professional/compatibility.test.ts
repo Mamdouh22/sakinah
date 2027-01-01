@@ -16,7 +16,7 @@ describe.skipIf(process.env.SAKINAH_TEST_RUN_LOCAL_POSITIVE !== "1")("006 synthe
   it("T007 maps genuine approved values only, reserves current canonical handles without invented history", async () => {
     let id = "", applicationId = "";
     const h = await createBookingHarness(process.env, async sql => {
-      const f = await reservationFixture({ sql } as BookingHarness, { verified: true });
+      const f = await reservationFixture({ sql } as BookingHarness, { verified: true, beforePaymentMigration: true });
       id = f.professionalId; applicationId = f.applicationId;
       await sql`update professional_accounts set handle='original.handle' where account_id=${id}`;
     });
@@ -34,7 +34,7 @@ describe.skipIf(process.env.SAKINAH_TEST_RUN_LOCAL_POSITIVE !== "1")("006 synthe
       // Deliberately malformed legacy data in a disposable schema: valid pre-006 constraints already prohibit this.
       await sql`alter table professional_accounts drop constraint professional_accounts_handle_check`;
       await sql`drop index professional_accounts_handle_unique`;
-      const a = await reservationFixture({ sql } as BookingHarness), b = await reservationFixture({ sql } as BookingHarness);
+      const a = await reservationFixture({ sql } as BookingHarness, { beforePaymentMigration: true }), b = await reservationFixture({ sql } as BookingHarness, { beforePaymentMigration: true });
       await sql`update professional_accounts set handle=case when account_id=${a.professionalId} then 'Same.Handle' else 'same.handle' end where account_id in (${a.professionalId},${b.professionalId})`;
     })).rejects.toThrow("SQLSTATE=23505");
   });

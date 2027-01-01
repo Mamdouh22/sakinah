@@ -205,6 +205,8 @@ export const professionalAccounts = pgTable("professional_accounts", {
   gender: text("gender"),
   priceIndividualMinor: integer("price_individual_minor"),
   priceCoupleMinor: integer("price_couple_minor"),
+  instapayAddress: text("instapay_address"),
+  vodafoneCashNumber: text("vodafone_cash_number"),
   holdHours: smallint("hold_hours").notNull().default(24),
   acceptsShortNotice: boolean("accepts_short_notice").notNull().default(false),
   policyAr: text("policy_ar"),
@@ -372,6 +374,7 @@ export const bookings = pgTable("bookings", {
   sessionStartsAtSnapshot: timestamp("session_starts_at_snapshot", { withTimezone: true }).notNull(),
   durationMinutesSnapshot: smallint("duration_minutes_snapshot").notNull(),
   sessionLink: text("session_link"),
+  paymentInstructionsSnapshot: jsonb("payment_instructions_snapshot").$type<import("@/lib/validation/rules/booking-settings").PaymentInstructions>(),
   version: integer("version").notNull().default(1),
   attemptId: uuid("attempt_id").notNull().references(() => bookingAttempts.id, { onDelete: "restrict" }),
 }, (table) => [

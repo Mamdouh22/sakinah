@@ -73,7 +73,7 @@ describe("T020 offline schema manifest", () => {
 
   it("preserves the 005 baseline, appends the 006 profile migration, and keeps service exclusions", async () => {
     await verifyReviewedManifest();
-    expect(REVIEWED_MIGRATIONS.map(({ idx }) => idx)).toEqual([0, 1, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14]);
+    expect(REVIEWED_MIGRATIONS.map(({ idx }) => idx)).toEqual([0, 1, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15]);
     expect(EXCLUDED_MIGRATIONS).toEqual(["0002_cron_jobs.sql", "0003_purge_unconfirmed.sql", "0007_onboarding_cron.sql"]);
   });
 
@@ -342,6 +342,53 @@ describe.skipIf(!localPositive)("T020 local PostgreSQL schema invariants", () =>
       session_starts_at_snapshot: original.session_starts_at_snapshot, duration_minutes_snapshot: original.duration_minutes_snapshot,
       created_at: original.created_at,
     });
+  });
+
+  it("006 T017 creates an accepted-evidence trigger, refuses evidence edits and permits mutable lifecycle state", async () => {
+    const professionalId = await professional(), selected = await slot(professionalId);
+    const attemptRow = await attempt(professionalId, selected.id), id = await booking(professionalId, selected.id, attemptRow.id);
+    const before = await harness.sql`select * from bookings where id=${id}`;
+    const assignments = [
+      "id=gen_random_uuid()", "professional_id=gen_random_uuid()", "attempt_id=gen_random_uuid()",
+      "reference='TH-ZZZZZ'", "original_slot_id=gen_random_uuid()", "client_name='Changed'", "client_email='changed@example.test'", "client_mobile='+201011111111'", "notes='changed'",
+      "session_type='couple'", "price_minor=60000", "policy_snapshot='Changed'", "policy_language='ar'", "policy_accepted_at=policy_accepted_at+interval '1 second'",
+      "mandatory_floor_snapshot='Changed'", "terms_revision=2", "data_consent_snapshot='Changed'", "data_consent_version='Changed'", "data_consent_language='ar'",
+      "data_consent_accepted_at=data_consent_accepted_at+interval '1 second'", "notice_class='short_notice'", "hold_hours_snapshot=12",
+      "created_at=created_at+interval '1 second'", "configured_hold_expires_at=configured_hold_expires_at+interval '1 second'",
+      "upload_cutoff_at=upload_cutoff_at+interval '1 second'", "standard_review_deadline_at=standard_review_deadline_at+interval '1 second'",
+      "session_starts_at_snapshot=session_starts_at_snapshot+interval '1 second'", "duration_minutes_snapshot=90",
+      "payment_instructions_snapshot='{\"schemaVersion\":1,\"methods\":[]}'::jsonb",
+    ];
+    for (const assignment of assignments) await expect(harness.sql.unsafe(`update bookings set ${assignment} where id=$1`, [id])).rejects.toMatchObject({ code: "23514" });
+    expect(await harness.sql`select * from bookings where id=${id}`).toEqual(before);
+    await harness.sql`update bookings set status='review',receipt_uploaded_at=${injectedAt},review_due_at=${injectedAt},escalate_at=${injectedAt},version=version+1,updated_at=${injectedAt} where id=${id}`;
+    await harness.sql`update bookings set status='rejected' where id=${id}`;
+    await harness.sql`update bookings set status='review' where id=${id}`;
+    await harness.sql`update bookings set status='confirmed',session_link='https://meet.example.test/immutable' where id=${id}`;
+    await expect(harness.sql`update bookings set session_link='https://meet.example.test/changed' where id=${id}`).rejects.toMatchObject({ code: "23514" });
+    expect((await harness.sql`select status,payment_instructions_snapshot from bookings where id=${id}`)[0]).toEqual({ status: "confirmed", payment_instructions_snapshot: null });
+  });
+
+  it("006 T017 allows NULL-to-account guest attachment and same-account retries without rewriting evidence", async () => {
+    const professionalId = await professional(), selected = await slot(professionalId);
+    const attemptRow = await attempt(professionalId, selected.id), id = await booking(professionalId, selected.id, attemptRow.id);
+    const clientId = await account("client");
+    const before = (await harness.sql`SELECT * FROM bookings WHERE id = ${id}`)[0];
+    expect(before.client_account_id).toBeNull();
+    await harness.sql`UPDATE bookings SET client_account_id = ${clientId} WHERE id = ${id}`;
+    await harness.sql`UPDATE bookings SET client_account_id = ${clientId} WHERE id = ${id}`;
+    expect((await harness.sql`SELECT * FROM bookings WHERE id = ${id}`)[0]).toEqual({ ...before, client_account_id: clientId });
+  });
+
+  it("006 T017 refuses reassigning or clearing an attached client account", async () => {
+    const professionalId = await professional(), selected = await slot(professionalId);
+    const attemptRow = await attempt(professionalId, selected.id), clientId = await account("client");
+    const id = await booking(professionalId, selected.id, attemptRow.id, { clientAccountId: clientId });
+    const otherClientId = await account("client");
+    const before = await harness.sql`SELECT * FROM bookings WHERE id = ${id}`;
+    await expect(harness.sql`UPDATE bookings SET client_account_id = ${otherClientId} WHERE id = ${id}`).rejects.toMatchObject({ code: "23514" });
+    await expect(harness.sql`UPDATE bookings SET client_account_id = NULL WHERE id = ${id}`).rejects.toMatchObject({ code: "23514" });
+    expect(await harness.sql`SELECT * FROM bookings WHERE id = ${id}`).toEqual(before);
   });
 
   it("lifecycle integration: releases expired and cancelled held pairs and preserves terminal snapshots", async () => {

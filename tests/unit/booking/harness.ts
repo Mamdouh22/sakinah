@@ -22,6 +22,7 @@ export const REVIEWED_MIGRATIONS = Object.freeze([
   { idx: 12, file: "0012_booking_attempts_continuations.sql", sha256: "9ecd606dbb7746393d899ba5fac29d4b300221e7eddb0b309f599efb31dfdb2f" },
   { idx: 13, file: "0013_booking_constraints.sql", sha256: "ccf8419bc23d5066ea7bbe12b2a98713af811ac0efb878e626d243de550da39c" },
   { idx: 14, file: "0014_professional_profile.sql", sha256: "2fce507ca13be8e84cf101727858de42c8c54d6dd5c6390530a44df56ac05837" },
+  { idx: 15, file: "0015_settings_payment_evidence.sql", sha256: "97f8e6d868a2d73b9342e73e06245d5e8bb1eed1eb75fa2dd6db3fe4a5f4b80b" },
 ] as const);
 export const EXCLUDED_MIGRATIONS = Object.freeze(["0002_cron_jobs.sql", "0003_purge_unconfirmed.sql", "0007_onboarding_cron.sql"]);
 
@@ -64,9 +65,9 @@ export async function verifyReviewedManifest(): Promise<void> {
   const journal = JSON.parse(await readFile(resolve(migrationDir, "meta", "_journal.json"), "utf8")) as { entries: { idx: number; tag: string }[] };
   const actual = journal.entries.map((entry) => `${entry.idx}:${entry.tag}.sql`);
   const expected = [
-    "0:0000_accounts_tables.sql", "1:0001_constraints_rls.sql", "4:0004_account_status_values.sql", "5:0005_onboarding_tables.sql", "6:0006_onboarding_constraints_rls.sql", "8:0008_availability_tables.sql", "9:0009_availability_constraints_rls.sql", "10:0010_professional_booking_settings.sql", "11:0011_bookings.sql", "12:0012_booking_attempts_continuations.sql", "13:0013_booking_constraints.sql", "14:0014_professional_profile.sql",
+    "0:0000_accounts_tables.sql", "1:0001_constraints_rls.sql", "4:0004_account_status_values.sql", "5:0005_onboarding_tables.sql", "6:0006_onboarding_constraints_rls.sql", "8:0008_availability_tables.sql", "9:0009_availability_constraints_rls.sql", "10:0010_professional_booking_settings.sql", "11:0011_bookings.sql", "12:0012_booking_attempts_continuations.sql", "13:0013_booking_constraints.sql", "14:0014_professional_profile.sql", "15:0015_settings_payment_evidence.sql",
   ];
-  if (JSON.stringify(actual) !== JSON.stringify(["0:0000_accounts_tables.sql", "1:0001_constraints_rls.sql", "2:0002_cron_jobs.sql", "3:0003_purge_unconfirmed.sql", "4:0004_account_status_values.sql", "5:0005_onboarding_tables.sql", "6:0006_onboarding_constraints_rls.sql", "7:0007_onboarding_cron.sql", "8:0008_availability_tables.sql", "9:0009_availability_constraints_rls.sql", "10:0010_professional_booking_settings.sql", "11:0011_bookings.sql", "12:0012_booking_attempts_continuations.sql", "13:0013_booking_constraints.sql", "14:0014_professional_profile.sql"])) throw new Error("Test manifest rejected: journal contents or order changed.");
+  if (JSON.stringify(actual) !== JSON.stringify(["0:0000_accounts_tables.sql", "1:0001_constraints_rls.sql", "2:0002_cron_jobs.sql", "3:0003_purge_unconfirmed.sql", "4:0004_account_status_values.sql", "5:0005_onboarding_tables.sql", "6:0006_onboarding_constraints_rls.sql", "7:0007_onboarding_cron.sql", "8:0008_availability_tables.sql", "9:0009_availability_constraints_rls.sql", "10:0010_professional_booking_settings.sql", "11:0011_bookings.sql", "12:0012_booking_attempts_continuations.sql", "13:0013_booking_constraints.sql", "14:0014_professional_profile.sql", "15:0015_settings_payment_evidence.sql"])) throw new Error("Test manifest rejected: journal contents or order changed.");
   if (REVIEWED_MIGRATIONS.map((m) => `${m.idx}:${m.file}`).join("|") !== expected.join("|")) throw new Error("Test manifest rejected: approved manifest changed.");
   for (const migration of REVIEWED_MIGRATIONS) {
     const contents = await readFile(resolve(migrationDir, migration.file));
@@ -214,7 +215,7 @@ export async function createBookingHarness(source: Record<string, string | undef
     if (policies[0]?.count !== 0) throw new Error("Test harness rejected: unexpected RLS policy exists.");
     const triggers = await sql<{ tgname: string }[]>`select t.tgname from pg_trigger t join pg_class c on c.oid=t.tgrelid where c.relnamespace=${appSchema}::regnamespace and not t.tgisinternal`;
     const triggerNames = new Set(triggers.map((row) => row.tgname));
-    if (!triggerNames.has("review_decisions_no_update") || !triggerNames.has("application_documents_after_delete") || !triggerNames.has("professional_booking_terms_revision_guard") || !triggerNames.has("booking_attempt_immutable_offer_guard")) throw new Error("Test harness rejected: reviewed triggers are missing.");
+    if (!triggerNames.has("review_decisions_no_update") || !triggerNames.has("application_documents_after_delete") || !triggerNames.has("professional_booking_terms_revision_guard") || !triggerNames.has("booking_attempt_immutable_offer_guard") || !triggerNames.has("booking_accepted_evidence_guard")) throw new Error("Test harness rejected: reviewed triggers are missing.");
     return {
       appSchema,
       authSchema,

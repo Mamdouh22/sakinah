@@ -16,7 +16,7 @@ export const bookingDb = createAppDb;
 let mobileSequence = 500_000 + Number(process.env.TEST_WORKER_INDEX ?? 0) * 10_000;
 
 /** Complete approved professional fixture, using the same canonical schema pattern as T020. */
-export async function reservationFixture(h: BookingHarness, options: { verified?: boolean } = {}) {
+export async function reservationFixture(h: BookingHarness, options: { verified?: boolean; beforePaymentMigration?: boolean } = {}) {
   const professionalId = randomUUID(), reviewerId = randomUUID(), applicationId = randomUUID(), decisionId = randomUUID();
   for (const [id, role] of [[professionalId, "professional"], [reviewerId, "admin"]]) {
     await h.sql`insert into users (id, email, email_confirmed_at, created_at) values (${id}, ${`${id}@example.test`}, ${RESERVATION_NOW}, ${RESERVATION_NOW})`;
@@ -31,6 +31,10 @@ export async function reservationFixture(h: BookingHarness, options: { verified?
     values (${decisionId}, ${applicationId}, 1, 'approve', true, ${options.verified ? true : null}, ${reviewerId}, ${RESERVATION_NOW})`;
   await h.sql`insert into professional_accounts (account_id, approval_decision_id, approved_at, price_individual_minor, price_couple_minor, policy_en)
     values (${professionalId}, ${decisionId}, ${RESERVATION_NOW}, 50000, 90000, 'Synthetic policy')`;
+  // Historical migration fixtures run before 0015 creates the payment columns.
+  if (!options.beforePaymentMigration) {
+    await h.sql`update professional_accounts set instapay_address='synthetic@instapay' where account_id=${professionalId}`;
+  }
   const slotId = await syntheticReservationSlot(h, professionalId);
   return { professionalId, reviewerId, applicationId, decisionId, slotId, ...await reservationAttempt(h, professionalId, slotId) };
 }

@@ -10,6 +10,8 @@ import { cairoDay } from "@/lib/time";
 import type { ClosureInput } from "@/lib/availability/closures";
 import { bounded, createBookingHarness, observeBlocked, writeBarrier, type BookingHarness } from "./harness";
 import { bookingDb, reservationFixture, reservationAttempt, syntheticReservationSlot, RESERVATION_NOW, RESERVATION_START } from "./fixtures";
+import { readSettings, saveSettings } from "@/lib/professional/settings";
+import { settingsValues } from "@/lib/validation/rules/booking-settings";
 
 type Fixture = Awaited<ReturnType<typeof reservationFixture>>;
 const rollbackMessage = "Synthetic first-writer rollback";
@@ -109,6 +111,77 @@ describe.skipIf(process.env.SAKINAH_TEST_RUN_LOCAL_POSITIVE !== "1")("Stage 2B c
   for (const custom of [false, true]) for (const bookingFirst of [false, true]) for (const rollback of [false, true]) {
     it(`weekly ${custom ? "custom row" : "absent/default row"}; ${bookingFirst ? "booking" : "day off"} first; ${rollback ? "rollback" : "commit"}`, () => availabilityRace("weekly", bookingFirst, rollback, custom));
   }
+
+  for (const mode of ["payment", "mixed", "incomplete", "malformed"] as const) for (const bookingFirst of [false, true]) for (const rollback of [false, true]) {
+    it(`006 US2.4/15/17/23 settings ${mode}; ${bookingFirst ? "reservation" : "settings"} first; ${rollback ? "rollback" : "commit"}`, async () => {
+      const f = await reservationFixture(h), c = await connections();
+      const read = await readSettings(bookingDb(h.sql), f.professionalId, f.professionalId);
+      if (!read.ok) throw new Error("Synthetic settings unavailable");
+      const before = await h.sql`select * from professional_accounts where account_id=${f.professionalId}`;
+      const value = { ...settingsValues(read.settings), instapayAddress: mode === "incomplete" ? null : mode === "malformed" ? "name/path@instapay" : "changed@instapay",
+        ...(mode === "mixed" ? { priceIndividualMinor: 60000, policyEn: "Changed policy", holdHours: 2, acceptsShortNotice: true } : {}) };
+      const barrier = writeBarrier("afterLock", rollback);
+      const save = (db: typeof c.dbA, probe?: WriteProbe) => saveSettings(db, f.professionalId, f.professionalId, read.settings.editorVersion, value, probe);
+      const first = (bookingFirst ? reserve({ ...f.deps, db: c.dbA, probe: barrier.probe }, f.input) : save(c.dbA, barrier.probe)).catch(error => {
+        if (bookingFirst && rollback && error instanceof Error && error.message === rollbackMessage) return { ok: false as const, rolledBack: true };
+        throw error;
+      });
+      let second: ReturnType<typeof reserve> | ReturnType<typeof save> | undefined;
+      let sampled = false;
+      try {
+        await barrier.arrived();
+        second = bookingFirst ? save(c.dbB) : reserve({ ...f.deps, db: c.dbB, now: () => { sampled = true; return RESERVATION_NOW; } }, f.input);
+        await observeBlocked(h.sql, c.second, c.first);
+        if (!bookingFirst) expect(sampled).toBe(false);
+      } finally { barrier.release(); }
+      const resultA = await first, resultB = await second!;
+      const booking = bookingFirst ? resultA : resultB, settings = bookingFirst ? resultB : resultA;
+      const saved = mode !== "malformed" && (!rollback || bookingFirst);
+      expect(settings.ok).toBe(saved);
+      const booked = bookingFirst ? !rollback : !saved || mode === "payment";
+      expect(booking.ok).toBe(booked);
+      if (!bookingFirst && saved && !booked) expect(booking).toMatchObject({ ok: false, code: mode === "mixed" ? "booking.termsChanged" : "booking.settingsMissing" });
+      const rows = await h.sql`select payment_instructions_snapshot,price_minor,terms_revision from bookings where original_slot_id=${f.slotId}`;
+      expect(rows).toHaveLength(booked ? 1 : 0);
+      if (booked) expect(rows[0]).toMatchObject({ price_minor: 50000, terms_revision: 1, payment_instructions_snapshot: { methods: [{ destination: !bookingFirst && saved ? "changed@instapay" : "synthetic@instapay" }] } });
+      expect((await h.sql`select state from availability_slots where id=${f.slotId}`)[0].state).toBe(booked ? "held" : "open");
+      if (!saved) expect(await h.sql`select * from professional_accounts where account_id=${f.professionalId}`).toEqual(before);
+    });
+  }
+
+  it("006 post-wait authoritative clock refuses a reservation after Settings commits at the notice boundary", async () => {
+    const f = await reservationFixture(h), c = await connections(), barrier = writeBarrier("afterLock");
+    const read = await readSettings(bookingDb(h.sql), f.professionalId, f.professionalId);
+    if (!read.ok) throw new Error("Synthetic settings unavailable");
+    const first = saveSettings(c.dbA, f.professionalId, f.professionalId, 0, { ...settingsValues(read.settings), instapayAddress: "later@instapay" }, barrier.probe);
+    let clock = RESERVATION_NOW, sampled = false;
+    let second: ReturnType<typeof reserve> | undefined;
+    try {
+      await barrier.arrived();
+      second = reserve({ ...f.deps, db: c.dbB, now: () => { sampled = true; return clock; } }, f.input);
+      await observeBlocked(h.sql, c.second, c.first);
+      expect(sampled).toBe(false); clock = new Date(+RESERVATION_START - 3600000);
+    } finally { barrier.release(); }
+    expect((await first).ok).toBe(true);
+    expect(await second!).toMatchObject({ ok: false, code: "booking.unavailable" });
+    expect(await h.sql`select id from bookings where original_slot_id=${f.slotId}`).toHaveLength(0);
+  });
+
+  it.each([false, true])("006 settings and availability use the same parent gate; Settings first=%s", async settingsFirst => {
+    const f = await reservationFixture(h), c = await connections(), barrier = writeBarrier("afterLock");
+    const read = await readSettings(bookingDb(h.sql), f.professionalId, f.professionalId);
+    if (!read.ok) throw new Error("Synthetic settings unavailable");
+    const save = (db: typeof c.dbA, probe?: WriteProbe) => saveSettings(db, f.professionalId, f.professionalId, 0, { ...settingsValues(read.settings), instapayAddress: "locked@instapay" }, probe);
+    const close = (db: typeof c.dbA, probe?: WriteProbe) => insertClosure(db, { professionalId: f.professionalId, closure: closure("whole"), reason: null, now: () => RESERVATION_NOW, probe });
+    const first = settingsFirst ? save(c.dbA, barrier.probe) : close(c.dbA, barrier.probe);
+    let second: ReturnType<typeof insertClosure> | ReturnType<typeof save> | undefined;
+    try {
+      await barrier.arrived();
+      second = settingsFirst ? close(c.dbB) : save(c.dbB);
+      await observeBlocked(h.sql, c.second, c.first);
+    } finally { barrier.release(); }
+    expect((await first).ok).toBe(true); expect((await second!).ok).toBe(true);
+  });
   for (const shape of closureShapes) for (const bookingFirst of [false, true]) for (const rollback of [false, true]) {
     it(`closure ${shape}; ${bookingFirst ? "booking empty-set / phantom insert" : "closure insert"} first; ${rollback ? "rollback" : "commit"}`, () => availabilityRace("closure", bookingFirst, rollback, false, shape));
   }

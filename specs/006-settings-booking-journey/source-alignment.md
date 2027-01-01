@@ -1,5 +1,17 @@
 # Source alignment and release decisions
 
+## Owner review update — 2027-01-01
+
+The owner authorises these 006 document corrections followed by Stage 1C T016–T026 only, without commit/push. Earlier authority/stop statements below are historical. `brief.md` is deliberately unchanged; T030 must record B35/B36 there before affected Phase 2 implementation. No Phase 2 task is completed by changing its definition.
+
+| Decision / review correction | Disposition and owning work |
+| --- | --- |
+| B35 / S06–S07 | Either client/guest or owning professional may contact existing support. Only explicitly authorised booking-review staff record booking, requesting party, subject, actor and UTC time; this record supplies B13–B15 dispute context. Client refund-report disputes also open one. Storage/relationships: data-model and T033; staff action: T057; tests: T052. Support contact alone grants no role; no self-service dispute form; B16/B17 remain. Live brief reconciliation: T030, still pending. |
+| B36 / S05–S07 | Any refund obligation requires at least one server-accepted receipt, including later-rejected receipts. Otherwise cancellation/expiry only; payment claims go to support. FR-010, data-model, journey contract, T056/T052 updated. Rejected expiry with that history records mandatory full refund in T063. Live brief reconciliation: T030, still pending. |
+| B09 / S03 clarification | Refuse any InstaPay value containing `/`, with or without `https://`. Record in spec/data-model/Settings contract and Stage 1C tests, preserving the other format-only rules. This owner-authorised clarification is the Stage 1C input contract; brief.md is unchanged as instructed. T030 will carry this exact clarification into the live brief with the pending review decisions; S03's original completed reconciliation remains historical evidence. |
+| Booking evidence trigger / T017 | Baseline drizzle/ has no booking immutability trigger to extend. Create it in a new migration, protecting accepted evidence including payment_instructions_snapshot while allowing lifecycle fields and nullable terminal-slot deletion; test in tests/unit/booking/schema.test.ts. No old migration edit. |
+| Synthetic completeness / T020 | Add a valid payment method to tests/unit/booking/fixtures.ts and tests/e2e/support/fresh-pro.ts when creation starts requiring one. No fabricated legacy snapshots or real data. |
+
 **Status, 2026-12-31**: Owner-authorised documentation-only update after Analyze. T002–T004 / S01–S04 are reconciled in live `brief.md` and reviewed against the approved spec; approved spec/checklist, constitution, `commission.md` and historical 005 records remain unchanged. T033/T047 task definitions resolve Analyze C1 without completing schema or command implementation. Constitution X still requires every remaining source item before affected code. No implementation, release, production access or legacy inventory is authorised by this update.
 
 ## Recorded conflicts and dispositions

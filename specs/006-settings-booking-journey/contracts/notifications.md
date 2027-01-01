@@ -18,6 +18,8 @@ Phase 2. Approved B30–B33/D3 matrix is authoritative. All messages below are m
 
 Every message points to the specific affected booking via existing authority or guest lookup, never a generic queue or code-only access. No private notes or receipt content/viewing link in any email. Only confirmation includes the approved joining URL. Rejection reason is available solely on the entitled booking page. A forwarded booking URL grants no authority; the approved external joining link in confirmation is the explicit B31 exception to generic protected-booking navigation.
 
+B35 (2027-01-01): a support contact alone is not a dispute event or permission grant. Dispute notices follow the staff-recorded booking/requesting-party/subject/actor/time context, including client refund-report disputes. B36: refund-obligation notices must reflect the server-accepted-receipt prerequisite (including later-rejected receipts); without one, report cancellation/expiry and support routing truthfully. The event/recipient matrix and B16/B17 access limits stay unchanged.
+
 ## Durable submission and retry
 
 Write domain event and all required outbox intents in the same transaction as authoritative state/fact changes. Unique event/message/recipient-role identity deduplicates replay. Accepted replacement is a new event; accepted-result retry is not. No worker scans historic rows and invents old booking-created notifications.

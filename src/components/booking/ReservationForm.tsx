@@ -42,7 +42,10 @@ export function ReservationForm({ data, guest = false }: { data: ReservationForm
           if (result.ok) { router.push(`/reserve/summary/${result.booking.id}`); return; }
           if ("offer" in result && result.offer) changed(result.offer);
           else if ("fieldErrors" in result) { setErrors(result.fieldErrors); setAlert("invalid"); }
-          else setAlert(result.code);
+          else {
+            if (result.code === "booking.settingsMissing") { setPolicy(false); setConsent(false); }
+            setAlert(result.code);
+          }
         } catch { setAlert("booking.retryable"); }
       });
     }}>

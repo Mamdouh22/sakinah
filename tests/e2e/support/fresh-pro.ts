@@ -62,7 +62,7 @@ export async function seedProtectedReservationOn(proId: string, dayKey: string, 
   const id = randomUUID(), attemptId = randomUUID(), slotId = randomUUID(), offerId = randomUUID();
   const created = now(), startsAt = cairoWallClockToUtc(cairoDay(`${dayKey}T12:00Z`), 10, 0);
   const deadlines = calculateCreationDeadlines(created, startsAt, 24, "standard");
-  const terms = createBookingOffer({ settings: { priceIndividualMinor: 50000, priceCoupleMinor: 90000, holdHours: 24, policyAr: null, policyEn: "Synthetic policy", revision: 1 },
+  const terms = createBookingOffer({ settings: { priceIndividualMinor: 50000, priceCoupleMinor: 90000, holdHours: 24, policyAr: null, policyEn: "Synthetic policy", revision: 1, instapayAddress: "synthetic@instapay" },
     locale: "en", sessionType: "individual", mandatoryFloor: { text: "Synthetic floor", version: "DRAFT-floor" },
     consent: { text: "DRAFT synthetic consent", version: "DRAFT-consent", language: "en", approved: false }, production: false }, offerId);
   if (!deadlines || !terms.ok) throw new Error("Invalid protected reservation fixture");
