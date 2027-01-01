@@ -53,6 +53,22 @@ function captureDirectory() {
   mkdirSync(directory, { recursive: true }); return directory;
 }
 
+test("Settings Arabic digits save and reload as Western digits", async ({ page }) => {
+  const t = ar.settingsEditor;
+  await page.goto("/ar/pro/settings");
+  for (const [label, digits] of [[t.priceIndividualMinor, "٥٠٠"], [t.priceCoupleMinor, "٩٠٠"], [t.holdHours, "٢٤"]]) {
+    const field = page.getByLabel(label, { exact: true });
+    await field.fill("");
+    await field.pressSequentially(digits);
+    await expect(field).toHaveValue(digits);
+  }
+  await save(page, "ar");
+  await page.reload();
+  for (const [label, digits] of [[t.priceIndividualMinor, "500"], [t.priceCoupleMinor, "900"], [t.holdHours, "24"]]) {
+    await expect(page.getByLabel(label, { exact: true })).toHaveValue(digits);
+  }
+});
+
 for (const locale of LOCALES) for (const viewport of VIEWPORTS) {
   test(`US2 Settings save/reopen/errors/draft ${locale.code} ${viewport.width}`, async ({ page }) => {
     const t = locale.code === "ar" ? ar.settingsEditor : en.settingsEditor;

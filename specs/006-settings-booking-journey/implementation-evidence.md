@@ -588,3 +588,28 @@ tests/unit/professional/profile.test.ts
 ```
 
 The reported `tsconfig.json` status is excluded and its bytes preserved (SHA-256 `BAFB35DAAC5AEDB4D371566FF6A5A4DF8882F6B81677B76135AB7C44125E7D84`); it has no content diff. Generated `.test-runs/`, `test-results/` and browser artifacts remain ignored and unstaged. No unrelated work is staged. Existing accepted unit/Chromium/TypeScript/ESLint results above remain the verification evidence; this follow-up changes only the acceptance documentation and T015 marker, so no application tests or database operations are repeated. The final commit gate is the exact staged file/diff review and `git diff --cached --check`, followed by verification of the new commit's parent, message, file list and remaining Git status. Stop after that verification.
+
+## Stage 1C review fixes for ec03a99 — 2027-01-01
+
+Scope is limited to the owner's two requested corrections. `settingsFromForm` now uses the existing `toWesternDigits` helper before the whole-number check for both prices and hold hours. Decimal points, signs, exponents and separators remain invalid. `readSettings` and `saveSettings` now emit one server-side diagnostic per caught failure: fixed label `[professional.settings]`, error name and SQLSTATE only, with bounded name syntax and a five-character SQLSTATE check. SQLSTATE is taken from `error.code` or `error.cause.code`; missing/invalid metadata uses fixed placeholders. The user-facing result remains `unavailable`.
+
+Tests were written and run before implementation. The six Arabic/Persian digit unit cases and both missing-log cases failed as expected; the new Chromium case typed Arabic digits successfully but failed to save with the existing price validation message. An initial sandboxed unit attempt could not complete the local database identity check; the same guarded command with local-service access ran all 64 tests with zero skips and reproduced only the eight expected failures. No test guard was changed.
+
+Final verification after the fixes:
+
+```powershell
+$env:SAKINAH_TEST_RUN_LOCAL_POSITIVE='1'
+node --env-file=.env.local node_modules/vitest/vitest.mjs run tests/unit/professional/settings.test.ts
+node scripts/run-e2e.mjs tests/e2e/booking-settings.spec.ts --project=chromium --workers=1
+node node_modules/typescript/bin/tsc --noEmit
+node node_modules/eslint/bin/eslint.js src/lib/validation/rules/booking-settings.ts src/lib/professional/settings.ts tests/unit/professional/settings.test.ts tests/e2e/booking-settings.spec.ts
+node scripts/check-translations.mjs
+git -c safe.directory='C:/sakinah/sakinah handoff' diff --check
+```
+
+- Unit: **64 passed, 0 failed, 0 skipped**. Includes Arabic and Persian digits in all three fields, strict numeric syntax, direct/wrapped/missing/invalid SQLSTATE handling, and assertions that submitted values, error messages, queries, parameters, identifiers and connection text never appear in logs.
+- Chromium: **15 passed, 0 failed, 0 skipped**, one worker, 2.9 minutes. Includes Arabic digits typed into all three fields, save/reload showing Western digits, and all existing Settings cases in the permitted file.
+- Typecheck, changed-file ESLint, translations and whitespace checks: **passed**, exit code 0.
+- Successful browser run `bbda001197484fc0`: cleanup complete, exact disposable schema pair removed, mailbox removed, one synthetic provider account and one local stand-in removed, zero storage objects. The failing regression run `fb97c14cbac84b34` also recorded complete cleanup.
+
+Database work used only the existing guarded loopback `sakinah_test` on port 5433 with disposable schemas. `.env.local` was not edited or printed; existing launchers loaded configuration internally. No real database access, migration edits, RLS additions, frozen-reference edits, protection bypass, full check, Firefox or WebKit run occurred. Test outputs remain ignored and excluded from the commit. T027 and Phase 2 were not started. The owner authorised one commit and a normal push to `origin master` after these passing gates, then STOP; this correction does not itself record Stage 1C acceptance or release approval.

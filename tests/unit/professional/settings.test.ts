@@ -1,4 +1,5 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import type { AppDb } from "@/lib/db/types";
 import * as rules from "@/lib/validation/rules/booking-settings";
 import { readSettings, saveSettings } from "@/lib/professional/settings";
 import { createBookingHarness, type BookingHarness } from "../booking/harness";
@@ -7,6 +8,19 @@ import { bookingDb, reservationFixture, syntheticEditorActor } from "../booking/
 const complete = { priceIndividualMinor: 50000, priceCoupleMinor: 90000, policyAr: null, policyEn: "  Synthetic policy\nsecond line  ", holdHours: 24, acceptsShortNotice: false, instapayAddress: "name@instapay", vodafoneCashNumber: null };
 
 describe("006 US2 shared draft and format rules", () => {
+  const form = { ...complete, priceIndividualMinor: "500", priceCoupleMinor: "900", holdHours: "24" };
+  it.each([
+    ["priceIndividualMinor", "٥٠٠", 50000], ["priceIndividualMinor", "۵۰۰", 50000],
+    ["priceCoupleMinor", "٩٠٠", 90000], ["priceCoupleMinor", "۹۰۰", 90000],
+    ["holdHours", "٢٤", 24], ["holdHours", "۲۴", 24],
+  ] as const)("normalises %s from %s", (field, text, expected) => {
+    expect(rules.settingsFromForm({ ...form, [field]: text })).toMatchObject({ ok: true, value: { [field]: expected } });
+  });
+  it.each(["priceIndividualMinor", "priceCoupleMinor", "holdHours"] as const)("keeps strict whole-number syntax for %s", field => {
+    for (const text of ["50.5", "٥٠٫٥", "۵۰.۵", "+50", "-٥٠", "+۲۴", "5e2", "٥e٢", "۲e۱", "5,000", "٥٬٠٠٠", "۵ ۰۰", "2_4"]) {
+      expect(rules.settingsFromForm({ ...form, [field]: text })).toEqual({ ok: false, field });
+    }
+  });
   it("US2.1/3/18/20 preserves authored policies and absent prerequisites without invented values", () => {
     expect(rules.validateBookingSettings(complete)).toEqual({ ok: true, value: complete });
     const draft = { ...complete, priceIndividualMinor: null, priceCoupleMinor: null, policyEn: " \n ", instapayAddress: "" };
@@ -49,6 +63,35 @@ describe("006 US2 shared draft and format rules", () => {
       expect(v.ok && rules.paymentInstructions(v.value)).toBeTruthy();
     }
     expect(rules.validateBookingSettings({ ...complete, vodafoneCashNumber: "123" })).toMatchObject({ ok: false, field: "vodafoneCashNumber" });
+  });
+});
+
+describe("Settings failure diagnostics", () => {
+  it.each(["read", "save"] as const)("%s logs only the label, error name and direct or wrapped SQLSTATE", async operation => {
+    const submitted = { ...complete, policyAr: "سياسة اختبار خاصة", policyEn: "Private submitted policy", instapayAddress: "private-submission@instapay", vodafoneCashNumber: "+201012345678" };
+    const privateText = JSON.stringify({ submitted, actorId: "private-owner-id", query: "update private_settings", connection: "postgres://private-connection" });
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      for (const [metadata, code] of [
+        [{ code: "23514" }, "23514"],
+        [{ cause: { code: "40001", message: privateText } }, "40001"],
+        [{ code: "23505", cause: { code: "40001" } }, "23505"],
+        [{ code: privateText }, "none"],
+        [{}, "none"],
+      ] as const) {
+        log.mockClear();
+        const error = Object.assign(new Error(privateText), metadata, { query: privateText, parameters: submitted });
+        const db = { transaction: vi.fn().mockRejectedValue(error) } as unknown as AppDb;
+        const result = operation === "read"
+          ? await readSettings(db, "private-owner-id", "private-owner-id")
+          : await saveSettings(db, "private-owner-id", "private-owner-id", 0, submitted);
+        expect(result).toEqual({ ok: false, error: "unavailable" });
+        expect(log.mock.calls).toEqual([["[professional.settings]", "Error", code]]);
+        const output = JSON.stringify(log.mock.calls);
+        for (const value of Object.values(submitted)) if (value !== null) expect(output).not.toContain(String(value));
+        for (const value of ["private-owner-id", "update private_settings", "postgres://private-connection", privateText]) expect(output).not.toContain(value);
+      }
+    } finally { log.mockRestore(); }
   });
 });
 

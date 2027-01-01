@@ -1,5 +1,5 @@
 import type { Result } from "../codes";
-import { normaliseMobile } from "../normalise-phone";
+import { normaliseMobile, toWesternDigits } from "../normalise-phone";
 
 export const BOOKING_PRICE_MIN_PIASTRES = 5_000;
 export const BOOKING_PRICE_MAX_PIASTRES = 500_000;
@@ -104,7 +104,10 @@ export function acceptanceSettingsChanged(a: SettingsValues, b: SettingsValues):
 export type SettingsFormValues = Omit<SettingsValues, "priceIndividualMinor" | "priceCoupleMinor" | "holdHours"> & { priceIndividualMinor: string; priceCoupleMinor: string; holdHours: string };
 /** Whole EGP form fields become integer piastres here, without float rounding or blank-as-zero. */
 export function settingsFromForm(form: SettingsFormValues): SettingsValidation {
-  const integer = (value: string) => /^\d+$/.test(value.trim()) ? Number(value.trim()) : NaN;
+  const integer = (value: string) => {
+    const digits = toWesternDigits(value).trim();
+    return /^\d+$/.test(digits) ? Number(digits) : NaN;
+  };
   return validateBookingSettings({ ...form,
     priceIndividualMinor: form.priceIndividualMinor.trim() === "" ? null : integer(form.priceIndividualMinor) * 100,
     priceCoupleMinor: form.priceCoupleMinor.trim() === "" ? null : integer(form.priceCoupleMinor) * 100,

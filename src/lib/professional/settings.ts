@@ -7,6 +7,14 @@ import { acceptanceSettingsChanged, bookingReady, settingsValues, validateBookin
 
 export type SettingsEditor = SettingsValues & { editorVersion: number; bookingTermsRevision: number; ready: boolean };
 export type SettingsResult = { ok: true; settings: SettingsEditor } | { ok: false; error: "forbidden" | "stale" | "unavailable" | "invalid"; field?: SettingsField };
+/** Never pass an error object to the logger: driver errors can contain private SQL and values. */
+function logSettingsFailure(error: unknown): void {
+  const record = error && typeof error === "object" ? error as Record<string, unknown> : {};
+  const cause = record.cause && typeof record.cause === "object" ? record.cause as Record<string, unknown> : {};
+  const sqlstate = [record.code, cause.code].find(code => typeof code === "string" && /^[0-9A-Z]{5}$/.test(code)) ?? "none";
+  const name = typeof record.name === "string" && /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(record.name) ? record.name : "UnknownError";
+  console.error("[professional.settings]", name, sqlstate);
+}
 async function owned(tx: AppDb, actorId: string | null, professionalId: string): Promise<SettingsEditor | null> {
   if (!actorId || actorId !== professionalId) return null;
   const [row] = await tx.select({ account: a }).from(a)
@@ -23,7 +31,7 @@ export async function readSettings(db: AppDb, actorId: string | null, profession
   try { return await withProfessionalWriteLock(db, professionalId, async tx => {
     const settings = await owned(tx, actorId, professionalId);
     return settings ? { ok: true, settings } : { ok: false, error: "forbidden" };
-  }); } catch { return { ok: false, error: "unavailable" }; }
+  }); } catch (error) { logSettingsFailure(error); return { ok: false, error: "unavailable" }; }
 }
 export async function saveSettings(db: AppDb, actorId: string | null, professionalId: string, editorVersion: unknown, input: unknown, probe?: WriteProbe): Promise<SettingsResult> {
   if (!actorId || actorId !== professionalId) return { ok: false, error: "forbidden" };
@@ -44,5 +52,5 @@ export async function saveSettings(db: AppDb, actorId: string | null, profession
     }).where(eq(a.accountId, professionalId));
     await probe?.("afterBookingWrite", tx);
     return { ok: true, settings: (await owned(tx, actorId, professionalId))! };
-  }, probe); } catch { return { ok: false, error: "unavailable" }; }
+  }, probe); } catch (error) { logSettingsFailure(error); return { ok: false, error: "unavailable" }; }
 }
